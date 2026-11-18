@@ -25,7 +25,7 @@ class LandscapeFilterView: UIVisualEffectView {
         iconView.snp.makeConstraints { make in
             make.leading.equalTo(logoView.snp.trailing).offset(R.Size.ContentSpaceExtraExtraSmall)
             make.trailing.equalToSuperview().inset(R.Size.ContentSpaceExtraExtraSmall)
-            make.height.equalTo(10)
+            make.height.equalTo(sizeScaled(10))
             make.centerY.equalToSuperview()
         }
         return view

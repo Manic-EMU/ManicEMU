@@ -592,6 +592,7 @@
 		1689B4BBFCAB027488020D86 /* LimitedTextInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DCE82E2E0E9ACB0079E3AA /* LimitedTextInputView.swift */; };
 		16D61BE375CD4F61ACCF0FF2 /* puae.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 03741E2E8CB24E5790E97476 /* puae.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		18145DF77471AED0CA28C74F /* TVFilesImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752C04EC59C608DBAA806107 /* TVFilesImporter.swift */; };
+		B7E4A91C2FD0A11E00C00001 /* TVAssetImageScaler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4A91C2FD0A11E00C00002 /* TVAssetImageScaler.swift */; };
 		1930A570ACC05020EA7D13E0 /* EmulatorInteractionKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5781F5442EF1383F00916D8B /* EmulatorInteractionKit.swift */; };
 		19A87DA3088AF04B327339B3 /* ShaderPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FD140F3011C71E007F211A /* ShaderPreviewView.swift */; };
 		19CE0BA7A82F3298854D9C21 /* Trigger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D7CF332EA5DB9C00F41540 /* Trigger.swift */; };
@@ -8021,6 +8022,7 @@
 		6A6021052A14459DA6F729AB /* vice.x64sc.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vice.x64sc.libretro.framework; path = ../Cores/vice.x64sc.libretro.framework; sourceTree = SOURCE_ROOT; };
 		7276559A9A6BE36EB61550CA /* TVStandIns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStandIns.swift; sourceTree = "<group>"; };
 		752C04EC59C608DBAA806107 /* TVFilesImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVFilesImporter.swift; sourceTree = "<group>"; };
+		B7E4A91C2FD0A11E00C00002 /* TVAssetImageScaler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVAssetImageScaler.swift; sourceTree = "<group>"; };
 		78D4867970474EB9B27D4D8D /* NGP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NGP.swift; sourceTree = "<group>"; };
 		8A72AC1ECF0542216C8E69CE /* TVHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVHostView.swift; sourceTree = "<group>"; };
 		8B188E5A6DD343E5960ABEF0 /* RuffleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuffleView.swift; sourceTree = "<group>"; };
@@ -8933,6 +8935,7 @@
 			isa = PBXGroup;
 			children = (
 				752C04EC59C608DBAA806107 /* TVFilesImporter.swift */,
+				B7E4A91C2FD0A11E00C00002 /* TVAssetImageScaler.swift */,
 				4D7D4CF56482C84C71A8AE23 /* TVWebUploader.swift */,
 			);
 			path = Tools;
@@ -16780,6 +16783,7 @@
 				E36324259ACD8D0F30F61DE0 /* PlayViewController+tvOS.swift in Sources */,
 				8099185D383B98D00FD7819D /* TVStorage.swift in Sources */,
 				18145DF77471AED0CA28C74F /* TVFilesImporter.swift in Sources */,
+				B7E4A91C2FD0A11E00C00001 /* TVAssetImageScaler.swift in Sources */,
 				F003BC633F3409092E332041 /* TVWebUploader.swift in Sources */,
 				A029AF737F6BE7842BE90844 /* TVTransferClient.swift in Sources */,
 				E3DE98C84AD8B6B86F81CD05 /* TVTransferPairingView.swift in Sources */,

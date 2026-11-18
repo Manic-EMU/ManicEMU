@@ -82,6 +82,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #if os(tvOS)
         // Must run before anything resolves R.Path: sets up the runtime symlink and core path hooks.
         TVStorage.shared.prepareForLaunch()
+        // Before the first catalog image: intrinsic point size follows sizeScale.
+        TVAssetImageScaler.install()
         #endif
         // Logging
         LogSetup()

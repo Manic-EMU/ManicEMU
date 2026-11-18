@@ -105,7 +105,7 @@ class PlayHistoryView: BaseView {
                                                                                  heightDimension: .fractionalHeight(1)))
             //group布局
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
-                                                                                              heightDimension: .absolute(sectionIndex == 0 ? 238*(UIDevice.isPad || UIDevice.isTV ? 0.8 : 1) : 64)),
+                                                                                              heightDimension: .absolute(sectionIndex == 0 ? sizeScaled(238)*(UIDevice.isPad || UIDevice.isTV ? 0.8 : 1) : sizeScaled(64))),
                                                            subitems: [item])
             group.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: R.Size.ContentSpaceLarge, bottom: 0, trailing: R.Size.ContentSpaceLarge)
             //section布局

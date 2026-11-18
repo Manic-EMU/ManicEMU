@@ -12,10 +12,11 @@ import RealmSwift
 import ProHUD
 
 // tvOS shows UI at ~10 feet, so iOS-sized metrics are scaled up.
+// Internal so the tvOS asset scaler uses the same factor as layout.
 #if os(tvOS)
-private let sizeScale: CGFloat = 1.5
+let sizeScale: CGFloat = 1.5
 #else
-private let sizeScale: CGFloat = 1.0
+let sizeScale: CGFloat = 1.0
 #endif
 
 func sizeScaled<T: BinaryFloatingPoint>(_ value: T) -> T { value * T(sizeScale) }

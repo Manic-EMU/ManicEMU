@@ -950,7 +950,7 @@ extension GameType {
             return .title(localizedName)
         case .brand:
             if let brandImage {
-                return .icon(.image(brandImage), .fixHeight(self == .lynx ? 16 : 20))
+                return .icon(.image(brandImage), .fixHeight(sizeScaled(self == .lynx ? 16 : 20)))
             }
             return .icon(.symbolImage(R.image.category_iconSymbols()), .fixSize(CGSize(R.Size.ButtonExtraExtraSmall)))
         }

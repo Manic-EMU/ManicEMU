@@ -136,11 +136,11 @@ enum Manufacturer: Int, CaseIterable {
     var iconSize: CGFloat {
         switch self {
         case .nintendo, .arcade, .sun:
-            return 25
+            return sizeScaled(25)
         case .commodore:
-            return 20
+            return sizeScaled(20)
         default:
-            return 15
+            return sizeScaled(15)
         }
     }
 }
