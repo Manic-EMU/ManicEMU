@@ -70,7 +70,7 @@ class FeaturesCell: UICollectionViewCell {
             } else {
                 iconImageView.transform = CGAffineTransform(scaleX: 0.6, y: 0.6)
             }
-        } else if UIDevice.isPad {
+        } else if UIDevice.isPad || UIDevice.isTV {
             if preferredLayoutStyle == .landscape {
                 iconImageView.transform = CGAffineTransform(scaleX: 0.65, y: 0.65)
             } else {
@@ -223,7 +223,7 @@ class FeaturesCell: UICollectionViewCell {
         var offset: CGFloat
         let animation = CABasicAnimation(keyPath: "position.x")
         let windowSize = hostingWindow?.size ?? R.Size.ApplicationWindowSize
-        if UIDevice.isPad {
+        if UIDevice.isPad || UIDevice.isTV {
             offset = (preferredLayoutStyle == .landscape ? windowSize.height * 0.9 * 9 / 16 : windowSize.width * 0.6)  - iconImageView.width
         } else {
             if preferredLayoutStyle == .landscape {

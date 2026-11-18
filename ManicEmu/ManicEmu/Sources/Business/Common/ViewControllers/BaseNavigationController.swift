@@ -31,8 +31,10 @@ class BaseNavigationController: UINavigationController {
     }
     
     func configStyle() {
+#if !os(tvOS)
         if let sheetPresentationController = self.sheetPresentationController {
             sheetPresentationController.preferredCornerRadius = R.Size.CornerRadiusLarge
         }
+#endif
     }
 }

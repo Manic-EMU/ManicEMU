@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "Bazı DS oyunlarının özelliklerini kullanabilmek için mikrofon iznini Manic EMU'ya vermelisiniz!";
 "NSCameraUsageDescription" = "Oyun kapağı çekmek için kamera erişim iznini Manic EMU'ya vermelisiniz!";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU'nun çevrimiçi oyun için diğer cihazları bulup bağlanabilmesi için yerel ağınıza erişmesi gerekiyor.";
+"NSLocalNetworkUsageDescription" = "Manic EMU, iPhone, iPad ve Apple TV'nizi bağlamak, ağ paylaşımlarına ulaşmak ve çevrimiçi oyunlarda başka oyuncular bulmak için yerel ağınızı kullanır.";

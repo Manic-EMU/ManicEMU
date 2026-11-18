@@ -18,9 +18,22 @@ extension Settings: CKRecordConvertible & CKRecordRecoverable {
 
 class Settings: Object, ObjectUpdatable {
     //一定要在Database的setup调用后才调用此方法
+    #if os(tvOS)
+    // Apple TV swaps the Realm file per storage mode, so the cached object is refreshed after each switch.
+    private static var cachedDefault: (generation: Int, value: Settings)?
+    static var defalut: Settings {
+        if let cachedDefault, cachedDefault.generation == TVStorage.shared.generation, !cachedDefault.value.isInvalidated {
+            return cachedDefault.value
+        }
+        let value = Database.realm.object(ofType: Settings.self, forPrimaryKey: Settings.defaultName)!
+        cachedDefault = (TVStorage.shared.generation, value)
+        return value
+    }
+    #else
     static let defalut: Settings  = {
         return Database.realm.object(ofType: Settings.self, forPrimaryKey: Settings.defaultName)!
     }()
+    #endif
     
     static let defaultName = "SettingsDefault"
     ///名称当主键
@@ -45,11 +58,24 @@ class Settings: Object, ObjectUpdatable {
     /// 展示在默认皮肤上的功能数量
     @available(*, deprecated)
     @Persisted var displayGamesFunctionCount: Int = R.Numbers.GameFunctionButtonCount
-    ///iCloud同步 只会在本地进行存储，意味着一个新设备安装的时候 默认都是false
+    /// iCloud sync flag is stored locally only, so a fresh install starts with it off.
 #if SIDE_LOAD
     var iCloudSyncEnable: Bool = false
     /// UserDefaults only; safe from any thread. Do not read `Settings.defalut` off its Realm thread.
     static var iCloudSyncEnableValue: Bool { false }
+#elseif os(tvOS)
+    /// Apple TV: sync runs exactly while the iCloud storage mode is active; the mode switch owns start / stop.
+    var iCloudSyncEnable: Bool {
+        set {
+            NotificationCenter.default.post(name: R.NotificationName.iCloudEnableChange, object: nil)
+        }
+        get {
+            TVStorage.shared.currentMode == .iCloud
+        }
+    }
+    static var iCloudSyncEnableValue: Bool {
+        TVStorage.shared.currentMode == .iCloud
+    }
 #else
     var iCloudSyncEnable: Bool {
         set {

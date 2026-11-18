@@ -41,7 +41,11 @@ struct SettingItem {
              privacyPolicy,
              featuredItems,
              coverScraping,
-             resetTips
+             resetTips,
+             /// tvOS: switch between Transfer / Local / iCloud storage.
+             tvMode,
+             /// iOS: host a Manic EMU session for Apple TV.
+             appleTV
     }
     
     var type: ItemType
@@ -144,6 +148,8 @@ struct SettingItem {
             [R.Color.Cyan]
         case .bios, .shaders, .userAgreement:
             [R.Color.Magenta]
+        case .tvMode, .appleTV:
+            [R.Color.Cyan]
         case .retro:
             [R.Color.Indigo, R.Color.Yellow]
         }
@@ -215,6 +221,10 @@ struct SettingItem {
             ASIcon.symbolImage(R.image.cover_iconSymbols(), colors: iconColors)
         case .resetTips:
             ASIcon.symbol(.textBubble, colors: iconColors)
+        case .tvMode:
+            ASIcon.symbol(.externaldrive, colors: iconColors)
+        case .appleTV:
+            ASIcon.symbol(.appletv, colors: iconColors)
         }
     }
     
@@ -284,6 +294,10 @@ struct SettingItem {
             R.string.localizable.coverScraping()
         case .resetTips:
             R.string.localizable.resetTips()
+        case .tvMode:
+            R.string.localizable.tvStorageModeTitle()
+        case .appleTV:
+            R.string.localizable.appleTVHostTitle()
         }
     }
     
@@ -330,6 +344,14 @@ struct SettingItem {
 #endif
         } else if type == .resetTips {
             return R.string.localizable.resetTipsDesc()
+        } else if type == .appleTV {
+            return R.string.localizable.appleTVHostDetail()
+        } else if type == .tvMode {
+            #if os(tvOS)
+            return TVStorage.shared.modeSummary
+            #else
+            return nil
+            #endif
         }
         return nil
     }

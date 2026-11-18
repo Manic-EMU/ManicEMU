@@ -10,7 +10,7 @@
 import RealmSwift
 
 import IceCream
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
 import Citra
 #endif
 import SmartCodable
@@ -185,6 +185,25 @@ class Game: Object, ObjectUpdatable {
         
         var localUrl = URL(fileURLWithPath: R.Path.Data.appendingPathComponent(fileName))
 #if !SIMULATOR
+#if os(tvOS)
+        if isAzaharArticBase {
+            return URL(string: "articinio://\(name)")!
+        } else if isPSPPBPGame, let gamePath = getExtraString(key: ExtraKey.pspPBPGamePath.rawValue) {
+            return URL(fileURLWithPath: R.Path.PSPGame.appendingPathComponent(gamePath))
+        } else if gameType == .symbian {
+            if isSymbianHomeMenu, let app = symbianSystemApp {
+                return URL(string: "uid://\(app.uid)")!
+            } else {
+                return URL(string: "uid://\(id)")!
+            }
+        } else if gameType == .ps1, fileExtension.lowercased() == "bin" {
+            // Beetle/PCSX cannot load a raw .bin; prefer the sibling .cue when it exists.
+            let cueUrl = localUrl.deletingPathExtension().appendingPathExtension("cue")
+            if FileManager.default.fileExists(atPath: cueUrl.path) {
+                return cueUrl
+            }
+        }
+#else
         if gameType == ._3ds,
            fileExtension.lowercased() == "app",
            let ciaPath = CitraCore.shared().getCIAContentPath(identifier: identifierFor3DS, isSdmc: true) {
@@ -211,6 +230,7 @@ class Game: Object, ObjectUpdatable {
                 return cueUrl
             }
         }
+#endif
 #endif
         return localUrl
     }
@@ -242,7 +262,7 @@ class Game: Object, ObjectUpdatable {
     //游戏自带存档路径
     var gameSaveUrl: URL {
         if gameType == ._3ds {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
             //存档 sdmc/Nintendo 3DS/000...0/000...0/title/[game-TID-high]/[game-TID-low]/data/00000001/
             if let titlePath = CitraCore.shared().getTitlePath(identifier: identifierFor3DS, isSdmc: true) {
                 return URL(fileURLWithPath: titlePath.appendingPathComponent("data/00000001/"))
@@ -1349,6 +1369,16 @@ class Game: Object, ObjectUpdatable {
             return true
         }
         return false
+    }
+
+    var dualScreenSize: GameOption.DualScreenSize {
+        let raw = getExtraInt(key: ExtraKey.dualScreenSize.rawValue) ?? GameOption.DualScreenSize.medium.rawValue
+        return GameOption.DualScreenSize(rawValue: raw) ?? .medium
+    }
+
+    var dualScreenCorner: GameOption.DualScreenCorner {
+        let raw = getExtraInt(key: ExtraKey.dualScreenPosition.rawValue) ?? GameOption.DualScreenCorner.bottomRight.rawValue
+        return GameOption.DualScreenCorner(rawValue: raw) ?? .bottomRight
     }
     
     var supportResolution: Bool {

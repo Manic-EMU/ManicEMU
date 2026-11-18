@@ -77,7 +77,12 @@ class SkinCollectionViewCell: UICollectionViewCell {
     private var playcaseButton: UIImageView = {
         let view = UIImageView(image: R.image.playcase_footnote())
         view.enablePressEffect = true
+        #if os(tvOS)
+        // Hidden unless the skin is PlayCase, so it does not steal grid navigation on other cells.
+        view.isFocusable = true
+        #else
         view.isFocusable = false
+        #endif
         view.isHidden = true
         view.isUserInteractionEnabled = true
         return view
@@ -168,6 +173,7 @@ class SkinCollectionViewCell: UICollectionViewCell {
         onPreview = nil
         onPlaycaseTap = nil
         onFocusConfirm = nil
+        focusCommands = []
     }
     
     func setData(controllerSkin: ControllerSkin?,

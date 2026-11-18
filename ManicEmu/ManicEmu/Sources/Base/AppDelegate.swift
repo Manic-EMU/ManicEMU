@@ -9,14 +9,17 @@
 
 import UIKit
 import UniformTypeIdentifiers
+#if os(iOS)
 import IQKeyboardManagerSwift
+#endif
 import IceCream
 import CloudKit
-#if DEBUG
+#if DEBUG && os(iOS)
 import FLEX
 import ShowTouches
 #endif
 
+#if !os(tvOS)
 extension UIWindow {
     open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
         super.motionEnded(motion, with: event)
@@ -34,20 +37,22 @@ extension UIWindow {
         }
     }
 }
+#endif
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
     // Allowed interface orientations. Rotation follows this mask, not overlay windows.
     static var orientation: UIInterfaceOrientationMask = R.Config.DefaultOrientation {
         didSet {
+            #if !os(tvOS)
             // Assignment re-reads the lock. During Tabletop, do not also follow the device.
             let tabletop: Bool = {
-                guard #available(iOS 27.1, *) else { return false }
+                guard #available(iOS 27.1, tvOS 27.1, *) else { return false }
                 return DuoTabletopKit.isTabletopActive
             }()
             if !tabletop, !OrientationLockPin.isPinned {
                 UIViewController.attemptRotationToDeviceOrientation()
             }
-            if #available(iOS 16.0, *) {
+            if #available(iOS 16.0, tvOS 16.0, *) {
                 let roots: [UIViewController]
                 if tabletop {
                     roots = (ApplicationSceneDelegate.applicationScene?.windows ?? []).compactMap(\.rootViewController)
@@ -60,61 +65,77 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                     var vc: UIViewController? = root
                     while let current = vc {
                         current.setNeedsUpdateOfSupportedInterfaceOrientations()
-                        if #available(iOS 26.0, *) {
+                        if #available(iOS 26.0, tvOS 26.0, *) {
                             current.setNeedsUpdateOfPrefersInterfaceOrientationLocked()
                         }
                         vc = current.presentedViewController
                     }
                 }
             }
+            #endif
         }
     }
     
     weak var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        //日志系统初始化
+        #if os(tvOS)
+        // Must run before anything resolves R.Path: sets up the runtime symlink and core path hooks.
+        TVStorage.shared.prepareForLaunch()
+        #endif
+        // Logging
         LogSetup()
         
-        //禁用UIScrollView的iOS26的边缘效果
+        // Disable the iOS 26 scroll edge effect
         UIScrollView.disableEdgeEffect()
         
-        //注册模拟器核心
+        // Register emulator cores (tvOS only registers whitelisted systems)
         System.allCores.forEach { Delta.register($0) }
         
-        //启动游戏手柄监听
+        // Start game controller monitoring
         ExternalGameControllerManager.shared.startMonitoring()
         
-        //Start listening for game controller or keyboard clicks.
+        #if os(tvOS)
+        // UIKit focus stays out of the UI. The remote arrives as controller edges and FocusKit moves the highlight.
+        FocusTVBridge.install()
+        // While a text field is editing, Select and arrows must reach the system keyboard.
+        TVTextEntry.install()
+        #endif
+        // Start listening for game controller or keyboard clicks.
         FocusKeyObserver.shared.start()
+        
         FocusSystem.shared.moveHintTitle = R.string.localizable.focusHintMove()
         FocusSystem.shared.confirmHintTitle = R.string.localizable.confirmTitle()
         FocusSystem.shared.cancelHintTitle = R.string.localizable.focusHintBack()
         
-        //启动清理
-        //wifi缓存 粘贴版缓存 下载的缓存
+        // Launch cleanup: Wi-Fi upload, pasteboard and download caches
         CacheManager.clear()
         
-        //内购初始化
+        // In-app purchase setup
         PurchaseManager.setup()
         
-        //监听会员状态变化
+        // Membership changes
         NotificationCenter.default.addObserver(forName: R.NotificationName.MembershipChange, object: nil, queue: .main) { _ in
-            //强制设置外置控制器是否只能玩玩家一
+            // Non-members may only play as player one on external controllers
             ExternalGameControllerManager.shared.forceSetPlayerIndex = PurchaseManager.isMember ? 0 : nil
         }
-        //注册静默通知 用于CloudKit的同步
+        // Silent pushes drive CloudKit sync
         application.registerForRemoteNotifications()
         
+        #if !os(tvOS)
         //Enable the imitation keyboard blocking issue
         IQKeyboardManager.shared.isEnabled = true
         OrientationLockPin.start()
+        #endif
         return true
     }
     
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        #if os(tvOS)
+        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        #else
         var isWindowExternal = false
-        if #available(iOS 16.0, *) {
+        if #available(iOS 16.0, tvOS 16.0, *) {
             if connectingSceneSession.role == .windowExternalDisplayNonInteractive {
                 isWindowExternal = true
             }
@@ -128,9 +149,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } else {
             return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
         }
+        #endif
     }
     
-    //处理后台下载
+    // Background downloads
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
         let manager = DownloadManager.shared.sessionManager
         if manager.identifier == identifier {
@@ -138,12 +160,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
     
+    #if !os(tvOS)
     // Allowed orientations. Control Center portrait lock is pinned in OrientationLockPin.
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         return OrientationLockPin.resolvedMask(for: window)
     }
+    #endif
     
-    //APNS推送回调 没有真正开启用户推送通知，开启了静默通知 用于CloudKit的同步
+    // APNs callback. Only silent pushes are enabled, for CloudKit sync.
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         Log.debug("收到APNS通知:\(userInfo)")
         if let dict = userInfo as? [String: NSObject],

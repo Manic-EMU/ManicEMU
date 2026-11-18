@@ -6,8 +6,20 @@
 //  Copyright © 2025 Manic EMU. All rights reserved.
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#if os(iOS)
 import Permission
+#endif
 
+#if os(tvOS)
+/// Apple TV has no photo library, camera or microphone to request.
+struct PermissionKit {
+    static func requestPhoto(authorized: (()->Void)? = nil) {}
+    static func requestCamera(authorized: (()->Void)? = nil) {}
+    static func requestMicrophont(authorized: (()->Void)? = nil, denied: (()->Void)? = nil) {
+        denied?()
+    }
+}
+#else
 struct PermissionKit {
     static func requestPhoto(authorized: (()->Void)? = nil) {
         let permission: Permission = .photos
@@ -83,3 +95,4 @@ struct PermissionKit {
         }
     }
 }
+#endif

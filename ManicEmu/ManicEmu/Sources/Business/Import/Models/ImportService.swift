@@ -15,6 +15,16 @@ extension ImportService: CKRecordConvertible & CKRecordRecoverable { }
 
 enum ImportServiceType: Int, PersistableEnum {
     case files, wifi, paste, googledrive, dropbox, onedrive, baiduyun, aliyun, samba, webdav, multiDisc, romPatcher, romm
+    
+    /// Cloud drives that sign in through an OAuth web page.
+    var requiresWebLogin: Bool {
+        switch self {
+        case .googledrive, .dropbox, .onedrive, .baiduyun, .aliyun:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 class ImportService: Object, ObjectUpdatable {
@@ -95,15 +105,27 @@ class ImportService: Object, ObjectUpdatable {
         case .aliyun:
             R.string.localizable.aliYun()
         case .samba:
+#if os(tvOS)
+            R.string.localizable.tvAddServiceTitle("SMB")
+#else
             "SMB"
+#endif
         case .webdav:
+#if os(tvOS)
+            R.string.localizable.tvAddServiceTitle("WebDav")
+#else
             "WebDav"
+#endif
         case .multiDisc:
             R.string.localizable.multiDiscBuilder()
         case .romPatcher:
             "RomPatcher"
         case .romm:
+#if os(tvOS)
+            R.string.localizable.tvAddServiceTitle("RomM")
+#else
             "RomM"
+#endif
         }
     }
     

@@ -6,6 +6,7 @@
 //  Copyright © 2026 Manic EMU. All rights reserved.
 //
 
+#if !os(tvOS)
 import WebKit
 
 class RuffleView: BaseView {
@@ -277,3 +278,4 @@ extension RuffleView: WKNavigationDelegate {
 }
 
 extension RuffleView: WKUIDelegate {}
+#endif

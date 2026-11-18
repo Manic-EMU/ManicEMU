@@ -109,7 +109,7 @@ struct CheersView: View {
     }
     
     private var customRadius: CGFloat {
-        var radius = R.Size.ApplicationWindowSize.width/(UIDevice.isPad ? 2 : 1)
+        var radius = R.Size.ApplicationWindowSize.width/(UIDevice.isPad || UIDevice.isTV ? 2 : 1)
         if UIDevice.isPhone, R.Size.ApplicationWindowSize.IsRelativelyWideRectangle {
             radius = radius/2
         }

@@ -12,4 +12,4 @@
 "NSMicrophoneUsageDescription" = "Vous devez autoriser Manic EMU à accéder au microphone, sinon certaines fonctionnalités des jeux DS pourraient être limitées !";
 "NSCameraUsageDescription" = "L'autorisation d'accès à l'album photo est requise pour Manic EMU afin de pouvoir photographier des couvertures de jeu !";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU nécessite l'accès à votre réseau local pour trouver et se connecter à d'autres appareils pour le jeu en ligne.";
+"NSLocalNetworkUsageDescription" = "Manic EMU utilise votre réseau local pour relier votre iPhone, votre iPad et votre Apple TV, accéder aux partages de réseau et trouver d'autres joueurs pour les jeux en ligne.";

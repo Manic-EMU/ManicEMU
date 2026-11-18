@@ -202,15 +202,17 @@ class ASLabelView: BaseView {
                                                                 .paragraph(.alignment(attributes.alignment),
                                                                            .lineBreakMode(text.attributes?.lineBreakMode ?? .byTruncatingTail),
                                                                            .lineSpacing(R.Size.LabelLineSpacing))]
+#if !os(tvOS)
             if let onTapLabel {
-                // AttributedString 会在 touchesEnded 中恢复 touchesBegan 时缓存的旧文本；
-                // 若在此同步更新文案，会被随后的 touchesEnded 覆盖（点击 navigation title 即如此）。
+                // AttributedString restores the text cached at touchesBegan inside touchesEnded.
+                // A synchronous title update here would be overwritten (navigation title taps do this).
                 asAttributes.append(.action(.empty) {
                     DispatchQueue.main.async {
                         onTapLabel()
                     }
                 })
             }
+#endif
             let textIcons = text.textIcons.filter({
                 $0.position == 0 || $0.position <= attributes.text.count
             }).sorted(by: {
@@ -238,6 +240,7 @@ class ASLabelView: BaseView {
                     }
                     
                     
+#if !os(tvOS)
                     if let onTapIcon {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))), action: { _ in
                             onTapIcon(textIcon)
@@ -245,6 +248,9 @@ class ASLabelView: BaseView {
                     } else {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
                     }
+#else
+                    attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
+#endif
                     
                     if iconIndex == textIcons.count - 1, !isTextEmpty {
                         //Add some spacing before the text and images as well.
@@ -264,11 +270,13 @@ class ASLabelView: BaseView {
                     
                     var tempAttributes: [ASAttributedString.Attribute] = [.foreground(highlight.color),
                                                                           .font(highlight.font ?? attributes.font)]
+#if !os(tvOS)
                     if let onTapHighlight {
                         tempAttributes.append(.action({ _ in
                             onTapHighlight(highlight)
                         }))
                     }
+#endif
                     attributedString = attributedString.add(tempAttributes, range: range)
                 }
             }
@@ -289,6 +297,7 @@ class ASLabelView: BaseView {
                     
                     let iconImage = textIcon.icon.image(size: (textIcon.iconSize ?? R.Size.SymbolSize) * R.Size.LabelIconSizeToFontSizeRatio)
                     
+#if !os(tvOS)
                     if let onTapIcon {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))), action: { _ in
                             onTapIcon(textIcon)
@@ -296,6 +305,9 @@ class ASLabelView: BaseView {
                     } else {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
                     }
+#else
+                    attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
+#endif
                 }
             }
             label.attributed.text = attributedString

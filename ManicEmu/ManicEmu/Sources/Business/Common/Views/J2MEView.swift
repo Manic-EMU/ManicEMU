@@ -5,7 +5,9 @@
 //  Created by Daiuno on 2026/2/28.
 //  Copyright © 2026 Manic EMU. All rights reserved.
 //
+#if !os(tvOS)
 import WebKit
+#endif
 import ZIPFoundation
 
 /// J2ME button mapping for emulator input
@@ -268,6 +270,8 @@ struct J2MEManifest {
     }
 }
 
+// The WebView core is iOS-only; the value types above stay shared for Game and the core bridge.
+#if !os(tvOS)
 /// J2ME Emulator View - WebView based implementation
 class J2MEView: BaseView {
     
@@ -1050,3 +1054,4 @@ extension J2MEView: WKNavigationDelegate {
 // MARK: - WKUIDelegate
 extension J2MEView: WKUIDelegate {
 }
+#endif

@@ -11,4 +11,4 @@
 "NSPhotoLibraryUsageDescription" = "Manic EMU requires photo library access to save screenshots and select images for game covers";
 "NSMicrophoneUsageDescription" = "Microphone access required for full Nintendo DS game functionality in Manic EMU";
 "NSCameraUsageDescription" = "Camera access required to capture photos for custom game covers in Manic EMU";
-"NSLocalNetworkUsageDescription" = "Manic EMU needs access to your local network to find and connect with other devices for online gaming.";
+"NSLocalNetworkUsageDescription" = "Manic EMU uses your local network to connect your iPhone, iPad and Apple TV, reach network shares, and find other players for online games.";

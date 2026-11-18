@@ -42,13 +42,24 @@ class ASTextView: BaseView {
     }
     
     var isEditable: Bool {
-        get { textView.isEditable }
+        get { isTextViewEditable }
         set {
+            #if !os(tvOS)
             guard textView.isEditable != newValue else { return }
             textView.isEditable = newValue
-            // 可编辑时改走纯文本路径，避免 AttributedString 手势/菜单冲突
+            // Editable text uses the plain path so AttributedString gestures do not fight the edit menu
             updateViews()
+            #endif
         }
+    }
+    
+    /// UITextView cannot edit on tvOS; text entry there goes through UITextField.
+    private var isTextViewEditable: Bool {
+        #if os(tvOS)
+        return false
+        #else
+        return textView.isEditable
+        #endif
     }
     
     var didTapLabelView: ((ASText.TapType) -> Void)? = nil
@@ -90,7 +101,9 @@ class ASTextView: BaseView {
         textView.textContainer.lineFragmentPadding = 0
         textView.textContainer.widthTracksTextView = true
         textView.isScrollEnabled = false
+        #if !os(tvOS)
         textView.isEditable = false
+        #endif
         textView.isSelectable = true
         textView.delaysContentTouches = true
         textView.showsHorizontalScrollIndicator = false
@@ -254,10 +267,10 @@ class ASTextView: BaseView {
     
     func updateViews() {
         lastKnownLayoutWidth = 0
-        if textView.isEditable || !needsAttributedStringActions {
+        if isTextViewEditable || !needsAttributedStringActions {
             applySystemTextContent()
         } else {
-            // 仅在需要图标/高亮交互时走 AttributedString
+            // AttributedString only when icons or tappable highlights are needed
             Self.apply(text: text,
                        to: textView,
                        onTapHighlight: didTapLabelView == nil ? nil : { [weak self] highlight in
@@ -266,7 +279,7 @@ class ASTextView: BaseView {
                        onTapIcon: didTapLabelView == nil ? nil : { [weak self] icon in
                            self?.didTapLabelView?(.icon(icon))
                        })
-            // attributed.text setter 会把 delaysContentTouches 设为 false，恢复以免拖垮选区菜单
+            // The attributed.text setter turns delaysContentTouches off; restore it for the selection menu
             textView.delaysContentTouches = true
             if !enableOriginalLayout {
                 textView.textContainer.widthTracksTextView = true
@@ -276,24 +289,26 @@ class ASTextView: BaseView {
         setNeedsLayout()
     }
     
-    /// 可编辑 / 只读可选中：使用系统 UITextView 排版，保证选区菜单可用；算高仍由 intrinsic 静态测量负责
+    /// Editable or selectable text uses system UITextView layout so the selection menu works; height still comes from static intrinsic measuring.
     private func applySystemTextContent() {
-        // 清掉 AttributedString 可能挂上的 click/press 手势，避免抢长按系统菜单
+        // Remove AttributedString tap/press gestures so they do not steal the long-press menu
         stripAttributedStringGesturesIfNeeded()
         
         textView.isSelectable = true
         textView.delaysContentTouches = true
+        #if !os(tvOS)
         textView.dataDetectorTypes = []
+        #endif
         textView.textContainer.widthTracksTextView = !enableOriginalLayout
-        textView.showsVerticalScrollIndicator = textView.isEditable
+        textView.showsVerticalScrollIndicator = isTextViewEditable
         textView.showsHorizontalScrollIndicator = enableOriginalLayout
         
-        if textView.isEditable {
+        if isTextViewEditable {
             textView.isScrollEnabled = true
             textView.textContainer.maximumNumberOfLines = 0
         } else {
-            // 只读可选中也保持可滚动，避免 isScrollEnabled=false 时部分系统版本不出菜单；
-            // 高度仍由 ASTextView intrinsic 静态算高约束，视觉上仍随内容撑开。
+            // Read-only selectable text stays scrollable; some OS versions drop the menu when scrolling is off.
+            // Height is still constrained by the static intrinsic size, so it grows with content.
             textView.isScrollEnabled = true
             textView.textContainer.maximumNumberOfLines = text?.attributes?.numberOfLines ?? 0
         }
@@ -315,7 +330,7 @@ class ASTextView: BaseView {
             .paragraphStyle: paragraph
         ]
         textView.typingAttributes = typing
-        // 使用系统 attributedText，切勿走 attributed.text（会 delaysContentTouches=false 并装手势）
+        // Use system attributedText, not attributed.text (that turns delaysContentTouches off and adds gestures)
         textView.attributedText = NSAttributedString(string: attributes.text, attributes: typing)
     }
     
@@ -544,9 +559,9 @@ class ASTextView: BaseView {
     }
     
     private func updateScrollState() {
-        // 可编辑 / 可选中：保持 isScrollEnabled=true，避免系统选区菜单异常；
-        // 高度仍由 intrinsic 算高决定，不会无故出现滚动条区域。
-        if textView.isEditable || textView.isSelectable {
+        // Editable or selectable: keep scrolling on so the selection menu works;
+        // height still follows the intrinsic size, so no stray scroll area appears.
+        if isTextViewEditable || textView.isSelectable {
             if !textView.isScrollEnabled {
                 textView.isScrollEnabled = true
             }
@@ -628,6 +643,7 @@ class ASTextView: BaseView {
                     }
                     
                     
+#if !os(tvOS)
                     if let onTapIcon {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))), action: { _ in
                             onTapIcon(textIcon)
@@ -635,6 +651,9 @@ class ASTextView: BaseView {
                     } else {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
                     }
+#else
+                    attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
+#endif
                     
                     if iconIndex == textIcons.count - 1, !isTextEmpty {
                         //Add some spacing before the text and images as well.
@@ -654,11 +673,13 @@ class ASTextView: BaseView {
                     
                     var tempAttributes: [ASAttributedString.Attribute] = [.foreground(highlight.color),
                                                                           .font(highlight.font ?? attributes.font)]
+#if !os(tvOS)
                     if let onTapHighlight {
                         tempAttributes.append(.action({ _ in
                             onTapHighlight(highlight)
                         }))
                     }
+#endif
                     attributedString = attributedString.add(tempAttributes, range: range)
                 }
             }
@@ -678,6 +699,7 @@ class ASTextView: BaseView {
                     
                     let iconImage = textIcon.icon.image(size: (textIcon.iconSize ?? R.Size.SymbolSize) * R.Size.LabelIconSizeToFontSizeRatio)
                     
+#if !os(tvOS)
                     if let onTapIcon {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))), action: { _ in
                             onTapIcon(textIcon)
@@ -685,6 +707,9 @@ class ASTextView: BaseView {
                     } else {
                         attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
                     }
+#else
+                    attributedString += ASAttributedString(.image(iconImage, .original(.offset(.offset(y: -iconImage.size.height * R.Size.IconOffsetRatioInLabel)))))
+#endif
                 }
             }
             textView.attributed.text = attributedString
@@ -699,7 +724,7 @@ extension ASTextView: UITextViewDelegate {
     }
     
     func textViewDidChangeSelection(_ textView: UITextView) {
-        if !textView.isEditable && textView.isSelectable {
+        if !isTextViewEditable && textView.isSelectable {
             if let textEffectsWindow = ApplicationSceneDelegate.applicationScene?.windows.last(where: { w in
                 if String(describing: type(of: w)) == "UITextEffectsWindow" {
                     return true

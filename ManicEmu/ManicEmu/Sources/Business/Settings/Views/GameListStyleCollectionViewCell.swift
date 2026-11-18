@@ -7,10 +7,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import BetterSegmentedControl
-
 class GameListStyleCollectionViewCell: UICollectionViewCell {
     
+#if !os(tvOS)
     private lazy var gamesPerRowSegmentView: ASSegmentView = {
         let view = ASSegmentView(.textSegment(titles: ["2", "3", "4", "5"],
                                               index: Theme.defalut.gamesPerRow-2))
@@ -40,6 +39,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         }
         return view
     }()
+#endif
     
     private lazy var groupTitleStyleSegmentView: ASSegmentView = {
         let view = ASSegmentView(.textSegment(titles: [R.string.localizable.groupTitleStyelAbbr(),
@@ -57,6 +57,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         return view
     }()
     
+#if !os(tvOS)
     private lazy var hideGroupTitleItemView: ASListItemView = {
         var styles = [ASListPage.Cell.Style]()
         styles.append(.icon(.symbol(.listBullet)))
@@ -74,6 +75,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         }
         return view
     }()
+#endif
     
     private lazy var gameSortTypeItemView: ASListItemView = {
         var styles = [ASListPage.Cell.Style]()
@@ -149,6 +151,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         return view
     }()
     
+#if !os(tvOS)
     private lazy var filterSwitchItemView: ASListItemView = {
         var styles = [ASListPage.Cell.Style]()
         styles.append(.icon(.symbol(.line3HorizontalDecrease)))
@@ -167,6 +170,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         }
         return view
     }()
+#endif
     
     private var mainColorChangeNotification: Any? = nil
     
@@ -181,6 +185,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         layerCornerRadius = R.Size.CornerRadiusLarge
         backgroundColor = R.Color.BackgroundSecondary
         
+#if !os(tvOS)
         //游戏行数
         let gamesPerRowLabel = UILabel()
         gamesPerRowLabel.font = R.Font.Footnote()
@@ -214,6 +219,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
             make.top.bottom.equalToSuperview()
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
         }
+#endif
         
         //分组标题样式
         let groupTitleStyleLabel = UILabel()
@@ -222,8 +228,12 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         groupTitleStyleLabel.text = R.string.localizable.groupTitleStyelDesc()
         addSubview(groupTitleStyleLabel)
         groupTitleStyleLabel.snp.makeConstraints { make in
+#if os(tvOS)
+            make.leading.top.equalToSuperview().offset(R.Size.ContentSpaceMedium)
+#else
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
             make.top.equalTo(hideScrollIndicatorContainer.snp.bottom).offset(R.Size.ContentSpaceLarge)
+#endif
         }
         
         addSubview(groupTitleStyleSegmentView)
@@ -233,6 +243,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
             make.height.equalTo(R.Size.ItemHeightExtraSmall)
         }
         
+#if !os(tvOS)
         //隐藏分组标题
         let hideGroupTitleContainer = UIView()
         hideGroupTitleContainer.backgroundColor = R.Color.BackgroundTertiary
@@ -249,6 +260,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
             make.top.bottom.equalToSuperview()
         }
+#endif
         
         //排序
         let gameSortLabel = UILabel()
@@ -258,7 +270,11 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         addSubview(gameSortLabel)
         gameSortLabel.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
+#if os(tvOS)
+            make.top.equalTo(groupTitleStyleSegmentView.snp.bottom).offset(R.Size.ContentSpaceLarge)
+#else
             make.top.equalTo(hideGroupTitleContainer.snp.bottom).offset(R.Size.ContentSpaceLarge)
+#endif
         }
         
         let gameSortContainer = UIView()
@@ -283,8 +299,12 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
             make.top.equalTo(gameSortTypeItemView.snp.bottom)
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
             make.height.equalTo(R.Size.ItemHeightLarge)
+#if os(tvOS)
+            make.bottom.equalToSuperview()
+#endif
         }
-        
+
+#if !os(tvOS)
         //使用厂商筛选
         let filterlabel = UILabel()
         filterlabel.font = R.Font.Footnote()
@@ -311,15 +331,17 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
             make.top.bottom.equalToSuperview()
         }
+#endif
         
         mainColorChangeNotification = NotificationCenter.default.addObserver(forName: R.NotificationName.MainColorChange, object: nil, queue: .main) { [weak self] notification in
             guard let self = self else { return }
+#if !os(tvOS)
             self.hideScrollIndicatorItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
             self.hideGroupTitleItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
+            self.filterSwitchItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
+#endif
             self.gameSortTypeItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
             self.gameSortOrderItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
-            self.filterSwitchItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
-
         }
     }
     

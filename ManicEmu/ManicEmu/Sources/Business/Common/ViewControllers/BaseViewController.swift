@@ -14,7 +14,7 @@ class BaseViewController: UIViewController {
     
     private var fullScreen: Bool = false
     
-    /// present的时候 是否需要隐藏背景的阴影视图
+    /// Whether to hide the presenting dimming view when presented.
     var hideDimmingViewWhenPresent: Bool {
         if PlayViewController.isGaming {
             return true
@@ -55,6 +55,10 @@ class BaseViewController: UIViewController {
     }
     
     func initConfigs() {
+        #if os(tvOS)
+        // tvOS has no form or page sheets. Over-full-screen keeps the presenting view (e.g. a paused game) alive.
+        modalPresentationStyle = .overFullScreen
+        #else
         if UIDevice.isPad {
             modalPresentationStyle = .formSheet
             preferredContentSize = R.Size.PreferredContentSize
@@ -66,6 +70,7 @@ class BaseViewController: UIViewController {
         }
         
         setupScreenEdgePanGestures()
+        #endif
     }
     
     deinit {
@@ -108,7 +113,9 @@ class BaseViewController: UIViewController {
                 }
             })
         }
+        #if !os(tvOS)
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+        #endif
     }
     
     override var presentingViewController: UIViewController? {
@@ -145,7 +152,9 @@ class BaseViewController: UIViewController {
     }
     
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        #if !os(tvOS)
         OrientationLockPin.resistPortraitTransitionIfNeeded(to: size)
+        #endif
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: { [weak self] _ in
             self?.setPreferredContentSize()
@@ -153,12 +162,15 @@ class BaseViewController: UIViewController {
                 make.height.equalTo(R.Size.PageBackgroundMaskHeight(window: self?.hostingWindow))
             }
         }, completion: { _ in
-            if #available(iOS 27.1, *) {
+            #if !os(tvOS)
+            if #available(iOS 27.1, tvOS 27.1, *) {
                 DuoTabletopKit.relayoutTabletopPanesIfNeeded()
             }
+            #endif
         })
     }
     
+    #if !os(tvOS)
     override var prefersStatusBarHidden: Bool {
         if let shouldHidden = UIViewController.shouldStatusBarHidden(window: hostingWindow,
                                                                      presentedViewController: presentedViewController) {
@@ -166,10 +178,11 @@ class BaseViewController: UIViewController {
         }
         return super.prefersStatusBarHidden
     }
+    #endif
     
     fileprivate func setPreferredContentSize() {
-        if UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen {
-            if let _ = self.presentingViewController { //如果自己是被present出来的话 就执行
+        if UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen {
+            if let _ = self.presentingViewController { // Only when this controller is presented
                 let size = R.Size.PreferredContentSize
                 if self.preferredContentSize != size {
                     self.preferredContentSize = size
@@ -178,6 +191,7 @@ class BaseViewController: UIViewController {
         }
     }
     
+    #if !os(tvOS)
     fileprivate func setupScreenEdgePanGestures() {
         let delegate = (self as? UIGestureRecognizerDelegate) ?? nil
         view.addScreenEdgePanGesture(edges: .left, handler: { [weak self] gesture in
@@ -205,12 +219,13 @@ class BaseViewController: UIViewController {
         OrientationLockPin.resolvedMask(for: hostingWindow)
     }
     
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, tvOS 26.0, *)
     override var prefersInterfaceOrientationLocked: Bool {
-        if #available(iOS 27.1, *), DuoTabletopKit.isTabletopActive {
+        if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopActive {
             return DuoTabletopKit.isTabletopOrientationLocked
         }
         return OrientationLockPin.prefersLocked
     }
+    #endif
     
 }

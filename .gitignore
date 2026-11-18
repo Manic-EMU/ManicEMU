@@ -95,6 +95,10 @@ Dependencies/*
 i18n/
 Scripts/System.core.ver
 ManicEmu/ManicEmu/Resources/System.core
+Scripts/SystemTV.core.ver
+Scripts/shared_font
+ManicEmu/ManicEmuTV/Resources/SystemTV.core
+
 AppStoreConnect
 SideloadStore
 cloudflare

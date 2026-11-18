@@ -14,4 +14,4 @@
 "NSCameraUsageDescription" = "Acordați permisiunea de acces la album pentru Manic EMU pentru a putea fotografia coperta jocului!";
 
 
-"NSLocalNetworkUsageDescription" = "Manic EMU are nevoie de acces la rețeaua locală pentru a găsi și se conecta la alte dispozitive pentru jocuri online.";
+"NSLocalNetworkUsageDescription" = "Manic EMU folosește rețeaua locală pentru a conecta iPhone-ul, iPad-ul și Apple TV, a accesa partajările de rețea și a găsi alți jucători pentru jocuri online.";

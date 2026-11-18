@@ -163,6 +163,10 @@ class PSPNetworkingConfigLocalView: BaseView {
         return view
     }()
     
+    #if os(tvOS)
+    // PSP is not offered on Apple TV; keep an inert placeholder so the layout code stays shared.
+    private lazy var portOffsetView = UIView()
+    #else
     private lazy var portOffsetView: AddTriggerButtonStyleView.SliderView = {
         let view = AddTriggerButtonStyleView.SliderView(title: R.string.localizable.portOffset(), valueSufix: nil, minimumValue: 1000, maximumValue: 65000, numberOfDecimalPlaces: -1)
         view.didChangeEnd = { [weak self ] port in
@@ -171,6 +175,7 @@ class PSPNetworkingConfigLocalView: BaseView {
         }
         return view
     }()
+    #endif
     
     private let hostIPLabel: UILabel = {
         let label = UILabel()
@@ -335,7 +340,9 @@ class PSPNetworkingConfigLocalView: BaseView {
                 setAsHostTitleLabel.attributedText = matt
             }
             
+            #if !os(tvOS)
             portOffsetView.value = Float(config.asHostPort)
+            #endif
             portOffsetView.isHidden = false
             portOffsetView.snp.updateConstraints { make in
                 make.top.equalTo(setAsHostView.snp.bottom).offset(R.Size.ContentSpaceLarge)

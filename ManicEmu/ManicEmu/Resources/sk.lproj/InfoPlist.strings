@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "Manic EMU potrebuje oprávnenie na používanie mikrofónu, inak môžu byť niektoré funkcie hier pre DS obmedzené!";
 "NSCameraUsageDescription" = "Manic EMU potrebuje oprávnenie na prístup k fotoalbumu, aby ste mohli fotografovať obaly hier!";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU potrebuje prístup k vašej lokálnej sieti na vyhľadávanie a pripájanie sa k iným zariadeniam pre online hranie.";
+"NSLocalNetworkUsageDescription" = "Manic EMU používa vašu lokálnu sieť na prepojenie iPhonu, iPadu a Apple TV, na prístup k zdieľaným sieťovým priečinkom a na nájdenie ďalších hráčov na online hranie.";

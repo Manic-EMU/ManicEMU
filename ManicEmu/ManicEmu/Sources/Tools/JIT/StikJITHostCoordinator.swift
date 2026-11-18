@@ -133,7 +133,7 @@ final class StikJITHostCoordinator {
     }
 
     func prepareDevice(progress: @escaping (String) -> Void, completion: @escaping (Bool, String?) -> Void) {
-        guard #available(iOS 17.4, *) else {
+        guard #available(iOS 17.4, tvOS 17.4, *) else {
             completion(false, R.string.localizable.jitRequiresiOS174())
             return
         }
@@ -183,7 +183,7 @@ final class StikJITHostCoordinator {
     }
 
     func resetCachedDDI(completion: @escaping (Bool, String?) -> Void) {
-        guard #available(iOS 17.4, *) else {
+        guard #available(iOS 17.4, tvOS 17.4, *) else {
             completion(false, R.string.localizable.jitRequiresiOS174())
             return
         }
@@ -338,7 +338,7 @@ final class StikJITHostCoordinator {
     }
 
     private func startEnableJIT(completion: @escaping (Bool, String?) -> Void) {
-        guard #available(iOS 17.4, *) else {
+        guard #available(iOS 17.4, tvOS 17.4, *) else {
             completion(false, R.string.localizable.jitRequiresiOS174())
             return
         }

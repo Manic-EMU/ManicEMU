@@ -15,7 +15,7 @@ extension UIWindow {
 #if os(iOS)
         return ApplicationSceneDelegate.applicationWindow
 #elseif os(tvOS)
-        return TVAppSceneDelegate.applicationWindow
+        return TVSceneDelegate.applicationWindow
 #else
         return nil
 #endif

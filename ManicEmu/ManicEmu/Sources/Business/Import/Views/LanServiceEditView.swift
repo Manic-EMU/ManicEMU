@@ -34,6 +34,8 @@ class LanServiceEditView: BaseView {
                                         sections: sections,
                                         bottom: getBottom(isValid: false),
                                         backgroundColor: .clear,
+                                        listInsets: UIDevice.isTV ? .insets(left: R.Size.ContentSpaceMedium*2,
+                                                                            right: R.Size.ContentSpaceMedium*2) : .zero,
                                         pageInsets: .insets(top: R.Size.SheetGrabberTopInset)))
         view.didActionOccurred = { [weak self] action in
             guard let self else { return }
@@ -46,6 +48,11 @@ class LanServiceEditView: BaseView {
                     self.validateInput(item: item, string: text ?? "")
                     
                 case .tapReturn(_):
+#if os(tvOS)
+                    if let cell = self.listPageView.collectionView.cellForItem(at: IndexPath(row: 0, section: index)) as? ASListInputCollectionCell {
+                        cell.resignFirstResponder()
+                    }
+#else
                     let isLast = (index == editItems.count - 1)
                     let handleIndex = isLast ? index : index + 1
                     if let cell = self.listPageView.collectionView.cellForItem(at: IndexPath(row: 0, section: handleIndex)) as? ASListInputCollectionCell {
@@ -55,7 +62,7 @@ class LanServiceEditView: BaseView {
                             cell.becomeFirstResponder()
                         }
                     }
-                    
+#endif
                 default:
                     break
                 }
@@ -186,19 +193,19 @@ class LanServiceEditView: BaseView {
                  keyboardType: .default,
                  requiredField: false,
                  type: .title,
-                 returnKeyType: .next),
+                 returnKeyType: UIDevice.isTV ? .done : .next),
         EditItem(title: R.string.localizable.landServiceEditHost(),
                  placeholderString: R.string.localizable.landServiceEditRequiredPlaceholder(),
                  keyboardType: .URL,
                  requiredField: true,
                  type: .url,
-                 returnKeyType: .next),
+                 returnKeyType: UIDevice.isTV ? .done : .next),
         EditItem(title: R.string.localizable.landServiceEditUserName(),
                  placeholderString: R.string.localizable.landServiceEditOptionalPlaceholder(),
                  keyboardType: .default,
                  requiredField: false,
                  type: .user,
-                 returnKeyType: .next),
+                 returnKeyType: UIDevice.isTV ? .done : .next),
         EditItem(title: R.string.localizable.landServiceEditPassword(),
                  placeholderString: service.type == .romm
                     ? R.string.localizable.rommPasswordOrApiKey()

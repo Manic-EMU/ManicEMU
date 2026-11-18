@@ -7,7 +7,7 @@
 //
 
 /// Runs `viewWillTransition` work for a window-frame change. Blocks are collected, then flushed after the will-phase returns.
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 final class TabletopSizeTransitionCoordinator: NSObject, UIViewControllerTransitionCoordinator {
     let containerView: UIView
     private weak var viewController: UIViewController?

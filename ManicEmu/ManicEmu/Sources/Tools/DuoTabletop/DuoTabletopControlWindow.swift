@@ -7,7 +7,7 @@
 //
 
 /// Receives the bottom-pane touches without becoming the key window.
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 final class DuoTabletopControlWindow: UIWindow {
     override var canBecomeKey: Bool { false }
 }

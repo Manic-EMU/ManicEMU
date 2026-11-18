@@ -301,6 +301,28 @@ class HomeTabBar: BaseView {
             self?.currentSelection = .settings
             return true
         }
+        #if os(tvOS)
+        // The system focus engine moves between the bars themselves; the bar is not a focus level there.
+        [gamesBar, importBar, settingsBar].forEach { $0.isFocusable = true }
+        importBar.isHidden = hidesImportTab
+        #endif
+    }
+    
+    /// Transfer mode on Apple TV mirrors the iPhone library, so there is nothing to import.
+    private var hidesImportTab: Bool {
+        #if os(tvOS)
+        return TVStorage.shared.currentMode?.isTransfer == true
+        #else
+        return false
+        #endif
+    }
+    
+    /// Landscape bar width: the selected tab takes half, the others a quarter each.
+    private func landscapeWidth(for bar: BarView, contentWidth: CGFloat) -> CGFloat {
+        if hidesImportTab {
+            return bar === importBar ? 0 : contentWidth / 2
+        }
+        return bar.isSelected ? contentWidth / 2 : contentWidth / 4
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -378,11 +400,9 @@ class HomeTabBar: BaseView {
     
     private func installLandscapeConstraints() {
         let contentWidth = R.Size.HomeTabBarSize.width - 3*R.Size.ContentSpaceSmall
-        let selectedBarConstraintsWidth = contentWidth * 1/2
-        let unselectedBarConstraintsWidth = contentWidth * 1/4
         
         func makeWidthConstraints(_ make: ConstraintMaker, _ bar: BarView) {
-            make.width.equalTo(bar.isSelected ? selectedBarConstraintsWidth : unselectedBarConstraintsWidth)
+            make.width.equalTo(landscapeWidth(for: bar, contentWidth: contentWidth))
         }
         
         let temp = [gamesBar, importBar, settingsBar]
@@ -415,11 +435,9 @@ class HomeTabBar: BaseView {
     
     private func updateLandscapeConstraints() {
         let contentWidth = R.Size.HomeTabBarSize.width - 3*R.Size.ContentSpaceSmall
-        let selectedBarConstraintsWidth = contentWidth * 1/2
-        let unselectedBarConstraintsWidth = contentWidth * 1/4
         
         func makeWidthConstraints(_ make: ConstraintMaker, _ bar: BarView) {
-            make.width.equalTo(bar.isSelected ? selectedBarConstraintsWidth : unselectedBarConstraintsWidth)
+            make.width.equalTo(landscapeWidth(for: bar, contentWidth: contentWidth))
         }
         
         if gamesBar.isSelected {
@@ -476,7 +494,7 @@ class HomeTabBar: BaseView {
     func nextSelection() {
         switch currentSelection {
         case .games:
-            currentSelection = .imports
+            currentSelection = hidesImportTab ? .settings : .imports
         case .imports:
             currentSelection = .settings
         case .settings:
@@ -491,7 +509,7 @@ class HomeTabBar: BaseView {
         case .imports:
             currentSelection = .games
         case .settings:
-            currentSelection = .imports
+            currentSelection = hidesImportTab ? .games : .imports
         }
     }
 }

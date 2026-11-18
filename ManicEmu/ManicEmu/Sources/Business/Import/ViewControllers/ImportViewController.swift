@@ -8,7 +8,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
+#if os(iOS)
 import SideMenu
+#endif
 
 class ImportViewController: BaseViewController {
     private var cornerMaskViewForiPad: TransparentHoleView = {
@@ -64,14 +66,14 @@ class ImportViewController: BaseViewController {
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self else { return }
-            if UIDevice.isPhone || (UIDevice.isPad && self.view.isWindowHasEnoughSpaceforIpadMultiColumnLayout) {
+            if UIDevice.isPhone || ((UIDevice.isPad || UIDevice.isTV) && self.view.isWindowHasEnoughSpaceforIpadMultiColumnLayout) {
                 self.hideSideMenu()
             }
         }
     }
     
     private func setupViews() {
-        if UIDevice.isPhone {
+        if UIDevice.isPhone || UIDevice.isTV {
             view.addSubview(importServiceListView)
             importServiceListView.snp.makeConstraints { make in
                 make.top.bottom.equalToSuperview()
@@ -106,7 +108,7 @@ class ImportViewController: BaseViewController {
                 make.trailing.equalTo(importServiceListView.snp.leading)
             }
             
-            if UIDevice.isPad {
+            if UIDevice.isPad || UIDevice.isTV {
                 cornerMaskViewForiPad.removeFromSuperview()
                 view.addSubview(cornerMaskViewForiPad)
                 cornerMaskViewForiPad.snp.remakeConstraints { make in
@@ -123,6 +125,7 @@ class ImportViewController: BaseViewController {
         }
     }
     
+    #if !os(tvOS)
     override func handleScreenPanGesture(edges: UIRectEdge, gesture: UIScreenEdgePanGestureRecognizer) {
         if (UIDevice.isPhone && !UIDevice.isPhoneDuoInnerFullScreen) || (UIDevice.isPad && view.preferredLayoutStyle == .portrait && !view.isWindowHasEnoughSpaceforIpadMultiColumnLayout) {
             if edges == .left {
@@ -130,6 +133,7 @@ class ImportViewController: BaseViewController {
             }
         }
     }
+    #endif
     
     private func showSideMenu() {
         UIDevice.generateHaptic()
@@ -140,6 +144,11 @@ class ImportViewController: BaseViewController {
         addImportServiceView.snp.remakeConstraints { make in
             make.edges.equalToSuperview()
         }
+        #if os(tvOS)
+        // No SideMenu on Apple TV: present the same content full screen.
+        topViewController(in: hostingWindowScene)?.present(containerVC, animated: true)
+        sideMenu = containerVC
+        #else
         let menu = SideMenuNavigationController(rootViewController: containerVC)
         menu.navigationBar.isHidden = true
         menu.presentDuration = R.Numbers.LongAnimationDuration
@@ -149,6 +158,7 @@ class ImportViewController: BaseViewController {
         menu.presentationStyle = SideMenuShowStyle()
         topViewController(in: hostingWindowScene)?.present(menu, animated: true)
         sideMenu = menu
+        #endif
     }
     
     private func hideSideMenu() {

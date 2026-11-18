@@ -8,7 +8,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import RealmSwift
+#if !os(tvOS)
 import Fireworks
+#endif
 
 class GameListView: BaseView {
     lazy var collectionView: BlankSlateCollectionView = {
@@ -48,8 +50,10 @@ class GameListView: BaseView {
         return view
     }()
     
-    ///点击随机游戏撒花效果
+#if !os(tvOS)
+    /// Confetti when the random-game button is tapped.
     private lazy var fireworks = ClassicFireworkController()
+#endif
     
     private lazy var bottomToolView: ASListToolView = {
         let view = ASListToolView(.defaultTool(otherIcons: [
@@ -1019,7 +1023,9 @@ extension GameListView: UICollectionViewDataSource {
             header.randomButton.didTapButton = { [weak self, weak header] in
                 guard let self = self else { return }
                 guard let header = header else { return }
+#if !os(tvOS)
                 self.fireworks.addFireworks(count: 4, around: header.randomButton)
+#endif
                 let randomSection = Int(arc4random()) % self.normalDatas.count
                 if let games = self.normalDatas[self.sortDatasKeys()[randomSection]] {
                     let randomGame = games[Int(arc4random()) % games.count]

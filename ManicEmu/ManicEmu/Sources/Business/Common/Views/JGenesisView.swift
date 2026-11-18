@@ -5,7 +5,9 @@
 //  Created by Daiuno on 2025/12/19.
 //  Copyright © 2025 Manic EMU. All rights reserved.
 //
+#if !os(tvOS)
 import WebKit
+#endif
 
 // MARK: - JGenesis 配置枚举
 enum JGenesisAspectRatio: String {
@@ -73,6 +75,8 @@ enum JGenesisButton: String, CaseIterable {
     }
 }
 
+// The WebView core is iOS-only; the enums above stay shared for the core bridges.
+#if !os(tvOS)
 class JGenesisView: BaseView {
     /// 导出 Save State 完成回调（内部使用）
     private var onExportSaveStateComplete: ((_ data: Data?, _ success: Bool) -> Void)?
@@ -812,4 +816,4 @@ extension JGenesisView: WKNavigationDelegate {
 extension JGenesisView: WKUIDelegate {
     
 }
-
+#endif

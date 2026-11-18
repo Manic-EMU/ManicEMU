@@ -94,7 +94,7 @@ func JIT26BreakpointHandler() {
 
 func setupUniversalScript(gameType: GameType) {
 #if SIDE_LOAD
-    guard #available(iOS 19.0, *) else { return }
+    guard #available(iOS 19.0, tvOS 19.0, *) else { return }
     guard ProcessInfo.processInfo.hasTXM else { return }
     
     JIT26BreakpointHandler()

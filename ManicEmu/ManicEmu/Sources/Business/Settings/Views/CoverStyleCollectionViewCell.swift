@@ -7,8 +7,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import BetterSegmentedControl
-
 class CoverStyleCollectionViewCell: UICollectionViewCell {
     
     private lazy var segmentView: ASSegmentView = {
@@ -23,7 +21,7 @@ class CoverStyleCollectionViewCell: UICollectionViewCell {
             if let style = CoverStyle(rawValue: index) {
                 self.sliderView.value = Float(style.defaultCornerRadius()/style.maxCornerRadius())
                 self.coverView.setData(gameType: ._3ds,
-                                       image: UIImage.placeHolder(preferenceSize: CGSize(154),
+                                       image: UIImage.placeHolder(preferenceSize: CGSize(sizeScaled(154)),
                                                                   color: R.Color.BackgroundQuaternary),
                                        style: style,
                                        cornerRadius: CGFloat(self.sliderView.value) * style.maxCornerRadius())
@@ -64,7 +62,7 @@ class CoverStyleCollectionViewCell: UICollectionViewCell {
         var styles = [ASListPage.Cell.Style]()
         styles.append(.icon(.symbol(.square)))
         styles.append(.title(.largeText(R.string.localizable.forceSquareRatioTitle())))
-        if UIDevice.isPad {
+        if UIDevice.isPad || UIDevice.isTV {
             styles.append(.detail(.extraSmallText(R.string.localizable.forceSquareRatioDetail())))
         }
         styles.append(.switch(.init(state: Theme.defalut.forceSquare ? .on : .off)))
@@ -131,7 +129,7 @@ class CoverStyleCollectionViewCell: UICollectionViewCell {
         let theme = Theme.defalut
         let style = theme.coverStyle
         
-        let defaultImage = UIImage.placeHolder(preferenceSize: CGSize(154),
+        let defaultImage = UIImage.placeHolder(preferenceSize: CGSize(sizeScaled(154)),
                                                color: R.Color.BackgroundQuaternary)
         
         addSubview(segmentView)
@@ -142,7 +140,7 @@ class CoverStyleCollectionViewCell: UICollectionViewCell {
         
         addSubview(coverView)
         coverView.snp.makeConstraints { make in
-            make.size.equalTo(154)
+            make.size.equalTo(sizeScaled(154))
             make.centerX.equalToSuperview()
             make.top.equalTo(segmentView.snp.bottom).offset(R.Size.ContentSpaceLarge)
         }
@@ -165,7 +163,7 @@ class CoverStyleCollectionViewCell: UICollectionViewCell {
             make.leading.equalTo(cornerRadiusLabel.snp.trailing).offset(R.Size.ContentSpaceHuge)
             make.centerY.equalTo(cornerRadiusLabel)
             make.trailing.equalToSuperview().offset(-R.Size.ContentSpaceHuge)
-            make.height.equalTo(22)
+            make.height.equalTo(sizeScaled(22))
         }
         sliderView.value = theme.coverRadiusRatio
         sliderView.on(.valueChanged) { [weak self] sender, forEvent in

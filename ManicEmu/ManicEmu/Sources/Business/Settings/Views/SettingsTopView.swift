@@ -33,7 +33,7 @@ class SettingsTopView: BaseView {
         } else {
             membershipView.snp.remakeConstraints { make in
                 make.leading.top.trailing.equalToSuperview()
-                make.height.equalTo(120)
+                make.height.equalTo(sizeScaled(120.0))
             }
             adventureCardView.snp.remakeConstraints { make in
                 make.leading.bottom.trailing.equalToSuperview()

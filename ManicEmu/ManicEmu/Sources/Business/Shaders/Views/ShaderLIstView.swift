@@ -242,6 +242,10 @@ class ShaderListView: BaseView {
         if games.count > 0 {
             dimensions = games.first?.gameType.manicEmuCore?.videoFormat.dimensions
         }
+        if let ds = dimensions {
+            dimensions = sizeScaled(ds)
+        }
+        
         let view = ShaderPreviewView(dimensions: dimensions, image: gameplaySnapshot, shader: previewShader)
         return view
     }()
@@ -808,7 +812,7 @@ class ShaderListView: BaseView {
     }
     
     private func getTop() -> (UIView, ASViewLayout, Bool) {
-        return (topView, .fixedHeight(preferredLayoutStyle == .landscape && showClose ? 116 : 318), true)
+        return (topView, .fixedHeight(preferredLayoutStyle == .landscape && showClose ? sizeScaled(116) : sizeScaled(318)), true)
     }
     
     private func getCell(shader: Shader, isSelected: Bool) -> ASListPage.Cell {
@@ -906,7 +910,7 @@ class ShaderListView: BaseView {
         return ASListPage(top: getTop(),
                           sections: getSections(),
                           blankSlate: getBlankSlate(),
-                          listInsets: .insets(bottom: R.Size.ContentInsetBottomForSettingPage(showAsDetail: (UIDevice.isPad && !showClose) || UIDevice.isPhoneDuoInnerFullScreen)),
+                          listInsets: .insets(bottom: R.Size.ContentInsetBottomForSettingPage(showAsDetail: ((UIDevice.isPad || UIDevice.isTV) && !showClose) || UIDevice.isPhoneDuoInnerFullScreen)),
                           enableLongPress: true)
     }
     
@@ -1020,7 +1024,7 @@ class ShaderListView: BaseView {
             previewView.snp.remakeConstraints { make in
                 make.top.equalTo(segmentView.snp.bottom).offset(R.Size.ContentSpaceMedium)
                 make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
-                make.height.equalTo(182)
+                make.height.equalTo(sizeScaled(182))
             }
             listPageView.top = getTop()
             

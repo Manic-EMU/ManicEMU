@@ -6,7 +6,9 @@
 //  Copyright © 2025 Manic EMU. All rights reserved.
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#if os(iOS)
 import HXPhotoPicker
+#endif
 import UniformTypeIdentifiers
 import Kingfisher
 
@@ -22,6 +24,7 @@ struct ImageFetcher {
         case delete
     }
     
+    #if !os(tvOS)
     private static func defaultEditorConfiguration() -> EditorConfiguration {
         var editConfig = EditorConfiguration()
         editConfig.buttonType = .top
@@ -40,7 +43,7 @@ struct ImageFetcher {
                         isOpenEditor: Bool = true,
                         in scene: UIWindowScene?,
                         completion: @escaping (_ image: UIImage?)->Void) {
-        //拍摄
+        // Camera capture
         PermissionKit.requestCamera {
             var config = CameraConfiguration()
             if isOpenEditor {
@@ -119,7 +122,7 @@ struct ImageFetcher {
                      in scene: UIWindowScene?,
                      completion: @escaping (_ image: UIImage?)->Void) {
         var config = defaultEditorConfiguration()
-        // 由我们在 dismiss 完成后再回调，避免调用方立刻关掉 presenting 的 SheetWindow，导致系统旋转卡住。
+        // Call back after our own dismiss; closing the presenting SheetWindow earlier stalls rotation.
         config.isAutoBack = false
         config.shouldAutorotate = true
         config.supportedInterfaceOrientations = R.Config.DefaultOrientation
@@ -151,10 +154,22 @@ struct ImageFetcher {
     private static func restoreInterfaceOrientation() {
         AppDelegate.orientation = R.Config.DefaultOrientation
     }
+    #endif
     
     static func showCommonFetcher(sources: [Source],
                                   in scene: UIWindowScene?,
                                   completion: ((UIImage?, Source) -> Void)? = nil ) {
+        #if os(tvOS)
+        // No camera, photo library, document picker or image editor on Apple TV.
+        let sources = sources.filter {
+            switch $0 {
+            case .capture, .library, .file, .editImage, .editImageUrl:
+                return false
+            default:
+                return true
+            }
+        }
+        #endif
         guard sources.count > 0 else { return }
         
         let cells = sources.map({
@@ -191,17 +206,26 @@ struct ImageFetcher {
             guard let index else { return }
             switch sources[index] {
             case .capture:
+#if !os(tvOS)
                 ImageFetcher.capture(in: scene, completion: {
                     completion?($0, .capture)
                 })
+#endif
+                break
             case .library:
+#if !os(tvOS)
                 ImageFetcher.pick(in: scene, completion: {
                     completion?($0, .library)
                 })
+#endif
+                break
             case .file:
+#if !os(tvOS)
                 ImageFetcher.file(in: scene, completion: {
                     completion?($0, .file)
                 })
+#endif
+                break
             case .libretro(let game):
                 LibretroCoverSearchView.show(parameters: game)?.didSelectIamge = {
                     completion?($0, .libretro(game))
@@ -233,10 +257,13 @@ struct ImageFetcher {
                     })
                 }
             case .editImage(let image):
+#if !os(tvOS)
                 ImageFetcher.edit(image: image, in: scene, completion: {
                     completion?($0, .editImage(image))
                 })
+#endif
             case .editImageUrl(let url):
+#if !os(tvOS)
                 let s = scene
                 KingfisherManager.shared.retrieveImage(with: url) { result in
                     switch result {
@@ -252,6 +279,8 @@ struct ImageFetcher {
                         }
                     }
                 }
+#endif
+                break
             case .delete:
                 completion?(nil, .delete)
             }
@@ -259,6 +288,7 @@ struct ImageFetcher {
     }
 }
 
+#if !os(tvOS)
 fileprivate class ImageFileFetcher: NSObject {
     static let shared = ImageFileFetcher()
     private var preferenceSize: CGSize? = nil
@@ -291,3 +321,4 @@ extension ImageFileFetcher: UIDocumentPickerDelegate {
         completion = nil
     }
 }
+#endif

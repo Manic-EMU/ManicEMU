@@ -311,14 +311,14 @@ extension SystemSoundKey {
     )
 
     // WebcamStart
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let webcamStart = SystemSoundKey(
         name: "WebcamStart",
         ids: [1060]
     )
 
     // LiquidDetected
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let liquidDetected = SystemSoundKey(
         name: "LiquidDetected",
         ids: [1061]
@@ -451,7 +451,7 @@ extension SystemSoundKey {
     )
 
     // airdrop_invite
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let airdropInvite = SystemSoundKey(
         name: "airdrop_invite",
         ids: [1120]
@@ -596,14 +596,14 @@ extension SystemSoundKey {
     )
 
     // Doorbell
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let doorbell = SystemSoundKey(
         name: "Doorbell",
         ids: [1167]
     )
 
     // PaymentReceivedFailure
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let paymentReceivedFailure = SystemSoundKey(
         name: "PaymentReceivedFailure",
         ids: [1168]
@@ -682,7 +682,7 @@ extension SystemSoundKey {
     )
 
     // DeviceShutdown
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let deviceShutdown = SystemSoundKey(
         name: "DeviceShutdown",
         ids: [1253]
@@ -755,98 +755,98 @@ extension SystemSoundKey {
     )
 
     // PushToTalkJoined
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let pushToTalkJoined = SystemSoundKey(
         name: "PushToTalkJoined",
         ids: [1270, 1576]
     )
 
     // PushToTalkLeft
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let pushToTalkLeft = SystemSoundKey(
         name: "PushToTalkLeft",
         ids: [1271, 1577]
     )
 
     // PushToTalkUnmute
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let pushToTalkUnmute = SystemSoundKey(
         name: "PushToTalkUnmute",
         ids: [1272, 1578]
     )
 
     // PushToTalkMute
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let pushToTalkMute = SystemSoundKey(
         name: "PushToTalkMute",
         ids: [1273, 1579]
     )
 
     // PushToTalkUnmuteFail
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let pushToTalkUnmuteFail = SystemSoundKey(
         name: "PushToTalkUnmuteFail",
         ids: [1274, 1580]
     )
 
     // SenderConfirmation
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let senderConfirmation = SystemSoundKey(
         name: "SenderConfirmation",
         ids: [1275, 1585]
     )
 
     // ReceiverConfirmation
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let receiverConfirmation = SystemSoundKey(
         name: "ReceiverConfirmation",
         ids: [1276, 1586]
     )
 
     // ReceiverConnect
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let receiverConnect = SystemSoundKey(
         name: "ReceiverConnect",
         ids: [1277, 1587]
     )
 
     // PINEnterDigit_AX
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let pINEnterDigitAX = SystemSoundKey(
         name: "PINEnterDigit_AX",
         ids: [1340]
     )
 
     // PINDelete_AX
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let pINDeleteAX = SystemSoundKey(
         name: "PINDelete_AX",
         ids: [1341]
     )
 
     // PINSubmit_AX
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let pINSubmitAX = SystemSoundKey(
         name: "PINSubmit_AX",
         ids: [1342]
     )
 
     // PINUnexpected
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let pINUnexpected = SystemSoundKey(
         name: "PINUnexpected",
         ids: [1343]
     )
 
     // PINEnterDigit
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let pINEnterDigit = SystemSoundKey(
         name: "PINEnterDigit",
         ids: [1344]
     )
 
     // PINDelete
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let pINDelete = SystemSoundKey(
         name: "PINDelete",
         ids: [1345]
@@ -1729,21 +1729,21 @@ extension SystemSoundKey {
     )
 
     // Siren_Countdown_Major_Haptic
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let sirenCountdownMajorHaptic = SystemSoundKey(
         name: "Siren_Countdown_Major_Haptic",
         ids: [1563]
     )
 
     // Siren_Countdown_Minor_Haptic
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let sirenCountdownMinorHaptic = SystemSoundKey(
         name: "Siren_Countdown_Minor_Haptic",
         ids: [1564]
     )
 
     // Doorbell_Haptic
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     public static let doorbellHaptic = SystemSoundKey(
         name: "Doorbell_Haptic",
         ids: [1566]
@@ -1774,28 +1774,28 @@ extension SystemSoundKey {
     )
 
     // WorkoutPrecisionStart_Haptic
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let workoutPrecisionStartHaptic = SystemSoundKey(
         name: "WorkoutPrecisionStart_Haptic",
         ids: [1581]
     )
 
     // IntervalEnded
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let intervalEnded = SystemSoundKey(
         name: "IntervalEnded",
         ids: [1582]
     )
 
     // IntervalUpcoming
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     public static let intervalUpcoming = SystemSoundKey(
         name: "IntervalUpcoming",
         ids: [1583]
     )
 
     // Elevation
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     public static let elevation = SystemSoundKey(
         name: "Elevation",
         ids: [1584]
@@ -2072,15 +2072,15 @@ extension SystemSoundKey {
             healthReadingFailHaptic
         ]
 
-        if #available(iOS 16.0, *) {
+        if #available(iOS 16.0, tvOS 16.0, *) {
             cases.append(contentsOf: iOS16Cases)
         }
 
-        if #available(iOS 16.2, *) {
+        if #available(iOS 16.2, tvOS 16.2, *) {
             cases.append(contentsOf: iOS16_1Cases)
         }
 
-        if #available(iOS 17.0, *) {
+        if #available(iOS 17.0, tvOS 17.0, *) {
             cases.append(contentsOf: iOS17Cases)
         }
 
@@ -2091,7 +2091,7 @@ extension SystemSoundKey {
 }
 
 extension SystemSoundKey {
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, tvOS 17.0, *)
     static var iOS17Cases: [SystemSoundKey] {
         [
             liquidDetected,
@@ -2104,7 +2104,7 @@ extension SystemSoundKey {
         ]
     }
 
-    @available(iOS 16.2, *)
+    @available(iOS 16.2, tvOS 16.2, *)
     static var iOS16_1Cases: [SystemSoundKey] {
         [
             pushToTalkJoined,
@@ -2117,7 +2117,7 @@ extension SystemSoundKey {
         ]
     }
 
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     static var iOS16Cases: [SystemSoundKey] {
         [
             webcamStart,

@@ -65,6 +65,10 @@ enum DuoLayoutKit {
 
     /// Side strip of `view`, or of the application window when `view` is nil.
     static func sideStrip(in view: UIView? = nil) -> DuoSideStrip? {
+        #if os(tvOS)
+        // No iPhone Duo chrome on Apple TV; equal overscan insets must not read as a strip.
+        return nil
+        #else
         guard let view = view ?? ApplicationSceneDelegate.applicationWindow else { return nil }
         let bounds = view.bounds
         guard bounds.width > 1, bounds.height > 1 else { return nil }
@@ -82,11 +86,16 @@ enum DuoLayoutKit {
             occlusions: hittingStrip,
             freeRects: freeRects(in: strip, occlusions: hittingStrip)
         )
+        #endif
     }
 
     private static func occlusionFrames(in view: UIView) -> [CGRect] {
-        guard #available(iOS 27.1, *) else { return [] }
+        #if os(tvOS)
+        return []
+        #else
+        guard #available(iOS 27.1, tvOS 27.1, *) else { return [] }
         return view.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+        #endif
     }
 
     private static func stripEdge(insets: UIEdgeInsets, occlusions: [CGRect], bounds: CGRect) -> DuoSideStrip.Edge? {

@@ -39,7 +39,7 @@ class PlatformSortCollectionViewCell: UICollectionViewCell {
             make.centerY.equalToSuperview()
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
         }
-        
+#if !os(tvOS)
         icon.backgroundColor = .clear
         icon.isFocusable = false
         addSubview(icon)
@@ -48,13 +48,19 @@ class PlatformSortCollectionViewCell: UICollectionViewCell {
             make.centerY.equalToSuperview()
             make.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
         }
+#endif
         
         visibleButton.backgroundColor = .clear
         addSubview(visibleButton)
         visibleButton.snp.makeConstraints { make in
             make.size.equalTo(R.Size.IconSizeExtraLarge)
             make.centerY.equalToSuperview()
+#if os(tvOS)
+            make.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
+#else
             make.trailing.equalTo(icon.snp.leading)
+#endif
+            
         }
     }
     

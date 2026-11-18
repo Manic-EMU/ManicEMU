@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "A mikrofon használatának engedélyezése szükséges a Manic EMU számára, különben egyes DS játékok funkciói korlátozva lehetnek!";
 "NSCameraUsageDescription" = "A kamera használatának engedélyezése szükséges a Manic EMU számára, hogy játékborítókat készíthessen!";
 
-"NSLocalNetworkUsageDescription" = "A Manic EMU hozzáférésre van szüksége a helyi hálózatához, hogy megtaláljon és csatlakozzon más eszközökhöz online játékhoz.";
+"NSLocalNetworkUsageDescription" = "A Manic EMU a helyi hálózatot használja az iPhone, az iPad és az Apple TV összekapcsolásához, a hálózati megosztások eléréséhez, valamint más játékosok megtalálásához az online játékhoz.";

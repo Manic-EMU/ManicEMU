@@ -48,14 +48,14 @@ class ImportFileCollectionViewCell: UICollectionViewCell {
         addSubview(infoContainerView)
         infoContainerView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
-            make.height.equalTo(100)
+            make.height.equalTo(sizeScaled(100))
         }
         
         infoContainerView.addSubviews([iconView, titleLabel])
         iconView.snp.makeConstraints { make in
             make.leading.equalToSuperview().inset(R.Size.ContentSpaceLarge)
             make.centerY.equalToSuperview()
-            make.size.equalTo(48)
+            make.size.equalTo(sizeScaled(48))
         }
         
         titleLabel.snp.makeConstraints { make in

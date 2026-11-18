@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "Manic EMU memerlukan izin akses mikrofon, beberapa fitur game DS mungkin tidak berfungsi optimal!";
 "NSCameraUsageDescription" = "Izinkan akses kamera untuk Manic EMU agar dapat memotong sampul permainan!";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU memerlukan akses ke jaringan lokal Anda untuk menemukan dan terhubung dengan perangkat lain guna gaming online.";
+"NSLocalNetworkUsageDescription" = "Manic EMU menggunakan jaringan lokal Anda untuk menghubungkan iPhone, iPad, dan Apple TV, mengakses berbagi jaringan, dan menemukan pemain lain untuk permainan online.";

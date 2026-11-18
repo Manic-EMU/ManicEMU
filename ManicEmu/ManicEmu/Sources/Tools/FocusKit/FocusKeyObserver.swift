@@ -190,7 +190,7 @@ class FocusKeyObserver {
             return .down
         } else if key == "return" {
             return .a
-        } else if key == "escape" {
+        } else if key == "escape" || key == "menu" {
             return .b
         } else if key == "leftShoulder" {
             return FocusKey("l1")

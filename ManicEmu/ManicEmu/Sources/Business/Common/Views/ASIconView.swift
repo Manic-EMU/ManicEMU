@@ -250,11 +250,11 @@ class ASIconView: BaseView {
     private func applyAnimated() {
         func setAnimated(_ animated: Bool) {
             if animated {
-                if #available(iOS 18.0, *) {
+                if #available(iOS 18.0, tvOS 18.0, *) {
                     imageView.addSymbolEffect(.pulse, options: .repeat(.continuous))
                 }
             } else {
-                if #available(iOS 18.0, *) {
+                if #available(iOS 18.0, tvOS 18.0, *) {
                     imageView.removeSymbolEffect(ofType: .pulse)
                 }
             }

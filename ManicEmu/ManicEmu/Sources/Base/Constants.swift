@@ -11,6 +11,19 @@ import UIKit
 import RealmSwift
 import ProHUD
 
+// tvOS shows UI at ~10 feet, so iOS-sized metrics are scaled up.
+#if os(tvOS)
+private let sizeScale: CGFloat = 1.5
+#else
+private let sizeScale: CGFloat = 1.0
+#endif
+
+func sizeScaled<T: BinaryFloatingPoint>(_ value: T) -> T { value * T(sizeScale) }
+
+func sizeScaled(_ size: CGSize) -> CGSize {
+    CGSize(width: size.width * sizeScale, height: size.height * sizeScale)
+}
+
 extension _R {
     var Size: _Size.Type { _Size.self }
     var Color: _Color.Type { _Color.self }
@@ -34,15 +47,20 @@ extension _R {
         static var PresentationTop: CGFloat { UIDevice.isPhone ? ((UIDevice.hasNotch || UIDevice.hasDynamicIsland) ? 69 : 40) : 0 }
         
         ///符号图标size 18
-        static let SymbolSize = 18.0
+        static let SymbolSize = sizeScaled(18.0)
         
         ///HomeTabBarSize 300x60
-        static let HomeTabBarSize = CGSize(width: 300, height: ItemHeightLarge)
-        static let HomeTabBarSizeVertical = CGSize(width: ItemHeightLarge, height: 240)
+        static let HomeTabBarSize = CGSize(width: sizeScaled(300), height: ItemHeightLarge)
+        static let HomeTabBarSizeVertical = CGSize(width: ItemHeightLarge, height: sizeScaled(240))
         
         static func SideMenuWidth(window: UIWindow?) -> CGFloat {
             let windowSize = (window ?? UIWindow.applicationWindow)?.size ?? R.Size.ApplicationWindowSize
+#if os(tvOS)
+            return windowSize.minDimension * 0.5
+#else
             return (UIDevice.isPhone && !UIDevice.isPhoneDuoInnerFullScreen) ? windowSize.minDimension * 0.874 : 300
+#endif
+            
         }
         /// 游戏封面宽高比 默认1:1
         static func GameCoverRatio(gameType: GameType, ignoreForceSquare: Bool = false) -> CGFloat {
@@ -97,15 +115,15 @@ extension _R {
             }
         }
         ///游戏列表选中状态外边缘 6.0
-        static let GamesListSelectionEdge = 6.0
+        static let GamesListSelectionEdge = sizeScaled(6.0)
         ///游戏封面最大尺寸 300pt 可能是600px或者900px
-        static let GameCoverMaxSize = 300.0
+        static let GameCoverMaxSize = sizeScaled(300.0)
         ///游戏名称最大长度 255
         static let GameNameMaxCount = 255
         
         ///CollectionView的top缩进
         static func ContentInsetTop(window: UIWindow?) -> CGFloat {
-            if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+            if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopMode {
                 return R.Size.ContentSpaceMedium
             }
             if UIDevice.isPhoneDuoInnerFullScreen {
@@ -124,7 +142,7 @@ extension _R {
         
         ///CollectionView的bottom缩进
         static func ContentInsetBottom(window: UIWindow?) -> CGFloat {
-            if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+            if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopMode {
                 return R.Size.ContentSpaceMedium
             }
             let safeAreaBottom = (window ?? UIWindow.applicationWindow)?.safeAreaInsets.bottom ?? 0
@@ -153,67 +171,67 @@ extension _R {
         
         //MARK Spacing
         ///24.0
-        static let ContentSpaceHuge = 24.0
+        static let ContentSpaceHuge = sizeScaled(24.0)
         ///20.0
-        static let ContentSpaceLarge = 20.0
+        static let ContentSpaceLarge = sizeScaled(20.0)
         ///16.0
-        static let ContentSpaceMedium = 16.0
+        static let ContentSpaceMedium = sizeScaled(16.0)
         ///12.0
-        static let ContentSpaceSmall = 12.0
+        static let ContentSpaceSmall = sizeScaled(12.0)
         ///8.0
-        static let ContentSpaceExtraSmall = 8.0
+        static let ContentSpaceExtraSmall = sizeScaled(8.0)
         ///6.0
-        static let ContentSpaceExtraExtraSmall = 6.0
+        static let ContentSpaceExtraExtraSmall = sizeScaled(6.0)
         ///4.0
-        static let ContentSpaceTiny = 4.0
+        static let ContentSpaceTiny = sizeScaled(4.0)
         ///2.0
-        static let ContentSpaceMicro = 2.0
+        static let ContentSpaceMicro = sizeScaled(2.0)
         
         //MARK: - Padding Size
         ///12.0
-        static let PaddingLarge = 12.0
+        static let PaddingLarge = sizeScaled(12.0)
         ///8.0
-        static let PaddingMedium = 8.0
+        static let PaddingMedium = sizeScaled(8.0)
         ///4.0
-        static let PaddingSmall = 4.0
+        static let PaddingSmall = sizeScaled(4.0)
         ///2.0
-        static let PaddingExtraSmall = 2.0
+        static let PaddingExtraSmall = sizeScaled(2.0)
         
         //MARK: - Button Size
         ///50.0
-        static let ButtonExtraLarge = 50.0
+        static let ButtonExtraLarge = sizeScaled(50.0)
         ///44.0
-        static let ButtonLarge = 44.0
+        static let ButtonLarge = sizeScaled(44.0)
         ///40.0
-        static let ButtonMedium = 40.0
+        static let ButtonMedium = sizeScaled(40.0)
         ///36.0
-        static let ButtonSmall = 36.0
+        static let ButtonSmall = sizeScaled(36.0)
         ///30.0
-        static let ButtonExtraSmall = 30.0
+        static let ButtonExtraSmall = sizeScaled(30.0)
         ///24.0
-        static let ButtonExtraExtraSmall = 24.0
+        static let ButtonExtraExtraSmall = sizeScaled(24.0)
         ///32x24
-        static let ButtonSizeExtraExtraSmall = CGSize(width: 32, height: 24)
+        static let ButtonSizeExtraExtraSmall = sizeScaled(CGSize(width: 32, height: 24))
         ///20x20 CheckButton RadioButton
-        static let ButtonSizeAccessory = CGSize(width: 20, height: 20)
+        static let ButtonSizeAccessory = sizeScaled(CGSize(width: 20, height: 20))
         ///horizontal: 8 vertical: 4
         static let ButtonInsets = UIEdgeInsets(horizontal: R.Size.ContentSpaceExtraSmall*2, vertical: R.Size.ContentSpaceTiny*2)
         ///327.0
-        static let ButtonMaxWidth = 327.0
+        static let ButtonMaxWidth = sizeScaled(327.0)
         
         //MARK: - Icon Size
         ///图标尺寸 76x76
-        static let IconSizeHuge = CGSize(76)
+        static let IconSizeHuge = sizeScaled(CGSize(76))
         ///图标尺寸 36x36
-        static let IconSizeExtraLarge = CGSize(36)
+        static let IconSizeExtraLarge = sizeScaled(CGSize(36))
         ///图标尺寸 30x30
-        static let IconSizeLarge = CGSize(30)
+        static let IconSizeLarge = sizeScaled(CGSize(30))
         ///24x24
-        static let IconSizeMedium = CGSize(24)
+        static let IconSizeMedium = sizeScaled(CGSize(24))
         ///图标尺寸 18x18
-        static let IconSizeSmall = CGSize(18)
+        static let IconSizeSmall = sizeScaled(CGSize(18))
         ///16x16
-        static let IconSizeExtraSmall = CGSize(16)
+        static let IconSizeExtraSmall = sizeScaled(CGSize(16))
         
         //MARK: - Border Size
         ///2.0
@@ -221,43 +239,43 @@ extension _R {
         
         //MARK: - Progress Size
         ///24.0
-        static let ProgressLarge = 24.0
+        static let ProgressLarge = sizeScaled(24.0)
         ///4.0
-        static let ProgressMedium = 4.0
+        static let ProgressMedium = sizeScaled(4.0)
         ///2.0
-        static let ProgressSmall = 2.0
+        static let ProgressSmall = sizeScaled(2.0)
         
         //MARK: - Icon Size
         ///20.0
-        static let IconMedium = 20.0
+        static let IconMedium = sizeScaled(20.0)
         static let LabelIconSizeToFontSizeRatio = 0.8
         static let ButtonIconSizeToFontSizeRatio = 0.725
         static let IconOffsetRatioInLabel = 0.125
         
         //MARK: - Min Touch Size
-        static let MinTouchAreaSize = 44.0
+        static let MinTouchAreaSize = sizeScaled(44.0)
         
         //MARK: - Keyboard
         ///150.0
-        static let KeyboardDistance = 150.0
+        static let KeyboardDistance = sizeScaled(150.0)
         
         //MARK: Header & Footer
         ///44.0
-        static let SupplementaryItemHeight = 44.0
+        static let SupplementaryItemHeight = sizeScaled(44.0)
         ///32.0
-        static let SupplementaryButtonHeight = 32.0
+        static let SupplementaryButtonHeight = sizeScaled(32.0)
         
         //MARK: - Navigation
         ///50.0
-        static let NavigationHeight = 50.0
+        static let NavigationHeight = sizeScaled(50.0)
         
         //MARK: - Cell
         ///60.0
-        static let CellHeight = 60.0
+        static let CellHeight = sizeScaled(60.0)
         
         //MARK: - Card
         ///154.0
-        static let CardHeight = 154.0
+        static let CardHeight = sizeScaled(154.0)
         
         //MARK: - Sheet
         static var SheetWindowMaxSize: CGSize {
@@ -269,10 +287,15 @@ extension _R {
                 } else {
                     return CGSize(width: windowSize.width, height: windowSize.height - PresentationTop)
                 }
-            } else if UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen {
+            } else if UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen {
                 if windowSize.IsRelativelyWideRectangle {
+#if os(tvOS)
+                    let height = windowSize.height * 0.8
+                    let width = height*4/3
+#else
                     let height = windowSize.height * 0.9
                     let width = min(max(height*9/16, 375), windowSize.width * 0.9)
+#endif
                     return CGSize(width: width, height: height)
                 } else {
                     let scale = UIDevice.isPhoneDuoInnerFullScreen ? 1.2 : 1.0
@@ -286,54 +309,58 @@ extension _R {
         
         static var SheetWindowMinSize: CGSize {
             let size = SheetWindowMaxSize
-            return CGSize(width: size.width, height: 200)
+            return CGSize(width: size.width, height: sizeScaled(200))
         }
         
         static var SheetFullScreenForIpadLandscape: CGSize {
+#if os(tvOS)
+            return SheetWindowMaxSize
+#else
             let scale = UIDevice.isPhoneDuoInnerFullScreen ? 1.1 : 1.0
             let windowSize = proHUDWindow()?.size ?? R.Size.ApplicationWindowSize
             let width = windowSize.width*(UIDevice.isLandscape ? 0.8 : 0.9)
             return CGSize(width: width*scale, height: width*9/16*scale)
+#endif
         }
         
         ///12.0
-        static var SheetGrabberTopInset = 12.0
+        static var SheetGrabberTopInset = sizeScaled(12.0)
         
         //MARK: - CornerRadius
         ///20.0
-        static let CornerRadiusLarge = 20.0
+        static let CornerRadiusLarge = sizeScaled(20.0)
         ///16.0
-        static let CornerRadiusMedium = 16.0
+        static let CornerRadiusMedium = sizeScaled(16.0)
         ///12.0
-        static let CornerRadiusSmall = 12.0
+        static let CornerRadiusSmall = sizeScaled(12.0)
         ///8.0
-        static let CornerRadiusTiny = 8.0
+        static let CornerRadiusTiny = sizeScaled(8.0)
         ///6.0
-        static let CornerRadiusMicro = 6.0
+        static let CornerRadiusMicro = sizeScaled(6.0)
         
         ///76.0
-        static let ItemHeightExtraLarge = 76.0
+        static let ItemHeightExtraLarge = sizeScaled(76.0)
         ///60.0
-        static let ItemHeightLarge = 60.0
+        static let ItemHeightLarge = sizeScaled(60.0)
         ///50.0
-        static let ItemHeightMedium = 50.0
+        static let ItemHeightMedium = sizeScaled(50.0)
         ///44.0
-        static let ItemHeightSmall = 44.0
+        static let ItemHeightSmall = sizeScaled(44.0)
         ///40.0
-        static let ItemHeightExtraSmall = 44.0
+        static let ItemHeightExtraSmall = sizeScaled(44.0)
         ///36.0
-        static let ItemHeightTiny = 36.0
+        static let ItemHeightTiny = sizeScaled(36.0)
         ///30.0
-        static let ItemHeightMicro = 30.0
+        static let ItemHeightMicro = sizeScaled(30.0)
         
         //MARK: Others
         static func PageBackgroundMaskHeight(window: UIWindow?) -> CGFloat {
             ContentInsetTop(window: window) + ItemHeightMedium
         }
         
-        static let GameInfoGameOptionsTopInsets = 380.0
+        static let GameInfoGameOptionsTopInsets = sizeScaled(380.0)
         
-        static let LabelLineSpacing = 2.0
+        static let LabelLineSpacing = sizeScaled(2.0)
         
         static var PreferredContentSize: CGSize {
             var sheetSize = SheetWindowMaxSize
@@ -476,7 +503,12 @@ extension _R {
     }
     
     struct _Path {
+        #if os(tvOS)
+        // Apple TV only allows Caches. The active mode is the real directory Caches/Runtime.
+        static let Document = TVStorage.runtimeDocumentPath
+        #else
         static let Document = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
+        #endif
         static var Data: String {
             let path = Document.appendingPathComponent("Datas")
             if !FileManager.default.fileExists(atPath: path) {
@@ -484,8 +516,13 @@ extension _R {
             }
             return path
         }
+        #if os(tvOS)
+        static let Library = TVStorage.runtimeLibraryPath
+        static let Cache = TVStorage.sharedCachePath
+        #else
         static let Library = NSSearchPathForDirectoriesInDomains(.libraryDirectory, .userDomainMask, true).first!
         static let Cache = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first!
+        #endif
         static let Temp = NSTemporaryDirectory()
         static let PasteWorkSpace = Temp.appendingPathComponent("PasteWorkSpace")
         static let UploadWorkSpace = Temp.appendingPathComponent("UploadWorkSpace")
@@ -502,7 +539,14 @@ extension _R {
         static let FilesSyncPending = FilesSync.appendingPathComponent("pending.json")
         static let ManicSync = Document.appendingPathComponent(".manic-sync")
         static let FilesSyncConflicts = ManicSync.appendingPathComponent("conflicts")
+        #if os(tvOS)
+        // Read-only SystemTV tree in the app bundle. Writable Libretro pieces
+        // (system/config/autoconfig) are seeded into Caches/Shared by ResourcesKit when
+        // missing or the app version changes.
+        static let Resource = Bundle.main.bundlePath.appendingPathComponent("SystemTV")
+        #else
         static let Resource = Library.appendingPathComponent("System.bundle")
+        #endif
         static let ThreeDS = Document.appendingPathComponent("3DS")
         static let ThreeDSSystemData = ThreeDS.appendingPathComponent("sysdata")
         static let ThreeDSStateLoad = ThreeDS.appendingPathComponent("states")
@@ -512,7 +556,11 @@ extension _R {
         static let AzaharConfig = Libretro.appendingPathComponent("config/Azahar/Azahar.opt")
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
         static let BoxArtsCache = Cache.appendingPathComponent("BoxArtsCache")
+        #if os(tvOS)
+        static let Libretro = TVStorage.sharedRootPath.appendingPathComponent("Libretro")
+        #else
         static let Libretro = Library.appendingPathComponent("Libretro")
+        #endif
         static func PSPCheat(gameCode: String) -> String { Document.appendingPathComponent("PPSSPP/PSP/Cheats/\(gameCode).ini") }
         static let Shaders = Libretro.appendingPathComponent("shaders")
         static let Screenshot = Libretro.appendingPathComponent("screenshots")
@@ -564,7 +612,11 @@ extension _R {
         static let GameplayManuals = Document.appendingPathComponent("Manuals")
         static let NESPalettes = Resource.appendingPathComponent("NESPalettes")
         static let CustomPalettes = Document.appendingPathComponent("Palettes")
+        #if os(tvOS)
+        static let ShaderDefault = Resource.appendingPathComponent("Libretro/shaders/default")
+        #else
         static let ShaderDefault = Shaders.appendingPathComponent("default")
+        #endif
         static let ShaderRetroArch = Shaders.appendingPathComponent("retroarch")
         static let ShaderRetroArchGLSL = ShaderRetroArch.appendingPathComponent("glsl")
         static let ShaderRetroArchSlang = ShaderRetroArch.appendingPathComponent("slang")
@@ -625,21 +677,21 @@ extension _R {
     
     struct _Font {
         ///24
-        static func LargeTitle(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 24, weight: emphasis ? .bold : .regular) }
+        static func LargeTitle(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(24), weight: emphasis ? .bold : .regular) }
         ///17
-        static func Headline(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 17, weight: emphasis ? .semibold : .regular) }
+        static func Headline(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(17), weight: emphasis ? .semibold : .regular) }
         ///15
-        static func Body(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 15, weight: emphasis ? .medium : .regular) }
+        static func Body(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(15), weight: emphasis ? .medium : .regular) }
         ///14
-        static func Body2(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 14, weight: emphasis ? .bold : .regular) }
+        static func Body2(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(14), weight: emphasis ? .bold : .regular) }
         ///13
-        static func Subheadline(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 13, weight: emphasis ? .medium : .regular) }
+        static func Subheadline(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(13), weight: emphasis ? .medium : .regular) }
         ///12
-        static func Footnote(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 12, weight: emphasis ? .medium : .regular) }
+        static func Footnote(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(12), weight: emphasis ? .medium : .regular) }
         ///11
-        static func Caption(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 11, weight: emphasis ? .medium : .regular) }
+        static func Caption(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(11), weight: emphasis ? .medium : .regular) }
         ///8
-        static func Caption2(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: 8, weight: emphasis ? .medium : .regular) }
+        static func Caption2(emphasis: Bool = false) -> UIFont { UIFont.systemFont(ofSize: sizeScaled(8), weight: emphasis ? .medium : .regular) }
         
     }
     
@@ -1106,7 +1158,7 @@ extension _R {
         }
         static var PlatformOrder: [String]? = nil
         static var DefaultOrientation: UIInterfaceOrientationMask {
-            (UIDevice.isPad || UIDevice.isPhoneDuoInner) ? .all : .allButUpsideDown
+            (UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInner) ? .all : .allButUpsideDown
         }
     }
     

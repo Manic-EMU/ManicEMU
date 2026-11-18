@@ -61,7 +61,7 @@ extension UIView {
     /// - Parameters:
     ///   - useContainerEffect: 是否使用容器效果（UIGlassContainerEffect），默认为 false 使用普通玻璃效果（UIGlassEffect）
     /// - Note: 此方法仅在 iOS 26.0 及以上版本可用
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, tvOS 26.0, *)
     func makeGlass(useContainerEffect: Bool = false, tintColor: UIColor = R.Color.BackgroundSecondary) {
         // 移除已存在的 Liquid Glass 视图
         subviews.filter { $0 is UIVisualEffectView && $0.accessibilityIdentifier == "LiquidGlassEffectView" }.forEach {
@@ -413,7 +413,7 @@ extension UIView {
         if UIDevice.isPhoneDuoInnerFullScreen {
             return true
         }
-        guard UIDevice.isPad else { return false }
+        guard UIDevice.isPad || UIDevice.isTV else { return false }
         if let w = hostingWindow {
             return w.width > 600
         }

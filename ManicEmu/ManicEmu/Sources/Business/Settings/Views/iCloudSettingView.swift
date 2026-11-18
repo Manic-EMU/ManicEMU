@@ -103,7 +103,7 @@ class ICloudSettingView: BaseView {
         return ASListPage(navigation: navigation,
                           sections: sections,
                           backgroundColor: .clear,
-                          listInsets: .insets(bottom: R.Size.ContentInsetBottomForSettingPage(showAsDetail: (UIDevice.isPad && !showClose) || UIDevice.isPhoneDuoInnerFullScreen)),
+                          listInsets: .insets(bottom: R.Size.ContentInsetBottomForSettingPage(showAsDetail: ((UIDevice.isPad || UIDevice.isTV) && !showClose) || UIDevice.isPhoneDuoInnerFullScreen)),
                           pageInsets: .insets(top: showClose ? R.Size.SheetGrabberTopInset : R.Size.ContentInsetTop(window: hostingWindow)))
     }
     

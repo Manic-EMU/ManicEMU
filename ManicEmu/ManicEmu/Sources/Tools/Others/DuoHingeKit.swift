@@ -6,7 +6,7 @@
 //  Copyright © 2026 Manic EMU. All rights reserved.
 //
 
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 struct DuoHingeKit {
     static let fromStatusKey = "DuoHingeFromStatus"
     static let toStatusKey = "DuoHingeToStatus"

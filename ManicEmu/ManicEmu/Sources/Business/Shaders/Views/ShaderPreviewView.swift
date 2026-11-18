@@ -28,7 +28,7 @@ class ShaderPreviewView: RoundAndBorderView {
         return view
     }()
     
-    private var dimensions = CGSize(width: 200, height: 150)
+    private var dimensions = sizeScaled(CGSize(width: 200, height: 150))
     var image = R.image.shader_preview()! {
         didSet {
             updatePreview()

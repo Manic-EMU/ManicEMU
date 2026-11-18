@@ -182,7 +182,11 @@ class CheatCodeListView: BaseView {
                         self.updateContents()
                     })
                 } else if (datas.count == 0 && index == 0) || index == 2 {
-                    //search
+                    // Search
+                    #if os(tvOS)
+                    // The cheat search site needs WebKit.
+                    UIView.makeToast(message: R.string.localizable.tvFeatureUnavailable())
+                    #else
                     UIView.makeAlert(title: R.string.localizable.searchCheatCodes(),
                                      detail: R.string.localizable.jumpThirdPartAlert(),
                                      cancelTitle: R.string.localizable.gotIt(),
@@ -190,6 +194,7 @@ class CheatCodeListView: BaseView {
                         guard let self else { return }
                         GamehackingView.show(game: self.game)
                     })
+                    #endif
                     
                 } else if (datas.count == 0 && index == 2) || index == 3 {
                     //more...

@@ -386,6 +386,7 @@
 
 
 "ControllerMappingGuideTitle" = "Tap the button on the screen to start key mapping";
+"ControllerMappingGuideTitleTV" = "Select an item to start mapping";
 "ControllerMappingGuideBegin" = "Start mapping 「%@」
 Press the controller button to complete mapping...";
 "ControllerMappingReset" = "Reset";
@@ -1221,3 +1222,87 @@ Press the controller button to complete mapping...";
 
 "Game3DSEncryptedTips" = "Import the correct aes_keys.txt to read encrypted ROMs.";
 "AesKeysTxtDesc" = "Required to play encrypted 3DS ROMs.";
+
+"TVFilesPickerUnavailable" = "Files isn’t available on Apple TV. Import over Wi-Fi or from a network service instead.";
+"TVFeatureUnavailable" = "This feature isn’t available on Apple TV.";
+"TVScanToOpen" = "Scan with your iPhone or iPad to open this page.";
+
+"TVModeSelectTitle" = "Choose Where Your Library Lives";
+"TVModeTransferTitle" = "iPhone / iPad";
+"TVModeTransferDetail" = "Play the library on your iPhone or iPad over the local network. Saves are written back to it.";
+"TVModeLocalTitle" = "Apple TV";
+"TVModeLocalDetail" = "Keep games on this Apple TV. tvOS may clear this storage when space runs low; games imported from a network service can be downloaded again.";
+"TVModeICloudTitle" = "iCloud";
+"TVModeICloudDetail" = "Sync your library and saves with iCloud. Requires membership.";
+"TVModeICloudUnavailable" = "Sign in to iCloud in Settings and turn on iCloud Drive, then try again.";
+"TVModeEnterFailed" = "Couldn’t open this library. Please try again.";
+"TVModeSwitchWhilePlaying" = "Quit the game before switching libraries.";
+"TVModeSwitchConfirm" = "Switch to another library? You’ll return to the library picker.";
+"TVStorageModeTitle" = "Library";
+"TVCachePurgedTitle" = "tvOS cleared this library’s storage";
+"TVCachePurgedLocalDetail" = "Games imported from network services can be downloaded again from their source.";
+"TVCachePurgedRefetching" = "tvOS cleared local storage. Restoring your library…";
+"TVRecoverFromSource" = "Download Again";
+"TVRecoverNothing" = "All games are already on this Apple TV.";
+"TVRecoverStarted" = "Downloading %d games again…";
+"TVRecoverPartialTitle" = "Some Games Can’t Be Restored";
+"TVRecoverPartialDetail" = "These games have no available source and need to be imported again:\n%@";
+
+"TVTransferPairTitle" = "Connect to iPhone or iPad";
+"TVTransferPairGuide" = "On your iPhone or iPad, open Manic EMU › Settings › Apple TV. Select that device below, then enter the code shown on the iPhone or iPad.";
+"TVTransferPairedHosts" = "Paired Devices";
+"TVTransferNearbyHosts" = "Nearby Devices";
+"TVTransferSearching" = "Searching…";
+"TVTransferForgetHost" = "Forget";
+"TVTransferForgetConfirm" = "Forget this device? You’ll need to pair again with a new code.";
+"TVTransferEnterCode" = "Enter the 6-digit code shown on your iPhone or iPad.";
+"TVTransferErrorUnreachable" = "Can’t reach the device. Make sure Manic EMU is open on it and both are on the same network.";
+"TVTransferErrorVersion" = "Version mismatch (iPhone or iPad %1$@, Apple TV %2$@). Update both apps to the same version.";
+"TVTransferErrorWrongCode" = "Incorrect code. Check the code on your iPhone or iPad and try again.";
+"TVTransferErrorUnauthorized" = "This Apple TV is no longer paired. Please pair again.";
+"TVTransferErrorServer" = "The device couldn’t complete the request. Please try again.";
+"TVTransferStatusConnecting" = "Connecting…";
+"TVTransferStatusSyncing" = "Syncing…";
+"TVTransferStatusConnected" = "Connected to %@";
+"TVTransferStatusOffline" = "Offline";
+"TVTransferPendingCount" = "%d changes waiting to be sent";
+"TVTransferWritingBack" = "Sending saves to your iPhone or iPad…";
+"TVTransferPendingTitle" = "Unsent Changes";
+"TVTransferPendingDetail" = "%d changes haven’t reached your iPhone or iPad yet. Switching now will discard them.";
+"TVTransferDiscardAndSwitch" = "Discard and Switch";
+
+"AppleTVHostTitle" = "Apple TV";
+"AppleTVHostDetail" = "Play this library on Apple TV";
+"AppleTVHostGuide" = "Keep this screen open. On Apple TV, choose iPhone / iPad and enter the code below.";
+"AppleTVHostPairCode" = "Pairing Code";
+"AppleTVHostNewCode" = "New Code";
+"AppleTVHostStop" = "Stop";
+"AppleTVHostStartFailed" = "Couldn’t start sharing. Check your network connection and try again.";
+"AppleTVHostRunning" = "Waiting for Apple TV…";
+"AppleTVHostStopped" = "Sharing stopped";
+"AppleTVHostPairedDevices" = "Paired Apple TVs";
+"AppleTVHostRevoke" = "Remove %@";
+"AppleTVHostRevokeConfirm" = "Remove %@? It will need to pair again to play this library.";
+"AppleTVHostActivitySnapshot" = "Sending library…";
+"AppleTVHostActivityFile" = "Sending %@";
+"AppleTVHostActivityRecords" = "Received %d changes";
+
+"TVFilesImportSourceTitle" = "Choose Import Source";
+"TVWebUploadTitle" = "Upload Files over Wi-Fi";
+"TVWebUploadDetail" = "%@\nOpen this address in a browser on the same network, then upload files.";
+"TVWebUploadStartFailed" = "Couldn’t start the upload page. Check your network connection and try again.";
+"TVImportServiceListFilesDetail" = "Import games, skins, game saves over Wi-Fi";
+"TVAddServiceTitle" = "Add %@ Service";
+
+"DualScreenPosition" = "Secondary Screen";
+"DualScreenPositionDetail" = "Set the size and position of the secondary screen on 3DS or NDS. Only applies when using a single-screen skin.";
+"DualScreenSizeGroup" = "Size";
+"DualScreenPositionGroup" = "Position";
+"DualScreenSizeLarge" = "Large";
+"DualScreenSizeMedium" = "Medium";
+"DualScreenSizeSmall" = "Small";
+"DualScreenCornerBottomRight" = "Bottom Right";
+"DualScreenCornerBottomLeft" = "Bottom Left";
+"DualScreenCornerTopRight" = "Top Right";
+"DualScreenCornerTopLeft" = "Top Left";
+"DualScreenCornerHidden" = "Hidden";

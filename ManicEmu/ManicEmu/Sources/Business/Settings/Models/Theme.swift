@@ -76,10 +76,23 @@ enum GameSortOrder: Int, CaseIterable {
 
 class Theme: Object, ObjectUpdatable {
     
-    //一定要在Database的setup调用后才调用此方法
+    // Only call after Database.setup.
+    #if os(tvOS)
+    // Apple TV swaps the Realm file per storage mode, so the cached object is refreshed after each switch.
+    private static var cachedDefault: (generation: Int, value: Theme)?
+    static var defalut: Theme {
+        if let cachedDefault, cachedDefault.generation == TVStorage.shared.generation, !cachedDefault.value.isInvalidated {
+            return cachedDefault.value
+        }
+        let value = Database.realm.object(ofType: Theme.self, forPrimaryKey: Theme.defaultName)!
+        cachedDefault = (TVStorage.shared.generation, value)
+        return value
+    }
+    #else
     static let defalut: Theme  = {
         return Database.realm.object(ofType: Theme.self, forPrimaryKey: Theme.defaultName)!
     }()
+    #endif
     
     static let defaultName = "ThemeDefault"
     

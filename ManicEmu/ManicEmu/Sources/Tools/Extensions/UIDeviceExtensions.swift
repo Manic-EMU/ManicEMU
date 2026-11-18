@@ -9,14 +9,14 @@
 
 import UIKit
 import CoreHaptics
-import Haptica
-import AudioToolbox.AudioServices
-import ARKit
-import Metal
-import Device
 #if os(iOS)
+import Haptica
+import ARKit
 import CoreMotion
 #endif
+import AudioToolbox.AudioServices
+import Metal
+import Device
 
 enum PerformanceTier {
     case low    // A10 and below (iPhone 7 / iPad 6th gen, iPhone9,x / iPad7,x)
@@ -27,21 +27,27 @@ enum PerformanceTier {
 
 extension UIDevice {
     static func generateHaptic(style: HapticFeedbackStyle = .soft) {
+        #if os(tvOS)
+        // Apple TV has no haptics and no click sound.
+        return
+        #else
         if supportsHaptics {
             Haptic.impact(style).generate()
         } else {
             AudioServicesPlaySystemSound(1130)
         }
+        #endif
     }
     
     static func generateAchievementHaptic() {
+        #if !os(tvOS)
         let achievementPattern: [LegacyNote] = [
-            // 开场强烈震动
+            // Strong opening hit
             .haptic(.impact(.heavy)),
             .wait(0.1),
             .haptic(.impact(.rigid)),
 
-            // 节奏庆祝（三连击）
+            // Celebratory triple tap
             .wait(0.15),
             .haptic(.impact(.medium)),
             .wait(0.1),
@@ -49,26 +55,36 @@ extension UIDevice {
             .wait(0.1),
             .haptic(.impact(.medium)),
 
-            // 收尾轻快感
+            // Light finish
             .wait(0.2),
             .haptic(.impact(.light)),
             .wait(0.05),
             .haptic(.impact(.soft))
         ]
         Haptic.play(achievementPattern)
+        #endif
     }
     
     static var supportsHaptics: Bool {
+        #if os(tvOS)
+        return false
+        #else
         CHHapticEngine.capabilitiesForHardware().supportsHaptics
+        #endif
     }
     
     static var isLandscape: Bool {
-        if #available(iOS 27.1, *) {
+        #if os(tvOS)
+        // Apple TV is always landscape; this routes shared layouts through the iPad landscape branch.
+        return true
+        #else
+        if #available(iOS 27.1, tvOS 27.1, *) {
             if DuoTabletopKit.isTabletopMode {
                 return true
             }
         }
         return UIDevice.currentOrientation == .landscapeLeft || UIDevice.currentOrientation == .landscapeRight
+        #endif
     }
     
     static var isPortrait: Bool {
@@ -84,7 +100,8 @@ extension UIDevice {
                  .iPadMini4,
                  .iPadMini5,
                  .iPadMini6,
-                 .iPadMini7:
+                 .iPadMini7,
+                 .iPadMiniA20Pro:
                 return true
             default:
                 return false
@@ -140,12 +157,16 @@ extension UIDevice {
     }
     
     static var currentOrientation: UIInterfaceOrientation {
-        if #available(iOS 27.1, *) {
+        #if os(tvOS)
+        return .landscapeRight
+        #else
+        if #available(iOS 27.1, tvOS 27.1, *) {
             if DuoTabletopKit.isTabletopMode {
                 return .landscapeLeft
             }
         }
         return UIWindow.applicationWindow?.windowScene?.interfaceOrientation ?? .portrait
+        #endif
     }
     static var hasNotch: Bool {
         switch Device.version(detectSimulator: true) {
@@ -183,12 +204,20 @@ extension UIDevice {
     var hasA9ProcessorOrBetter: Bool {
         // ARKit is only supported by devices with an A9 processor or better, according to the documentation.
         // https://developer.apple.com/documentation/arkit/arconfiguration/2923553-issupported
+        #if os(tvOS)
+        return true
+        #else
         return ARConfiguration.isSupported
+        #endif
     }
     
     var hasA11ProcessorOrBetter: Bool {
         guard let mtlDevice = UIDevice.mtlDevice else { return false }
+        #if os(tvOS)
+        return mtlDevice.supportsFamily(.apple4)
+        #else
         return mtlDevice.supportsFeatureSet(.iOS_GPUFamily4_v1) // iOS GPU Family 4 = A11 GPU
+        #endif
     }
     
     var hasA15ProcessorOrBetter: Bool {
@@ -209,11 +238,13 @@ extension UIDevice {
     }
     
     static var isPhoneDuoInner: Bool {
-        if #available(iOS 27.1, *) {
+        #if !os(tvOS)
+        if #available(iOS 27.1, tvOS 27.1, *) {
             if DuoTabletopKit.isTabletopMode {
                 return false
             }
         }
+        #endif
         guard isPhoneDuo else { return false }
         // 669×951 pt, including partially folded. The scene stays on the inner display until closed.
         return Device.size() == .screen7_6Inch
@@ -225,11 +256,13 @@ extension UIDevice {
     }
     
     static var isPhoneDuoOuter: Bool {
-        if #available(iOS 27.1, *) {
+        #if !os(tvOS)
+        if #available(iOS 27.1, tvOS 27.1, *) {
             if DuoTabletopKit.isTabletopMode {
                 return true
             }
         }
+        #endif
         guard isPhoneDuo else { return false }
         // 466×678 pt. Only the closed pose uses the outer display.
         return Device.size() == .screen5_4Inch_2
@@ -263,6 +296,14 @@ extension UIDevice {
     }
     
     static var isMac: Bool { ProcessInfo.processInfo.isiOSAppOnMac }
+    
+    static var isTV: Bool {
+        #if os(tvOS)
+        return true
+        #else
+        return false
+        #endif
+    }
     
     static var deviceInfo: String {
         return "Device:\(Device.version())\nVersion:\(UIDevice.current.systemVersion)"
@@ -435,7 +476,7 @@ enum OrientationLockPin {
     }
     
     static func resolvedMask(for window: UIWindow?) -> UIInterfaceOrientationMask {
-        if #available(iOS 27.1, *), DuoTabletopKit.isTabletopActive {
+        if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopActive {
             return [.portrait, .portraitUpsideDown]
         }
         let allowed = AppDelegate.orientation
@@ -727,11 +768,11 @@ enum OrientationLockPin {
     private static func reassertLockedLandscape() {
         notifyOrientationControllers()
         let mask = preferredLandscapeMask(allowed: AppDelegate.orientation)
-        if #available(iOS 16.0, *) {
+        if #available(iOS 16.0, tvOS 16.0, *) {
             ApplicationSceneDelegate.applicationScene?.requestGeometryUpdate(
                 UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: mask)
             )
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, tvOS 26.0, *) {
                 onForcedLandscapeGeometry?()
                 DispatchQueue.main.async {
                     guard lockedInLandscape else { return }
@@ -764,10 +805,10 @@ enum OrientationLockPin {
         for root in roots {
             var vc: UIViewController? = root
             while let current = vc {
-                if #available(iOS 16.0, *) {
+                if #available(iOS 16.0, tvOS 16.0, *) {
                     current.setNeedsUpdateOfSupportedInterfaceOrientations()
                 }
-                if #available(iOS 26.0, *) {
+                if #available(iOS 26.0, tvOS 26.0, *) {
                     current.setNeedsUpdateOfPrefersInterfaceOrientationLocked()
                 }
                 vc = current.presentedViewController
@@ -826,5 +867,68 @@ enum OrientationLockPin {
         if ay > ax + margin && ay > 0.35 { return .portrait }
         return .unknown
     }
+}
+#endif
+
+#if os(tvOS)
+/// Apple TV has no interface rotation. These stand-ins keep shared orientation code compiling;
+/// the app is always treated as landscape.
+enum UIInterfaceOrientation: Int {
+    case unknown = 0
+    case portrait = 1
+    case portraitUpsideDown = 2
+    case landscapeLeft = 4
+    case landscapeRight = 3
+
+    var isLandscape: Bool { self == .landscapeLeft || self == .landscapeRight }
+    var isPortrait: Bool { self == .portrait || self == .portraitUpsideDown }
+}
+
+struct UIInterfaceOrientationMask: OptionSet {
+    let rawValue: UInt
+
+    static let portrait = UIInterfaceOrientationMask(rawValue: 1 << 1)
+    static let landscapeLeft = UIInterfaceOrientationMask(rawValue: 1 << 4)
+    static let landscapeRight = UIInterfaceOrientationMask(rawValue: 1 << 3)
+    static let portraitUpsideDown = UIInterfaceOrientationMask(rawValue: 1 << 2)
+    static let landscape: UIInterfaceOrientationMask = [.landscapeLeft, .landscapeRight]
+    static let all: UIInterfaceOrientationMask = [.portrait, .landscapeLeft, .landscapeRight, .portraitUpsideDown]
+    static let allButUpsideDown: UIInterfaceOrientationMask = [.portrait, .landscapeLeft, .landscapeRight]
+}
+
+/// No haptics on Apple TV; shared feedback call sites become no-ops.
+final class UIImpactFeedbackGenerator {
+    enum FeedbackStyle: Int {
+        case light, medium, heavy, soft, rigid
+    }
+
+    init(style: FeedbackStyle = .medium) {}
+    func prepare() {}
+    func impactOccurred() {}
+    func impactOccurred(intensity: CGFloat) {}
+}
+
+typealias HapticFeedbackStyle = UIImpactFeedbackGenerator.FeedbackStyle
+
+enum Haptic {
+    case impact(HapticFeedbackStyle)
+
+    func generate() {}
+}
+
+/// iPhone Duo Tabletop never runs on Apple TV. Inert stand-in for the excluded DuoTabletopKit.
+enum DuoTabletopKit {
+    static let isTabletopMode = false
+    static let isTabletopActive = false
+    static let isTabletopOrientationLocked = false
+
+    static func isTabletopControlTouch(_ touch: UITouch) -> Bool { false }
+    @discardableResult
+    static func pauseTabletopForPlay() -> Bool { false }
+    static func markTabletopResumeWhenActive() {}
+    static func resumeTabletopAfterPlayIfNeeded() {}
+    static func resumeTabletopOnBecomeActiveIfNeeded() {}
+    static func resumeTabletopIfStillPartiallyOpen() {}
+    static func relayoutTabletopPanesIfNeeded() {}
 }
 #endif

@@ -1423,7 +1423,7 @@ class GameListLandscapeView: BaseView {
             let hideTitle = R.Style.GamesHideTitle
             
             var column: CGFloat
-            if UIDevice.isPad {
+            if UIDevice.isPad || UIDevice.isTV {
                 column = UIDevice.isPadMini ? 5 : 6
             } else {
                 column = UIDevice.isStandardPhone ? 4 : 5
@@ -1736,7 +1736,7 @@ class GameListLandscapeView: BaseView {
 extension GameListLandscapeView: UICollectionViewDataSource {
     ///轮播cell的封面尺寸 底部为聚焦信息面板预留空间
     private var carouselCoverHeight: CGFloat {
-        if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+        if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopMode {
             return 152
         }
         if UIDevice.isPhone && !UIDevice.isPhoneDuoInnerFullScreen {

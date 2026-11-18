@@ -197,6 +197,10 @@ class SaveStateListView: BaseView {
                                       ],
                                       completion: { [weak self] index in
                     guard let self, let index, index == 0 else { return }
+                    #if os(tvOS)
+                    // No share sheet on Apple TV.
+                    UIView.makeToast(message: R.string.localizable.tvFeatureUnavailable())
+                    #else
                     let saveStateFileUrls = selectedSaveState.compactMap({
                         $0.stateData?.filePath
                     })
@@ -208,6 +212,7 @@ class SaveStateListView: BaseView {
                         try? FileManager.safeCopyItem(at: $0, to: cacheUrl, shouldReplace: true)
                     })
                     ShareManager.shareFiles(fileUrls: cacheUrls, in: hostingWindowScene)
+                    #endif
                 })
                 
             } else if let _ = toolValue.tapOthersValue {

@@ -9,7 +9,9 @@
 
 import Foundation
 import StoreKit
+#if os(iOS)
 import WidgetKit
+#endif
 import SmartCodable
 #if !SIDE_LOAD && !DEBUG
 import KeychainAccess
@@ -34,13 +36,15 @@ struct PurchaseManager {
         return false
     }() {
         didSet {
-            //无变化不操作
+            // Ignore unchanged values
             guard oldValue != isMember else { return }
             let userDefaults = UserDefaults(suiteName: R.DefaultKey.AppGroupName)
             userDefaults?.set(isMember, forKey: R.DefaultKey.AppGroupIsPremiumKey)
             userDefaults?.synchronize()
+            #if os(iOS)
             WidgetCenter.shared.reloadAllTimelines()
-            //变更Keychain
+            #endif
+            // Mirror to Keychain
             let keychain = Keychain(service: R.Config.AppIdentifier)
             keychain[R.Strings.MemberKeyChainKey] = isMember ? R.Strings.MemberKeyChainKey : ""
             NotificationCenter.default.post(name: R.NotificationName.MembershipChange, object: nil)
@@ -204,8 +208,12 @@ struct PurchaseManager {
         }
     }
     
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     static func redeemOfferCode(completion: ((_ isCompleted: Bool, _ isMember: Bool)->Void)? = nil) {
+        #if os(tvOS)
+        // The offer code sheet is iOS only.
+        completion?(false, PurchaseManager.isMember)
+        #else
         if let scene = ApplicationSceneDelegate.applicationScene {
             Task {
                 do {
@@ -226,6 +234,7 @@ struct PurchaseManager {
                 }
             }
         }
+        #endif
     }
     
     private static func handlePurchaseSuccess(transaction: Transaction) async {

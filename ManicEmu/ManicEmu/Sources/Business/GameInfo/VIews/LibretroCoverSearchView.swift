@@ -222,6 +222,15 @@ extension LibretroCoverSearchView: UICollectionViewDelegate {
                 guard let self = self else { return }
                 switch result {
                 case .success(let imageResult):
+#if os(tvOS)
+                    Task { @MainActor in
+                        self.didSelectIamge?(imageResult.image)
+                        if self.showAsSheet {
+                            self.hide()
+                        }
+                        self.didTapClose?()
+                    }
+#else
                     ImageFetcher.edit(image: imageResult.image, in: scene) { [weak self] image in
                         guard let self = self else { return }
                         Task { @MainActor in
@@ -232,6 +241,7 @@ extension LibretroCoverSearchView: UICollectionViewDelegate {
                             self.didTapClose?()
                         }
                     }
+#endif
                 case .failure(_):
                     Task { @MainActor in
                         UIView.makeToast(message: R.string.localizable.onlineCoverFetchFailed())

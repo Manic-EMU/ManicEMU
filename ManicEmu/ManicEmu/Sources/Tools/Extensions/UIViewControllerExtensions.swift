@@ -15,6 +15,7 @@ extension UIViewController {
         hostingWindow?.windowScene
     }
     
+    #if !os(tvOS)
     static func shouldStatusBarHidden(window: UIWindow?,
                                       presentedViewController: UIViewController? = nil) -> Bool? {
         if let presentedViewController {
@@ -28,9 +29,10 @@ extension UIViewController {
             return window.size.IsRelativelyWideRectangle
         } else if UIDevice.isPhoneDuoInner && !UIDevice.isPhoneDuoSplitView {
             return true
-        } else if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+        } else if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopMode {
             return true
         }
         return nil
     }
+    #endif
 }

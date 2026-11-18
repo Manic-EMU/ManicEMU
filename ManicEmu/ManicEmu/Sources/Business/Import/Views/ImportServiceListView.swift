@@ -24,13 +24,15 @@ class ImportServiceListView: BaseView {
         view.toolsView.didTapButton = { [weak self] index in
             guard let self = self else { return }
             if index == 0 {
-                //download
+                // Downloads
                 DownloadManageView.show()
             } else if index == 1 {
-                //question
+                // Import guide
                 ASWebView.show(url: R.URLs.GameImportGuide)
-            } else if index == 2 {
-                //More
+            }
+            else if index == 2 {
+                // More: URL games and fetching from other emulators are iOS only.
+#if !os(tvOS)
                 ChevronSheetView.show(sections: [
                     (header: R.string.localizable.addGameLink(),
                      cells: [.iconTitleChevronCell(icon: .symbolImage(R.image.link_iconSymbols()),
@@ -54,6 +56,7 @@ class ImportServiceListView: BaseView {
                         EmulatorInteractionKit.fetchGames(type: types[indexPath.row])
                     }
                 })
+#endif
             }
         }
         
@@ -79,8 +82,12 @@ class ImportServiceListView: BaseView {
         return view
     }()
     
-    //文件单独一个section
+    // Files has its own section
+#if os(tvOS)
+    private let fileService = ImportService.genService(type: .files, detail: R.string.localizable.tvImportServiceListFilesDetail())
+#else
     private let fileService = ImportService.genService(type: .files, detail: R.string.localizable.importServiceListFilesDetail())
+#endif
     
     private var serviceUpdateToken: NotificationToken? = nil
     /// Context-menu API shows a custom sheet and returns nil, so UIKit would otherwise treat the long-press as a tap.
@@ -88,7 +95,15 @@ class ImportServiceListView: BaseView {
     private var isPresentingServiceLongPressMenu = false
     private var services: [ImportService] = {
         var services: [ImportService] = []
-        //默认添加wifi、粘贴板、多碟助手、RomPatcher
+#if os(tvOS)
+        services.append(ImportService.genService(type: .multiDisc))
+        
+        services.append(ImportService.genService(type: .samba))
+        
+        services.append(ImportService.genService(type: .webdav))
+        
+        services.append(ImportService.genService(type: .romm))
+#else
         services.append(ImportService.genService(type: .wifi, detail: WebServer.shard.isRunning ? R.string.localizable.importServiceListWiFiOnDetail(WebServer.shard.ipAddress) : R.string.localizable.importServiceListWiFiOffDetail()))
         
         services.append(ImportService.genService(type: .paste, detail: R.string.localizable.importServiceListPasteDetail()))
@@ -96,6 +111,7 @@ class ImportServiceListView: BaseView {
         services.append(ImportService.genService(type: .multiDisc))
         
         services.append(ImportService.genService(type: .romPatcher))
+#endif
         return services
     }()
     
@@ -139,7 +155,11 @@ class ImportServiceListView: BaseView {
                 }
                 make.trailing.equalToSuperview()
             } else {
+#if os(tvOS)
+                make.leading.trailing.equalTo(safeAreaLayoutGuide)
+#else
                 make.leading.trailing.equalToSuperview()
+#endif
                 make.top.equalToSuperview().offset(R.Size.ContentInsetTop(window: hostingWindow))
             }
             make.height.equalTo(R.Size.NavigationHeight)
@@ -156,6 +176,10 @@ class ImportServiceListView: BaseView {
         if UIDevice.isPhoneDuo {
             updateNavigationViewConstraints()
         }
+        
+        if UIDevice.isPad || UIDevice.isTV {
+            collectionView.contentInset = getCollectionViewContentInset()
+        }
     }
     
     required init?(coder: NSCoder) {
@@ -164,7 +188,7 @@ class ImportServiceListView: BaseView {
     
     private var isLandscapeLayout: Bool {
         var isLandscape = preferredLayoutStyle == .landscape
-        if isLandscape, UIDevice.isPad, isWindowHasEnoughSpaceforIpadMultiColumnLayout {
+        if isLandscape, (UIDevice.isPad || UIDevice.isTV), !isWindowHasEnoughSpaceforIpadMultiColumnLayout {
             isLandscape = false
         }
         return isLandscape
@@ -185,9 +209,9 @@ class ImportServiceListView: BaseView {
             
             let heightDimension: NSCollectionLayoutDimension
             if sectionIndex == 0 {
-                heightDimension = .estimated(100)
+                heightDimension = .estimated(sizeScaled(100.0))
             } else {
-                heightDimension = .absolute(154)
+                heightDimension = .absolute(sizeScaled(154.0))
             }
             
             //item
@@ -220,7 +244,7 @@ class ImportServiceListView: BaseView {
             
             if sectionIndex == 1 {
                 let footerItem = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
-                                                                                                                heightDimension: .estimated(150)),
+                                                                                                                heightDimension: .estimated(sizeScaled(150.0))),
                                                                              elementKind: UICollectionView.elementKindSectionFooter,
                                                                              alignment: .bottom)
                 section.boundarySupplementaryItems.append(footerItem)
@@ -326,11 +350,20 @@ extension ImportServiceListView: UICollectionViewDataSource {
             }
         }
         footer.channelButton.onFocusConfirm = {
+#if os(tvOS)
+            if Locale.prefersCN {
+                ASWebView.show(url: R.URLs.JoinQQ)
+            } else {
+                ASWebView.show(url: R.URLs.JoinDiscord)
+            }
+#else
             if Locale.prefersCN {
                 UIApplication.shared.open(R.URLs.JoinQQ)
             } else {
                 UIApplication.shared.open(R.URLs.JoinDiscord)
             }
+#endif
+            
             return true
         }
         return footer
@@ -361,14 +394,20 @@ extension ImportServiceListView: UICollectionViewDelegate {
         let service = services[indexPath.row]
         switch service.type {
         case .wifi:
+#if !os(tvOS)
             if WebServer.shard.isRunning {
                 UIPasteboard.general.string = WebServer.shard.ipAddress
                 UIView.makeToast(message: R.string.localizable.ipCopy())
             }
+#endif
+            break
             
         case .paste:
-            //读取粘贴板
+#if !os(tvOS)
+            // Read the pasteboard
             PasteImporter.paste(in: hostingWindowScene)
+#endif
+            break
             
         case .googledrive, .dropbox, .onedrive, .baiduyun, .aliyun:
             
@@ -377,7 +416,7 @@ extension ImportServiceListView: UICollectionViewDelegate {
                 return
             }
             
-            //打开文件浏览器
+            // Open the file browser
             if let provider = service.cloudDriveProvider {
                 UIView.makeLoading()
                 CloudDriveConnetor.shard.renewToken(service: service, provider: provider) {
@@ -393,30 +432,45 @@ extension ImportServiceListView: UICollectionViewDelegate {
                 return
             }
             
+#if os(tvOS)
+            
+            if let _ = service.host {
+                if let provider = service.lanDriveProvider {
+                    FileBrowserView.show(provider: provider, navigationTitle: service.title)
+                }
+            } else {
+                LanServiceEditView.show(serviceType: service.type)
+            }
+            
+#else
             if let provider = service.lanDriveProvider {
                 FileBrowserView.show(provider: provider, navigationTitle: service.title)
             }
+#endif
             
         case .multiDisc:
-            //多碟助手
+            // Multi-disc helper
             MultiDiscBuilderView.show()
             
         case .romPatcher:
-            //RomPatcher
+#if !os(tvOS)
             RomPatcherView.show()
-        
+#endif
+            break
+            
         default:
             break
         }
     }
     
+#if !os(tvOS)
     //Long press to bring up an interactive menu (iOS 15 compatible)
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
         return contextMenuConfiguration(for: collectionView, at: indexPath)
     }
     
     //Long press to bring up an interactive menu (iOS 16+)
-    @available(iOS 16.0, *)
+    @available(iOS 16.0, tvOS 16.0, *)
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration? {
         guard let indexPath = indexPaths.first else { return nil }
         return contextMenuConfiguration(for: collectionView, at: indexPath)
@@ -441,6 +495,7 @@ extension ImportServiceListView: UICollectionViewDelegate {
         }
         return nil
     }
+#endif
     
     private func presentServiceLongPressMenu(_ service: ImportService) {
         if service.type == .romm {
@@ -494,16 +549,16 @@ extension ImportServiceListView: UICollectionViewDelegate {
             return
         }
         let detail = pull
-            ? R.string.localizable.rommPullConfirmDetail(count)
-            : R.string.localizable.rommPushConfirmDetail(count)
+        ? R.string.localizable.rommPullConfirmDetail(count)
+        : R.string.localizable.rommPushConfirmDetail(count)
         UIView.makeAlert(detail: detail,
                          confirmTitle: R.string.localizable.confirmTitle(),
                          confirmAction: {
             Task {
                 await MainActor.run { UIView.makeLoading() }
                 let summary = pull
-                    ? await RommLibrary.shared.pull(service: service)
-                    : await RommLibrary.shared.push(service: service)
+                ? await RommLibrary.shared.pull(service: service)
+                : await RommLibrary.shared.push(service: service)
                 await MainActor.run {
                     UIView.hideLoading()
                     if summary.succeeded == 0 && summary.failed > 0 {

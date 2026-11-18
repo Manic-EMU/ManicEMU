@@ -9,7 +9,7 @@
 import UIKit
 
 /// Bottom pane of iPhone Duo Tabletop. Frames match the `Dark` artboard (669×951), shifted into the pane that starts at y = 476.
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 class DuoTabletopControlView: BaseView {
     private enum Design {
         static let pane = CGSize(width: 669, height: 475.5)
@@ -62,7 +62,7 @@ class DuoTabletopControlView: BaseView {
 }
 
 /// Spring press used by skin buttons in `DynamicEffectView`.
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 private final class TabletopPressAnimator {
     private var animator: UIViewPropertyAnimator?
     private var generation = 0
@@ -101,7 +101,7 @@ private final class TabletopPressAnimator {
     }
 }
 
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 private final class TabletopKeyControl: UIView {
     private let key: FocusKey
     private let imageView = UIImageView()
@@ -180,7 +180,7 @@ private final class TabletopKeyControl: UIView {
     }
 }
 
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 private final class TabletopDpadControl: UIView {
     private let imageView = UIImageView()
     private let effect = TabletopPressAnimator()

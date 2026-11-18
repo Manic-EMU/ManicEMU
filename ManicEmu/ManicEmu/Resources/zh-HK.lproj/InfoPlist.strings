@@ -13,4 +13,4 @@
 "NSMicrophoneUsageDescription" = "需要你將麥克風權限授權給 Manic EMU，否則部分DS遊戲可能功能受限！";
 "NSCameraUsageDescription" = "需要你相簿權限授權給 Manic EMU 才能進行遊戲封面拍攝！";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU 需要存取您的本地網絡，以便搜尋並連接其他裝置，進行線上遊戲。";
+"NSLocalNetworkUsageDescription" = "Manic EMU 會使用您的本地網絡，連接您的 iPhone、iPad 和 Apple TV，存取網絡共享，並尋找其他玩家進行線上遊戲。";

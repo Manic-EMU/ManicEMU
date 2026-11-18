@@ -68,7 +68,7 @@ class ImportNavigationView: BaseView {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        addServiceButton.isHidden = UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen
+        addServiceButton.isHidden = UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen
     }
     
     private func updateToolsView() {
@@ -76,17 +76,25 @@ class ImportNavigationView: BaseView {
     }
     
     private func getTools() -> [ASIcon] {
+        #if os(tvOS)
+        // Link games and other-emulator imports rely on iOS-only apps and URL schemes.
+        return [
+            .symbolImage(R.image.cloudDownload_iconSymbols(), animated: DownloadManager.shared.hasDownloadTask),
+            .symbolImage(R.image.faq_iconSymbols())
+        ]
+        #else
         return [
             .symbolImage(R.image.cloudDownload_iconSymbols(), animated: DownloadManager.shared.hasDownloadTask),
             .symbolImage(R.image.faq_iconSymbols()),
             .symbolImage(R.image.ellipsis_iconSymbols())
         ]
+        #endif
     }
 }
 
 extension ImportNavigationView: ViewTransition {
     func viewAlongsideTransition() {
-        if UIDevice.isPad {
+        if UIDevice.isPad || UIDevice.isTV {
             addServiceButton.isHidden = isWindowHasEnoughSpaceforIpadMultiColumnLayout
         }
     }

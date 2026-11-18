@@ -118,7 +118,7 @@ class SymbolButton: BaseView {
         setupFocusConfirm()
     }
     
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, tvOS 26.0, *)
     private func setupGlassButton(image: UIImage?, 
                                   title: String,
                                   titleFont: UIFont,

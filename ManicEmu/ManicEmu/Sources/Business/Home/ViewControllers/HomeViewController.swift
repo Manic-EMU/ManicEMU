@@ -8,7 +8,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
+#if os(iOS)
 import SideMenu
+#endif
 import DNSPageView
 import ColorfulX
 import UniformTypeIdentifiers
@@ -161,6 +163,10 @@ class HomeViewController: BaseViewController {
                 }
             }
         }
+        
+        if #available(iOS 26.0, tvOS 26.0, *), UIDevice.isLandscape {
+            childControllers.forEach({ $0.view.isHidden = true })
+        }
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -176,6 +182,10 @@ class HomeViewController: BaseViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         activateCurrentTabFocusContext()
+        
+        if #available(iOS 26.0, tvOS 26.0, *) {
+            childControllers.forEach({ $0.view.isHidden = false })
+        }
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -244,9 +254,11 @@ class HomeViewController: BaseViewController {
         })
     }
     
+    #if !os(tvOS)
     override func handleScreenPanGesture(edges: UIRectEdge, gesture: UIScreenEdgePanGestureRecognizer) {
         childControllers[self.pageViewManager.currentIndex].handleScreenPanGesture(edges: edges, gesture: gesture)
     }
+    #endif
     
     private func setupViews() {
         //横屏动态背景 插在自身PageBackgroundMaskView之上 分页内容之下
@@ -284,7 +296,7 @@ class HomeViewController: BaseViewController {
     private func updateLandscapeBackgroundVisible() {
         let landscape = view.preferredLayoutStyle == .landscape
         if landscape {
-            if UIDevice.isPhone {
+            if UIDevice.isPhone || UIDevice.isTV {
                 if landscapeBackgroundView.isHidden {
                     landscapeBackgroundView.isHidden = false
                 }
@@ -311,7 +323,7 @@ class HomeViewController: BaseViewController {
         }
         
         //横屏时分页容器与已加载的子页面透明化 并隐藏各自的PageBackgroundMaskView 使动态背景透出
-        if UIDevice.isPad {
+        if UIDevice.isPad || UIDevice.isTV {
             pageViewManager.contentView.collectionView.backgroundColor = landscape ? .clear : UIColor(.dm, light: .white, dark: .black)
         } else {
             pageViewManager.contentView.backgroundColor = landscape ? .clear : R.Color.BackgroundPrimary
@@ -319,7 +331,13 @@ class HomeViewController: BaseViewController {
                 pageMaskView.isHidden = landscape
             }
         }
-        childControllers.filter { $0.isViewLoaded }.forEach {
+        childControllers.filter {
+#if os(tvOS)
+            return true
+#else
+            return $0.isViewLoaded
+#endif
+        }.forEach {
             if UIDevice.isPad {
                 if $0 is GamesViewController {
                     $0.view.backgroundColor = landscape ? .clear : R.Color.BackgroundPrimary
@@ -469,15 +487,17 @@ class HomeViewController: BaseViewController {
 }
 
 extension HomeViewController: UIGestureRecognizerDelegate {
-    // 让 UICollectionView 的手势在 EdgePan 失败后才识别
+    #if !os(tvOS)
+    // Let the collection view pan only after the edge pan fails
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         if gestureRecognizer is UIScreenEdgePanGestureRecognizer,
            let scrollView = otherGestureRecognizer.view as? UIScrollView,
            otherGestureRecognizer == scrollView.panGestureRecognizer {
-            return true // 先执行 EdgePan，失败后才允许 UICollectionView 滚动
+            return true // Edge pan first; scrolling only after it fails
         }
         return false
     }
+    #endif
 }
 
 extension HomeViewController: PageContentViewDelegate {

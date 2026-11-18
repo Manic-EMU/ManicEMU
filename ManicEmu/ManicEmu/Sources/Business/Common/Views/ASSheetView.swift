@@ -28,6 +28,20 @@ class ASSheetView: BaseView {
                                     action: ASSheetViewAction?,
                                     sheetData: ASSheet)
     
+    /// Holds the height refresh until the sheet's constraint closure exists.
+    /// List content can change before that closure is installed, and again after the sheet is on screen.
+    private final class ListPageRefresh {
+        var apply: ((ASListPage) -> Void)?
+    }
+    
+    private static var listPageUpdaters: [ObjectIdentifier: (ASListPage) -> Void] = [:]
+    
+    /// Replaces the list page of an on-screen sheet and resizes the card to the new content.
+    static func updateListPage(_ listPage: ASListPage, identifier: String) {
+        guard let sheet = Sheet.find(identifier: identifier).last else { return }
+        listPageUpdaters[ObjectIdentifier(sheet)]?(listPage)
+    }
+    
     ///The bottom of the sheet defaults to always being in the safe area.
     ///When the sheet passed in is a list page, be careful not to add the safe area again.
     static func show(_ sheet: ASSheet,
@@ -51,6 +65,10 @@ class ASSheetView: BaseView {
             
             var sheetData = sheet
             
+#if os(tvOS)
+            sheetData.enableGrabber = false
+#endif
+            
             if let style = sheetData.overrideUserInterfaceStyle {
                 sheetView.overrideUserInterfaceStyle = style
             }
@@ -62,7 +80,7 @@ class ASSheetView: BaseView {
             let containerView = UIView()
             
             var roundCorner: UIRectCorner {
-                (UIDevice.isPad || getLayoutStyle() == .landscape || PlayViewController.menuInsets != nil || UIDevice.isPhoneDuoInnerFullScreen) ? .allCorners : [.topLeft, .topRight]
+                (UIDevice.isPad || UIDevice.isTV || getLayoutStyle() == .landscape || PlayViewController.menuInsets != nil || UIDevice.isPhoneDuoInnerFullScreen) ? .allCorners : [.topLeft, .topRight]
             }
             let contentView = RoundAndBorderView(roundCorner: roundCorner, borderWidth: 1.5)
             contentView.backgroundColor = R.Color.BackgroundPrimary
@@ -77,17 +95,19 @@ class ASSheetView: BaseView {
             }
             
             var heightReduction = 0.0
+            let listPageRefresh = ListPageRefresh()
             
             var refreshData = (contentView, sheetView, action, sheetData)
             //Create the in-content view based on the initialization data.
             switch sheetData.style {
             case .listPage(let listPage):
                 updateListPage(listPage,
-                               refreshData: refreshData)
+                               refreshData: refreshData,
+                               listPageRefresh: listPageRefresh)
                 
                 
             case .options(let icon, let title, let detail, let options, let selectedIndexPath, let cancelEnable, let optionsType):
-                sheetData.enableGrabber = cancelEnable
+                sheetData.enableGrabber = UIDevice.isTV ? false : cancelEnable
                 sheetData.enableTapBackgroundDismiss = cancelEnable
                 refreshData.3 = sheetData
                 updateOptions(icon: icon,
@@ -101,7 +121,7 @@ class ASSheetView: BaseView {
                 
                 
             case .simpleList(let icon, let title, let detail, let options, let cancelEnable):
-                sheetData.enableGrabber = cancelEnable
+                sheetData.enableGrabber = UIDevice.isTV ? false : cancelEnable
                 sheetData.enableTapBackgroundDismiss = cancelEnable
                 refreshData.3 = sheetData
                 updateSimpleList(icon: icon,
@@ -208,7 +228,7 @@ class ASSheetView: BaseView {
             sheetView.config.cardCornerRadius = 0
             sheetView.config.stackDepthEffect = sheetData.enableStackDepthEffect
             sheetView.config.backgroundViewMask { mask in
-                if UIDevice.isDarkMode {
+                if UIDevice.isDarkMode && !UIDevice.isTV {
                     if SheetProvider.findAll().count == 0 {
                         mask.backgroundColor = .black.withAlphaComponent(0.5)
                     } else {
@@ -238,6 +258,7 @@ class ASSheetView: BaseView {
                 syncLandscapeBackgroundCovering()
             }
             sheetView.onViewDidDisappear { sheet in
+                listPageUpdaters[ObjectIdentifier(sheet)] = nil
                 sheet.popFocusContext()
                 dismiss?()
                 if didNotifyCovering {
@@ -291,6 +312,16 @@ class ASSheetView: BaseView {
                         }
                     }
                 }
+            }
+            // Later list-page updates must change the model the height math reads, then lay the card out again.
+            listPageRefresh.apply = { [weak sheetView] page in
+                guard let sheetView else { return }
+                let previousHeight = calculateHeight(sheetData: sheetData)
+                sheetData.style = .listPage(page)
+                updateContentViewConstraints()
+                let nextHeight = calculateHeight(sheetData: sheetData)
+                guard previousHeight != nextHeight else { return }
+                sheetView.update { _ in }
             }
             updateContentViewConstraints()
             
@@ -403,11 +434,17 @@ class ASSheetView: BaseView {
     }
     
     private static func updateListPage(_ listPage: ASListPage,
-                                       refreshData: ASSheetRefreshData) {
+                                       refreshData: ASSheetRefreshData,
+                                       listPageRefresh: ListPageRefresh) {
         let contentView = refreshData.contentView
         let sheetView = refreshData.sheetView
         let action = refreshData.action
-        let enableGrabber = refreshData.sheetData.enableGrabber
+        let enableGrabber = UIDevice.isTV ? false : refreshData.sheetData.enableGrabber
+        
+        var listPage = listPage
+        if listPage.backgroundColor != .clear {
+            listPage.backgroundColor = .clear
+        }
         
         let listPageView = ASListPageView(processInsets(for: listPage,
                                                         enableGrabber: enableGrabber))
@@ -416,9 +453,15 @@ class ASSheetView: BaseView {
             make.edges.equalToSuperview()
         }
         
-        let updation: ASSheetViewUpdation = { [weak listPageView] updateData in
+        let updateList: (ASListPage) -> Void = { [weak listPageView] page in
+            listPageView?.updatePage(page)
+            listPageRefresh.apply?(page)
+        }
+        listPageUpdaters[ObjectIdentifier(sheetView)] = updateList
+        
+        let updation: ASSheetViewUpdation = { updateData in
             if case let .listPage(updateListPage) = updateData {
-                listPageView?.updatePage(updateListPage)
+                updateList(updateListPage)
             }
         }
         
@@ -445,7 +488,7 @@ class ASSheetView: BaseView {
         let contentView = refreshData.contentView
         let sheetView = refreshData.sheetView
         let action = refreshData.action
-        let enableGrabber = refreshData.sheetData.enableGrabber
+        let enableGrabber = UIDevice.isTV ? false : refreshData.sheetData.enableGrabber
         
         let listPageView = ASListPageView(processInsets(for: .optionsList(icon: icon,
                                                                           title: title,
@@ -494,7 +537,7 @@ class ASSheetView: BaseView {
         let contentView = refreshData.contentView
         let sheetView = refreshData.sheetView
         let action = refreshData.action
-        let enableGrabber = refreshData.sheetData.enableGrabber
+        let enableGrabber = UIDevice.isTV ? false : refreshData.sheetData.enableGrabber
         let listPageView = ASListPageView(processInsets(for: .simpleList(icon: icon,
                                                                          title: title,
                                                                          detail: detail,
@@ -905,7 +948,7 @@ extension ASSheetView {
                 if destructiveButtonTitle == nil {
                     make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceHuge)
                 } else {
-                    make.leading.equalToSuperview()
+                    make.leading.equalToSuperview().inset(R.Size.ContentSpaceMedium)
                     make.trailing.equalTo(verticalLine.snp.leading)
                 }
                 make.bottom.equalToSuperview().inset(R.Size.ContentInsetBottom(window: hostingWindow))
@@ -914,7 +957,7 @@ extension ASSheetView {
             
             if let destructiveButton {
                 destructiveButton.snp.makeConstraints { make in
-                    make.trailing.equalToSuperview()
+                    make.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
                     make.top.equalTo(horizontalLine.snp.bottom)
                     make.leading.equalTo(verticalLine.snp.trailing)
                     make.height.equalTo(button)
@@ -983,7 +1026,7 @@ extension ASSheetView {
             
             addSubview(button)
             button.snp.makeConstraints { make in
-                make.leading.trailing.equalToSuperview()
+                make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceHuge)
                 make.top.equalTo(horizontalLine.snp.bottom)
                 make.height.equalTo(R.Size.ButtonExtraLarge)
                 make.bottom.equalToSuperview().inset(R.Size.ContentSpaceLarge)

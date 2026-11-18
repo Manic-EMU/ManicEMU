@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "Manic EMU tarvitsee mikrofonin käyttöoikeuden, muuten jotkin DS-pelit eivät toimi kunnolla!";
 "NSCameraUsageDescription" = "Manic EMU tarvitsee kameran käyttöoikeuden pelin kansikuvien ottamiseen!";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU tarvitsee pääsyn paikalliseen verkkoosi löytääkseen ja yhdistääkseen muihin laitteisiin verkkopelaamista varten.";
+"NSLocalNetworkUsageDescription" = "Manic EMU käyttää paikallista verkkoasi iPhonen, iPadin ja Apple TV:n yhdistämiseen, jaettujen verkkoresurssien käyttämiseen ja muiden pelaajien löytämiseen verkkopelaamista varten.";

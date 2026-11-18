@@ -214,14 +214,14 @@ private enum CoverSlotKind {
         let inset = R.Size.ContentSpaceMedium * 2
         switch kind {
         case .boxArt:
-            let shortest: CGFloat = 130
+            let shortest: CGFloat = sizeScaled(130)
             let ratio = R.Size.GameCoverRatio(gameType: gameType, ignoreForceSquare: true)
             if ratio >= 1 {
                 return CGSize(width: shortest * ratio, height: shortest)
             }
             return CGSize(width: shortest, height: shortest / max(ratio, 0.01))
         case .icon:
-            return CGSize(width: 130, height: 130)
+            return sizeScaled(CGSize(width: 130, height: 130))
         case .banner:
             let width = max(availableWidth - inset, 1)
             // 始终按设备横向屏幕尺寸（长边 x 短边），不随当前方向宽高互换。
@@ -299,7 +299,7 @@ private final class CoverSlotView: BaseView {
         addSubview(imageView)
         addSubview(editButton)
         
-        applyImageSize(CGSize(width: 130, height: 130))
+        applyImageSize(sizeScaled(CGSize(width: 130, height: 130)))
         
         editButton.snp.makeConstraints { make in
             make.top.trailing.equalTo(imageView).inset(R.Size.ContentSpaceExtraSmall)
@@ -337,7 +337,7 @@ private final class CoverSlotView: BaseView {
     }
     
     func reloadImage() {
-        let size = imageSize.width > 0 ? imageSize : CGSize(width: 130, height: 130)
+        let size = imageSize.width > 0 ? imageSize : sizeScaled((CGSize(width: 130, height: 130)))
         let placeholder = UIImage.placeHolder(preferenceSize: size)
         
         switch kind {

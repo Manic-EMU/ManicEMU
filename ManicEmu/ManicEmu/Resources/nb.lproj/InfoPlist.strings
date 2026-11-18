@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "Manic EMU trenger tilgang til mikrofonen for at alle DS-spillfunksjoner skal fungere optimalt";
 "NSCameraUsageDescription" = "Tillat kamerafor å ta spillcover-bilder med Manic EMU";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU trenger tilgang til ditt lokale nettverk for å finne og koble til andre enheter for online spill.";
+"NSLocalNetworkUsageDescription" = "Manic EMU bruker det lokale nettverket ditt til å koble til iPhone, iPad og Apple TV, nå nettverksdelinger og finne andre spillere for online spill.";

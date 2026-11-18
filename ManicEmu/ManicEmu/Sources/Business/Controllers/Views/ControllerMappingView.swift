@@ -32,9 +32,7 @@ class ControllerMappingView: BaseView {
     private lazy var navigationView: ASNavigationView = {
         let view = ASNavigationView(getNavigation())
         view.didTapClose = { [weak self] in
-            guard let self = self else { return }
-            self.saveMappings()
-            self.didTapClose?()
+            self?.closePage()
         }
         view.didTapTools = { [weak self] index in
             guard let self = self else { return }
@@ -106,6 +104,28 @@ class ControllerMappingView: BaseView {
         return view
     }()
     
+    #if os(tvOS)
+    /// One row in the tvOS list: a core input from keymapping, or a mapping option.
+    private struct TVMappingRow {
+        let title: String
+        let titleColor: UIColor
+        let icon: ASIcon
+        let boundTitle: String?
+        let input: AnyInput
+    }
+    private var tvRows: [TVMappingRow] = []
+    private lazy var tvListView: ASListPageView = {
+        let view = ASListPageView(makeTVListPage())
+        view.didActionOccurred = { [weak self] action in
+            guard let self,
+                  let section = action.normalItemValue?.indexPath.section,
+                  self.tvRows.indices.contains(section) else { return }
+            self.startMapping(input: self.tvRows[section].input)
+        }
+        return view
+    }()
+    #endif
+    
     private let games: [Game]
     private var gameType: GameType {
         didSet {
@@ -147,8 +167,16 @@ class ControllerMappingView: BaseView {
         return mapping
     }()
     
-    ///点击关闭按钮回调
+    /// Fired when a button capture starts or ends. The page keeps FocusKit outside that span.
+    var didChangeCapturing: ((Bool) -> Void)? = nil
+    /// Called after mappings are saved and the page should dismiss.
     var didTapClose: (()->Void)? = nil
+    
+    /// Saves pending mappings, then dismisses. Shared by the close button and FocusKit cancel.
+    func closePage() {
+        saveMappings()
+        didTapClose?()
+    }
     
     deinit {
         gameController.removeReceiver(self)
@@ -176,14 +204,17 @@ class ControllerMappingView: BaseView {
     
     override func layoutSubviews() {
         super.layoutSubviews()
+        #if !os(tvOS)
+        // Skin frames depend on the current bounds. The tvOS list is constraint-based.
         updateDatas()
+        #endif
     }
     
     private func setupInit() {
         self.backgroundColor = .black
         
         if gameController.inputType == .keyboard, let keyboardController = gameController as? KeyboardGameController {
-            //如果是键盘的话 需要特殊处理 监听键盘的按键
+            // Keyboard controllers report keys here instead of through GameControllerReceiver.
             keyboardController.keyboardPress = { [weak self] pressKey in
                 guard let self = self else { return }
                 self.mapKeyboard(pressKey: pressKey)
@@ -192,6 +223,28 @@ class ControllerMappingView: BaseView {
             gameController.addReceiver(self)
         }
         
+        #if os(tvOS)
+        addSubview(navigationView)
+        navigationView.snp.makeConstraints { make in
+            make.top.equalTo(safeAreaLayoutGuide)
+            make.leading.trailing.equalTo(safeAreaLayoutGuide).inset(R.Size.ContentSpaceHuge)
+            make.height.equalTo(R.Size.NavigationHeight)
+        }
+        addSubview(tipsView)
+        tipsView.snp.makeConstraints { make in
+            make.top.equalTo(navigationView.snp.bottom).offset(R.Size.ContentSpaceMedium)
+            make.leading.trailing.equalTo(navigationView)
+            make.height.equalTo(R.Size.NavigationHeight)
+        }
+        addSubview(tvListView)
+        tvListView.snp.makeConstraints { make in
+            make.top.equalTo(tipsView.snp.bottom).offset(R.Size.ContentSpaceMedium)
+            make.leading.trailing.equalTo(navigationView)
+            make.bottom.equalTo(safeAreaLayoutGuide)
+        }
+        reloadTVMappingList()
+        return
+        #endif
         
         addSubview(controllerView)
         controllerView.snp.makeConstraints { make in
@@ -221,6 +274,10 @@ class ControllerMappingView: BaseView {
     }
     
     private func updateDatas() {
+        #if os(tvOS)
+        reloadTVMappingList()
+        return
+        #endif
         if let controlerSkin = ControllerSkin.standardControllerSkin(for: gameType),
            let hostingWindow,
             let frames = controlerSkin.getFrames(window: hostingWindow) {
@@ -286,7 +343,12 @@ class ControllerMappingView: BaseView {
         let enableClose: Bool
         switch type {
         case .normal:
-            title = .init(attributes: .init(text: R.string.localizable.controllerMappingGuideTitle(),
+            #if os(tvOS)
+            let guide = R.string.localizable.controllerMappingGuideTitleTV()
+            #else
+            let guide = R.string.localizable.controllerMappingGuideTitle()
+            #endif
+            title = .init(attributes: .init(text: guide,
                                             font: R.Font.Headline(emphasis: true),
                                             alignment: .center))
             enableClose = false
@@ -442,6 +504,11 @@ class ControllerMappingView: BaseView {
     }
     
     private func setupMappingBubble() {
+        #if os(tvOS)
+        // No skin bubbles. Refresh the list so the bound controller key stays visible.
+        reloadTVMappingList()
+        return
+        #endif
         inputPopupView.subviews.forEach { $0.removeFromSuperview() }
         let traits = ControllerSkin.Traits.defaults(for: UIWindow.applicationWindow ?? UIWindow(frame: .init(origin: .zero, size: R.Size.ApplicationWindowSize)))
         if let items = controllerView.controllerSkin?.items(for: traits) {
@@ -530,18 +597,35 @@ class ControllerMappingView: BaseView {
     }
     
     private func startMapping(input: DeltaCore.Input) {
+        let began = selectedSkinInput == nil
         selectedSkinInput = input
-        tipsView.navigation = getTips(.mapping(input.stringValue))
+        #if os(tvOS)
+        let prompt = tvRows.first(where: { $0.input.stringValue == input.stringValue })?.title ?? input.stringValue
+        #else
+        let prompt = input.stringValue
+        #endif
+        tipsView.navigation = getTips(.mapping(prompt))
+        #if !os(tvOS)
         controllerView.isUserInteractionEnabled = false
         if gameController.inputType == .keyboard {
             controllerView.becomeFirstResponder()
         }
+        #endif
+        if began {
+            didChangeCapturing?(true)
+        }
     }
     
     private func stopMapping() {
+        let ended = selectedSkinInput != nil
         self.selectedSkinInput = nil
+        #if !os(tvOS)
         controllerView.isUserInteractionEnabled = true
+        #endif
         tipsView.navigation = getTips(.normal)
+        if ended {
+            didChangeCapturing?(false)
+        }
     }
     
     private func resetMapping() {
@@ -562,6 +646,127 @@ class ControllerMappingView: BaseView {
         }
         stopMapping()
     }
+    
+    #if os(tvOS)
+    /// Stable order for core inputs. Anything not listed is appended alphabetically.
+    private static let tvInputOrder: [String: Int] = {
+        let names = [
+            "up", "down", "left", "right",
+            "analogStickUp", "analogStickDown", "analogStickLeft", "analogStickRight",
+            "leftThumbstickUp", "leftThumbstickDown", "leftThumbstickLeft", "leftThumbstickRight",
+            "rightThumbstickUp", "rightThumbstickDown", "rightThumbstickLeft", "rightThumbstickRight",
+            "rightDpadUp", "rightDpadDown", "rightDpadLeft", "rightDpadRight",
+            "cUp", "cDown", "cLeft", "cRight",
+            "a", "b", "c", "x", "y", "z", "fire",
+            "l", "l1", "l2", "l3", "r", "r1", "r2", "r3",
+            "start", "select", "menu",
+            "softkeyLeft", "softkeyRight",
+            "shake"
+        ]
+        return Dictionary(uniqueKeysWithValues: names.enumerated().map { ($1, $0) })
+    }()
+    
+    /// Unique game inputs from the platform keymapping. Controller aliases that share a destination are collapsed.
+    private func uniqueSkinInputs() -> [AnyInput] {
+        var byIdentifier: [String: AnyInput] = [:]
+        for input in skinInputMapping.inputMappings.values {
+            if byIdentifier[input.stringValue] == nil {
+                byIdentifier[input.stringValue] = input
+            }
+        }
+        return byIdentifier.values.sorted { lhs, rhs in
+            let leftRank = Self.tvInputOrder[lhs.stringValue] ?? Int.max
+            let rightRank = Self.tvInputOrder[rhs.stringValue] ?? Int.max
+            if leftRank != rightRank { return leftRank < rightRank }
+            return lhs.stringValue < rhs.stringValue
+        }
+    }
+    
+    private func tvInputTitle(_ identifier: String) -> String {
+        switch identifier {
+        case "up": return "Up"
+        case "down": return "Down"
+        case "left": return "Left"
+        case "right": return "Right"
+        case "analogStickUp": return "Analog Up"
+        case "analogStickDown": return "Analog Down"
+        case "analogStickLeft": return "Analog Left"
+        case "analogStickRight": return "Analog Right"
+        case "leftThumbstickUp": return "Left Stick Up"
+        case "leftThumbstickDown": return "Left Stick Down"
+        case "leftThumbstickLeft": return "Left Stick Left"
+        case "leftThumbstickRight": return "Left Stick Right"
+        case "rightThumbstickUp": return "Right Stick Up"
+        case "rightThumbstickDown": return "Right Stick Down"
+        case "rightThumbstickLeft": return "Right Stick Left"
+        case "rightThumbstickRight": return "Right Stick Right"
+        case "rightDpadUp": return "Right Pad Up"
+        case "rightDpadDown": return "Right Pad Down"
+        case "rightDpadLeft": return "Right Pad Left"
+        case "rightDpadRight": return "Right Pad Right"
+        case "cUp": return "C Up"
+        case "cDown": return "C Down"
+        case "cLeft": return "C Left"
+        case "cRight": return "C Right"
+        case "fire": return "Fire"
+        case "start": return "Start"
+        case "select": return "Select"
+        case "menu": return "Menu"
+        case "softkeyLeft": return "Left Soft Key"
+        case "softkeyRight": return "Right Soft Key"
+        case "shake": return "Shake"
+        default:
+            if identifier.count <= 2 { return identifier.uppercased() }
+            if let first = identifier.first {
+                return first.uppercased() + identifier.dropFirst()
+            }
+            return identifier
+        }
+    }
+    
+    private func makeTVListPage() -> ASListPage {
+        let sections = tvRows.map { row in
+            ASListPage.Section(cells: [
+                .iconTitleChevronCell(icon: row.icon,
+                                      title: row.title,
+                                      titleColor: row.titleColor,
+                                      chevronTitle: row.boundTitle)
+            ], decoration: .init(style: .primary))
+        }
+        return ASListPage(sections: sections,
+                          backgroundColor: .clear,
+                          enableSafeAreaBottomInsets: false)
+    }
+    
+    private func reloadTVMappingList() {
+        var rows = uniqueSkinInputs().map { input in
+            TVMappingRow(title: tvInputTitle(input.stringValue),
+                         titleColor: R.Color.LabelPrimary,
+                         icon: .symbolImage(R.image.controller_iconSymbols()),
+                         boundTitle: shortName(for: input.stringValue),
+                         input: input)
+        }
+        let optionGames: [Game]
+        if games.isEmpty {
+            let game = Game()
+            game.gameType = gameType
+            optionGames = [game]
+        } else {
+            optionGames = games
+        }
+        for option in MappingOption.availableOptions(games: optionGames) {
+            rows.append(TVMappingRow(title: option.title,
+                                     titleColor: option == .quit ? R.Color.Red : R.Color.LabelPrimary,
+                                     icon: option.icon,
+                                     boundTitle: shortName(for: option.rawValue),
+                                     input: AnyInput(stringValue: option.rawValue,
+                                                     intValue: nil,
+                                                     type: .controller(.standard))))
+        }
+        tvRows = rows
+        tvListView.updatePage(makeTVListPage())
+    }
+    #endif
 }
 
 extension ControllerMappingView: GameControllerReceiver {

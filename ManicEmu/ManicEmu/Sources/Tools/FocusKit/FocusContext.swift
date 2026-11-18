@@ -118,9 +118,26 @@ final class FocusContext {
         return false
     }
 
-    // MARK: - 取消键默认行为
+    // MARK: - Cancel
 
-    /// 取消键（b）处理：cancelHandler 优先，未消费则按 owner 类型执行默认关闭
+    /// True when a cancel press would close this page. Does not perform the close.
+    var willConsumeCancel: Bool {
+        if cancelHandler != nil { return true }
+        if owner is SheetTarget || owner is AlertTarget { return true }
+        if let viewController = owner as? UIViewController {
+            if viewController.presentingViewController != nil, viewController.navigationController == nil { return true }
+            if let navigationController = viewController.navigationController {
+                if navigationController.viewControllers.count > 1,
+                   navigationController.topViewController === viewController {
+                    return true
+                }
+                if navigationController.presentingViewController != nil { return true }
+            }
+        }
+        return false
+    }
+
+    /// Cancel (B): `cancelHandler` first, otherwise the default close for the owner.
     @discardableResult
     func performCancel() -> Bool {
         if let cancelHandler, cancelHandler() {
@@ -130,7 +147,6 @@ final class FocusContext {
     }
 
     private func performDefaultClose() -> Bool {
-        // ProHUD 的 alert / sheet
         if let sheet = owner as? SheetTarget {
             sheet.pop()
             return true
@@ -139,7 +155,6 @@ final class FocusContext {
             alert.pop()
             return true
         }
-        // UIViewController：present 的 dismiss，push 的 pop
         if let viewController = owner as? UIViewController {
             if viewController.presentingViewController != nil, viewController.navigationController == nil {
                 viewController.dismiss(animated: true)
@@ -151,14 +166,12 @@ final class FocusContext {
                     navigationController.popViewController(animated: true)
                     return true
                 }
-                // 整个导航栈是被 present 出来的
                 if navigationController.presentingViewController != nil {
                     navigationController.dismiss(animated: true)
                     return true
                 }
             }
         }
-        // 根页面等不该被关闭的场景：不消费
         return false
     }
 }

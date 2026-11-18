@@ -22,7 +22,12 @@ struct MobyGamesKit {
         let searchPattern = name
         DispatchQueue.global().async {
             do {
+#if os(tvOS)
+                // Games.db is read from the app bundle, which cannot be opened for writing.
+                let db = try Connection(R.Path.GamesDB, readonly: true)
+#else
                 let db = try Connection(R.Path.GamesDB)
+#endif
                 try db.key(R.Cipher.ManicKey)
                 let table = Table(gameTypeName)
                 let id = SQLite.Expression<Int>("id")

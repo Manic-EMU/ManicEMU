@@ -182,6 +182,19 @@ class SteamGridDBContentsView: BaseView {
             guard let self else { return }
             switch result {
             case .success(let imageResult):
+                // The crop editor is iOS-only. On Apple TV the downloaded image is used as-is.
+#if os(tvOS)
+                let deliver: (UIImage) -> Void = { editedImage in
+                    Task { @MainActor in
+                        self.didSelectImage?(editedImage)
+                        if self.showAsSheet {
+                            self.hide()
+                        }
+                        self.didTapClose?()
+                    }
+                }
+                deliver(imageResult.image)
+#else
                 ImageFetcher.edit(image: imageResult.image, in: scene) { editedImage in
                     Task { @MainActor in
                         self.didSelectImage?(editedImage)
@@ -191,6 +204,7 @@ class SteamGridDBContentsView: BaseView {
                         self.didTapClose?()
                     }
                 }
+#endif
             case .failure:
                 Task { @MainActor in
                     UIView.makeToast(message: R.string.localizable.onlineCoverFetchFailed())

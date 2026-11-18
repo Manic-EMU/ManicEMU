@@ -86,9 +86,52 @@ enum GameOption: Int, CaseIterable {
          ndsLidToggle,
          editLink,
          skinButtonBinding,
-         bitbop
+         bitbop,
+         dualScreenPosition
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
+
+    /// Edge length of the secondary screen relative to the main screen. Single-screen skins only.
+    enum DualScreenSize: Int, CaseIterable {
+        case large = 0
+        case medium = 1
+        case small = 2
+
+        var scale: CGFloat {
+            switch self {
+            case .large: return 1.0 / 3.0
+            case .medium: return 1.0 / 4.0
+            case .small: return 1.0 / 5.0
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .large: R.string.localizable.dualScreenSizeLarge()
+            case .medium: R.string.localizable.dualScreenSizeMedium()
+            case .small: R.string.localizable.dualScreenSizeSmall()
+            }
+        }
+    }
+
+    /// Where the secondary screen sits inside the main screen. `hidden` gives it an empty rect.
+    enum DualScreenCorner: Int, CaseIterable {
+        case bottomRight = 0
+        case bottomLeft = 1
+        case topRight = 2
+        case topLeft = 3
+        case hidden = 4
+
+        var title: String {
+            switch self {
+            case .bottomRight: R.string.localizable.dualScreenCornerBottomRight()
+            case .bottomLeft: R.string.localizable.dualScreenCornerBottomLeft()
+            case .topRight: R.string.localizable.dualScreenCornerTopRight()
+            case .topLeft: R.string.localizable.dualScreenCornerTopLeft()
+            case .hidden: R.string.localizable.dualScreenCornerHidden()
+            }
+        }
+    }
     
     var icon: ASIcon {
         switch self {
@@ -208,7 +251,7 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.disc_iconSymbols())
         case .airPlayScaling:
                 .symbolImage(R.image.proportions_iconSymbols())
-        case .airPlayLayout:
+        case .airPlayLayout, .dualScreenPosition:
                 .symbolImage(R.image.layout_iconSymbols())
         case .triggerPro:
                 .symbolImage(R.image.triggerpro_iconSymbols())
@@ -397,6 +440,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.skinButtonBinding()
         case .bitbop:
             R.string.localizable.listenWithBitBop()
+        case .dualScreenPosition:
+            R.string.localizable.dualScreenPosition()
         }
     }
     
@@ -440,6 +485,8 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.rewindDesc()
         case .airPlayLayout:
             return R.string.localizable.airPlayLayoutTips()
+        case .dualScreenPosition:
+            return R.string.localizable.dualScreenPositionDetail()
         case .language:
             return R.string.localizable.consoleLanguageDesc()
         default:
@@ -544,6 +591,7 @@ enum GameOption: Int, CaseIterable {
             .deadZone,
             .orientation,
             .swapScreen,
+            .dualScreenPosition,
             .resolution,
             .consoleHome,
             .amiibo,
@@ -902,6 +950,14 @@ enum GameOption: Int, CaseIterable {
             } else if games.allSatisfy({ $0.swapScreen == firstGame.swapScreen }) {
                 return .chevron(firstGame.swapScreen ? R.string.localizable.on() : R.string.localizable.off())
             }
+
+        case .dualScreenPosition:
+            if games.allSatisfy({
+                $0.dualScreenSize == firstGame.dualScreenSize &&
+                $0.dualScreenCorner == firstGame.dualScreenCorner
+            }) {
+                return .chevron("\(firstGame.dualScreenSize.title) · \(firstGame.dualScreenCorner.title)")
+            }
             
         case .hideControls:
             let extraKey = ExtraKey.forceFullSkin.rawValue
@@ -1085,6 +1141,42 @@ enum GameOption: Int, CaseIterable {
     }
     
     static func availableOptions(game: Game, scene: Scene = .common) -> [Self] {
+        #if os(tvOS)
+        return tvFiltered(allAvailableOptions(game: game, scene: scene))
+        #else
+        return allAvailableOptions(game: game, scene: scene)
+        #endif
+    }
+    
+    static func availableOptions(games: [Game], scene: Scene = .common) -> [Self] {
+        #if os(tvOS)
+        return tvFiltered(allAvailableOptions(games: games, scene: scene))
+        #else
+        return allAvailableOptions(games: games, scene: scene)
+        #endif
+    }
+    
+    #if os(tvOS)
+    /// Options that need touch, AirPlay, JIT, sharing, PDFKit, or the iOS-only cores never show on Apple TV.
+    private static let tvUnavailableOptions: Set<Self> = [
+        .haptic, .airplay, .airPlayScaling, .airPlayLayout, .orientation, .screenShot, .hideControls,
+        .shareRom, .shareSave, .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
+        .citraAdvanceToggle, .citraMode, .citraShader, .citraRightEyeRender, .bitbop, .gameOptionSort,
+        .manual
+    ]
+    
+    /// Transfer mode mirrors the iPhone library, so the library itself is edited on the iPhone.
+    private static let tvTransferUnavailableOptions: Set<Self> = [.delete, .rename, .importSave]
+    
+    private static func tvFiltered(_ options: [Self]) -> [Self] {
+        let isTransfer = TVStorage.shared.currentMode?.isTransfer == true
+        return options.filter { option in
+            !tvUnavailableOptions.contains(option) && !(isTransfer && tvTransferUnavailableOptions.contains(option))
+        }
+    }
+    #endif
+    
+    private static func allAvailableOptions(game: Game, scene: Scene) -> [Self] {
         if game.isSymbianHomeMenu {
             var options: [Self] = [.rename,
                                    .cover,
@@ -1251,6 +1343,10 @@ enum GameOption: Int, CaseIterable {
         if !game.supportSwapScreen {
             allOptions.remove(.swapScreen)
         }
+
+        if game.gameType != .ds && game.gameType != ._3ds {
+            allOptions.remove(.dualScreenPosition)
+        }
         
         if !game.supportResolution {
             allOptions.remove(.resolution)
@@ -1349,7 +1445,7 @@ enum GameOption: Int, CaseIterable {
         return Array(allOptions)
     }
     
-    static func availableOptions(games: [Game], scene: Scene = .common) -> [Self] {
+    private static func allAvailableOptions(games: [Game], scene: Scene) -> [Self] {
         guard games.count > 0 else { return [] }
         
         if games.count == 1 {

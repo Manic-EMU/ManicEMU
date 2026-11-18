@@ -1,0 +1,37 @@
+//
+//  Config-TV.xcconfig
+//  ManicEmuTV
+//
+//  Copyright © 2026 Manic EMU. All rights reserved.
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The tvOS target compiles the iOS sources by default. Files listed here are iOS-only
+// (missing tvOS APIs or features that tvOS does not ship) and never reach the TV build.
+// Membership is maintained in the Xcode project, not generated.
+
+#include "Config-Base.xcconfig"
+
+PRODUCT_MODULE_NAME = ManicEmu
+SWIFT_OBJC_BRIDGING_HEADER = $(SRCROOT)/ManicEmu/Sources/Base/Bridging-Header.h
+CODE_SIGN_ENTITLEMENTS = ManicEmuTV/Resources/ManicEmuTV.entitlements
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(PROJECT_DIR)/../Cores/tvOS
+
+// Scene / external display / Duo / JIT
+TV_EXCLUDED_BASE = ApplicationSceneDelegate.swift ExternalSceneDelegate.swift AirPlayViewController.swift DuoTabletopControlController.swift DuoTabletopControlWindow.swift DuoTabletopKit.swift TabletopSizeTransitionCoordinator.swift DuoHingeKit.swift DuoTabletopControlView.swift EntitlementChecker.swift JITEnablerRequestHandler.swift main.m StikJITExtensionLauncher.swift StikJITHostCoordinator.swift StikJITManager.swift StikJITXPC.swift JITSettingView.swift
+
+// Transfer host side (the Apple TV is the client)
+TV_EXCLUDED_TRANSFER = TVHostServer.swift TVHostView.swift
+
+// Flex skin editor and touch trigger buttons. Landscape skin settings compile on tvOS.
+TV_EXCLUDED_SKIN = AuxiliaryLineView.swift FlexItemView.swift FlexSkinSettingViewController.swift SkinButtonBindingView.swift AddTriggerActionComboView.swift AddTriggerActionHoldView.swift AddTriggerActionSimpleView.swift AddTriggerActionView.swift AddTriggerButtonStyleView.swift AddTriggerButtonView.swift AddTriggerMappingListView.swift TriggerButton.swift TriggerProManageView.swift TriggerProPreviewController.swift TriggerProView.swift
+
+// WebKit, Photos, pasteboard, share sheet, side menu, native cores.
+// PDFKit has an SDK stub (PDFKit.tbd) but is absent from the tvOS dyld cache, so importing it aborts launch.
+TV_EXCLUDED_API = ASWebView.swift RomPatcherView.swift WeakScriptMessageHandler.swift J2MENetworkBridge.swift GamehackingView.swift PhotoSaver.swift SideMenuShowStyle.swift PasteImporter.swift ShareManager.swift GameplayManualsView.swift ThreeDSKeyboardView.swift CitraAdvancedSettingView.swift J2MESettingView.swift ColorPickerView.swift DesktopIconCollectionViewCell.swift
+
+// iOS-only resources (the TV build copies SystemTV into the app bundle). The iOS launch screen shares its
+// basename with the TV one, so the sync script skips it instead of this list.
+TV_EXCLUDED_RESOURCES = System.core
+
+EXCLUDED_SOURCE_FILE_NAMES = $(TV_EXCLUDED_BASE) $(TV_EXCLUDED_TRANSFER) $(TV_EXCLUDED_SKIN) $(TV_EXCLUDED_API) $(TV_EXCLUDED_RESOURCES)

@@ -209,9 +209,22 @@ class Prefference: Object {
     
     static let defaultName = "PrefferenceDefault"
     
+    #if os(tvOS)
+    // Apple TV swaps the Realm file per storage mode, so the cached object is refreshed after each switch.
+    private static var cachedDefault: (generation: Int, value: Prefference)?
+    static var defalut: Prefference {
+        if let cachedDefault, cachedDefault.generation == TVStorage.shared.generation, !cachedDefault.value.isInvalidated {
+            return cachedDefault.value
+        }
+        let value = Database.realm.object(ofType: Prefference.self, forPrimaryKey: Prefference.defaultName)!
+        cachedDefault = (TVStorage.shared.generation, value)
+        return value
+    }
+    #else
     static let defalut: Prefference  = {
         return Database.realm.object(ofType: Prefference.self, forPrimaryKey: Prefference.defaultName)!
     }()
+    #endif
     
     
     @Persisted(primaryKey: true) var name: String = Prefference.defaultName

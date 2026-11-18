@@ -12,7 +12,10 @@ import ZIPFoundation
 
 struct ResourcesKit {
     static func loadResources(completion: ((Bool)->Void)? = nil) {
-        //将bunle的加密文件解压到Library中
+        #if os(tvOS)
+        loadTVResources(completion: completion)
+        #else
+        // Unzip the bundled encrypted resources into Library.
         
         //新版本更新需要强制刷新资源
         var forceRefresh = false
@@ -220,5 +223,100 @@ struct ResourcesKit {
         } else {
             completion?(true)
         }
+        #endif
     }
+    
+    #if os(tvOS)
+    /// Read-only Libretro assets (info / shaders) stay in SystemTV.
+    /// Writable `system`, `config`, and `autoconfig` are seeded into Caches/Shared when
+    /// missing (Caches purge) or when the app version/build advances.
+    private static func loadTVResources(completion: ((Bool)->Void)?) {
+        let ready = FileManager.default.fileExists(atPath: R.Path.ExtrasDB)
+            && FileManager.default.fileExists(atPath: R.Path.Resource.appendingPathComponent("Libretro/info"))
+        guard ready else {
+            Log.error("SystemTV resources missing from the app bundle at \(R.Path.Resource)")
+            completion?(false)
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            seedTVLibretroWritableAssetsIfNeeded()
+            DispatchQueue.main.async { completion?(true) }
+        }
+    }
+    
+    private static func seedTVLibretroWritableAssetsIfNeeded() {
+        let defaults = UserDefaults.standard
+        let appVersion = R.Config.AppVersion
+        let appBuild = Int(R.Config.AppBuildVersion) ?? 0
+        var versionOutdated = true
+        if let seededVersion = defaults.string(forKey: R.DefaultKey.SystemCoreVersion) {
+            let seededNumber = UInt64(seededVersion.replacingOccurrences(ofPattern: "\\.", withTemplate: "")) ?? 0
+            let appNumber = UInt64(appVersion.replacingOccurrences(ofPattern: "\\.", withTemplate: "")) ?? 0
+            let seededBuild = defaults.integer(forKey: R.DefaultKey.SystemCoreBuildVersion)
+            versionOutdated = seededNumber < appNumber || appBuild > seededBuild
+        }
+        
+        let systemURL = URL(fileURLWithPath: R.Path.System)
+        let configURL = URL(fileURLWithPath: R.Path.Libretro.appendingPathComponent("config"))
+        let autoconfigURL = URL(fileURLWithPath: R.Path.Libretro.appendingPathComponent("autoconfig"))
+        let bundledSystem = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/system"))
+        let bundledConfig = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/config"))
+        let bundledAutoconfig = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/autoconfig"))
+        let fm = FileManager.default
+        let systemMissing = !fm.fileExists(atPath: systemURL.path)
+        let configMissing = !fm.fileExists(atPath: configURL.path)
+        let autoconfigMissing = !fm.fileExists(atPath: autoconfigURL.path)
+        guard versionOutdated || systemMissing || configMissing || autoconfigMissing else { return }
+        
+        Log.info("Seeding TV Libretro writable assets (versionOutdated:\(versionOutdated) systemMissing:\(systemMissing) configMissing:\(configMissing) autoconfigMissing:\(autoconfigMissing))")
+        try? fm.createDirectory(atPath: R.Path.Libretro, withIntermediateDirectories: true)
+        
+        // Merge updates shipped files and keeps user-only BIOS that are not in the bundle.
+        if (versionOutdated || systemMissing), fm.fileExists(atPath: bundledSystem.path) {
+            try? FileManager.safeMergeDirectories(srcURL: bundledSystem, dstURL: systemURL)
+        }
+        
+        // Libretro may write new controller profiles here; merge keeps those extras.
+        if (versionOutdated || autoconfigMissing), fm.fileExists(atPath: bundledAutoconfig.path) {
+            try? FileManager.safeMergeDirectories(srcURL: bundledAutoconfig, dstURL: autoconfigURL)
+        }
+        
+        if configMissing, fm.fileExists(atPath: bundledConfig.path) {
+            try? FileManager.safeCopyItem(at: bundledConfig, to: configURL, shouldReplace: true)
+        } else if versionOutdated, fm.fileExists(atPath: bundledConfig.path) {
+            // Fill new default files only; do not overwrite user core .opt settings.
+            try? mergeDirectoryPreservingExisting(from: bundledConfig, to: configURL)
+        }
+        
+        if !fm.fileExists(atPath: R.Path.AzaharConfig),
+           fm.fileExists(atPath: R.Path.AzaharDefaultConfig) {
+            try? FileManager.safeCopyItem(
+                at: URL(fileURLWithPath: R.Path.AzaharDefaultConfig),
+                to: URL(fileURLWithPath: R.Path.AzaharConfig),
+                shouldReplace: false
+            )
+        }
+        
+        defaults.set(appVersion, forKey: R.DefaultKey.SystemCoreVersion)
+        defaults.set(R.Config.AppBuildVersion, forKey: R.DefaultKey.SystemCoreBuildVersion)
+        Log.info("TV Libretro writable assets seeded")
+    }
+    
+    /// Recursively copy files that are not already present under `dstURL`.
+    private static func mergeDirectoryPreservingExisting(from srcURL: URL, to dstURL: URL) throws {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: srcURL.path) else { return }
+        try FileManager.completePath(url: dstURL)
+        let items = try fm.contentsOfDirectory(at: srcURL, includingPropertiesForKeys: [.isDirectoryKey], options: [])
+        for item in items {
+            let destItem = dstURL.appendingPathComponent(item.lastPathComponent)
+            let isDirectory = (try item.resourceValues(forKeys: [.isDirectoryKey])).isDirectory ?? false
+            if isDirectory {
+                try mergeDirectoryPreservingExisting(from: item, to: destItem)
+            } else if !fm.fileExists(atPath: destItem.path) {
+                try FileManager.safeCopyItem(at: item, to: destItem, shouldReplace: false)
+            }
+        }
+    }
+    #endif
 }

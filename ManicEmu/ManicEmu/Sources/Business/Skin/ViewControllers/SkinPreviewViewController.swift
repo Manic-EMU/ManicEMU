@@ -115,13 +115,14 @@ class SkinPreviewViewController: BaseViewController {
         super.viewWillDisappear(animated)
         AppDelegate.orientation = R.Config.DefaultOrientation
     }
-    
+#if !os(tvOS)
     override var prefersStatusBarHidden: Bool {
         if UIDevice.isPhoneDuo {
-             return true
+            return true
         }
         return super.prefersStatusBarHidden
     }
+#endif
 }
 
 extension SkinPreviewViewController: GameControllerReceiver {

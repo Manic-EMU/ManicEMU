@@ -14,7 +14,7 @@ import ZIPFoundation
 struct Database {
     /// Independent of marketing version. Bump only when Realm object schema changes; never decrease.
     /// Existing 2.0.0 databases already store this as 200 (`"2.0.0"` with dots stripped).
-    private static let schemaVersion: UInt64 = 201
+    static let schemaVersion: UInt64 = 201
     
     static func setup(completion: (()->Void)? = nil) {
         do {
@@ -423,10 +423,15 @@ struct Database {
     
     private static var defaultConfig: Realm.Configuration {
         var config = Realm.Configuration.defaultConfiguration
+        #if os(tvOS)
+        // Open by resolved per-mode path so each storage mode gets its own Realm cache entry.
+        config.fileURL = TVStorage.shared.realmFileURL
+        #else
         if !FileManager.default.fileExists(atPath: R.Path.Realm) {
             try? FileManager.default.createDirectory(atPath: R.Path.Realm, withIntermediateDirectories: true)
         }
         config.fileURL = URL(fileURLWithPath: R.Path.RealmFilePath)
+        #endif
         config.schemaVersion = schemaVersion
         // Additive changes (new types/optional properties) apply automatically when this
         // version increases. Put property renames or destructive transforms inside.
@@ -526,7 +531,11 @@ struct Database {
             skin.id = skinId
             skin.identifier = controllerSkin.identifier
             skin.name = controllerSkin.name
+            #if os(tvOS)
+            skin.fileName = "\(core.name)_TV.manicskin"
+            #else
             skin.fileName = "\(core.name).manicskin"
+            #endif
             skin.gameType = gameType
             skin.skinType = .default
             defaultSkins.append(skin)
@@ -608,7 +617,11 @@ struct Database {
             let realm = Database.realm
             let fileManager = FileManager.default
             let resourcePath = R.Path.Resource
+            #if os(tvOS)
+            let standardDefaultFileNames = Set(System.allCores.map { "\($0.name)_TV.manicskin" })
+            #else
             let standardDefaultFileNames = Set(System.allCores.map { "\($0.name).manicskin" })
+            #endif
             if let contents = try? fileManager.contentsOfDirectory(atPath: resourcePath) {
                 let skinNames = contents.filter { $0.hasSuffix(".manicskin") }
                 Log.debug("[Skin] addEmbedSkins: found \(skinNames.count) .manicskin files")

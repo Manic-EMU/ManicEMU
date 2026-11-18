@@ -77,7 +77,7 @@ class PlayHistoryFavouriteCollectionCell: UICollectionViewCell {
     
     private let subTitleLabel: UILabel = {
         let view = UILabel()
-        view.font = UIDevice.isPad ? R.Font.Caption() : R.Font.Caption()
+        view.font = UIDevice.isPad || UIDevice.isTV ? R.Font.Caption() : R.Font.Caption()
         view.lineBreakMode = .byCharWrapping
         view.textColor = .white.withAlphaComponent(0.5)
         view.numberOfLines = 2
@@ -110,7 +110,7 @@ class PlayHistoryFavouriteCollectionCell: UICollectionViewCell {
         iconViewContainerView.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
             make.centerY.equalToSuperview()
-            make.size.equalTo(106 * (UIDevice.isPad ? 0.8 : 1))
+            make.size.equalTo(106 * (UIDevice.isPad || UIDevice.isTV ? 0.8 : 1))
         }
 
         iconViewContainerView.addSubview(iconView)
@@ -168,7 +168,7 @@ class PlayHistoryFavouriteCollectionCell: UICollectionViewCell {
     }
     
     func setData(game: Game) {
-        let estimated = iconView.size == .zero ? .init((UIDevice.isPad ? 85 : 106)) : iconView.size
+        let estimated = iconView.size == .zero ? .init((UIDevice.isPad || UIDevice.isTV ? 85 : 106)) : iconView.size
         iconView.setGameCover(game: game, size: estimated) { [weak self] image in
             self?.infoContainerView.backgroundColor = image.dominantBackground
         }

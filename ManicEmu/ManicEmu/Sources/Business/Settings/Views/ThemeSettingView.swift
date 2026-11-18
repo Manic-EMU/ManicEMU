@@ -52,22 +52,28 @@ class ThemeSettingView: BaseView {
         let view = UICollectionView(frame: .zero, collectionViewLayout: createLayout())
         view.backgroundColor = .clear
         view.contentInsetAdjustmentBehavior = .never
+#if !os(tvOS)
         view.register(cellWithClass: DesktopIconCollectionViewCell.self)
+#endif
         view.register(cellWithClass: ThemeColorCollectionViewCell.self)
         view.register(cellWithClass: CoverStyleCollectionViewCell.self)
         view.register(cellWithClass: GameListStyleCollectionViewCell.self)
+#if !os(tvOS)
         view.register(cellWithClass: PlatformSortCollectionViewCell.self)
         view.register(cellWithClass: TitleSortCollectionCell.self)
+#endif
         view.register(supplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withClass: TitleHaderCollectionReusableView.self)
         view.showsVerticalScrollIndicator = false
         view.dataSource = self
         view.delegate = self
         view.isFocusable = true
+#if !os(tvOS)
         view.dragInteractionEnabled = true
         view.dragDelegate = self
         view.dropDelegate = self
+#endif
         view.contentInset = .insets(top: R.Size.ContentSpaceSmall,
-                                    bottom: ((UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen) && !showClose) ? (R.Size.ContentInsetBottom(window: hostingWindow) + R.Size.HomeTabBarSize.height + R.Size.ContentSpaceLarge) : R.Size.ContentInsetBottom(window: hostingWindow))
+                                    bottom: ((UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen) && !showClose) ? (R.Size.ContentInsetBottom(window: hostingWindow) + R.Size.HomeTabBarSize.height + R.Size.ContentSpaceLarge) : R.Size.ContentInsetBottom(window: hostingWindow))
         return view
     }()
     
@@ -128,23 +134,23 @@ class ThemeSettingView: BaseView {
             } else if sectionIndex == SectionIndex.coverStyle.rawValue {
                 itemHeight = 498
             }  else if sectionIndex == SectionIndex.gameList.rawValue {
-                itemHeight = 633
+                itemHeight = UIDevice.isTV ? 312 : 633
             }  else if sectionIndex == SectionIndex.platformOrder.rawValue || sectionIndex == SectionIndex.manufacturerOrder.rawValue {
                 itemHeight = 50
             }
             
             //group布局
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(itemHeight)), subitems: [item])
+            let group = NSCollectionLayoutGroup.horizontal(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(sizeScaled(itemHeight))), subitems: [item])
             if sectionIndex == SectionIndex.platformOrder.rawValue || sectionIndex == SectionIndex.manufacturerOrder.rawValue {
                 group.contentInsets = NSDirectionalEdgeInsets(top: 0,
-                                                                leading: R.Size.ContentSpaceMedium * 2,
-                                                                bottom: 0,
-                                                                trailing: R.Size.ContentSpaceMedium * 2)
+                                                              leading: R.Size.ContentSpaceMedium * 2,
+                                                              bottom: 0,
+                                                              trailing: R.Size.ContentSpaceMedium * 2)
             } else {
                 group.contentInsets = NSDirectionalEdgeInsets(top: 0,
-                                                                leading: R.Size.ContentSpaceMedium,
-                                                                bottom: 0,
-                                                                trailing: R.Size.ContentSpaceMedium)
+                                                              leading: R.Size.ContentSpaceMedium,
+                                                              bottom: 0,
+                                                              trailing: R.Size.ContentSpaceMedium)
             }
             
             //section布局
@@ -158,10 +164,16 @@ class ThemeSettingView: BaseView {
             
             //header布局
             let headerItem = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
-                                                                                                            heightDimension: .absolute(44)),
+                                                                                                            heightDimension: .absolute(sizeScaled(44))),
                                                                          elementKind: UICollectionView.elementKindSectionHeader,
                                                                          alignment: .top)
             section.boundarySupplementaryItems = [headerItem]
+#if os(tvOS)
+            // App icons are not switchable on Apple TV; drop the empty section's header.
+            if sectionIndex == SectionIndex.desktopIcon.rawValue {
+                section.boundarySupplementaryItems = []
+            }
+#endif
             
             if sectionIndex == SectionIndex.platformOrder.rawValue || sectionIndex == SectionIndex.manufacturerOrder.rawValue {
                 section.decorationItems = [NSCollectionLayoutDecorationItem.background(elementKind: String(describing: PlatformOrderCollectionReusableView.self))]
@@ -215,11 +227,16 @@ class ThemeSettingView: BaseView {
 
 extension ThemeSettingView: UICollectionViewDataSource {
     func numberOfSections(in collectionView: UICollectionView) -> Int {
-        return SectionIndex.allCases.count
+        return SectionIndex.allCases.count - (UIDevice.isTV ? 2 : 0)
     }
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         if let section = SectionIndex(rawValue: section) {
+#if os(tvOS)
+            if section == .desktopIcon {
+                return 0
+            }
+#endif
             if section == .platformOrder {
                 return platformOrder.count
             } else if section == .manufacturerOrder {
@@ -233,8 +250,13 @@ extension ThemeSettingView: UICollectionViewDataSource {
         let section = SectionIndex(rawValue: indexPath.section)!
         switch section {
         case .desktopIcon:
+#if os(tvOS)
+            // Unreachable: the section has no items on tvOS.
+            return collectionView.dequeueReusableCell(withClass: ThemeColorCollectionViewCell.self, for: indexPath)
+#else
             let cell = collectionView.dequeueReusableCell(withClass: DesktopIconCollectionViewCell.self, for: indexPath)
             return cell
+#endif
         case .themeColor:
             let cell = collectionView.dequeueReusableCell(withClass: ThemeColorCollectionViewCell.self, for: indexPath)
             return cell
@@ -277,6 +299,7 @@ extension ThemeSettingView: UICollectionViewDelegate {
     
 }
 
+#if !os(tvOS)
 extension ThemeSettingView: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
     func collectionView(_ collectionView: UICollectionView, itemsForBeginning session: any UIDragSession, at indexPath: IndexPath) -> [UIDragItem] {
         if indexPath.section == SectionIndex.platformOrder.rawValue {
@@ -299,7 +322,7 @@ extension ThemeSettingView: UICollectionViewDragDelegate, UICollectionViewDropDe
                         performDropWith coordinator: UICollectionViewDropCoordinator) {
         
         if let sourceIndexPath = coordinator.items.first?.sourceIndexPath,
-            let destinationIndexPath = coordinator.destinationIndexPath,
+           let destinationIndexPath = coordinator.destinationIndexPath,
            sourceIndexPath.section == destinationIndexPath.section,
            (sourceIndexPath.section == SectionIndex.platformOrder.rawValue || sourceIndexPath.section == SectionIndex.manufacturerOrder.rawValue),
            (destinationIndexPath.section == SectionIndex.platformOrder.rawValue || destinationIndexPath.section == SectionIndex.manufacturerOrder.rawValue) {
@@ -381,6 +404,7 @@ extension ThemeSettingView: UICollectionViewDragDelegate, UICollectionViewDropDe
         }
     }
 }
+#endif
 
 extension ThemeSettingView: ShowableView {
     

@@ -12,7 +12,7 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
     class ColorView: BaseView {
         var animatedGradientView: AnimatedGradientView = {
             let view = AnimatedGradientView(colors: [])
-            view.layerCornerRadius = 48/2
+            view.layerCornerRadius = sizeScaled(48)/2
             view.frameLimit = 24
             return view
         }()
@@ -66,7 +66,7 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
             }
         }
         
-        var selectView: SelectView = SelectView(frame: CGRect(origin: .zero, size: .init(48)))
+        var selectView: SelectView = SelectView(frame: CGRect(origin: .zero, size: .init(sizeScaled(48))))
         
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -97,7 +97,7 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
     
     private var addButton: ASButtonView = {
         let view = ASButtonView(.iconOnly(icon: .symbol(.plus),
-                                          iconSize: .init(48),
+                                          iconSize: .init(sizeScaled(48)),
                                           background: R.Color.BackgroundTertiary,
                                           insets: .init(inset: R.Size.ContentSpaceSmall)).enableGlass(true))
         return view
@@ -119,9 +119,10 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
             make.edges.equalToSuperview()
         }
         
+#if !os(tvOS)
         roundContainerView.addSubview(addButton)
         addButton.snp.makeConstraints { make in
-            make.size.equalTo(48)
+            make.size.equalTo(sizeScaled(48))
             make.centerY.equalToSuperview()
             make.trailing.equalToSuperview().offset(-R.Size.ContentSpaceMedium)
         }
@@ -130,12 +131,17 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
             //添加主题颜色
             self.showThemeColorEditor()
         }
+#endif
         
         roundContainerView.addSubview(scrollView)
         scrollView.snp.makeConstraints { make in
             make.leading.top.equalToSuperview()
+#if os(tvOS)
+            make.trailing.equalToSuperview()
+#else
             make.trailing.equalTo(addButton.snp.leading)
-            make.height.equalTo(100)
+#endif
+            make.height.equalTo(sizeScaled(100))
         }
         
         reloadColorViews()
@@ -163,7 +169,7 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
             scrollView.addSubview(colorView)
             colorView.snp.makeConstraints { make in
                 make.centerY.equalToSuperview()
-                make.size.equalTo(48)
+                make.size.equalTo(sizeScaled(48))
                 if index == 0 {
                     make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
                 } else {
@@ -231,8 +237,13 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
     }
     
     private func showThemeColorEditor(themeColor: ThemeColor? = nil) {
+        #if os(tvOS)
+        // The color picker is touch-only.
+        UIView.makeToast(message: R.string.localizable.tvFeatureUnavailable())
+        #else
         ColorPickerView.show(themeColor: themeColor, didSaveAction: { [weak self] themeColor in
             self?.updateThemeColor(themeColor)
         })
+        #endif
     }
 }

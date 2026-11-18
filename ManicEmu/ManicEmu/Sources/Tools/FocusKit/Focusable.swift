@@ -41,11 +41,13 @@ private var FocusableCommandsKey: UInt8 = 0
 private var FocusableAppearanceInfoKey: UInt8 = 0
 
 extension UIView {
-    /// 标记视图可被焦点导航系统识别。
-    /// 对 `UICollectionView` 设置此值即代表其作为容器参与导航（进入层级）。
+    /// Marks the view for focus navigation.
+    /// On a `UICollectionView` it makes the list a container that focus can enter.
     var isFocusable: Bool {
         get { (objc_getAssociatedObject(self, &FocusableIsFocusableKey) as? Bool) ?? false }
-        set { objc_setAssociatedObject(self, &FocusableIsFocusableKey, newValue, .OBJC_ASSOCIATION_RETAIN) }
+        set {
+            objc_setAssociatedObject(self, &FocusableIsFocusableKey, newValue, .OBJC_ASSOCIATION_RETAIN)
+        }
     }
 
     /// 是否在聚焦时改 userInterfaceStyle / backgroundColor / layerCornerRadius。默认 true。

@@ -10,7 +10,9 @@ import UniformTypeIdentifiers
 import IceCream
 import Kingfisher
 import RealmSwift
+#if os(iOS)
 import Haptica
+#endif
 import ProHUD
 
 extension GameOption {
@@ -58,7 +60,12 @@ extension GameOption {
             })
             
         case .shareRom:
+#if os(tvOS)
+            // Filtered out of tvOS menus (see GameOption.availableOptions).
+            break
+#else
             ShareManager.shareFiles(games: games, shareFileType: .rom, in: scene)
+#endif
             
         case .importSave:
             if showSaveTipsIfNeed(games: games) {
@@ -103,10 +110,15 @@ extension GameOption {
             }, in: scene)
             
         case .shareSave:
+#if os(tvOS)
+            // Filtered out of tvOS menus (see GameOption.availableOptions).
+            break
+#else
             if showSaveTipsIfNeed(games: games) {
                 return
             }
             ShareManager.shareFiles(games: games, shareFileType: .save, in: scene)
+#endif
             
         case .delete:
             UIView.makeAlert(title: R.string.localizable.gamesDelete(),
@@ -242,6 +254,10 @@ extension GameOption {
             }
             
         case .copyLink:
+#if os(tvOS)
+            // Filtered out of tvOS menus (see GameOption.availableOptions).
+            break
+#else
             if firstGame.gameType == .ns {
                 UIPasteboard.general.string = R.URLs.MeloNXGameLaunch(gameId: firstGame.id).absoluteString
             } else if firstGame.gameType == .xbox360 {
@@ -278,6 +294,7 @@ extension GameOption {
                     }
                 })
             }
+#endif
             
         case .retroAchievements:
             if !firstGame.supportRetroAchievements {
@@ -316,6 +333,10 @@ extension GameOption {
             })
             
         case .manual:
+#if os(tvOS)
+            // GameplayManualsView imports PDFKit, which is not in the tvOS dyld cache.
+            break
+#else
             pauseEmulationIfNeed()
             if firstGame.isManualsExists {
                 GameplayManualsView.show(game: firstGame, hideCompletion: {
@@ -350,6 +371,7 @@ extension GameOption {
                     }
                 })
             }
+#endif
             
         case .language:
             let languages = firstGame.supportedLanguages
@@ -677,6 +699,16 @@ extension GameOption {
             
         case .coreSettings:
             pauseEmulationIfNeed()
+            #if os(tvOS)
+            // tvOS only ships libretro cores.
+            LibretroCoreConfigsView.show(games: games, hideCompletion: { changeConfigs in
+                resumeEmulationIfNeed()
+                if changeConfigs.count > 0,
+                   PlayViewController.isGaming {
+                    LibretroCore.sharedInstance().updateRunningCoreConfigs(changeConfigs, flush: false)
+                }
+            })
+            #else
             if firstGame.isJ2MECore {
                 J2MESettingView.show(game: firstGame, hideCompletion: {
                     resumeEmulationIfNeed()
@@ -694,6 +726,7 @@ extension GameOption {
                     }
                 })
             }
+            #endif
             
         case .saveState:
             if !PurchaseManager.isMember && firstGame.gameSaveStates.filter({ $0.type == .manualSaveState }).count >= R.Numbers.NonMemberManualSaveGameCount {
@@ -799,6 +832,9 @@ extension GameOption {
 
         case .swapScreen:
             performSwitchAction(with: games, accessoryChange: accessoryChange)
+
+        case .dualScreenPosition:
+            performDualScreenPosition(with: games, accessoryChange: accessoryChange)
 
         case .resolution:
             if performImmediately {
@@ -914,6 +950,10 @@ extension GameOption {
             performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
 
         case .triggerPro:
+#if os(tvOS)
+            // Filtered out of tvOS menus (see GameOption.availableOptions).
+            break
+#else
             let triggers = Trigger.supportTriggers(gameType: firstGame.gameType)
             if triggers.count == 0 {
                 pauseEmulationIfNeed()
@@ -982,6 +1022,7 @@ extension GameOption {
                     }
                 })
             }
+#endif
 
         case .screenScaling:
             performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
@@ -1121,7 +1162,12 @@ extension GameOption {
             hideSheetInGaming()
             
         case .skinButtonBinding:
+#if os(tvOS)
+            // Filtered out of tvOS menus (see GameOption.availableOptions).
+            break
+#else
             SkinButtonBindingView.show(games: games)
+#endif
             
         case .bitbop:
             BitBopKit.sendToBitBop(games: games, in: scene)
@@ -1277,6 +1323,67 @@ extension GameOption {
         }
     }
     
+    private func performDualScreenPosition(with games: [Game],
+                                           accessoryChange: (() -> Void)? = nil) {
+        guard let firstGame = games.first else { return }
+        var size = firstGame.dualScreenSize
+        var corner = firstGame.dualScreenCorner
+
+        func page() -> ASListPage {
+            let sizeCells = GameOption.DualScreenSize.allCases.map {
+                ASListPage.Cell.iconTitleDetailRadioCell(title: $0.title, isSelected: $0 == size)
+            }
+            let cornerCells = GameOption.DualScreenCorner.allCases.map {
+                ASListPage.Cell.iconTitleDetailRadioCell(title: $0.title, isSelected: $0 == corner)
+            }
+            return ASListPage(navigation: .defaultNavigation(title: title, titleIcon: icon),
+                              sections: [
+                                .init(cells: sizeCells,
+                                      header: .texts([
+                                        .smallText(R.string.localizable.dualScreenPositionDetail(), numberOfLines: 0),
+                                        .mediumText(R.string.localizable.dualScreenSizeGroup(), color: R.Color.LabelSecondary)
+                                      ], pin: false)),
+                                .init(cells: cornerCells,
+                                      header: .texts([
+                                        .mediumText(R.string.localizable.dualScreenPositionGroup(), color: R.Color.LabelSecondary)
+                                      ], pin: false))
+                              ])
+        }
+
+        func apply() {
+            games.forEach {
+                $0.updateExtra(key: ExtraKey.dualScreenSize.rawValue, value: size.rawValue)
+                $0.updateExtra(key: ExtraKey.dualScreenPosition.rawValue, value: corner.rawValue)
+            }
+            accessoryChange?()
+            if PlayViewController.isGaming {
+                PlayViewController.updateDualScreenViews()
+            }
+        }
+
+        pauseEmulationIfNeed()
+        ASSheetView.show(.init(style: .listPage(page())), action: { action, updation in
+            if action.listPageValue?.navigationValue?.isTapClose == true {
+                return .dismiss()
+            }
+            guard let indexPath = action.listPageValue?.normalItemValue?.indexPath else {
+                return .dismiss()
+            }
+            if indexPath.section == 0, let next = GameOption.DualScreenSize(rawValue: indexPath.row) {
+                size = next
+            } else if indexPath.section == 1, let next = GameOption.DualScreenCorner(rawValue: indexPath.row) {
+                corner = next
+            } else {
+                return .none
+            }
+            apply()
+            updation?(.listPage(page()))
+            return .none
+        }, dismiss: {
+            resumeEmulationIfNeed()
+        })
+    }
+
     private func performStringAction(with games: [Game],
                                      in scene: UIWindowScene?,
                                      accessoryChange: (() -> Void)? = nil) {

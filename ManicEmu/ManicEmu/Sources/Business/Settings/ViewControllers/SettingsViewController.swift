@@ -25,7 +25,7 @@ class SettingsViewController: BaseViewController {
     
     private lazy var detailContentView: UIView = {
         let view = UIView()
-        view.backgroundColor = R.Color.BackgroundPrimary
+        view.backgroundColor = UIDevice.isTV ? .clear : R.Color.BackgroundPrimary
         return view
     }()
     
@@ -40,15 +40,22 @@ class SettingsViewController: BaseViewController {
             }
         } else {
             view.addSubview(settingsListView)
-            view.backgroundColor = UIColor(.dm, light: .white, dark: .black)
-            settingsListView.backgroundColor = R.Color.BackgroundPrimary
+            view.backgroundColor = UIDevice.isTV ? .clear : UIColor(.dm, light: .white, dark: .black)
+            settingsListView.backgroundColor = UIDevice.isTV ? .clear : R.Color.BackgroundPrimary
+            // Pin edges before the first layout pass. The split layout is applied in
+            // viewDidLayoutSubviews; until then a zero frame keeps width/height == 0
+            // autoresizing constraints that fight the navigation bar.
+            settingsListView.snp.makeConstraints { make in
+                make.top.bottom.equalToSuperview()
+                make.leading.trailing.equalTo(view.safeAreaLayoutGuide)
+            }
             setupDetailContent()
         }
     }
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        if (UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen), hostingWindow != nil {
+        if (UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen), hostingWindow != nil {
             updateViewsForLargeScreen()
         } else if UIDevice.isPhoneDuo {
             removeMultiColumnViews()
@@ -85,7 +92,7 @@ class SettingsViewController: BaseViewController {
     }
     
     private func updateViewsForLargeScreen() {
-        guard UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen else { return }
+        guard UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen else { return }
         guard let hostingWindow else { return }
         if view.isWindowHasEnoughSpaceforIpadMultiColumnLayout || UIDevice.isPhoneDuoInnerFullScreen {
             let sideMenuWidth = R.Size.SideMenuWidth(window: hostingWindow)*1.2

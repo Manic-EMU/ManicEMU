@@ -6,6 +6,30 @@
 //  Copyright © 2026 Manic EMU. All rights reserved.
 //
 
+#if os(tvOS)
+final class TVPlainTextField: UITextField {
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if let visualEffectView = findVisualEffectView(view: self) {
+            visualEffectView.isHidden = true
+        }
+    }
+    
+    private func findVisualEffectView(view: UIView) -> UIView? {
+        if view.subviews.count > 0 {
+            for subView in view.subviews {
+                if subView is UIVisualEffectView {
+                    return subView
+                } else if let find = findVisualEffectView(view: subView) {
+                    return find
+                }
+            }
+        }
+        return nil
+    }
+}
+#endif
+
 class ASListInputCollectionCell: UICollectionViewCell {
     private let itemView = ASListInputView()
     
@@ -61,7 +85,11 @@ class ASListInputCollectionCell: UICollectionViewCell {
 
 class ASListInputView: BaseView {
     private var leftIconButton: ASButtonView? = nil
+#if os(tvOS)
+    private let textFiled = TVPlainTextField()
+#else
     private let textFiled = UITextField()
+#endif
     private let clearIconButton: ASButtonView
     
     

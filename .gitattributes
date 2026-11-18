@@ -11,3 +11,4 @@ System.core/Libretro/system/fbneo/cheats/wayder_cheat.dat filter=lfs diff=lfs me
 System.core/Libretro/system/PPSSPP/vfpu/vfpu_log2_lut.dat filter=lfs diff=lfs merge=lfs -text
 System.core/j2mejs/java/classes.jar filter=lfs diff=lfs merge=lfs -text
 System.core/shared_font.bin filter=lfs diff=lfs merge=lfs -text
+ManicEmu/ManicEmu[[:space:]]Watch[[:space:]]App/ares.framework/ares filter=lfs diff=lfs merge=lfs -text

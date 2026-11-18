@@ -309,4 +309,19 @@ enum EmulationCore: CaseIterable {
             return false
         }
     }
+    
+    enum CoreType {
+        case libretro, web, native
+    }
+    
+    var coreType: CoreType {
+        switch self {
+        case .Citra:
+            return .native
+        case .JGenesis, .J2meJS, .freej2me, .Ruffle:
+            return .web
+        default:
+            return .libretro
+        }
+    }
 }

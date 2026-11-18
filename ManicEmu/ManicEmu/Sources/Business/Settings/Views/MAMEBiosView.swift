@@ -58,9 +58,11 @@ class MAMEBiosView: BaseView {
         } else {
             importTitle = ""
         }
-        styles.append(.button(.large(title: importTitle,
-                                     titleColor: R.Color.Green,
-                                     background: .clear)))
+        var button = ASButton.large(title: importTitle,
+                                    titleColor: R.Color.Green,
+                                    background: .clear)
+        button.state = .disabled
+        styles.append(.button(button))
         return .normal(styles, enablePressEffect: false)
     }
 }

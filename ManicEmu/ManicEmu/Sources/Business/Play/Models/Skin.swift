@@ -48,11 +48,15 @@ class Skin: Object, ObjectUpdatable {
     
     var fileURL: URL {
         if skinType == .default, let core = gameType.manicEmuCore {
+            #if os(tvOS)
+            return core.resourceBundle.url(forResource: core.name + "_TV", withExtension: "manicskin")!
+            #else
             return core.resourceBundle.url(forResource: core.name, withExtension: "manicskin")!
+            #endif
         } else if let filePath = skinData?.filePath {
             return filePath
         }
-        //这里没什么用 如果返回下面的地址 说明该皮肤不可用 或者 是嵌入式manic皮肤
+        // Fallback path: reaching here means the skin is unavailable, or it is an embedded manic skin.
         return URL(fileURLWithPath: R.Path.Resource.appendingPathComponent(fileName))
     }
     

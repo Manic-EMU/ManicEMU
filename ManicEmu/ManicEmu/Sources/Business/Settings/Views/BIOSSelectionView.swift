@@ -173,7 +173,7 @@ class BIOSSelectionView: BaseView {
         return ASListPage(navigation: navigation,
                           sections: sections,
                           backgroundColor: .clear,
-                          listInsets: .insets(bottom: R.Size.ContentInsetBottomForSettingPage(showAsDetail: (UIDevice.isPad && !showClose) || UIDevice.isPhoneDuoInnerFullScreen)),
+                          listInsets: .insets(bottom: R.Size.ContentInsetBottomForSettingPage(showAsDetail: ((UIDevice.isPad || UIDevice.isTV) && !showClose) || UIDevice.isPhoneDuoInnerFullScreen)),
                           pageInsets: .insets(top: showClose ? R.Size.SheetGrabberTopInset : R.Size.ContentInsetTop(window: hostingWindow)))
     }
     
@@ -200,9 +200,11 @@ class BIOSSelectionView: BaseView {
             item.fileName == "IPL.bin" {
             styles.append(.chevron(.init()))
         } else {
-            styles.append(.button(.large(title: importTitle,
-                                         titleColor: item.imported ? R.Color.Green : R.Color.Red,
-                                         background: .clear)))
+            var button = ASButton.large(title: importTitle,
+                                        titleColor: item.imported ? R.Color.Green : R.Color.Red,
+                                        background: .clear)
+            button.state = item.fileName == "MAME BIOS" ? .normal : .disabled
+            styles.append(.button(button))
         }
         return .normal(styles)
     }
@@ -353,9 +355,12 @@ class BIOSSelectionView: BaseView {
     private func importAesKeys() {
         var types = UTType.binTypes
         types.append(.plainText)
-        FilesImporter.shared.presentImportController(supportedTypes: types, allowsMultipleSelection: false, manualHandle: { urls in
+#if os(tvOS)
+        types.append(UTType(filenameExtension: "txt")!)
+#endif
+        FilesImporter.shared.presentImportController(supportedTypes: types, allowsMultipleSelection: false, manualHandle: { [weak self] urls in
             UIView.makeLoading()
-            DispatchQueue.global().async {
+            DispatchQueue.global().async { [weak self] in
                 let fileName = "aes_keys.txt"
                 let matched = urls.first { $0.lastPathComponent.lowercased() == fileName }
                 var success = false

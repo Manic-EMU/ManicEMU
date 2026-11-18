@@ -30,6 +30,11 @@ struct FilesSyncROMExclusion {
         return Self.matches(relativePath, files: romFiles, prefixes: romPrefixes)
     }
     
+    /// The path is a ROM of a game that is still in the library (not deleted).
+    func belongsToLiveGame(_ relativePath: String) -> Bool {
+        Self.matches(relativePath, files: romFiles, prefixes: romPrefixes)
+    }
+    
     private static func matches(_ relativePath: String, files: Set<String>, prefixes: Set<String>) -> Bool {
         if files.contains(relativePath) { return true }
         for prefix in prefixes {
@@ -145,6 +150,10 @@ enum FilesSyncPolicy {
         return false
 #else
         if gameType == .unknown || gameType == .notSupport { return false }
+        #if os(tvOS)
+        // Apple TV only plays `System.tvEnabled`; other platforms' ROMs stay in iCloud Drive.
+        if !System.allGameTypes.contains(gameType) { return false }
+        #endif
         if gameType == .symbian { return true }
         let key = gameType.localizedShortName
         guard let raw = threadLocalSettings()?.getExtra(key: ExtraKey.iCloudSyncROMPlatforms.rawValue) else {
@@ -188,6 +197,10 @@ enum FilesSyncPolicy {
         return false
 #else
         if game.gameType == .unknown || game.gameType == .notSupport { return false }
+        #if os(tvOS)
+        // The iPhone may have opted this game in, but Apple TV cannot run it.
+        if !System.allGameTypes.contains(game.gameType) { return false }
+        #endif
         if game.isUrlGame { return false }
         if game.gameType == .symbian { return true }
         if game.isAzaharArticBase { return false }

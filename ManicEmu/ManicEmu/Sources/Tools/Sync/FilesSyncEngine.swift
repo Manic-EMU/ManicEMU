@@ -589,6 +589,16 @@ final class FilesSyncEngine {
         if !paths.contains(relative) {
             paths.append(relative)
         }
+        #if os(tvOS)
+        // A missing ROM of a game that is still in the library was evicted with the cache, not deleted.
+        // Only a real game deletion may write a `deleted` intent that removes it on every device.
+        let live = FilesSyncPolicy.romExclusionSnapshot()
+        paths.removeAll { live.belongsToLiveGame($0) }
+        guard !paths.isEmpty else {
+            Log.debug("[iCloud Sync] local removal \(relative) ignored on tvOS (ROM of a live game)")
+            return
+        }
+        #endif
         Log.debug("[iCloud Sync] local removal \(relative) directory=\(directory) matching=\(paths.count)")
         // One transaction for the whole subtree: deleting a multi-disc game otherwise emits a
         // separate CloudKit operation per file.
@@ -830,6 +840,13 @@ final class FilesSyncEngine {
                     return compareReplicas(relativePath: relativePath, local: local, cloud: cloud, ledger: ledger, intent: intent)
                 }
                 guard let local else {
+                    #if os(tvOS)
+                    // Apple TV storage is a purgeable cache: ROMs come down on demand when a game starts (ensureROM).
+                    if withLock({ romExclusion.isROM(relativePath) }) {
+                        Log.debug("[iCloud Sync] decide \(relativePath) -> skip (tvOS ROM on demand)")
+                        return .skip
+                    }
+                    #endif
                     Log.debug("[iCloud Sync] decide \(relativePath) -> download (intent present gen=\(intent.generation) applied=\(applied) cloud=\(cloud != nil))")
                     enqueue(FilesSyncOp(relativePath: relativePath, kind: .download, tombstoneReason: nil,
                                         payloadBytes: cloud?.size ?? intent.size))

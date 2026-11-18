@@ -107,8 +107,8 @@ class GameInfoView: BaseView {
     private let game: Game
     private var gameUpdateToken: NotificationToken? = nil
     private let readyAction: ReadyAction
-    private let gameInfoDetailMaxY = 292.0
-    private let gameInfoDetailHeight = 162.0
+    private let gameInfoDetailMaxY = sizeScaled(292.0)
+    private let gameInfoDetailHeight = sizeScaled(162.0)
     private var gameOptionViewInsets: UIEdgeInsets {
         .insets(top: proHUDLayoutStyle() == .landscape ? 0 : R.Size.GameInfoGameOptionsTopInsets)
     }
@@ -228,6 +228,7 @@ class GameInfoView: BaseView {
         }
     }
     
+#if !os(tvOS)
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let coverPoint = gameCoverView.convert(point, from: self)
         if let button = gameCoverView.bitbopButton(at: coverPoint, with: event) {
@@ -235,6 +236,7 @@ class GameInfoView: BaseView {
         }
         return super.hitTest(point, with: event)
     }
+#endif
     
     override func layoutSubviews() {
         super.layoutSubviews()

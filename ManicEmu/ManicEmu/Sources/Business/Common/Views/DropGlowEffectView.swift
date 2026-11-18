@@ -13,7 +13,7 @@ class DropGlowEffectView: BaseView {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
-        if #available(iOS 17.0, *) {
+        if #available(iOS 17.0, tvOS 17.0, *) {
             let vc = UIHostingController(rootView: GlowEffect().edgesIgnoringSafeArea(.all))
             vc.view.backgroundColor = .clear
             addSubview(vc.view)

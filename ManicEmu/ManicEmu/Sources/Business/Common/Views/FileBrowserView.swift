@@ -11,12 +11,45 @@ import Tiercel
 typealias FileBrowserPage = (page: any Hashable, items: [CloudItem])
 
 class FileBrowserView: BaseView {
+    /// Optional download result. Nil keeps the original import path.
+    final class DownloadSession {
+        let allowsMultipleSelection: Bool
+        let allowedExtensions: Set<String>
+        let directory: String
+        let completion: ([URL]) -> Void
+        let cancel: () -> Void
+        
+        init(allowsMultipleSelection: Bool,
+             allowedExtensions: [String],
+             directory: String,
+             completion: @escaping ([URL]) -> Void,
+             cancel: @escaping () -> Void) {
+            self.allowsMultipleSelection = allowsMultipleSelection
+            self.allowedExtensions = Set(allowedExtensions.map { $0.lowercased() })
+            self.directory = directory
+            self.completion = completion
+            self.cancel = cancel
+        }
+        
+        func allows(_ item: CloudItem) -> Bool {
+            if item.isDirectory { return true }
+            if allowedExtensions.isEmpty { return true }
+            let ext = URL(fileURLWithPath: item.name).pathExtension.lowercased()
+            return allowedExtensions.contains(ext)
+        }
+    }
+    
     enum BrowserType {
         case cloudDrive
         case local
     }
     
     private let browserType: BrowserType
+    private let downloadSession: DownloadSession?
+    private var sessionDidFinish = false
+    private var pendingImportedURLs: [URL]?
+    /// Keeps a custom import session alive until the sheet dismiss callback runs.
+    private static var sessionBrowser: FileBrowserView?
     //cloud drive
     private var provider: CloudServiceProvider? = nil
     
@@ -107,6 +140,7 @@ class FileBrowserView: BaseView {
     }
     
     required init?(parameters: Any...) {
+        let session = parameters.compactMap({ $0 as? DownloadSession }).first
         if let provider = parameters.compactMap({ $0 as? CloudServiceProvider }).first {
             self.browserType = .cloudDrive
             self.provider = provider
@@ -116,6 +150,7 @@ class FileBrowserView: BaseView {
         } else {
             return nil
         }
+        self.downloadSession = session
         super.init(frame: .zero)
         
         self.rootNavigationTitle = parameters.compactMap({ $0 as? String }).first
@@ -166,7 +201,7 @@ class FileBrowserView: BaseView {
             guard let self = self else { return }
             switch result {
             case .success(let items):
-                self.pages.append((page, items))
+                self.pages.append((page, self.visibleItems(items)))
                 self.listPageView.collectionView.scrollToTop()
                 
             case .failure(let error):
@@ -186,8 +221,13 @@ class FileBrowserView: BaseView {
                                  path: $0.path,
                                  isDirectory: isDirectory)
             })
-            pages.append((url, items))
+            pages.append((url, visibleItems(items)))
         }
+    }
+    
+    private func visibleItems(_ items: [CloudItem]) -> [CloudItem] {
+        guard let downloadSession else { return items }
+        return items.filter { downloadSession.allows($0) }
     }
     
     private func handleAction(_ action: ASListPage.Action) {
@@ -199,10 +239,10 @@ class FileBrowserView: BaseView {
                     hide()
                 }
             } else if let index =  navigationValue.tapToolsValue {
-                if index == 0 && currentPageItems.filter({ !$0.isDirectory }).count > 0 {
+                if index == 0 && showsBatchSelection {
                     //edit mode
                     isEditMode = true
-                } else if index == 1 || (index == 0 && currentPageItems.filter({ !$0.isDirectory }).count == 0) {
+                } else if index == 1 || (index == 0 && !showsBatchSelection) {
                     //download manager
                     DownloadManageView.show()
                 }
@@ -237,17 +277,22 @@ class FileBrowserView: BaseView {
                 }
             } else {
                 let item = currentPageItems[index]
-                switch browserType {
-                case .cloudDrive:
-                    loadFiles(page: item)
-                    
-                case .local:
-                    loadFiles(url: URL(fileURLWithPath: item.path))
-                    
+                if let session = downloadSession, !session.allowsMultipleSelection, !item.isDirectory {
+                    downloadFiles(items: [item])
+                } else {
+                    switch browserType {
+                    case .cloudDrive:
+                        loadFiles(page: item)
+                        
+                    case .local:
+                        loadFiles(url: URL(fileURLWithPath: item.path))
+                        
+                    }
                 }
             }
         } else if let index = action.longPressValue?.section {
             guard !isEditMode else { return }
+            if downloadSession?.allowsMultipleSelection == false { return }
             let item = currentPageItems[index]
             guard !item.isDirectory else { return }
             isEditMode = true
@@ -263,6 +308,13 @@ class FileBrowserView: BaseView {
                           backgroundColor: .clear,
                           pageInsets: .insets(top: R.Size.SheetGrabberTopInset),
                           enableLongPress: true)
+    }
+    
+    /// Batch edit stays available unless this browser is a single-file import session.
+    private var showsBatchSelection: Bool {
+        let hasFiles = currentPageItems.contains(where: { !$0.isDirectory })
+        let allowsBatchSelection = downloadSession?.allowsMultipleSelection ?? true
+        return hasFiles && allowsBatchSelection
     }
     
     private func getNavigation() -> ASListPage.Navigation {
@@ -289,7 +341,7 @@ class FileBrowserView: BaseView {
         }
         
         let tools: [ASIcon]
-        if currentPageItems.filter({ !$0.isDirectory }).count > 0 {
+        if showsBatchSelection {
             tools = [
                 .symbolImage(R.image.selectedit_iconSymbols()),
                 .symbolImage(R.image.cloudDownload_iconSymbols(), animated: DownloadManager.shared.hasDownloadTask)
@@ -334,10 +386,12 @@ class FileBrowserView: BaseView {
                                                              title: item.name,
                                                              detail: detail))
                 } else {
+                    // A single-file import session downloads the tapped file. The default list does not.
+                    let canImportOnTap = downloadSession?.allowsMultipleSelection == false
                     cells.append(.iconTitleDetailCell(icon: .image(R.image.file_browser_document()),
                                                       title: item.name,
                                                       detail: detail,
-                                                      enablePressEffect: false))
+                                                      enablePressEffect: canImportOnTap))
                 }
             }
         }
@@ -373,6 +427,30 @@ class FileBrowserView: BaseView {
     
     private func downloadFiles(items: [CloudItem]) {
         guard !items.isEmpty else { return }
+        #if os(tvOS)
+        noteImportSources(items: items)
+        #endif
+        
+        if let session = downloadSession {
+            if let provider = provider as? SMBServiceProvider {
+                UIView.makeLoading()
+                provider.download(paths: items.map({ $0.path }), directory: session.directory) { [weak self] urls, failures in
+                    UIView.hideLoading()
+                    self?.handleSessionResult(urls: urls, failures: failures)
+                }
+                return
+            }
+            if let provider = provider as? WebDavServiceProvider {
+                UIView.makeLoading()
+                provider.download(items: items, to: session.directory) { [weak self] urls, failures in
+                    UIView.hideLoading()
+                    self?.handleSessionResult(urls: urls, failures: failures)
+                }
+                return
+            }
+            UIView.makeToast(message: R.string.localizable.errorUnknown())
+            return
+        }
         
         if let provider = provider as? SMBServiceProvider {
             UIView.makeLoading()
@@ -495,15 +573,78 @@ class FileBrowserView: BaseView {
             }
         }
     }
+    
+    /// Delivers downloaded files after the sheet closes. An empty success list stays on the page.
+    private func handleSessionResult(urls: [URL], failures: [String]) {
+        guard !sessionDidFinish else { return }
+        isSelectedAll = false
+        if !failures.isEmpty {
+            UIView.makeToast(message: R.string.localizable.importDownloadError(failures.joined(separator: "\n")))
+        }
+        guard !urls.isEmpty else { return }
+        sessionDidFinish = true
+        pendingImportedURLs = urls
+        hide()
+    }
 }
 
 extension FileBrowserView: ShowableView {
-    static func show(provider: CloudServiceProvider, navigationTitle: String? = nil) {
-        if let navigationTitle {
-            Self.show(parameters: provider, navigationTitle)
-        } else {
-            Self.show(parameters: provider)
+    func didHide() {
+        defer {
+            if FileBrowserView.sessionBrowser === self {
+                FileBrowserView.sessionBrowser = nil
+            }
         }
+        if let urls = pendingImportedURLs {
+            pendingImportedURLs = nil
+            let completion = downloadSession?.completion
+            // Let this sheet finish dismissing before the import flow presents the next UI.
+            DispatchQueue.main.async {
+                completion?(urls)
+            }
+            return
+        }
+        guard let downloadSession, !sessionDidFinish else { return }
+        sessionDidFinish = true
+        downloadSession.cancel()
+    }
+    
+    #if os(tvOS)
+    /// Local mode keeps where each ROM came from, so it can be fetched again after the system purges Caches.
+    private func noteImportSources(items: [CloudItem]) {
+        for item in items where !item.isDirectory {
+            if let provider = provider as? SMBServiceProvider, let share = provider.connectedShare {
+                TVStorage.shared.noteImportSource(fileName: item.name,
+                                                  serviceId: provider.serviceID,
+                                                  sourcePath: TVStorage.smbSourcePath(share: share, path: item.path))
+            } else if let provider = provider as? WebDavServiceProvider {
+                TVStorage.shared.noteImportSource(fileName: item.name, serviceId: provider.serviceID, sourcePath: item.path)
+            } else if let provider = provider as? RommServiceProvider, let serviceId = Int(provider.serviceId) {
+                TVStorage.shared.noteImportSource(fileName: item.name, serviceId: serviceId, sourcePath: item.path)
+            }
+        }
+    }
+    #endif
+    
+    @discardableResult
+    static func show(provider: CloudServiceProvider,
+                     navigationTitle: String? = nil,
+                     downloadSession: DownloadSession? = nil) -> FileBrowserView? {
+        let view: FileBrowserView?
+        switch (navigationTitle, downloadSession) {
+        case let (title?, session?):
+            view = Self.show(parameters: provider, title, session)
+        case let (title?, nil):
+            view = Self.show(parameters: provider, title)
+        case let (nil, session?):
+            view = Self.show(parameters: provider, session)
+        case (nil, nil):
+            view = Self.show(parameters: provider)
+        }
+        if view?.downloadSession != nil {
+            sessionBrowser = view
+        }
+        return view
     }
     
     static func show(url: URL) {

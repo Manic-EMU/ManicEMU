@@ -32,11 +32,17 @@ struct LimitedTextInputView {
             alert.config.cardCornerRadius = 0
             alert.contentMaskView.alpha = 0
 
-            let containerView = RoundAndBorderView(roundCorner: .allCorners)
-            containerView.backgroundColor = R.Color.BackgroundPrimary
+            let containerView = UIView()
+            
+            let roundView =  RoundAndBorderView(roundCorner: .allCorners)
+            roundView.backgroundColor = R.Color.BackgroundPrimary
+            containerView.addSubview(roundView)
+            roundView.snp.makeConstraints { make in
+                make.edges.equalToSuperview()
+            }
             
             let backgroundView = ASSheetView.BackgroundView()
-            containerView.addSubview(backgroundView)
+            roundView.addSubview(backgroundView)
             backgroundView.snp.makeConstraints { make in
                 make.edges.equalToSuperview()
             }
@@ -221,8 +227,8 @@ struct LimitedTextInputView {
             alert.set(customView: containerView).snp.makeConstraints { make in
                 if !UIDevice.isPhoneDuoCompactWidth {
                     var width = 0.0
-                    if UIDevice.isPad {
-                        width = 375
+                    if UIDevice.isPad || UIDevice.isTV {
+                        width = sizeScaled(375)
                     } else {
                         width = R.Size.SheetWindowMinSize.width
                         if proHUDLayoutStyle() == .portrait {

@@ -199,7 +199,7 @@ class ColorPickerView: BaseView {
         
         addSubview(saveButton)
         saveButton.snp.makeConstraints { make in
-            if UIDevice.isPad || (UIDevice.isPhone && proHUDLayoutStyle() == .landscape) {
+            if UIDevice.isPad || UIDevice.isTV || (UIDevice.isPhone && proHUDLayoutStyle() == .landscape) {
                 make.width.equalTo(R.Size.ButtonMaxWidth)
                 make.centerX.equalToSuperview()
             } else {

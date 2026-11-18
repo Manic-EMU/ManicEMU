@@ -140,7 +140,7 @@ enum LandscapeCarouselStyle: Int, CaseIterable {
 class GameLandscapeCarouselCell: UICollectionViewCell {
     
     ///封面下方为聚焦信息面板预留的高度
-    static let infoPanelReserve: CGFloat = 132
+    static let infoPanelReserve: CGFloat = sizeScaled(132)
     
     ///transform目标容器 必须是contentView的第一个子视图
     let cardView = UIView()
@@ -197,19 +197,19 @@ class GameLandscapeCarouselCell: UICollectionViewCell {
             make.centerX.equalToSuperview()
             //封面整体上移 底部留给聚焦信息面板
             make.centerY.equalToSuperview().offset(-Self.infoPanelReserve/2 - (UIDevice.isPhoneDuoOuter ? R.Size.ContentSpaceMedium : 0))
-            make.size.equalTo(100)
+            make.size.equalTo(sizeScaled(100.0))
         }
         
         cardView.addSubview(coverView)
         coverView.snp.makeConstraints { make in
             make.center.equalToSuperview()
-            make.size.equalTo(100)
+            make.size.equalTo(sizeScaled(100.0))
         }
         
         cardView.addSubview(emptyCardView)
         emptyCardView.snp.makeConstraints { make in
             make.center.equalToSuperview()
-            make.size.equalTo(100)
+            make.size.equalTo(sizeScaled(100.0))
         }
         
         emptyCardView.addSubview(emptyContentStack)
@@ -235,7 +235,7 @@ class GameLandscapeCarouselCell: UICollectionViewCell {
         coverView.isHidden = false
         cardView.snp.updateConstraints { make in
             var centerYOffset = -Self.infoPanelReserve/2 - (UIDevice.isPhoneDuoOuter ? R.Size.ContentSpaceMedium : 0)
-            if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+            if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopMode {
                 centerYOffset -= R.Size.ContentSpaceMedium
             }
             make.centerY.equalToSuperview().offset(centerYOffset)

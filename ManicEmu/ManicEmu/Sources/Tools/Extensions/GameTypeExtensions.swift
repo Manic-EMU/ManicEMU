@@ -575,7 +575,11 @@ extension GameType {
             return [EmulationCore.MAME.name, EmulationCore.FinalBurnNeo.name]
 #endif
         } else if self == ._3ds {
+#if os(tvOS)
+            return ["", EmulationCore.Azahar.name]
+#else
             return [EmulationCore.Citra.name, EmulationCore.Azahar.name]
+#endif
         } else if self == ._32x {
 #if SIDE_LOAD
             return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name]
@@ -584,7 +588,11 @@ extension GameType {
 #if SIDE_LOAD
             return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name]
 #else
+#if os(tvOS)
+            return ["", "", EmulationCore.ClownMDEmu.name]
+#else
             return ["", EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name]
+#endif
 #endif
         } else if self == .ds {
             return [EmulationCore.melonDSDS.name, EmulationCore.DeSmuME.name]

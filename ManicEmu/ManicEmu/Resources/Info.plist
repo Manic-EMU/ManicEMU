@@ -664,12 +664,13 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_manicemu._tcp</string>
+		<string>_manicemutv._tcp</string>
 		<string>_ra_netplay._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Camera access required to capture photos for custom game covers in Manic EMU</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Manic EMU needs access to your local network to find and connect with other devices for online gaming.</string>
+	<string>Manic EMU uses your local network to connect your iPhone, iPad and Apple TV, reach network shares, and find other players for online games.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone access required for full Nintendo DS game functionality in Manic EMU</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "Cal que autoritzes l'accés al micròfon per a Manic EMU, o algunes funcions dels jocs DS podrien no funcionar correctament!";
 "NSCameraUsageDescription" = "Cal que autoritzes l'accés a la càmera per a Manic EMU per poder fer fotos com a portades dels jocs!";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU necessita accés a la xarxa local per trobar i connectar-se amb altres dispositius per als jocs en línia.";
+"NSLocalNetworkUsageDescription" = "Manic EMU utilitza la vostra xarxa local per connectar el vostre iPhone, iPad i Apple TV, accedir a recursos compartits de xarxa i trobar altres jugadors per als jocs en línia.";

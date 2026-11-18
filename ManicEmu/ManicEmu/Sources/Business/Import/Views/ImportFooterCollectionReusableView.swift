@@ -23,10 +23,14 @@ class ImportFooterCollectionReusableView: UICollectionReusableView {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
-        
+#if os(tvOS)
+        let containerView = UIView()
+#else
         let containerView = RoundAndBorderView(roundCorner: .allCorners,
                                                radius: R.Size.CornerRadiusMedium,
                                                dashPattern: [8, 4])
+#endif
+        
         addSubview(containerView)
         containerView.snp.makeConstraints { make in
             make.top.equalToSuperview()
@@ -35,6 +39,7 @@ class ImportFooterCollectionReusableView: UICollectionReusableView {
             make.leading.trailing.equalToSuperview()
         }
         
+#if !os(tvOS)
         var button = ASButton.iconOnly(icon: .symbol(.handDrawFill, colors: [R.Color.Yellow]),
                                        iconSize: CGSize(R.Size.ButtonExtraExtraSmall),
                                        background: R.Color.Yellow.withAlphaComponent(0.1),
@@ -44,6 +49,7 @@ class ImportFooterCollectionReusableView: UICollectionReusableView {
         button = button.setAttributes(attributes, state: .normal)
         button.cornerStyle = .radius(R.Size.CornerRadiusMicro)
         let tipsIcon = ASButtonView(button)
+        tipsIcon.isFocusable = false
         containerView.addSubview(tipsIcon)
         tipsIcon.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceSmall)
@@ -65,6 +71,7 @@ class ImportFooterCollectionReusableView: UICollectionReusableView {
             make.leading.equalTo(tipsIcon.snp.trailing).offset(R.Size.ContentSpaceExtraSmall)
             make.trailing.equalToSuperview().inset(R.Size.ContentSpaceSmall)
         }
+#endif
         
         let seperator = SparkleSeperatorView()
         addSubview(seperator)

@@ -7,6 +7,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Foundation
 import CloudServiceKit
 import WebDavKit
 
@@ -19,7 +20,7 @@ class WebDavServiceProvider: CloudServiceProvider {
     
     var credential: URLCredential?
     
-    private let serviceID: Int
+    let serviceID: Int
     
     private var webDavClient: WebDAV? = nil
     
@@ -80,6 +81,59 @@ class WebDavServiceProvider: CloudServiceProvider {
             return nil
         }
         return webDavClient?.authorizedRequest(path: item.path, method: .get)
+    }
+    
+    /// Writes files into `directory` and returns local URLs. Skips DownloadManager so the caller can import them.
+    func download(items: [CloudItem],
+                  to directory: String,
+                  completion: @escaping (_ urls: [URL], _ failures: [String]) -> Void) {
+        let files = items.filter { !$0.isDirectory }
+        guard !files.isEmpty else {
+            completion([], [])
+            return
+        }
+        if !FileManager.default.fileExists(atPath: directory) {
+            try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        }
+        let lock = NSLock()
+        var urls: [URL] = []
+        var failures: [String] = []
+        let group = DispatchGroup()
+        for item in files {
+            let fileName = URL(fileURLWithPath: item.name).lastPathComponent
+            guard let request = downloadableRequest(of: item) else {
+                failures.append(fileName)
+                continue
+            }
+            group.enter()
+            URLSession.shared.downloadTask(with: request) { location, response, error in
+                defer { group.leave() }
+                let status = (response as? HTTPURLResponse)?.statusCode ?? (error == nil ? 200 : 0)
+                guard (200..<300).contains(status), let location else {
+                    lock.lock()
+                    failures.append(fileName)
+                    lock.unlock()
+                    return
+                }
+                let destination = URL(fileURLWithPath: directory.appendingPathComponent(fileName))
+                do {
+                    if FileManager.default.fileExists(atPath: destination.path) {
+                        try FileManager.default.removeItem(at: destination)
+                    }
+                    try FileManager.default.moveItem(at: location, to: destination)
+                    lock.lock()
+                    urls.append(destination)
+                    lock.unlock()
+                } catch {
+                    lock.lock()
+                    failures.append(fileName)
+                    lock.unlock()
+                }
+            }.resume()
+        }
+        group.notify(queue: .main) {
+            completion(urls, failures)
+        }
     }
     
     

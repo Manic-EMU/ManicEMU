@@ -39,9 +39,14 @@ class PurchaseView: BaseView, ViewTransition {
             make.centerY.equalToSuperview()
             make.trailing.equalToSuperview().offset(-R.Size.ContentSpaceLarge)
         }
+        #if os(tvOS)
+        // Siri Remote has no touch; close and restore must be reachable by focus.
+        closeButton.isFocusable = true
+        restorePurchase.isFocusable = true
+        #endif
         restorePurchase.addTapGesture { [weak self] gesture in
             guard let self = self else { return }
-            //恢复购买
+            // Restore purchases
             UIView.makeLoading()
             PurchaseManager.restore { [weak self] isSuccess in
                 guard let self = self else { return }
@@ -57,6 +62,8 @@ class PurchaseView: BaseView, ViewTransition {
             }
         }
         
+        // The offer code redeem sheet does not exist on Apple TV.
+        #if !os(tvOS)
         if #available(iOS 16.0, *) {
             let redeemOfferCode = UILabel()
             redeemOfferCode.isUserInteractionEnabled = true
@@ -71,7 +78,7 @@ class PurchaseView: BaseView, ViewTransition {
             }
             redeemOfferCode.addTapGesture { [weak self] gesture in
                 guard let self = self else { return }
-                //兑换优惠码
+                // Redeem an offer code
                 PurchaseManager.redeemOfferCode { [weak self] isCompleted, isMember in
                     guard let self else { return }
                     if isMember {
@@ -85,6 +92,7 @@ class PurchaseView: BaseView, ViewTransition {
                 }
             }
         }
+        #endif
         
         return view
     }()

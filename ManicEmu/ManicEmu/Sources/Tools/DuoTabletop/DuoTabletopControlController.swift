@@ -8,7 +8,7 @@
 
 import ProHUD
 
-@available(iOS 27.1, *)
+@available(iOS 27.1, tvOS 27.1, *)
 final class DuoTabletopControlController: UIViewController {
     private let motion = CMMotionManager()
     

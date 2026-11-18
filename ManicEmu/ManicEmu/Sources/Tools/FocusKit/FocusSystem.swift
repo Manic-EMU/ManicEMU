@@ -91,6 +91,8 @@ final class FocusSystem {
         let direction: FocusDirection
     }
     private var lastHop: FocusHop?
+    /// Time of the last cancel that FocusKit actually handled. Twin Menu events inside this window are dropped.
+    private var lastCancelConsumedAt: TimeInterval = 0
 
     /// True when a hardware keyboard/gamepad is connected. No highlight until the first direction key.
     var hasExternalInput: Bool {
@@ -99,7 +101,11 @@ final class FocusSystem {
     
     /// True while a text field/view is first responder. Keyboard then types; FocusKit stays idle.
     var isEditingText: Bool {
-        Self.textInputIsFirstResponder
+        #if os(tvOS)
+        // The system keyboard can take a private responder. The editing notifications are the reliable signal.
+        if TVTextEntry.isActive { return true }
+        #endif
+        return Self.textInputIsFirstResponder
     }
     
     private static var textInputIsFirstResponder: Bool {
@@ -314,6 +320,13 @@ final class FocusSystem {
 
     /// One complete tap. Input sources without press phases can call this directly.
     func send(_ key: FocusKey) {
+        #if os(tvOS)
+        // Siri Remote delivers Menu twice. The debounce lives in handleCancelPress.
+        if key == .b {
+            _ = handleCancelPress()
+            return
+        }
+        #endif
         guard isEnabled, let context = currentContext else { return }
 
         validateFocusState(in: context)
@@ -334,6 +347,7 @@ final class FocusSystem {
             playFocusSound(for: key, previousFocus: previousFocus)
             performConfirm()
         } else if key == .b {
+#if !os(tvOS)
             playFocusSound(for: key, previousFocus: previousFocus)
             // Has focus: clear it (position remembered, D-pad can restore). Otherwise close the page.
             if focusedView != nil || focusedContainer != nil {
@@ -341,8 +355,47 @@ final class FocusSystem {
             } else {
                 context.performCancel()
             }
+#endif
         }
         // Custom keys have no default behavior
+    }
+
+    /// One cancel tap (remote Menu, controller B, Escape).
+    /// The Siri Remote reports Menu twice, through GameController and through `UIPress`; the second call within a short window is ignored.
+    /// Returns false when nothing was focused and the page did not close, so tvOS can let the system leave the app.
+    @discardableResult
+    func handleCancelPress() -> Bool {
+        let now = Date().timeIntervalSinceReferenceDate
+        if now - lastCancelConsumedAt < 0.08 { return true }
+        guard isEnabled, let context = currentContext else { return false }
+        validateFocusState(in: context)
+        let previousFocus = focusedView ?? (focusedContainer as UIView?)
+        if dispatchCommands(for: .b, pressType: .tap, in: context) {
+            playFocusSound(for: .b, previousFocus: previousFocus)
+            lastCancelConsumedAt = now
+            return true
+        }
+        if focusedView != nil || focusedContainer != nil {
+            playFocusSound(for: .b, previousFocus: previousFocus)
+            rememberAndClearCurrentFocus()
+            lastCancelConsumedAt = now
+            return true
+        }
+        let closed = context.performCancel()
+        if closed {
+            playFocusSound(for: .b, previousFocus: previousFocus)
+            lastCancelConsumedAt = now
+        }
+        return closed
+    }
+
+    /// Whether a Menu press should stay in the app. Root with no highlight returns false so tvOS can exit.
+    func willConsumeCancelPress() -> Bool {
+        if lastCancelConsumedAt > 0, Date().timeIntervalSinceReferenceDate - lastCancelConsumedAt < 0.08 { return true }
+        guard isEnabled, let context = currentContext else { return false }
+        if focusedView != nil || focusedContainer != nil { return true }
+        if commandChain(in: context).contains(where: { $0.key == .b && $0.pressType == .tap }) { return true }
+        return context.willConsumeCancel
     }
 
     /// Hover only when focus actually moved; confirm/cancel fire for A/B regardless of the handler.
@@ -394,7 +447,7 @@ final class FocusSystem {
 
     // MARK: - 手动焦点控制
 
-    /// 手动指定焦点（视图必须在当前 context 的 rootView 子树内才有意义）
+    /// Focus `view` manually; only meaningful inside the current context's rootView.
     func focus(_ view: UIView) {
         guard let context = currentContext else { return }
         if let container = FocusEngine.focusContainer(for: view), view !== container {
@@ -407,7 +460,7 @@ final class FocusSystem {
         lastHop = nil
     }
 
-    /// 焦点失效（如页面内容刷新）后重建焦点
+    /// Rebuild focus after it became invalid (e.g. the page reloaded).
     func updateFocusIfNeeded() {
         guard let context = currentContext else { return }
         validateFocusState(in: context)
@@ -416,7 +469,7 @@ final class FocusSystem {
         }
     }
 
-    /// 当前焦点视图（容器内聚焦时为具体的 cell/子视图）
+    /// Focused view (the concrete cell/subview when focus is inside a container).
     var currentFocusedView: UIView? {
         focusedView ?? (focusedContainer as UIView?)
     }
@@ -696,8 +749,9 @@ final class FocusSystem {
         clearCurrentFocus()
     }
 
-    /// 栈顶变化后恢复/建立焦点。延迟一个 runloop，等待页面布局完成。
-    /// 未接入外设时不自动落焦，避免纯触摸打开 sheet 时第一项被高亮。
+    /// Restore or establish focus after the top context changes, one runloop later so the page has laid out.
+    /// With no external input nothing is focused, so a touch-opened sheet does not highlight its first item.
+    /// Apple TV's remote counts as external input, so pages highlight immediately.
     private func activateTopContext() {
         guard let context = currentContext, context.autoFocusOnActivate else { return }
         guard hasExternalInput else { return }

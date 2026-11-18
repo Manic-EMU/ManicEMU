@@ -14,4 +14,4 @@
 "NSMicrophoneUsageDescription" = "¡Necesitas otorgar permiso de micrófono a Manic EMU o algunas funciones de juegos DS podrían verse limitadas!";
 "NSCameraUsageDescription" = "¡Requieres otorgar permiso de cámara a Manic EMU para fotografiar portadas de juegos!";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU necesita acceso a su red local para encontrar y conectarse con otros dispositivos y jugar en línea.";
+"NSLocalNetworkUsageDescription" = "Manic EMU usa su red local para conectar su iPhone, iPad y Apple TV, acceder a carpetas compartidas de la red y encontrar a otros jugadores para jugar en línea.";

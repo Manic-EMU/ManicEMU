@@ -66,11 +66,32 @@ class AddCheatCodeContentCell: UICollectionViewCell {
         view.delegate = self
         view.isFocusable = true
         view.onFocusConfirm = { [weak self] in
+            #if os(tvOS)
+            // UITextView cannot edit on tvOS; collect the code through a text field sheet.
+            self?.showTVCodeInput()
+            #else
             self?.editTextView.becomeFirstResponder()
+            #endif
             return true
         }
         return view
     }()
+    
+    #if os(tvOS)
+    private func showTVCodeInput() {
+        LimitedTextInputView.show(icon: .symbolImage(R.image.cheat_iconSymbols()),
+                                  title: currentCheatFormat?.name,
+                                  text: editTextView.text,
+                                  placeholder: currentCheatFormat?.format,
+                                  limitedType: .normal(maxTextSize: 10_000, emptyEnable: true),
+                                  confirmAction: { [weak self] result in
+            guard let self, let code = result as? String else { return }
+            self.editTextView.text = code
+            self.textViewPlaceHolderLabel.isHidden = !code.isEmpty
+            self.didTextChange?(code)
+        })
+    }
+    #endif
     
     override init(frame: CGRect) {
         super.init(frame: frame)

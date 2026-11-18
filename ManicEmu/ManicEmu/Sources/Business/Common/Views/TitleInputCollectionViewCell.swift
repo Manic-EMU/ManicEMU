@@ -7,7 +7,7 @@
 //
 
 class TitleInputCollectionViewCell: UICollectionViewCell {
-    static let CellHeight = 88.0
+    static let CellHeight = sizeScaled(88.0)
     
     private var titleLabel: UILabel = {
         let view = UILabel()

@@ -8,7 +8,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
+#if os(iOS)
 import SideMenu
+#endif
 import RealmSwift
 
 class GamesViewController: BaseViewController {
@@ -204,6 +206,7 @@ class GamesViewController: BaseViewController {
         }
     }
     
+    #if !os(tvOS)
     override func handleScreenPanGesture(edges: UIRectEdge, gesture: UIScreenEdgePanGestureRecognizer) {
         if view.preferredLayoutStyle == .portrait {
             if edges == .left {
@@ -213,6 +216,7 @@ class GamesViewController: BaseViewController {
             }
         }
     }
+    #endif
     
     private func showSideMenu(leftSide: Bool) {
         var leftSide = leftSide
@@ -257,6 +261,11 @@ class GamesViewController: BaseViewController {
         }
         
         UIDevice.generateHaptic()
+        #if os(tvOS)
+        // No SideMenu on Apple TV: present the same content full screen.
+        sideMenu = containerVC
+        topViewController(in: hostingWindowScene)?.present(containerVC, animated: true)
+        #else
         let menu = SideMenuNavigationController(rootViewController: containerVC)
         menu.navigationBar.isHidden = true
         menu.presentDuration = R.Numbers.LongAnimationDuration
@@ -266,6 +275,7 @@ class GamesViewController: BaseViewController {
         menu.presentationStyle = SideMenuShowStyle()
         sideMenu = menu
         topViewController(in: hostingWindowScene)?.present(menu, animated: true)
+        #endif
     }
     
     private func hideSideMenu(completion: (()->Void)? = nil) {

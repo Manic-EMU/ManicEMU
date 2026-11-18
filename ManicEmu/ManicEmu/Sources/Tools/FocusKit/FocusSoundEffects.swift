@@ -71,6 +71,9 @@ final class FocusSoundEffects {
 
     /// `nil` means sound effects are turned off.
     var selectedPackName: String? {
+        #if os(tvOS)
+        guard TVSceneDelegate.hasSelectEnterMode else { return nil }
+        #endif
         guard let stored = Settings.defalut.getExtraString(key: ExtraKey.landscapeSoundEffects.rawValue) else {
             return Self.defaultPackName
         }

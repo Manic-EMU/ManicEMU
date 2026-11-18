@@ -67,7 +67,7 @@ class ImportMottoCollectionViewCell: UICollectionViewCell {
                                                                   height: backgroundGradientView.height*2))).cgPath
         backgroundGradientView.layer.mask = ovalLayer
         
-        if UIDevice.isPhone, preferredLayoutStyle == .landscape {
+        if (UIDevice.isPhone || UIDevice.isTV), preferredLayoutStyle == .landscape {
             keepCellHeightView.backgroundColor = R.Color.BackgroundSecondary
             backgroundGradientView.isHidden = true
         } else {
@@ -81,6 +81,11 @@ class ImportMottoCollectionViewCell: UICollectionViewCell {
             imageView.snp.remakeConstraints { make in
                 make.trailing.equalToSuperview().offset(R.Size.ContentSpaceSmall)
                 make.bottom.equalToSuperview().offset(R.Size.ContentSpaceHuge)
+#if os(tvOS)
+                make.height.equalTo(sizeScaled(180.0))
+                // TV cells are wider than the artwork. Keep the bitmap aspect or aspectFill crops it.
+                make.width.equalTo(imageView.snp.height).multipliedBy(imageView.contentAspectRatio)
+#endif
             }
             
             labelView.snp.remakeConstraints { make in
@@ -88,12 +93,19 @@ class ImportMottoCollectionViewCell: UICollectionViewCell {
                 make.trailing.equalTo(imageView.snp.leading)
                 make.centerY.equalToSuperview()
             }
+#if os(tvOS)
+            // Let the label take leftover width so the image width constraint can win.
+            labelView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+#endif
             
             keepCellHeightView.snp.makeConstraints { make in
                 make.edges.equalToSuperview()
-                make.height.equalTo(100).priority(.high)
+                make.height.equalTo(sizeScaled(100.0)).priority(.high)
             }
         } else {
+#if os(tvOS)
+            labelView.setContentHuggingPriority(.required, for: .horizontal)
+#endif
             imageView.snp.remakeConstraints { make in
                 make.top.equalToSuperview().offset(R.Size.ContentSpaceExtraExtraSmall)
                 make.centerX.equalToSuperview()
@@ -108,7 +120,7 @@ class ImportMottoCollectionViewCell: UICollectionViewCell {
             
             keepCellHeightView.snp.remakeConstraints { make in
                 make.edges.equalToSuperview()
-                make.height.equalTo(220).priority(.high)
+                make.height.equalTo(sizeScaled(220.0)).priority(.high)
             }
         }
     }

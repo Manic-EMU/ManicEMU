@@ -6,13 +6,13 @@
 //  Copyright © 2025 Manic EMU. All rights reserved.
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
 import Citra
 #endif
 import ProHUD
 
 struct ThreeDSKeyboardView {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
     static func showForCitra(config: CitraKeyboardConfig,
                              completion: ((_ buttonPressed: Int, _ text: String?) -> Void)? = nil) {
         let mapped = AzaharKeyboardConfig()

@@ -29,9 +29,9 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
             AppContext.supportedInterfaceOrientations = {
                 OrientationLockPin.resolvedMask(for: nil)
             }
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, tvOS 26.0, *) {
                 AppContext.prefersInterfaceOrientationLocked = {
-                    if #available(iOS 27.1, *), DuoTabletopKit.isTabletopActive {
+                    if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopActive {
                         return DuoTabletopKit.isTabletopOrientationLocked
                     }
                     return OrientationLockPin.prefersLocked
@@ -102,7 +102,7 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
             let dropInteraction = UIDropInteraction(delegate: self)
             window?.addInteraction(dropInteraction)
             
-            if #available(iOS 27.1, *), UIDevice.isPhoneDuo {
+            if #available(iOS 27.1, tvOS 27.1, *), UIDevice.isPhoneDuo {
                 //Monitor changes to the hinge
                 window?.addInteraction(UIHingeInteraction(updateHandler: { interaction, update in
                     DuoHingeKit.didHingeUpdate(interaction: interaction, update: update)
@@ -149,10 +149,10 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// iOS 18+; older versions fall back to swallowing gamepad UIPress in ManicApplication.
     private func installGamepadEventInteraction(on window: UIWindow?) {
         guard let window else { return }
-        if #available(iOS 18.0, *) {
+        if #available(iOS 18.0, tvOS 18.0, *) {
             let interaction = GCEventInteraction()
             interaction.handledEventTypes = .gamepad
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, tvOS 26.0, *) {
                 interaction.receivesEventsInView = false
             }
             window.addInteraction(interaction)
@@ -185,7 +185,7 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     func sceneDidBecomeActive(_ scene: UIScene) {
         FilesSyncManager.shared.handleDidBecomeActive()
-        if #available(iOS 27.1, *) {
+        if #available(iOS 27.1, tvOS 27.1, *) {
             DuoTabletopKit.resumeTabletopOnBecomeActiveIfNeeded()
         }
     }
@@ -234,7 +234,7 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
                 //先复制到本地 确保后续操作有足够权限
                 var newFileUrls = [URL]()
                 for fileUrl in fileUrls {
-                    if #available(iOS 17.0, *) {
+                    if #available(iOS 17.0, tvOS 17.0, *) {
                         guard fileUrl.startAccessingSecurityScopedResource() else {
                             DispatchQueue.main.async {
                                 UIView.makeToast(message: R.string.localizable.openFilePermissionsLimit(fileUrl.lastPathComponent))
@@ -272,7 +272,7 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     @available(iOS 26.0, tvOS 26.0, *)
     func windowScene(_ windowScene: UIWindowScene, didUpdateEffectiveGeometry previousEffectiveGeometry: UIWindowScene.Geometry) {
-        if #available(iOS 27.1, *),
+        if #available(iOS 27.1, tvOS 27.1, *),
             UIDevice.isPhoneDuoInnerFullScreen,
             UIDevice.isPortrait,
            let hinge = DuoHingeKit.currentStatusHinge,
@@ -281,14 +281,14 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
             let window = windowScene.keyWindow,
             windowScene.screen.bounds.equalTo(window.bounds) {
             DuoTabletopKit.startTabletopMode()
-        } else if #available(iOS 27.1, *),
+        } else if #available(iOS 27.1, tvOS 27.1, *),
                   DuoTabletopKit.isTabletopMode,
                   let hinge = DuoHingeKit.currentStatusHinge,
                   hinge.status == .closed {
             DuoTabletopKit.stopTabletopMode()
         }
         
-        guard #available(iOS 27.1, *), DuoTabletopKit.isTabletopActive else { return }
+        guard #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopActive else { return }
         if windowScene.effectiveGeometry.interfaceOrientation == DuoTabletopKit.tabletopPendingOrientation {
             DuoTabletopKit.finishTabletopOrientationFlip()
         }

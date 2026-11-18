@@ -50,8 +50,13 @@ class SkinSettingsView: BaseView {
     }
     private var portraitUsingIndex: Int?
     private var landscapeUsingIndex: Int?
+    /// Apple TV skins are landscape-only, so the page never switches to portrait.
     private var isPortraitSkinPage: Bool {
+        #if os(tvOS)
+        false
+        #else
         segmentView.segment.index == 0
+        #endif
     }
     private let defaultTraits = ControllerSkin.Traits.defaults(for: UIWindow.applicationWindow ?? UIWindow(frame: .init(origin: .zero, size: R.Size.ApplicationWindowSize)))
     
@@ -110,7 +115,7 @@ class SkinSettingsView: BaseView {
     private var skinRenderGeneration = 0
     
     private var collectionViewContentInsetBottom: CGFloat {
-        R.Size.ContentInsetBottom(window: hostingWindow) + (((UIDevice.isPad || UIDevice.isPhoneDuoInnerFullScreen) && !showClose) ? R.Size.HomeTabBarSize.height + R.Size.ContentSpaceMedium : 0)
+        R.Size.ContentInsetBottom(window: hostingWindow) + (((UIDevice.isPad || UIDevice.isTV || UIDevice.isPhoneDuoInnerFullScreen) && !showClose) ? R.Size.HomeTabBarSize.height + R.Size.ContentSpaceMedium : 0)
     }
     
     private lazy var navigation: ASListPage.Navigation = {
@@ -205,6 +210,7 @@ class SkinSettingsView: BaseView {
         return view
     }()
     
+    #if !os(tvOS)
     private lazy var segmentView: ASSegmentView = {
         let view = ASSegmentView(.textSegment(titles: [
             R.string.localizable.skinSegmentPortraitTitle(),
@@ -217,6 +223,7 @@ class SkinSettingsView: BaseView {
         }
         return view
     }()
+    #endif
     
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(frame: .zero, collectionViewLayout: createLayout())
@@ -364,27 +371,9 @@ class SkinSettingsView: BaseView {
                     })
                 }
                 
-            } else if let index = action.tapOthersValue {
-                if self.selectedSkins.count == 1,
-                   let flexSkin = self.selectedSkins.first,
-                   flexSkin.isFlexSkin {
-                    //flex edit
-                    let vc = FlexSkinSettingViewController(skin: flexSkin,
-                                                           traits: self.currentTraits(for: flexSkin),
-                                                           images: [],
-                                                           gameId: self.currentGames.count == 1 ? self.currentGames.first!.id : nil,
-                                                           gameType: self.gameType)
-                    vc.didCompletion = { [weak self] isModified in
-                        if isModified {
-                            flexSkin.controllerSkin = ControllerSkin(fileURL: flexSkin.fileURL)
-                            self?.skinRenderGeneration += 1
-                            self?.collectionView.reloadData()
-                        }
-                    }
-                    topViewController(in: hostingWindowScene)?.present(vc, animated: true)
-                    
-                } else {
-                    //delete
+            } else if action.tapOthersValue != nil {
+                // Each conditional branch keeps its own braces. A split if/else does not parse on tvOS.
+                func confirmDelete() {
                     guard self.selectedSkins.count > 0 else { return }
                     
                     UIView.makeAlert(title: R.string.localizable.skinDelete(),
@@ -408,6 +397,29 @@ class SkinSettingsView: BaseView {
                         self.updateNavigation()
                     })
                 }
+                #if !os(tvOS)
+                if self.selectedSkins.count == 1,
+                   let flexSkin = self.selectedSkins.first,
+                   flexSkin.isFlexSkin {
+                    let vc = FlexSkinSettingViewController(skin: flexSkin,
+                                                           traits: self.currentTraits(for: flexSkin),
+                                                           images: [],
+                                                           gameId: self.currentGames.count == 1 ? self.currentGames.first!.id : nil,
+                                                           gameType: self.gameType)
+                    vc.didCompletion = { [weak self] isModified in
+                        if isModified {
+                            flexSkin.controllerSkin = ControllerSkin(fileURL: flexSkin.fileURL)
+                            self?.skinRenderGeneration += 1
+                            self?.collectionView.reloadData()
+                        }
+                    }
+                    topViewController(in: hostingWindowScene)?.present(vc, animated: true)
+                } else {
+                    confirmDelete()
+                }
+                #else
+                confirmDelete()
+                #endif
             }
         }
         view.isHidden = true
@@ -436,8 +448,8 @@ class SkinSettingsView: BaseView {
         skinsUpdateToken = allSkins.observe { [weak self] changes in
             guard let self = self else { return }
             if case .update(_, let deletions, let insertions, _) = changes {
-                Log.debug("皮肤更新")
-                //新增数据
+                Log.debug("Skin library updated")
+                // Inserts or deletions change which skins are shown.
                 if !insertions.isEmpty || !deletions.isEmpty {
                     self.updateDatas()
                 }
@@ -455,17 +467,23 @@ class SkinSettingsView: BaseView {
             make.height.equalTo(R.Size.NavigationHeight)
         }
         
+        #if !os(tvOS)
         addSubview(segmentView)
         segmentView.snp.makeConstraints { make in
             make.top.equalTo(navigationView.snp.bottom).offset(R.Size.ContentSpaceSmall)
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
             make.height.equalTo(R.Size.ItemHeightExtraSmall)
         }
+        #endif
         
         addSubview(collectionView)
         collectionView.snp.makeConstraints { make in
             make.leading.trailing.bottom.equalToSuperview()
+            #if os(tvOS)
+            make.top.equalTo(navigationView.snp.bottom).offset(R.Size.ContentSpaceSmall)
+            #else
             make.top.equalTo(segmentView.snp.bottom).offset(R.Size.ContentSpaceSmall)
+            #endif
         }
         
         addSubview(toolView)
@@ -475,9 +493,11 @@ class SkinSettingsView: BaseView {
             make.height.equalTo(R.Size.ButtonLarge)
         }
         
+        #if !os(tvOS)
         if proHUDLayoutStyle() == .landscape {
             segmentView.segment.index = 1
         }
+        #endif
         
         updateDatas()
     }
@@ -499,7 +519,7 @@ class SkinSettingsView: BaseView {
             guard let self else { return nil }
             
             var column: CGFloat = self.isPortraitSkinPage ? 2.0 : 1.0
-            if UIDevice.isPad, self.preferredLayoutStyle == .landscape {
+            if (UIDevice.isPad || UIDevice.isTV), self.preferredLayoutStyle == .landscape {
                 column = self.isPortraitSkinPage ? 3.0 : 2.0
             }
             
@@ -561,7 +581,7 @@ class SkinSettingsView: BaseView {
     private func updateDatas() {
         portraitSkins.removeAll()
         landscapeSkins.removeAll()
-        //添加皮肤
+        // Skins this platform can show.
         let reuseSkinGameType = self.gameType.reuseSkinGameType
         let skins = allSkins.filter({
             if !$0.isFileExtsts {
@@ -569,7 +589,7 @@ class SkinSettingsView: BaseView {
             }
             if reuseSkinGameType.contains([$0.gameType]) {
                 if $0.gameType != self.gameType && ($0.skinType == .default || $0.skinType == .buildIn || $0.skinType == .playcase) {
-                    //皮肤的游戏类型与当前选中的游戏类型不一致 则需要排除掉default和manic的皮肤
+                    // A reused platform keeps imported skins, but not another platform's bundled skins.
                     return false
                 } else {
                     return true
@@ -598,20 +618,24 @@ class SkinSettingsView: BaseView {
                 if skin.skinType == .playcase {
                     controllerSkin.isPlayCase = true
                     skin.controllerSkin = controllerSkin
+                    #if !os(tvOS)
                     if controllerSkin.supports(defaultPortraitTraits) {
                         skin.previewPortraitTraits = defaultPortraitTraits
                         portraitSkins.append(skin)
                     }
+                    #endif
                     
                     if controllerSkin.supports(defaultLandscapeTraits) {
                         skin.previewLandscapeTraits = defaultLandscapeTraits
                         landscapeSkins.append(skin)
                     }
                 } else {
+                    #if !os(tvOS)
                     if let traits = controllerSkin.supportedTraits(for: defaultPortraitTraits) {
                         skin.previewPortraitTraits = traits
                         portraitSkins.append(skin)
                     }
+                    #endif
                     
                     if let traits = controllerSkin.supportedTraits(for: defaultLandscapeTraits) {
                         skin.previewLandscapeTraits = traits
@@ -637,14 +661,18 @@ class SkinSettingsView: BaseView {
         
         if let firstGame = currentGames.first {
             if currentGames.count == 1 {
+                #if !os(tvOS)
                 portraitUsingIndex = getUsingSkinIndex(gameId: firstGame.id, isLandScape: false)
+                #endif
                 landscapeUsingIndex = getUsingSkinIndex(gameId: firstGame.id, isLandScape: true)
             } else {
+                #if !os(tvOS)
                 if let firstGameUsingSkinIndex = getUsingSkinIndex(gameId: firstGame.id, isLandScape: false) {
                     if currentGames.allSatisfy({ firstGameUsingSkinIndex == getUsingSkinIndex(gameId: $0.id, isLandScape: false) }) {
                         portraitUsingIndex = firstGameUsingSkinIndex
                     }
                 }
+                #endif
                 
                 if let firstGameUsingSkinIndex = getUsingSkinIndex(gameId: firstGame.id, isLandScape: true) {
                     if currentGames.allSatisfy({ firstGameUsingSkinIndex == getUsingSkinIndex(gameId: $0.id, isLandScape: true) }) {
@@ -653,13 +681,17 @@ class SkinSettingsView: BaseView {
                 }
             }
         } else {
+            #if !os(tvOS)
             portraitUsingIndex = getUsingSkinIndex(isLandScape: false)
+            #endif
             landscapeUsingIndex = getUsingSkinIndex(isLandScape: true)
         }
         
+        #if !os(tvOS)
         if portraitUsingIndex == nil, currentGames.count <= 1 {
             portraitUsingIndex = 0
         }
+        #endif
         
         if landscapeUsingIndex == nil, currentGames.count <= 1 {
             landscapeUsingIndex = 0
@@ -681,16 +713,20 @@ class SkinSettingsView: BaseView {
         
         if selectedSkins.count > 0 {
             toolView.isHidden = false
+            let deleteTool = ASListPage.Tool.defaultTool(otherIcons: [
+                .symbolImage(R.image.delete_iconSymbols(), colors: [R.Color.Red])
+            ], hideMainIcon: selectedSkins.count > 1)
+            #if !os(tvOS)
             if selectedSkins.count == 1, selectedSkins.first!.isFlexSkin {
-                //flex skin
                 toolView.tool = .defaultTool(otherIcons: [
                     .symbolImage(R.image.flexFill_iconSymbols())
                 ])
             } else {
-                toolView.tool = .defaultTool(otherIcons: [
-                    .symbolImage(R.image.delete_iconSymbols(), colors: [R.Color.Red])
-                ], hideMainIcon: selectedSkins.count > 1)
+                toolView.tool = deleteTool
             }
+            #else
+            toolView.tool = deleteTool
+            #endif
             collectionView.contentInset.bottom = collectionViewContentInsetBottom + R.Size.ButtonLarge + R.Size.ContentSpaceSmall
         } else {
             hideToolView()
@@ -789,7 +825,16 @@ extension SkinSettingsView: UICollectionViewDataSource {
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         if indexPath.row == currentSkins.count {
-            return collectionView.dequeueReusableCell(withClass: AddSkinCollectionViewCell.self, for: indexPath)
+            let cell = collectionView.dequeueReusableCell(withClass: AddSkinCollectionViewCell.self, for: indexPath)
+            #if os(tvOS)
+            // The add tile has no tap recognizer. Confirm has to go through shouldSelect.
+            cell.onFocusConfirm = { [weak self] in
+                guard let self else { return false }
+                _ = self.collectionView(self.collectionView, shouldSelectItemAt: indexPath)
+                return true
+            }
+            #endif
+            return cell
         } else {
             let cell = collectionView.dequeueReusableCell(withClass: SkinCollectionViewCell.self, for: indexPath)
             let skin = currentSkins[indexPath.row]
@@ -817,6 +862,14 @@ extension SkinSettingsView: UICollectionViewDataSource {
             cell.onPlaycaseTap = {
                 PlayCasePromoView.show(showDontShow: false)
             }
+            #if os(tvOS)
+            // Click applies the skin. Hold click to open the same preview the overlay button uses on iOS.
+            cell.focusCommands = isEditMode ? [] : [
+                FocusCommand(key: .a, pressType: .longPress, title: R.string.localizable.skinPreviewTitle()) { [weak cell] in
+                    cell?.onPreview?()
+                }
+            ]
+            #endif
             cell.onFocusConfirm = { [weak self] in
                 guard let self else { return false }
                 if self.isEditMode {
@@ -978,19 +1031,26 @@ extension SkinSettingsView: UICollectionViewDelegate {
             Prefference.defalut.deletePrefference(kind: .skin,
                                                   level: .game,
                                                   extra: Prefference.StoreKey.orientationExtraKey(isLandScape: true))
+            // Portrait keys sync over iCloud and are only used on iOS.
+            #if !os(tvOS)
             Prefference.defalut.deletePrefference(kind: .skin,
                                                   level: .game,
                                                   extra: Prefference.StoreKey.orientationExtraKey(isLandScape: false))
+            #endif
             Prefference.defalut.deletePrefference(kind: .skin,
                                                   level: .gameType,
                                                   extra: Prefference.StoreKey.orientationExtraKey(isLandScape: true))
+            #if !os(tvOS)
             Prefference.defalut.deletePrefference(kind: .skin,
                                                   level: .gameType,
                                                   extra: Prefference.StoreKey.orientationExtraKey(isLandScape: false))
+            #endif
         }
         
         landscapeUsingIndex = 0
+        #if !os(tvOS)
         portraitUsingIndex = 0
+        #endif
         collectionView.reloadData()
         
         if PlayViewController.isGaming {

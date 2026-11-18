@@ -30,7 +30,10 @@ class SMBServiceProvider: CloudServiceProvider {
         case initial, share, files
     }
     
-    private let serviceID: Int
+    let serviceID: Int
+    
+    /// Share opened by the browser; downloads are relative to it.
+    private(set) var connectedShare: String?
     
     var rootItem: CloudServiceKit.CloudItem {
         CloudItem(id: name,
@@ -114,6 +117,7 @@ class SMBServiceProvider: CloudServiceProvider {
             Task {
                 do {
                     try await smbClient.connectShare(directory.path)
+                    self.connectedShare = directory.path
                     let files = try await smbClient.listDirectory(path: "")
                     await MainActor.run {
                         completion(.success(filesToItems(currentPath: "", files: files)))
@@ -144,9 +148,11 @@ class SMBServiceProvider: CloudServiceProvider {
         }
     }
     
-    func download(paths: [String], completion: ((_ urls: [URL], _ falures: [String])->Void)? = nil) {
+    func download(paths: [String],
+                  directory: String = R.Path.SMBWorkSpace,
+                  completion: ((_ urls: [URL], _ falures: [String])->Void)? = nil) {
         guard !paths.isEmpty else { return }
-        //检查客户端
+        // The client must already be signed in.
         guard let smbClient = smbClient else {
             completion?([], paths.map { $0.lastPathComponent })
             return
@@ -155,15 +161,15 @@ class SMBServiceProvider: CloudServiceProvider {
         var urls: [URL] = []
         var falures: [String] = []
         let group = DispatchGroup()
-        if !FileManager.default.fileExists(atPath: R.Path.SMBWorkSpace) {
-            try? FileManager.default.createDirectory(atPath: R.Path.SMBWorkSpace, withIntermediateDirectories: true)
+        if !FileManager.default.fileExists(atPath: directory) {
+            try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         }
         for path in paths {
             group.enter()
             Task {
                 do {
-                    let url = URL(fileURLWithPath: R.Path.SMBWorkSpace.appendingPathComponent(path.lastPathComponent))
-                    Log.debug("开始下载:\(path.lastPathComponent)")
+                    let url = URL(fileURLWithPath: directory.appendingPathComponent(path.lastPathComponent))
+                    Log.debug("Start downloading \(path.lastPathComponent)")
                     try await smbClient.download(path: path, localPath: url, overwrite: true)
                     urls.append(url)
                     group.leave()
@@ -177,6 +183,35 @@ class SMBServiceProvider: CloudServiceProvider {
             completion?(urls, falures)
         }
     }
+    
+    #if os(tvOS)
+    /// Re-download files for local-mode recovery: sign in, open `share`, then download `paths` inside it.
+    func recover(share: String, paths: [String], completion: @escaping (_ urls: [URL], _ falures: [String]) -> Void) {
+        guard let smbClient = smbClient else {
+            completion([], paths.map { $0.lastPathComponent })
+            return
+        }
+        let serviceID = serviceID
+        Task { [weak self] in
+            do {
+                let service = await MainActor.run { () -> (String?, String?) in
+                    let service = Database.realm.object(ofType: ImportService.self, forPrimaryKey: serviceID)
+                    return (service?.user, service?.password)
+                }
+                try await smbClient.login(username: service.0, password: service.1)
+                try await smbClient.connectShare(share)
+                await MainActor.run {
+                    self?.connectedShare = share
+                    self?.download(paths: paths, completion: completion)
+                }
+            } catch {
+                await MainActor.run {
+                    completion([], paths.map { $0.lastPathComponent })
+                }
+            }
+        }
+    }
+    #endif
     
     private func filesToItems(currentPath: String, files: [File]) -> [CloudItem] {
         var results: [CloudItem] = []

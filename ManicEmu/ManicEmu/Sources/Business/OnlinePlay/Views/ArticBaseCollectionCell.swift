@@ -10,7 +10,9 @@ class ArticBaseCollectionCell: UICollectionViewCell {
     
     private lazy var descTextView: UITextView = {
         let tv = UITextView()
+        #if !os(tvOS)
         tv.isEditable = false
+        #endif
         tv.isScrollEnabled = false
         tv.isUserInteractionEnabled = true
         tv.backgroundColor = .clear

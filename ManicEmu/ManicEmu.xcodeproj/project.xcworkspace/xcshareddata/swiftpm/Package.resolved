@@ -1,5 +1,5 @@
 {
-  "originHash" : "72a2ab0a463e3f154de6e82416d737a273b094475465dbded94e4a88b6561aef",
+  "originHash" : "923a0d9137538d2976ed7f45d47b2dbc876a55be3d8b4af5fd14af3408c6b16a",
   "pins" : [
     {
       "identity" : "attributedstring",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "d8a72a7e29e8699979b052b59659720087bc2ea0",
         "version" : "3.4.2"
-      }
-    },
-    {
-      "identity" : "bettersegmentedcontrol",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/gmarm/BetterSegmentedControl.git",
-      "state" : {
-        "revision" : "a2b2116761f71320cee7e69b4249863f0f372c71",
-        "version" : "2.0.1"
       }
     },
     {
@@ -31,10 +22,10 @@
     {
       "identity" : "bluruikit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/TimOliver/BlurUIKit.git",
+      "location" : "https://github.com/Daiuno/BlurUIKit.git",
       "state" : {
-        "revision" : "88bf16a9d38ec439026762eb2a0ce4250674ee83",
-        "version" : "1.1.1"
+        "branch" : "main",
+        "revision" : "091f1f9f7f36de50b7aed7fdd97f4d1404e39edf"
       }
     },
     {
@@ -61,7 +52,7 @@
       "location" : "https://github.com/Daiuno/Closures.git",
       "state" : {
         "branch" : "master",
-        "revision" : "753461ec512d78eb963fc024cd8d6ae793e27f04"
+        "revision" : "253b2c249af4bfdc0ed8e86249b1c51cafc3a1a3"
       }
     },
     {
@@ -105,7 +96,7 @@
       "location" : "https://github.com/Daiuno/Device.git",
       "state" : {
         "branch" : "master",
-        "revision" : "d5721be56fa0d5abcc2c89e227f5759c2c4cb5c6"
+        "revision" : "5f1e75841304db5f3b15a7a57994e7aff5faadf5"
       }
     },
     {
@@ -159,16 +150,16 @@
       "location" : "https://github.com/Daiuno/FluentDarkModeKit.git",
       "state" : {
         "branch" : "master",
-        "revision" : "3de631ffca1214069290577a86a95a01d6037a54"
+        "revision" : "45c0b2ef1d98374de7e60dfde42d85e785be2c95"
       }
     },
     {
       "identity" : "fuse-swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/krisk/fuse-swift.git",
+      "location" : "https://github.com/Daiuno/fuse-swift.git",
       "state" : {
-        "revision" : "26ba868691b2d8b7bf2b1322951eb591be70ccca",
-        "version" : "1.4.0"
+        "branch" : "main",
+        "revision" : "24861e85ec8b9ce249ea8714016ea0f13debf2bd"
       }
     },
     {
@@ -276,7 +267,7 @@
       "location" : "https://github.com/Daiuno/JXBanner.git",
       "state" : {
         "branch" : "master",
-        "revision" : "d9df7049a228f843a1e6ea9453c12415159398cc"
+        "revision" : "61fda5eca1db5000a7cf8170dba6116352fc4536"
       }
     },
     {
@@ -285,7 +276,7 @@
       "location" : "https://github.com/Daiuno/JXPageControl.git",
       "state" : {
         "branch" : "master",
-        "revision" : "ab42dbff51fcefd94be5f175b9bf4abb03d95da9"
+        "revision" : "0d8ddce3e5e8c2989e0d576a4b1446ef9babe205"
       }
     },
     {
@@ -295,15 +286,6 @@
       "state" : {
         "revision" : "41c3d28ea0eac07e4551b28def9de1ede702e739",
         "version" : "5.3.0"
-      }
-    },
-    {
-      "identity" : "keyboardkit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Daiuno/KeyboardKit.git",
-      "state" : {
-        "branch" : "main",
-        "revision" : "14bcebbe92a2b8ab8400c34c81d1aed0f42d9fdf"
       }
     },
     {
@@ -329,8 +311,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LookInsideApp/LookInside-Release.git",
       "state" : {
-        "revision" : "7c0852b80c379b5bb2f88d34dc25731330a99d33",
-        "version" : "0.2.4"
+        "revision" : "0ae927598d9ebbbe2d967889ba2cd0784e217848",
+        "version" : "1.1.2"
       }
     },
     {
@@ -465,7 +447,7 @@
       "location" : "https://github.com/Daiuno/SMBClient.git",
       "state" : {
         "branch" : "main",
-        "revision" : "8e94e1c38baa0cb9d0c3c1bb89ed92979b009f4a"
+        "revision" : "45a0f3e563b88f6fb5264444234b60123be08777"
       }
     },
     {
@@ -491,8 +473,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sqlcipher/SQLCipher.swift",
       "state" : {
-        "revision" : "07bf6bc2191a063d6f1e7c3b5f276a3fadfe36b7",
-        "version" : "4.16.0"
+        "revision" : "e7415c5e6b4fd9b78874bb956aad8a42b08e9966",
+        "version" : "4.20.0"
       }
     },
     {
@@ -500,8 +482,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/stephencelis/SQLite.swift.git",
       "state" : {
-        "revision" : "964c300fb0736699ce945c9edb56ecd62eba27a3",
-        "version" : "0.16.0"
+        "revision" : "4114679379eeb4538638f49ec14e1854dd9cf73c",
+        "version" : "0.17.0"
       }
     },
     {
@@ -541,20 +523,12 @@
       }
     },
     {
-      "identity" : "swiftsdl2",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ctreffs/SwiftSDL2",
-      "state" : {
-        "revision" : "df30583c88c8bb7bccaf8875f0ec4a39cb149fba"
-      }
-    },
-    {
       "identity" : "swiftsoup",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/scinfu/SwiftSoup.git",
+      "location" : "https://github.com/Daiuno/SwiftSoup.git",
       "state" : {
-        "revision" : "bba848db50462894e7fc0891d018dfecad4ef11e",
-        "version" : "2.8.7"
+        "branch" : "master",
+        "revision" : "5c0f43500b8d6231c4c4df1cae2997fad4fba330"
       }
     },
     {
@@ -569,10 +543,10 @@
     {
       "identity" : "tiercel",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Danie1s/Tiercel.git",
+      "location" : "https://github.com/Daiuno/Tiercel.git",
       "state" : {
-        "revision" : "fdcadad35f3136d0b7677dec2b2c019074b852e3",
-        "version" : "3.2.10"
+        "branch" : "master",
+        "revision" : "76ae317607fa333600d36a5af16350efdc7a7f95"
       }
     },
     {
@@ -596,19 +570,19 @@
     {
       "identity" : "visualeffectview",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/efremidze/VisualEffectView.git",
+      "location" : "https://github.com/Daiuno/VisualEffectView.git",
       "state" : {
-        "revision" : "d18895b4ad2506ebbed50dc1f193efb8ff44738c",
-        "version" : "6.0.0"
+        "branch" : "master",
+        "revision" : "daf7ca6db77611291ff837e6288faf782f572f44"
       }
     },
     {
       "identity" : "webdavkitswift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/fanjiashu/WebDAVKitSwift.git",
+      "location" : "https://github.com/Daiuno/WebDAVKitSwift.git",
       "state" : {
-        "revision" : "83c0ae88626c16b7ce8ef9eca1c4c291d12053f3",
-        "version" : "1.59.0"
+        "branch" : "main",
+        "revision" : "6b777ab8cf05e3aa59ada3e12279cc2283f24316"
       }
     },
     {
@@ -645,14 +619,6 @@
       "state" : {
         "branch" : "development",
         "revision" : "adbce8c3127962d05260c05c0e0ff49394d943f7"
-      }
-    },
-    {
-      "identity" : "zstd",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/facebook/zstd",
-      "state" : {
-        "revision" : "5233c58e6ca0b1c4c6b353ad79649191ed195bdc"
       }
     }
   ],

@@ -6,8 +6,6 @@
 //  Copyright © 2026 Manic EMU. All rights reserved.
 //
 
-import BetterSegmentedControl
-
 class PSPNetworkingConfigCell: UICollectionViewCell {
     private lazy var segmentView: ASSegmentView = {
         let view = ASSegmentView(.textSegment(titles: [

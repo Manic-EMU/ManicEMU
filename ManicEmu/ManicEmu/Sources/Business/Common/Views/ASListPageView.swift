@@ -338,22 +338,26 @@ extension ASListPageView {
                 }
                 
                 var top = hasHeader ? insetsTop : Self.sectionTopInsetsWithoutHeader
+#if !os(tvOS)
                 top += self.gapPreviewExtraTopInset(for: sectionIndex)
+#endif
                 
                 decorationItem.contentInsets = NSDirectionalEdgeInsets(top: top,
-                                                                       leading: Self.sectionHorizontalInsets,
+                                                                       leading: Self.sectionHorizontalInsets + self.listInsets.left,
                                                                        bottom: hasFooter ? insetsBottom + Self.sectionBottomInsetsWithFooter : 0,
-                                                                       trailing: Self.sectionHorizontalInsets)
+                                                                       trailing: Self.sectionHorizontalInsets + self.listInsets.right)
                 section.decorationItems = [decorationItem]
             }
             
             //contentInsets
             var topInset = hasHeader ? 0 : Self.sectionTopInsetsWithoutHeader
+#if !os(tvOS)
             topInset += self.gapPreviewExtraTopInset(for: sectionIndex)
+#endif
             section.contentInsets = NSDirectionalEdgeInsets(top: topInset,
-                                                            leading: Self.sectionHorizontalInsets,
+                                                            leading: Self.sectionHorizontalInsets + self.listInsets.left,
                                                             bottom: hasFooter ? Self.sectionBottomInsetsWithFooter : 0,
-                                                            trailing: Self.sectionHorizontalInsets)
+                                                            trailing: Self.sectionHorizontalInsets + self.listInsets.right)
             return section
         }, configuration: configuration)
         
@@ -596,7 +600,7 @@ extension ASListPageView {
         }
         
         view.snp.remakeConstraints { make in
-            if UIDevice.isPad || (UIDevice.isPhone && self.preferredLayoutStyle == .landscape) {
+            if UIDevice.isPad || UIDevice.isTV || (UIDevice.isPhone && self.preferredLayoutStyle == .landscape) {
                 make.width.equalTo(R.Size.ButtonMaxWidth)
                 make.centerX.equalToSuperview()
             } else {
@@ -1232,7 +1236,7 @@ extension ASListPageView: SectionIndexViewDataSource, SectionIndexViewDelegate {
 }
 
 //MARK: - Reorder-related Functions
-extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
+extension ASListPageView {
     enum ReorderScope {
         case item
         case section
@@ -1256,9 +1260,11 @@ extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDele
                        sectionReorderDidUpdate: ((SectionReorderIntent) -> Bool)? = nil,
                        sectionDidReorder: ((SectionReorderIntent) -> Void)? = nil) {
         if enable {
+            #if !os(tvOS)
             collectionView.dragInteractionEnabled = true
             collectionView.dragDelegate = self
             collectionView.dropDelegate = self
+            #endif
             reorderScope = scope
             self.keepSupplementaryPlace = keepSupplementaryPlace
             self.beginReorder = beginReorder
@@ -1267,9 +1273,11 @@ extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDele
             self.sectionReorderDidUpdate = sectionReorderDidUpdate
             self.sectionDidReorder = sectionDidReorder
         } else {
+            #if !os(tvOS)
             collectionView.dragInteractionEnabled = false
             collectionView.dragDelegate = nil
             collectionView.dropDelegate = nil
+            #endif
             reorderScope = .item
             self.keepSupplementaryPlace = false
             self.beginReorder = nil
@@ -1278,10 +1286,15 @@ extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDele
             self.sectionReorderDidUpdate = nil
             self.sectionDidReorder = nil
             pendingItemIntent = nil
+            #if !os(tvOS)
             resetDragState()
+            #endif
         }
     }
-    
+}
+
+#if !os(tvOS)
+extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
     func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
         if reorderScope == .section {
             guard !sectionDragDidComplete else {
@@ -1786,6 +1799,7 @@ extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDele
         return section - 1
     }
 }
+#endif
 
 // MARK: - UIGestureRecognizerDelegate
 extension ASListPageView: UIGestureRecognizerDelegate {

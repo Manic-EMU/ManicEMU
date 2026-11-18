@@ -9,7 +9,7 @@
 
 
 import AVFoundation
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
 import Citra
 #endif
 import MetalKit
@@ -218,7 +218,7 @@ struct ThreeDS: DeltaCoreProtocol {
     
     //For Citra
     static func setupCheats(identifier: UInt64, cheatsTxt: String, enableCheats: [String]) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         let manager = CitraCheatsManager(identifier: identifier)
         let path = manager.cheatFilePath()
         try? cheatsTxt.writeWithCompletePath(to: URL(fileURLWithPath: path))
@@ -401,7 +401,7 @@ struct ThreeDS: DeltaCoreProtocol {
 class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     
     static let shared = ThreeDSEmulatorBridge()
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
     private let citraCore = CitraCore.shared()
 #endif
     private var enableControl = false
@@ -418,14 +418,14 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     private var isAdvancedMode: Bool = false
     
     func setSimBlowing(start: Bool) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.setSimBlowing(start: start)
 #endif
     }
 
     /// 0=portrait, 1=landscapeLeft, 2=upside down, 3=landscapeRight.
     func setMotionRotation(_ rotation: Int) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.setMotionRotation(rotation)
 #endif
     }
@@ -433,7 +433,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     func applyCurrentMotionRotation(
         _ orientation: UIInterfaceOrientation = UIDevice.currentOrientation
     ) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         switch orientation {
         case .portrait:
             citraCore.setMotionRotation(0)
@@ -450,25 +450,25 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
 
     func setFrameLimit(_ limit: UInt16) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.setFrameLimit(limit)
 #endif
     }
     
     func jumpToHome() {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.jumpToHome()
 #endif
     }
     
     func loadAmiibo(path: String) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.loadAmiibo(path: path)
 #endif
     }
     
     func isAmiiboSearching() -> Bool {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         return citraCore.isSearchingAmiibo()
 #else
         return false
@@ -479,7 +479,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
         updateConfig(["ManicEMU.resolutionFactor": resolution.rawValue])
     }
     
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
     func openKeyboardAction(_ action: ((CitraKeyboardConfig) -> Void)? = nil) {
         CitraCore.openKeyboardAction = { config in
             guard let action else { return }
@@ -506,7 +506,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
                language: Int = -1,
                renderRightEye: Bool = false,
                advancedMode: Bool = Settings.defalut.threeDSAdvancedSettingMode) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         self.topRect = topRect
         self.bottomRect = bottomRect
         self.gameURL = gameURL
@@ -569,20 +569,20 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     func destory() {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.deallocateVulkanLibrary()
         citraCore.deallocateMetalLayers()
 #endif
     }
     
     override func stop() {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.stop()
 #endif
     }
     
     override func pause() {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         if citraCore.stopped() {
             return
         }
@@ -593,7 +593,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     var isPaused: Bool {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.isPaused()
 #else
         return false
@@ -601,7 +601,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func resume() {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         if citraCore.stopped() {
             return
         }
@@ -612,7 +612,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     var saveStateCount: Int {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         return citraCore.saveStateCount
 #else
         return 0
@@ -620,7 +620,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     func addSaveState(fileUrl: URL, slot: UInt32) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         if let path = citraCore.saveStatePathForRunningGame(slot: slot) {
             try? FileManager.safeCopyItem(at: fileUrl, to: URL(fileURLWithPath: path), shouldReplace: true)
         }
@@ -628,7 +628,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     func saveState() -> (isSuccess: Bool, path: String) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         let state = citraCore.saveState()
         return (state.isSuccess, state.path)
 #else
@@ -637,7 +637,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     @discardableResult func loadState(_ slot: UInt32? = nil) -> Bool {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         if let slot {
             return citraCore.loadState(slot)
         } else {
@@ -656,7 +656,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
         updateConfig(["ManicEMU.audioMuted": true])
     }
     
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
     func gameInputToCoreInput(gameInput: ThreeDSGameInput) -> CitraVirtualControllerButtonType {
         if gameInput == .a { return .A }
         else if gameInput == .b { return .B }
@@ -677,7 +677,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
 #endif
     
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         guard enableControl else { return }
         /**
          摇杆坐标
@@ -732,7 +732,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         guard enableControl else { return }
         if input == ThreeDSGameInput.leftThumbstickUp || input == ThreeDSGameInput.leftThumbstickDown {
             thumbstickPosition.y = 0
@@ -762,7 +762,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     func updateViews(topRect: CGRect, bottomRect: CGRect, isAirPlay: Bool = false) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         self.topRect = topRect
         self.bottomRect = bottomRect
         updateConfig(buildLayoutConfig())
@@ -775,13 +775,13 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     func reload() {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         citraCore.reset()
 #endif
     }
 
     func updateConfig(_ updates: [String: Any] = [:]) {
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
         var defaultConfigs: [String: Any]
         switch Settings.defalut.threeDSMode {
         case .performance:

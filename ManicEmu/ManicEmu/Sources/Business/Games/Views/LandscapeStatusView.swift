@@ -150,9 +150,13 @@ class LandscapeStatusView: UIVisualEffectView {
         pathMonitor = monitor
     }
     
-    //MARK: - 电量
+    //MARK: - Battery
     
     private func setupBatteryMonitor() {
+        #if os(tvOS)
+        // Apple TV has no battery.
+        batteryIconView.isHidden = true
+        #else
         UIDevice.current.isBatteryMonitoringEnabled = true
         updateBattery()
         batteryLevelNotification = NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -161,12 +165,14 @@ class LandscapeStatusView: UIVisualEffectView {
         batteryStateNotification = NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.updateBattery()
         }
+        #endif
     }
     
+    #if !os(tvOS)
     private func updateBattery() {
         let level = UIDevice.current.batteryLevel
         guard level >= 0 else {
-            //模拟器等无法获取电量的场景
+            // No battery reading (e.g. Simulator)
             batteryIconView.isHidden = true
             return
         }
@@ -196,6 +202,7 @@ class LandscapeStatusView: UIVisualEffectView {
         }
         batteryIconView.icon = .symbol(symbol, colors: [color])
     }
+    #endif
     
     //MARK: - 手柄
     

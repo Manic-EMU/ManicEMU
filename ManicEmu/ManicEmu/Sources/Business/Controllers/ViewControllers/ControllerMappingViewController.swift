@@ -11,7 +11,11 @@ import UIKit
 
 
 class ControllerMappingViewController: BaseViewController {
+    /// On screen, including while the user is only browsing the page.
+    private static weak var showingInstance: ControllerMappingViewController?
+    /// Waiting for the next controller or keyboard input. FocusKit stays on until this is set.
     private static weak var capturingInstance: ControllerMappingViewController?
+    static var isShowing: Bool { showingInstance != nil }
     static var isCapturingInput: Bool { capturingInstance != nil }
     
     private var controllerMappingView: ControllerMappingView
@@ -24,18 +28,27 @@ class ControllerMappingViewController: BaseViewController {
     init(gameType: GameType, controller: GameController) {
         self.controllerMappingView = ControllerMappingView(gameType: gameType, controller: controller)
         super.init(fullScreen: true)
-        self.controllerMappingView.didTapClose = { [weak self] in
-            guard let self = self else { return }
-            self.dismiss(animated: true)
-        }
+        bindMappingCallbacks()
     }
     
     init(games: [Game], controller: GameController) {
         self.controllerMappingView = ControllerMappingView(games: games, controller: controller)
         super.init(fullScreen: true)
-        self.controllerMappingView.didTapClose = { [weak self] in
-            guard let self = self else { return }
-            self.dismiss(animated: true)
+        bindMappingCallbacks()
+    }
+    
+    private func bindMappingCallbacks() {
+        controllerMappingView.didTapClose = { [weak self] in
+            self?.dismiss(animated: true)
+        }
+        controllerMappingView.didChangeCapturing = { [weak self] capturing in
+            guard let self else { return }
+            if capturing {
+                Self.capturingInstance = self
+            } else if Self.capturingInstance === self {
+                Self.capturingInstance = nil
+            }
+            PlayViewController.refreshExternalInputSink()
         }
     }
     
@@ -47,11 +60,20 @@ class ControllerMappingViewController: BaseViewController {
         }
     }
     
-    override var shouldManageFocusContext: Bool { false }
+    /// Modal editor: keep a focus context even if a game is still running underneath.
+    /// FocusKit is suspended only for the capture itself, via `isCapturingInput`.
+    override var shouldManageFocusContext: Bool {
+        presentingViewController != nil
+    }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        Self.capturingInstance = self
+        Self.showingInstance = self
+        // B uses the same path as the close button, so pending mappings are saved.
+        focusContext.cancelHandler = { [weak self] in
+            self?.controllerMappingView.closePage()
+            return true
+        }
         PlayViewController.refreshExternalInputSink()
     }
 
@@ -72,6 +94,9 @@ class ControllerMappingViewController: BaseViewController {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        if Self.showingInstance === self {
+            Self.showingInstance = nil
+        }
         if Self.capturingInstance === self {
             Self.capturingInstance = nil
         }
@@ -79,10 +104,12 @@ class ControllerMappingViewController: BaseViewController {
         AppDelegate.orientation = R.Config.DefaultOrientation
     }
     
+    #if !os(tvOS)
     override var prefersStatusBarHidden: Bool {
         if UIDevice.isPhoneDuo {
              return true
         }
         return super.prefersStatusBarHidden
     }
+    #endif
 }

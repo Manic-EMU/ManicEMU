@@ -13,4 +13,4 @@
 "NSMicrophoneUsageDescription" = "Cần cấp quyền microphone cho Manic EMU để đảm bảo chức năng của một số trò chơi DS";
 "NSCameraUsageDescription" = "Cần cấp quyền truy cập camera để chụp ảnh làm bìa trò chơi";
 
-"NSLocalNetworkUsageDescription" = "Manic EMU cần truy cập mạng cục bộ của bạn để tìm và kết nối với các thiết bị khác cho chơi game trực tuyến.";
+"NSLocalNetworkUsageDescription" = "Manic EMU dùng mạng cục bộ của bạn để kết nối iPhone, iPad và Apple TV, truy cập thư mục chia sẻ trên mạng và tìm người chơi khác cho game trực tuyến.";

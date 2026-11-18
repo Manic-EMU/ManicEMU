@@ -13,7 +13,7 @@ import ZipArchive
 import ZIPFoundation
 import IceCream
 import SmartCodable
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
 import Citra
 #endif
 import PLzmaSDK
@@ -32,11 +32,34 @@ class FilesImporter: NSObject {
                                  cancelHandle: (() -> Void)? = nil,
                                  appControllerPresent: Bool = false,
                                  in scene: UIWindowScene?) {
+        #if os(tvOS)
+        // Apple TV has no document picker. Files come back through Wi-Fi or a saved network service.
+        self.manualHandle = manualHandle
+        self.cancelHandle = cancelHandle
+        self.scene = scene
+        TVFilesImporter.present(supportedTypes: supportedTypes,
+                                allowsMultipleSelection: allowsMultipleSelection,
+                                in: scene,
+                                completion: { [weak self] urls in
+            guard let self else { return }
+            if let manualHandle = self.manualHandle {
+                manualHandle(urls)
+            } else {
+                FilesImporter.importFiles(urls: urls, in: self.scene)
+            }
+            self.manualHandle = nil
+            self.cancelHandle = nil
+        }, cancel: { [weak self] in
+            self?.cancelHandle?()
+            self?.manualHandle = nil
+            self?.cancelHandle = nil
+        })
+        #else
         let documentPickerViewController = UIDocumentPickerViewController(forOpeningContentTypes: supportedTypes, asCopy: true)
         documentPickerViewController.delegate = self
         documentPickerViewController.overrideUserInterfaceStyle = UIDevice.isDarkMode ? .dark : .light
         documentPickerViewController.allowsMultipleSelection = allowsMultipleSelection
-        if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+        if #available(iOS 27.1, tvOS 27.1, *), DuoTabletopKit.isTabletopMode {
             documentPickerViewController.modalPresentationStyle = .overFullScreen
         } else {
             documentPickerViewController.modalPresentationStyle = .formSheet
@@ -50,9 +73,11 @@ class FilesImporter: NSObject {
         self.manualHandle = manualHandle
         self.cancelHandle = cancelHandle
         self.scene = scene
+        #endif
     }
 }
 
+#if !os(tvOS)
 extension FilesImporter: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         if manualHandle != nil {
@@ -68,6 +93,7 @@ extension FilesImporter: UIDocumentPickerDelegate {
         cancelHandle = nil
     }
 }
+#endif
 
 extension FilesImporter {
     //Pre-processed information specifically for PSP games
@@ -342,7 +368,7 @@ extension FilesImporter {
                             if SkinSettingsView.hasShownInstance {
                                 UIView.makeToast(message: R.string.localizable.importSkinSuccessTitle())
                             } else {
-                                //导入皮肤成功
+                                // Skin import succeeded
                                 UIView.makeAlert(title: R.string.localizable.importSkinSuccessTitle(),
                                                  detail: R.string.localizable.importSkinSuccessDetail(String.successMessage(from: importSkins)),
                                                  confirmTitle: R.string.localizable.checkTitle(),
@@ -362,7 +388,7 @@ extension FilesImporter {
                                 })
                             }
                         } else if importGameSaves.count > 0 && importGames.count == 0 && importSkins.count == 0 {
-                            //导入存档成功
+                            // Save import succeeded
                             let detail: String
                             var confirmTitle: String? = nil
                             if importGameSaves.count == 1 {
@@ -473,7 +499,7 @@ extension FilesImporter {
             var ciaTitleUrl: URL? = nil
             let originalUrl = url
             var url = url
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
             var threeDSGameInfo: CitraGameInformation? = nil
             if FileType.get3DSExtensions().contains([url.pathExtension.lowercased()]) {
                 if ThreeDS.isEncryptedROM(at: url), !ThreeDS.hasAesKeys {
@@ -610,7 +636,7 @@ extension FilesImporter {
                     game.name = originalUrl.deletingPathExtension().lastPathComponent
                     game.fileExtension = url.pathExtension
                     game.importDate = Date()
-#if !SIMULATOR
+#if !SIMULATOR && !os(tvOS)
                     //handle 3ds game info
                     if let threeDSGameInfo {
                         //读取3DS信息
@@ -673,7 +699,11 @@ extension FilesImporter {
 #if !SIDE_LOAD
                         //32x mcd
                         if game.gameType == ._32x || gameType == .mcd {
+#if os(tvOS)
+                            game.defaultCore = 2
+#else
                             game.defaultCore = 1
+#endif
                         }
 #endif
                         
@@ -757,6 +787,13 @@ extension FilesImporter {
                                     Log.debug("[RomM] import success, no pending link original=\(originalUrl.lastPathComponent) gameFile=\(game.fileName)")
                                     OnlineCoverManager.shared.addCoverMatch(OnlineCoverManager.CoverMatch(game: game))
                                 }
+                                #if os(tvOS)
+                                TVStorage.shared.recordImportedGame(id: game.id,
+                                                                    name: game.name,
+                                                                    gameType: game.gameType.localizedShortName,
+                                                                    fileName: game.fileName,
+                                                                    sourceFileName: originalUrl.lastPathComponent)
+                                #endif
                                 completion?(game.id, game.gameType == ._3ds ? (game.displayName) : game.name, nil)
                                 
                                 return

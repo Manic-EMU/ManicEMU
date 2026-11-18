@@ -100,7 +100,7 @@ class NESEmulatorBridge : EmulatorBridgeBase {
         if let gameInput = NESGameInput(rawValue: input),
             let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
 #if DEBUG
-//Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
+Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
 #endif
             LibretroCore.sharedInstance().press(libretroButton, playerIndex: UInt32(playerIndex))
         }
