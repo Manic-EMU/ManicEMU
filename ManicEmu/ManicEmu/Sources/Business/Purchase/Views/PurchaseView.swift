@@ -39,11 +39,6 @@ class PurchaseView: BaseView, ViewTransition {
             make.centerY.equalToSuperview()
             make.trailing.equalToSuperview().offset(-R.Size.ContentSpaceLarge)
         }
-        #if os(tvOS)
-        // Siri Remote has no touch; close and restore must be reachable by focus.
-        closeButton.isFocusable = true
-        restorePurchase.isFocusable = true
-        #endif
         restorePurchase.addTapGesture { [weak self] gesture in
             guard let self = self else { return }
             // Restore purchases
@@ -59,6 +54,15 @@ class PurchaseView: BaseView, ViewTransition {
                     UIView.makeToast(message: R.string.localizable.restoreEndDesc())
                 }
                 
+            }
+        }
+        restorePurchase.onFocusChange = { [weak restorePurchase] focused in
+            guard let restorePurchase else { return }
+            guard UIDevice.isDarkMode else { return }
+            if focused {
+                restorePurchase.textColor = R.Color.LabelPrimary
+            } else {
+                restorePurchase.textColor = R.Color.LabelPrimary.forceStyle(.dark)
             }
         }
         
@@ -89,6 +93,15 @@ class PurchaseView: BaseView, ViewTransition {
                     } else {
                         Log.debug("兑换优惠失败")
                     }
+                }
+            }
+            redeemOfferCode.onFocusChange = { [weak redeemOfferCode] focused in
+                guard let redeemOfferCode else { return }
+                guard window.overrideUserInterfaceStyle == .dark else { return }
+                if focused {
+                    redeemOfferCode.textColor = R.Color.LabelPrimary
+                } else {
+                    redeemOfferCode.textColor = R.Color.LabelPrimary.forceStyle(.dark)
                 }
             }
         }
@@ -155,7 +168,7 @@ class PurchaseView: BaseView, ViewTransition {
     }
 
     private var layoutMode: LayoutMode {
-        if UIDevice.isPhone, preferredLayoutStyle == .landscape {
+        if (UIDevice.isPhone || UIDevice.isTV), preferredLayoutStyle == .landscape {
             return .phoneLandscape
         }
         if UIDevice.isPhoneDuoCompactWidth {
@@ -166,7 +179,7 @@ class PurchaseView: BaseView, ViewTransition {
 
     private func updateViewsConstraits() {
         backgroundGradientView.snp.remakeConstraints { make in
-            if UIDevice.isPhone, preferredLayoutStyle == .landscape {
+            if (UIDevice.isPhone || UIDevice.isTV), preferredLayoutStyle == .landscape {
                 make.top.equalToSuperview()
                 make.leading.bottom.trailing.equalTo(featureView)
             } else {
@@ -181,7 +194,7 @@ class PurchaseView: BaseView, ViewTransition {
         }
         
         featureView.snp.remakeConstraints { make in
-            if UIDevice.isPhone, preferredLayoutStyle == .landscape {
+            if (UIDevice.isPhone || UIDevice.isTV), preferredLayoutStyle == .landscape {
                 make.top.equalToSuperview().offset(R.Size.NavigationHeight)
                 make.leading.bottom.equalToSuperview()
                 make.width.equalToSuperview().dividedBy(2)
@@ -196,7 +209,7 @@ class PurchaseView: BaseView, ViewTransition {
         }
         
         priceView.snp.remakeConstraints { make in
-            if UIDevice.isPhone, preferredLayoutStyle == .landscape {
+            if (UIDevice.isPhone || UIDevice.isTV), preferredLayoutStyle == .landscape {
                 make.top.equalToSuperview().offset(R.Size.NavigationHeight)
                 make.bottom.equalToSuperview()
                 if UIDevice.isPhoneDuoCompactWidth {

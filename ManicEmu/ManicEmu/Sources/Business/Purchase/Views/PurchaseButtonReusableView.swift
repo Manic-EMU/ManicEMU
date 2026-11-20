@@ -37,6 +37,7 @@ class PurchaseButtonReusableView: UICollectionReusableView {
         view.font = R.Font.Caption()
         view.isUserInteractionEnabled = true
         view.adjustsFontSizeToFitWidth = true
+        view.enablePressEffect = true
         view.addTapGesture { gesture in
             ASWebView.show(url: R.URLs.PaymentTerms)
         }
@@ -50,6 +51,7 @@ class PurchaseButtonReusableView: UICollectionReusableView {
         view.font = R.Font.Caption()
         view.isUserInteractionEnabled = true
         view.adjustsFontSizeToFitWidth = true
+        view.enablePressEffect = true
         view.addTapGesture { gesture in
             ASWebView.show(url: R.URLs.PrivacyPolicy)
         }
@@ -63,6 +65,7 @@ class PurchaseButtonReusableView: UICollectionReusableView {
         view.font = R.Font.Caption()
         view.isUserInteractionEnabled = true
         view.adjustsFontSizeToFitWidth = true
+        view.enablePressEffect = true
         view.addTapGesture { gesture in
             ASWebView.show(url: R.URLs.TermsOfUse)
         }
@@ -141,10 +144,18 @@ class PurchaseButtonReusableView: UICollectionReusableView {
         descriptionLabel.text = descripton
         buttonContainer.backgroundColor = enable ? R.Color.Main : R.Color.Main.darken(by: UIDevice.isDarkMode ? 0.7 : 0.35)
         buttonContainer.isUserInteractionEnabled = enable
-        buttonContainer.enablePressEffect = false
+        buttonContainer.enablePressEffect = enable
         buttonLabel.text = title
-        buttonLabel.textColor = enable ? R.Color.LabelPrimary.forceStyle(.dark) : R.Color.LabelPrimary.forceStyle(.dark).darken(by: UIDevice.isDarkMode ? 0.7 : 0.35)
+        let textColor = enable ? R.Color.LabelPrimary.forceStyle(.dark) : R.Color.LabelPrimary.forceStyle(.dark).darken(by: UIDevice.isDarkMode ? 0.7 : 0.35)
+        buttonLabel.textColor = textColor
+        buttonContainer.onFocusChange = { [weak self] focused in
+            guard let self else { return }
+            guard UIDevice.isDarkMode else { return }
+            if focused {
+                self.buttonLabel.textColor = R.Color.LabelPrimary
+            } else {
+                self.buttonLabel.textColor = textColor
+            }
+        }
     }
-    
-    
 }

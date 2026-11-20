@@ -16,7 +16,7 @@ class GamesCollectionReusableView: UICollectionReusableView {
     private var titleLabel = UILabel()
     private let brandImageContainer = UIView()
     private var brandImageView = UIImageView()
-    private var gamesCountButton = ASButtonView(.extraSmall(icon: .symbol(.chevronUp, colors: [R.Color.LabelSecondary]),
+    var gamesCountButton = ASButtonView(.extraSmall(icon: .symbol(.chevronUp, colors: [R.Color.LabelSecondary]),
                                                             title: "",
                                                             titleColor: R.Color.LabelSecondary,
                                                             titlePosition: .left,

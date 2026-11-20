@@ -183,7 +183,7 @@ private final class UIViewPressEffectController: NSObject, UIGestureRecognizerDe
     
     private enum PressEffectMetrics {
         /// Baseline view height — animation deltas are tuned for this size.
-        static let referenceHeight: CGFloat = 35
+        static let referenceHeight: CGFloat = UIDevice.isTV ? 30 : 35
         static let referenceMaxHeight: CGFloat = 50
         
         /// Full hold reference — intensity ramps from 0 → 1 over this duration.

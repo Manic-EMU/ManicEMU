@@ -8,6 +8,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
+import ObjectiveC
 
 class ManicApplication: UIApplication {
     //Keyboard events are now uniformly captured by DeltaCore's KeyboardGameController (GCKeyboard),
@@ -41,6 +42,18 @@ class ManicApplication: UIApplication {
                 }
                 return
             }
+        }
+        #endif
+        #if !os(tvOS)
+        // iPad still runs a UIKit focus movement for arrows and Select. FocusKit already handled the
+        // same edge. Drop the UIPress copy so the focus map is not rebuilt over the carousel.
+        // Text editing keeps the presses: the caret and the software keyboard need them.
+        if UIDevice.isPad,
+           let pressEvent = event as? UIPressesEvent,
+           ExternalInputDispatch.sink == .focusKit,
+           !FocusSystem.shared.isEditingText,
+           FocusPadBridge.consumes(pressEvent) {
+            return
         }
         #endif
         // Siri Remote touch-surface events are indirect touches, not a switch to touch input.
@@ -148,7 +161,116 @@ class ManicApplication: UIApplication {
     }
     #endif
     
-    private func shouldForwardPressesToUIKit(_ presses: Set<UIPress>) -> Bool {
+}
+
+#if !os(tvOS)
+/// iPad builds a UIKit focus map for controller and keyboard arrows. FocusKit already moves the highlight,
+/// and that second search walks every full-bleed carousel card. Same rule as tvOS: app views stay out of
+/// the system focus engine. Alerts and the system keyboard still participate.
+enum FocusPadBridge {
+    private static var installed = false
+
+    static func install() {
+        guard UIDevice.isPad, !installed else { return }
+        installed = true
+        let classes: [AnyClass] = [UIView.self, UIControl.self, UICollectionViewCell.self, UITableViewCell.self]
+        for cls in classes {
+            disableSystemFocus(on: cls)
+        }
+        // Stop the movement search at the cell. Carousel cells share one full-bleed frame, so a left/right
+        // search otherwise visits every cover, label, and image on the card.
+        skipAppCellFocusSearch(on: UICollectionViewCell.self)
+        skipAppCellFocusSearch(on: UITableViewCell.self)
+    }
+
+    /// Arrows and Select are FocusKit keys. Other presses (characters, shortcuts) still reach UIKit.
+    static func consumes(_ event: UIPressesEvent) -> Bool {
+        event.allPresses.contains { press in
+            switch press.type {
+            case .upArrow, .downArrow, .leftArrow, .rightArrow, .select:
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
+    /// Subclass override only. Replacing `UIView`'s method would also hide alerts and the keyboard.
+    private static func skipAppCellFocusSearch(on cls: AnyClass) {
+        let selector = NSSelectorFromString("_isEligibleForFocusInteraction")
+        guard let inherited = class_getInstanceMethod(cls, selector) else { return }
+        let encoding = method_getTypeEncoding(inherited)
+        let inheritedIMP = method_getImplementation(inherited)
+        typealias Function = @convention(c) (AnyObject, Selector) -> Bool
+        let inheritedCall = unsafeBitCast(inheritedIMP, to: Function.self)
+        let block: @convention(block) (UIView) -> Bool = { view in
+            guard view.fk_pad_allowsSystemFocus else { return false }
+            return inheritedCall(view, selector)
+        }
+        let implementation = imp_implementationWithBlock(block)
+        if class_addMethod(cls, selector, implementation, encoding) { return }
+        guard let own = class_getInstanceMethod(cls, selector), own != inherited else { return }
+        method_setImplementation(own, implementation)
+    }
+
+    /// Classes that implement `canBecomeFocused` keep their own copy.
+    private static func disableSystemFocus(on cls: AnyClass) {
+        let selector = #selector(getter: UIView.canBecomeFocused)
+        guard implements(cls, selector), let method = class_getInstanceMethod(cls, selector) else { return }
+        let block: @convention(block) (UIView) -> Bool = { view in
+            view.fk_pad_allowsSystemFocus
+        }
+        method_setImplementation(method, imp_implementationWithBlock(block))
+    }
+
+    private static func implements(_ cls: AnyClass, _ selector: Selector) -> Bool {
+        var count: UInt32 = 0
+        guard let methods = class_copyMethodList(cls, &count) else { return false }
+        defer { free(methods) }
+        for index in 0..<Int(count) where method_getName(methods[index]) == selector {
+            return true
+        }
+        return false
+    }
+}
+
+extension UIView {
+    /// Alerts stay on UIKit focus. Controls inside the system keyboard stay focusable.
+    /// Plain views only walk the responder chain; the class-name test runs for controls and cells.
+    fileprivate var fk_pad_allowsSystemFocus: Bool {
+        let keepsSystemFocus = self is UIControl || self is UICollectionViewCell || self is UITableViewCell
+        var responder: UIResponder? = self
+        while let current = responder {
+            if current is UIAlertController { return true }
+            if keepsSystemFocus, fk_pad_isSystemTextInput(current) { return true }
+            responder = current.next
+        }
+        if keepsSystemFocus, let window = self.window, fk_pad_isSystemTextInput(window) { return true }
+        return false
+    }
+}
+
+private enum PadSystemTextInputClassCache {
+    static var flags: [ObjectIdentifier: Bool] = [:]
+}
+
+private func fk_pad_isSystemTextInput(_ responder: UIResponder) -> Bool {
+    let cls: AnyClass = type(of: responder)
+    let id = ObjectIdentifier(cls)
+    if let cached = PadSystemTextInputClassCache.flags[id] { return cached }
+    let name = class_getName(cls)
+    let isSystemText = strstr(name, "UISystemInput") != nil
+        || strstr(name, "UIInputSet") != nil
+        || strstr(name, "UIKeyboard") != nil
+        || strstr(name, "UITextEffects") != nil
+        || strstr(name, "UIRemoteKeyboard") != nil
+    PadSystemTextInputClassCache.flags[id] = isSystemText
+    return isSystemText
+}
+#endif
+
+private extension ManicApplication {
+    func shouldForwardPressesToUIKit(_ presses: Set<UIPress>) -> Bool {
         #if os(tvOS)
         // System focus and the Menu button depend on UIKit receiving every press.
         return true

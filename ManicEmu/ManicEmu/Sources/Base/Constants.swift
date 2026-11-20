@@ -364,6 +364,9 @@ extension _R {
         static let LabelLineSpacing = sizeScaled(2.0)
         
         static var PreferredContentSize: CGSize {
+#if os(tvOS)
+            return SheetWindowMaxSize
+#else
             var sheetSize = SheetWindowMaxSize
             let window = proHUDWindow()
             let windowSize = window?.size ?? R.Size.ApplicationWindowSize
@@ -371,6 +374,7 @@ extension _R {
                 sheetSize.height = windowSize.height * 0.79
             }
             return sheetSize
+#endif
         }
         
         ///iPhone Duo outer screen camera distance from the edge

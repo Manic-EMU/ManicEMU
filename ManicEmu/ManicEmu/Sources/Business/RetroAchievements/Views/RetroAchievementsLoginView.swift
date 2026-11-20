@@ -201,6 +201,7 @@ extension RetroAchievementsLoginView: UICollectionViewDataSource {
         footer.button.titleLabel.text = R.string.localizable.achievementsLoginTitle()
         button = footer.button
         updateButton()
+        footer.button.removeTapGestureRecognizers()
         footer.button.addTapGesture { [weak self] gesture in
             guard let self else { return }
             guard let username = self.username, !username.isEmpty, let password = self.password, !password.isEmpty else {

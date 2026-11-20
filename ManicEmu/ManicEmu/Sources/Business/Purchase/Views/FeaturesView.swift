@@ -97,7 +97,7 @@ extension FeaturesView: JXBannerDataSource {
     }
     
     func jxBanner(_ banner: any JXBannerType, params: JXBannerParams) -> JXBannerParams {
-        params.isAutoPlay = false
+        params.isAutoPlay = true
         return params
     }
     
@@ -127,6 +127,18 @@ extension FeaturesView: JXBannerDataSource {
             }
         }
         return builder
+    }
+    
+    func jxBanner(_ banner: any JXBannerType, centerIndex: Int, centerCell: UICollectionViewCell) {
+        if let cell = centerCell as? FeaturesCell {
+            cell.questionButton.isFocusable = true
+        }
+    }
+    
+    func jxBanner(_ banner: any JXBannerType, lastCenterIndex: Int?, lastCenterCell: UICollectionViewCell?) {
+        if let cell = lastCenterCell as? FeaturesCell {
+            cell.questionButton.isFocusable = false
+        }
     }
 }
 

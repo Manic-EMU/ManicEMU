@@ -419,4 +419,8 @@ extension UIView {
         }
         return false
     }
+    
+    func removeTapGestureRecognizers() {
+        gestureRecognizers?.filter({ $0 is UITapGestureRecognizer }).forEach(removeGestureRecognizer)
+    }
 }

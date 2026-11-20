@@ -121,11 +121,19 @@ extension UIView {
         let userInterfaceStyle: UIUserInterfaceStyle
         let backgroundColor: UIColor?
         let layerCornerRadius: CGFloat
+        let layerBorderColor: UIColor?
+        let layerBorderWidth: CGFloat
 
-        init(userInterfaceStyle: UIUserInterfaceStyle, backgroundColor: UIColor?, layerCornerRadius: CGFloat) {
+        init(userInterfaceStyle: UIUserInterfaceStyle,
+             backgroundColor: UIColor?,
+             layerCornerRadius: CGFloat,
+             layerBorderColor: UIColor?,
+             layerBorderWidth: CGFloat) {
             self.userInterfaceStyle = userInterfaceStyle
             self.backgroundColor = backgroundColor
             self.layerCornerRadius = layerCornerRadius
+            self.layerBorderColor = layerBorderColor
+            self.layerBorderWidth = layerBorderWidth
         }
     }
 
@@ -136,9 +144,14 @@ extension UIView {
 
     fileprivate func fk_defaultApplyFocus(_ focused: Bool) {
         if focused {
+#if os(tvOS)
+            fk_applyFocusAppearance(enableEffects: enableFocusEffects)
+#else
             if enableFocusEffects {
-                fk_applyFocusAppearance()
+                fk_applyFocusAppearance(enableEffects: true)
             }
+#endif
+            
         } else {
             fk_restoreFocusAppearance()
         }
@@ -146,14 +159,18 @@ extension UIView {
         onFocusChange?(focused)
     }
 
-    private func fk_applyFocusAppearance() {
+    private func fk_applyFocusAppearance(enableEffects: Bool) {
         if fk_focusAppearanceInfo == nil {
             fk_focusAppearanceInfo = FocusAppearanceInfo(userInterfaceStyle: overrideUserInterfaceStyle,
                                                          backgroundColor: backgroundColor,
-                                                         layerCornerRadius: layerCornerRadius)
+                                                         layerCornerRadius: layerCornerRadius,
+                                                         layerBorderColor: layerBorderColor,
+                                                         layerBorderWidth: layerBorderWidth)
         }
-        overrideUserInterfaceStyle = UIDevice.isDarkMode ? .light : .dark
-        backgroundColor = R.Color.BackgroundPrimary.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+        if enableEffects {
+            overrideUserInterfaceStyle = UIDevice.isDarkMode ? .light : .dark
+            backgroundColor = R.Color.BackgroundPrimary.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+        }
         if layerCornerRadius == 0 {
             let w = bounds.width
             let h = bounds.height
@@ -173,6 +190,13 @@ extension UIView {
                 }
             }
         }
+        
+#if os(tvOS)
+        if !enableEffects {
+            layerBorderColor = R.Color.BackgroundPrimary.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+            layerBorderWidth = sizeScaled(2)
+        }
+#endif
     }
 
     private func fk_restoreFocusAppearance() {
@@ -180,6 +204,10 @@ extension UIView {
         overrideUserInterfaceStyle = info.userInterfaceStyle
         backgroundColor = info.backgroundColor
         layerCornerRadius = info.layerCornerRadius
+#if os(tvOS)
+        layerBorderColor = info.layerBorderColor
+        layerBorderWidth = info.layerBorderWidth
+#endif
         fk_focusAppearanceInfo = nil
     }
 

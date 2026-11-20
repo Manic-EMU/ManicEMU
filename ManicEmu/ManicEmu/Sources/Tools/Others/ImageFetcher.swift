@@ -97,26 +97,6 @@ struct ImageFetcher {
         }
     }
     
-    static func file(preferenceSize: CGSize? = .init(R.Size.GameCoverMaxSize),
-                     isOpenEditor: Bool = true,
-                     in scene: UIWindowScene?,
-                     completion: @escaping (_ image: UIImage?)->Void) {
-        ImageFileFetcher.shared.file(preferenceSize: preferenceSize, in: scene, completion: { image in
-            if let image {
-                if isOpenEditor {
-                    edit(image: image,
-                         preferenceSize: preferenceSize,
-                         in: scene,
-                         completion: completion)
-                } else {
-                    completion(image)
-                }
-            } else {
-                completion(nil)
-            }
-        })
-    }
-    
     static func edit(image: UIImage,
                      preferenceSize: CGSize? = .init(R.Size.GameCoverMaxSize),
                      in scene: UIWindowScene?,
@@ -156,14 +136,66 @@ struct ImageFetcher {
     }
     #endif
     
+    #if os(tvOS)
+    /// `UTType.image` declares no filename extensions, so the tvOS importer would accept every file.
+    private static let imageFileTypes: [UTType] = [
+        .jpeg, .png, .gif, .heic, .heif, .webP, .tiff, .bmp, .ico
+    ]
+    #endif
+    
+    static func file(preferenceSize: CGSize? = .init(R.Size.GameCoverMaxSize),
+                     isOpenEditor: Bool = true,
+                     in scene: UIWindowScene?,
+                     completion: @escaping (_ image: UIImage?)->Void) {
+        #if os(tvOS)
+        // No document picker or image editor on Apple TV, so isOpenEditor is ignored.
+        TVFilesImporter.present(supportedTypes: imageFileTypes,
+                                allowsMultipleSelection: false,
+                                in: scene,
+                                completion: { urls in
+            completion(loadedImage(at: urls.first, preferenceSize: preferenceSize))
+        }, cancel: {
+            completion(nil)
+        })
+        #else
+        ImageFileFetcher.shared.file(preferenceSize: preferenceSize, in: scene, completion: { image in
+            if let image {
+                if isOpenEditor {
+                    edit(image: image,
+                         preferenceSize: preferenceSize,
+                         in: scene,
+                         completion: completion)
+                } else {
+                    completion(image)
+                }
+            } else {
+                completion(nil)
+            }
+        })
+        #endif
+    }
+    
+    #if os(tvOS)
+    /// Reads a copied import into memory, then drops the workspace file.
+    private static func loadedImage(at url: URL?, preferenceSize: CGSize?) -> UIImage? {
+        guard let url else { return nil }
+        defer { try? FileManager.default.removeItem(at: url) }
+        guard let data = try? Data(contentsOf: url), let image = UIImage(data: data) else {
+            return nil
+        }
+        guard let preferenceSize else { return image }
+        return image.scaled(toSize: preferenceSize)
+    }
+    #endif
+    
     static func showCommonFetcher(sources: [Source],
                                   in scene: UIWindowScene?,
                                   completion: ((UIImage?, Source) -> Void)? = nil ) {
         #if os(tvOS)
-        // No camera, photo library, document picker or image editor on Apple TV.
+        // No camera, photo library, or image editor on Apple TV. Files come in through TVFilesImporter.
         let sources = sources.filter {
             switch $0 {
-            case .capture, .library, .file, .editImage, .editImageUrl:
+            case .capture, .library, .editImage, .editImageUrl:
                 return false
             default:
                 return true
@@ -220,11 +252,9 @@ struct ImageFetcher {
 #endif
                 break
             case .file:
-#if !os(tvOS)
                 ImageFetcher.file(in: scene, completion: {
                     completion?($0, .file)
                 })
-#endif
                 break
             case .libretro(let game):
                 LibretroCoverSearchView.show(parameters: game)?.didSelectIamge = {

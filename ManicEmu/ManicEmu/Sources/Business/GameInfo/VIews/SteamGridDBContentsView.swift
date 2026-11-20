@@ -52,10 +52,10 @@ class SteamGridDBContentsView: BaseView {
         let view = UIView()
         view.addSubview(segmentView)
         segmentView.snp.makeConstraints { make in
-            make.top.equalTo(R.Size.ContentSpaceLarge)
+            make.top.equalTo(R.Size.ContentSpaceMedium)
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
             make.height.equalTo(R.Size.ItemHeightExtraSmall)
-            make.bottom.equalToSuperview().inset(R.Size.ContentSpaceSmall)
+            make.bottom.equalToSuperview()
         }
         return view
     }()
@@ -123,7 +123,8 @@ class SteamGridDBContentsView: BaseView {
     private func resolvedContainerWidth() -> CGFloat {
         if bounds.width > 1 { return bounds.width }
         if R.Size.ApplicationWindowSize.width > 1 { return R.Size.ApplicationWindowSize.width }
-        return 390
+        // iPhone sheet width, used only before the view has a real bounds.
+        return sizeScaled(390)
     }
     
     private func handleAction(_ action: ASListPage.Action) {
@@ -258,7 +259,7 @@ class SteamGridDBContentsView: BaseView {
                 title: sgdbGame.name,
                 titleIcon: .image(R.image.steamGridDB_icon())
             ),
-            top: (topView, .fixedHeight(R.Size.ItemHeightExtraLarge), true),
+            top: (topView, .fixedHeight(R.Size.ItemHeightLarge), true),
             sections: contentSections(),
             blankSlate: .init(detail: R.string.localizable.noGameCoverResult()),
             backgroundColor: .clear,
@@ -307,6 +308,8 @@ private extension SteamGridDBImage {
 private class SteamGridDBVariableHeightLayout: UICollectionViewLayout {
     
     var frameProvider: ((CGFloat) -> [CGRect])?
+    /// Padding inside the layout. UIScrollView.contentInset sits outside contentSize, so a horizontal inset makes the scrollable width larger than the collection view.
+    var contentInsets: UIEdgeInsets = .zero
     
     private var cache = [UICollectionViewLayoutAttributes]()
     private var contentHeight: CGFloat = 1
@@ -323,11 +326,12 @@ private class SteamGridDBVariableHeightLayout: UICollectionViewLayout {
         preparedWidth = width
         guard width > 1, let frameProvider else { return }
         
-        for (index, frame) in frameProvider(width).enumerated() {
+        let contentWidth = max(width - contentInsets.left - contentInsets.right, 1)
+        for (index, frame) in frameProvider(contentWidth).enumerated() {
             let attributes = UICollectionViewLayoutAttributes(forCellWith: IndexPath(item: index, section: 0))
-            attributes.frame = frame
+            attributes.frame = frame.offsetBy(dx: contentInsets.left, dy: contentInsets.top)
             cache.append(attributes)
-            contentHeight = max(contentHeight, frame.maxY)
+            contentHeight = max(contentHeight, attributes.frame.maxY + contentInsets.bottom)
         }
     }
     
@@ -347,7 +351,24 @@ private class SteamGridDBVariableHeightLayout: UICollectionViewLayout {
 
 private final class SteamGridDBImageGridView: BaseView {
     
-    static let itemSpacing = R.Size.ContentSpaceMedium
+    static let itemSpacing = UIDevice.isTV ? R.Size.ContentSpaceHuge : R.Size.ContentSpaceLarge
+    /// Phone sheets fit three covers. A tvOS sheet is much wider, and only the
+    /// chrome is sizeScaled, so five columns keep the cover-to-gap ratio.
+    static let columnCount = UIDevice.isTV ? 5 : 3
+    
+    /// Outer padding for each asset type. Layout width, height, and both layouts read this.
+    static func contentInsets(for type: SteamGridDBContentsView.AssetType) -> UIEdgeInsets {
+        switch type {
+        case .grids:
+            return UIEdgeInsets(inset: 0)
+        case .heroes:
+            return UIEdgeInsets(inset: UIDevice.isTV ? R.Size.ContentSpaceMedium : R.Size.ContentSpaceExtraSmall)
+        case .logos:
+            return UIEdgeInsets(inset: R.Size.ContentSpaceSmall)
+        case .icons:
+            return UIEdgeInsets(inset: R.Size.ContentSpaceSmall)
+        }
+    }
     
     var didSelectImage: ((SteamGridDBImage) -> Void)?
     
@@ -387,6 +408,11 @@ private final class SteamGridDBImageGridView: BaseView {
         max(containerWidth - R.Size.ContentSpaceMedium * 2, 1)
     }
     
+    /// Item width after the type's horizontal padding. The padding stays inside contentSize.
+    private static func innerContentWidth(for layoutWidth: CGFloat, layoutMode: SteamGridDBContentsView.AssetType) -> CGFloat {
+        max(layoutWidth - contentInsets(for: layoutMode).horizontal, 1)
+    }
+    
     static func preferredContentHeight(
         images: [SteamGridDBImage],
         layoutMode: SteamGridDBContentsView.AssetType,
@@ -394,17 +420,20 @@ private final class SteamGridDBImageGridView: BaseView {
         containerWidth: CGFloat
     ) -> CGFloat {
         guard !images.isEmpty else { return 1 }
-        let contentWidth = effectiveContentWidth(for: containerWidth)
+        let insets = contentInsets(for: layoutMode)
+        let contentWidth = innerContentWidth(for: effectiveContentWidth(for: containerWidth), layoutMode: layoutMode)
+        let innerHeight: CGFloat
         switch layoutMode {
         case .grids:
-            return gridsItemHeight(gameType: gameType, contentWidth: contentWidth).sectionHeight(imageCount: images.count)
+            innerHeight = gridsItemHeight(gameType: gameType, contentWidth: contentWidth).sectionHeight(imageCount: images.count)
         case .heroes:
-            return max(heroesFrames(images: images, contentWidth: contentWidth).map(\.maxY).max() ?? 1, 1)
+            innerHeight = max(heroesFrames(images: images, contentWidth: contentWidth).map(\.maxY).max() ?? 1, 1)
         case .logos:
-            return max(waterfallFrames(images: images, contentWidth: contentWidth).map(\.maxY).max() ?? 1, 1)
+            innerHeight = max(waterfallFrames(images: images, contentWidth: contentWidth).map(\.maxY).max() ?? 1, 1)
         case .icons:
-            return iconsItemHeight(contentWidth: contentWidth).sectionHeight(imageCount: images.count)
+            innerHeight = iconsItemHeight(contentWidth: contentWidth).sectionHeight(imageCount: images.count)
         }
+        return innerHeight + insets.vertical
     }
     
     private struct UniformGridMetrics {
@@ -419,7 +448,7 @@ private final class SteamGridDBImageGridView: BaseView {
     }
     
     private static func gridsItemHeight(gameType: GameType, contentWidth: CGFloat) -> UniformGridMetrics {
-        let column = 3.0
+        let column = CGFloat(columnCount)
         let itemSpacing = R.Size.ContentSpaceMedium - R.Size.GamesListSelectionEdge * 2
         let totalSpacing = (R.Size.ContentSpaceMedium - R.Size.GamesListSelectionEdge) * 2 + itemSpacing * (column - 1)
         let itemEstimatedWidth = max((max(contentWidth, 1) - totalSpacing) / column, 1)
@@ -431,7 +460,7 @@ private final class SteamGridDBImageGridView: BaseView {
     }
     
     private static func iconsItemHeight(contentWidth: CGFloat) -> UniformGridMetrics {
-        let columns = 3
+        let columns = columnCount
         let itemWidth = max((max(contentWidth, 1) - itemSpacing * CGFloat(columns - 1)) / CGFloat(columns), 1)
         return UniformGridMetrics(columns: columns, itemSpacing: itemSpacing, itemHeight: itemWidth)
     }
@@ -448,7 +477,7 @@ private final class SteamGridDBImageGridView: BaseView {
     }
     
     private static func waterfallFrames(images: [SteamGridDBImage], contentWidth: CGFloat) -> [CGRect] {
-        let columns = 3
+        let columns = columnCount
         let width = max(contentWidth, 1)
         let itemWidth = max((width - itemSpacing * CGFloat(columns - 1)) / CGFloat(columns), 1)
         var columnHeights = Array(repeating: CGFloat(0), count: columns)
@@ -486,6 +515,7 @@ private final class SteamGridDBImageGridView: BaseView {
     }
     
     private func makeLayout() -> UICollectionViewLayout {
+        variableLayout.contentInsets = Self.contentInsets(for: layoutMode)
         switch layoutMode {
         case .heroes:
             variableLayout.frameProvider = { [weak self] width in
@@ -507,7 +537,7 @@ private final class SteamGridDBImageGridView: BaseView {
     private func createCompositionalLayout() -> UICollectionViewLayout {
         UICollectionViewCompositionalLayout { [weak self] _, env in
             guard let self else { return nil }
-            let contentWidth = max(env.container.effectiveContentSize.width, 1)
+            let contentWidth = Self.innerContentWidth(for: max(env.container.effectiveContentSize.width, 1), layoutMode: self.layoutMode)
             switch self.layoutMode {
             case .grids:
                 return self.makeGridsSection(contentWidth: contentWidth)
@@ -547,6 +577,7 @@ private final class SteamGridDBImageGridView: BaseView {
         )
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = metrics.itemSpacing
+        applyEdgeInsets(to: section)
         return section
     }
     
@@ -571,7 +602,13 @@ private final class SteamGridDBImageGridView: BaseView {
         group.interItemSpacing = .fixed(metrics.itemSpacing)
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = metrics.itemSpacing
+        applyEdgeInsets(to: section)
         return section
+    }
+    
+    private func applyEdgeInsets(to section: NSCollectionLayoutSection) {
+        let insets = Self.contentInsets(for: layoutMode)
+        section.contentInsets = NSDirectionalEdgeInsets(top: insets.top, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
     }
     
     private func cellDisplayStyle() -> SteamGridDBImageCell.DisplayStyle {
@@ -602,7 +639,7 @@ extension SteamGridDBImageGridView: UICollectionViewDataSource, UICollectionView
     }
     
     private func estimatedItemSize(at index: Int) -> CGSize {
-        let contentWidth = Self.effectiveContentWidth(for: containerWidth > 1 ? containerWidth : max(bounds.width, 1))
+        let contentWidth = Self.innerContentWidth(for: Self.effectiveContentWidth(for: containerWidth > 1 ? containerWidth : max(bounds.width, 1)), layoutMode: layoutMode)
         switch layoutMode {
         case .grids:
             let metrics = Self.gridsItemHeight(gameType: gameType, contentWidth: contentWidth)
@@ -648,6 +685,7 @@ private final class SteamGridDBImageCell: UICollectionViewCell {
         contentView.addSubview(imageView)
         applyDisplayStyle(.grid)
         enablePressEffect = true
+        enableFocusEffects = false
     }
     
     required init?(coder: NSCoder) {

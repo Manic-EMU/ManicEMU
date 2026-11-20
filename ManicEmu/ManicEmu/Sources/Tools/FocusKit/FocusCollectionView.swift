@@ -9,19 +9,22 @@
 
 import UIKit
 
-/// UICollectionView 的焦点容器适配。
+/// Focus container for `UICollectionView`.
 ///
-/// 无需子类替换：任意集合视图设置 `collectionView.isFocusable = true` 即作为容器参与导航。
-/// 焦点进入容器时不高亮容器本身，而是寻找合适的 cell / header / footer 进行聚焦。
+/// Any collection view with `isFocusable = true` joins navigation; it does not
+/// need to be a subclass. Entering the container focuses a cell, header, or
+/// footer instead of highlighting the collection itself.
 ///
-/// 设计要点：
-/// - 焦点锚点：`FocusedElement`（cell 或 supplementary），视觉通过 `focusEffect` 呈现。
-/// - cell / header / footer 均可聚焦整体或其内部 `isFocusable` 子视图。
-/// - Item-to-item search uses layout frames + IndexPath. A cell is focused first;
-///   down/right then enters inner controls, which keep four-way navigation until
-///   that heading is empty and focus leaves the cell.
-/// - Vertical collections center the focused item; horizontal / orthogonal
-///   scrollers use a minimum reveal so a strip does not jump.
+/// - The anchor is a `FocusedElement` (cell or supplementary). The highlight is `focusEffect`.
+/// - A cell, header, or footer can focus itself or an `isFocusable` descendant.
+/// - Item-to-item search uses layout frames + IndexPath, and only asks the layout
+///   for the next band in the heading. A self-sizing list is not measured end to end.
+///   A cell is focused first; down/right then enters inner controls, which keep
+///   four-way navigation until that heading is empty and focus leaves the cell.
+/// - Vertical lists leave a row where it is while it stays about 150pt inside the
+///   top and bottom edges. Crossing that margin springs the row back to the line;
+///   key repeat retargets the same spring instead of starting another animation.
+///   Horizontal and orthogonal scrollers use a minimum reveal.
 
 // MARK: - 配置属性
 
@@ -118,6 +121,15 @@ extension UICollectionView: FocusContainer {
     }
 }
 
+/// Display-link target that does not retain the coordinator (the link retains its target).
+private final class VerticalFocusScrollDriver: NSObject {
+    weak var owner: FocusCollectionCoordinator?
+
+    @objc func tick(_ link: CADisplayLink) {
+        owner?.stepVerticalFocusScroll(link)
+    }
+}
+
 // MARK: - Coordinator
 
 private final class FocusCollectionCoordinator: NSObject {
@@ -135,6 +147,17 @@ private final class FocusCollectionCoordinator: NSObject {
     private var lastInnerByElement: [FocusedElement: WeakView] = [:]
     private var pendingProbe: (element: FocusedElement, direction: FocusDirection?, originFrame: CGRect?)?
     private var scrollAnchor: FocusedElement?
+    /// contentOffset KVO is delivered inside `setContentOffset`, before the
+    /// collection finishes laying out. One deferred pass avoids calling
+    /// `cellForItem` re-entrantly on every spring frame.
+    private var scrollReconcileScheduled = false
+    /// Spare space kept between a focused row and the top or bottom edge.
+    private static let verticalFocusMargin: CGFloat = 150
+    private var verticalScrollDriver: VerticalFocusScrollDriver?
+    private var verticalScrollLink: CADisplayLink?
+    private var verticalScrollVelocity: CGFloat = 0
+    private var verticalScrollTarget: CGFloat = 0
+    private weak var verticalScrollView: UIScrollView?
 
     private final class WeakView {
         weak var view: UIView?
@@ -155,11 +178,12 @@ private final class FocusCollectionCoordinator: NSObject {
         self.collectionView = collectionView
         super.init()
         contentOffsetObservation = collectionView.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
-            self?.reconcileFocusVisual()
+            self?.scheduleScrollFocusReconcile()
         }
     }
 
     deinit {
+        verticalScrollLink?.invalidate()
         contentOffsetObservation?.invalidate()
     }
 
@@ -197,6 +221,7 @@ private final class FocusCollectionCoordinator: NSObject {
     }
 
     func resign() {
+        stopVerticalFocusScroll()
         cancelInternalFocus()
         pendingProbe = nil
         scrollAnchor = nil
@@ -357,55 +382,85 @@ private final class FocusCollectionCoordinator: NSObject {
             return
         }
 
-        if case .cell(let indexPath) = element {
-            if isPrimarilyVertical(collectionView) {
-                collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: animated)
-            } else {
-                collectionView.scrollToItem(at: indexPath, at: [], animated: animated)
+        guard let frame = layoutAttributes(for: element)?.frame else {
+            if case .cell(let indexPath) = element {
+                let position: UICollectionView.ScrollPosition = isPrimarilyVertical(collectionView) ? .centeredVertically : []
+                // No frame yet: still don't animate a vertical center. Repeat would stack it.
+                let animate = animated && !isPrimarilyVertical(collectionView)
+                collectionView.scrollToItem(at: indexPath, at: position, animated: animate)
             }
             return
         }
 
-        guard let attributes = layoutAttributes(for: element) else { return }
         if isPrimarilyVertical(collectionView) {
-            centerVertically(attributes.frame, in: collectionView, animated: animated)
+            revealVertically(frame, in: collectionView, animated: animated)
+            if case .cell(let indexPath) = element, isHorizontallyOutside(frame, in: collectionView) {
+                revealOrthogonalItem(at: indexPath, in: collectionView)
+            }
+            // Layout says the item is on screen, but it has not been dequeued yet.
+            let visible = collectionView.bounds.inset(by: collectionView.adjustedContentInset)
+            if hostView(for: element) == nil, visible.intersects(frame) {
+                collectionView.layoutIfNeeded()
+            }
+        } else if case .cell(let indexPath) = element {
+            collectionView.scrollToItem(at: indexPath, at: [], animated: animated)
         } else {
-            revealRect(attributes.frame.insetBy(dx: -8, dy: -8), in: collectionView, animated: animated)
+            revealRect(frame.insetBy(dx: -8, dy: -8), in: collectionView, animated: animated)
         }
     }
 
-    /// Nested horizontal scrollers: minimum reveal. This collection, if it
-    /// scrolls vertically, centers the item. Stops here so a parent pager
-    /// (Home `PageContentView`) is not moved.
+    /// Nested horizontal scrollers: minimum reveal. This collection, when it
+    /// scrolls vertically, springs a row back inside the focus margin.
+    /// A collection that does not scroll (the image grid is as tall as its
+    /// content and `isScrollEnabled` is false) is not the viewport. Keep
+    /// walking so the enclosing list can spring. A paging parent is not moved.
     private func revealInEnclosingScrollers(_ view: UIView, element: FocusedElement, animated: Bool) {
         var current: UIView? = view.superview
+        var passedOwnCollection = false
         while let candidate = current {
-            if let scrollView = candidate as? UIScrollView, !scrollView.isPagingEnabled {
-                if scrollView === collectionView {
+            if let scrollView = candidate as? UIScrollView {
+                if scrollView.isPagingEnabled {
+                    if passedOwnCollection { break }
+                } else if scrollView === collectionView {
                     revealInCollection(view, element: element, animated: animated)
+                    passedOwnCollection = true
+                } else if passedOwnCollection, isPrimarilyVertical(scrollView), scrollView.isScrollEnabled {
+                    revealVertically(view.convert(view.bounds, to: scrollView), in: scrollView, animated: animated)
+                    break
                 } else if isPrimarilyHorizontal(scrollView) || isPrimarilyVertical(scrollView) {
                     let frame = view.convert(view.bounds, to: scrollView).insetBy(dx: -8, dy: -8)
                     revealRect(frame, in: scrollView, animated: animated)
                 }
             }
-            if candidate === collectionView { break }
+            if let owned = collectionView, candidate === owned, collectionScrollsOnItsOwn(owned) {
+                break
+            }
             current = candidate.superview
         }
     }
 
+    /// True when this collection is the viewport. A disabled or content-sized
+    /// collection leaves scrolling to an ancestor.
+    private func collectionScrollsOnItsOwn(_ collectionView: UICollectionView) -> Bool {
+        collectionView.isScrollEnabled
+            && (isPrimarilyVertical(collectionView) || isPrimarilyHorizontal(collectionView))
+    }
+
     private func revealInCollection(_ view: UIView, element: FocusedElement, animated: Bool) {
         guard let collectionView else { return }
+        let frame = view.convert(view.bounds, to: collectionView)
         if isPrimarilyVertical(collectionView) {
-            switch element {
-            case .cell(let indexPath):
-                collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: animated)
-            case .supplementary:
-                centerVertically(view.convert(view.bounds, to: collectionView), in: collectionView, animated: animated)
+            revealVertically(frame, in: collectionView, animated: animated)
+            // A nested orthogonal scroller already revealed X. scrollToItem here
+            // would center the row again and bring the per-hop animation back.
+            if case .cell(let indexPath) = element,
+               !hasHorizontalScroller(from: view, before: collectionView),
+               isHorizontallyOutside(frame, in: collectionView) {
+                revealOrthogonalItem(at: indexPath, in: collectionView)
             }
             return
         }
-        let frame = view.convert(view.bounds, to: collectionView).insetBy(dx: -8, dy: -8)
-        revealRect(frame, in: collectionView, animated: animated)
+        revealRect(frame.insetBy(dx: -8, dy: -8), in: collectionView, animated: animated)
     }
 
     /// True when this scroller's extra content is mainly on X (orthogonal strips).
@@ -422,16 +477,158 @@ private final class FocusCollectionCoordinator: NSObject {
         return extraY > 1 && extraY >= extraX
     }
 
-    private func centerVertically(_ rect: CGRect, in scrollView: UIScrollView, animated: Bool) {
+    /// Scrolls only when `rect` is closer than `verticalFocusMargin` to the top or
+    /// bottom, and then only far enough to restore that margin. A row already
+    /// inside the margin is focused in place.
+    private func revealVertically(_ rect: CGRect, in scrollView: UIScrollView, animated: Bool) {
+        guard let target = verticalTargetOffset(for: rect, in: scrollView) else {
+            // Already inside the margin. Brake the in-flight spring here instead of
+            // cutting velocity, so a fast glide can ease out.
+            if verticalScrollLink != nil {
+                verticalScrollTarget = scrollView.contentOffset.y
+            }
+            return
+        }
+        animateVerticalFocusScroll(to: target, in: scrollView, animated: animated)
+    }
+
+    private func verticalTargetOffset(for rect: CGRect, in scrollView: UIScrollView) -> CGFloat? {
         let inset = scrollView.adjustedContentInset
         let visibleHeight = scrollView.bounds.height - inset.top - inset.bottom
-        guard visibleHeight > 0.5 else { return }
+        guard visibleHeight > 0.5, rect.height > 0.5 else { return nil }
+
+        let visibleMinY = scrollView.contentOffset.y + inset.top
+        let visibleMaxY = visibleMinY + visibleHeight
+        let margin = min(Self.verticalFocusMargin, max(0, (visibleHeight - rect.height) / 2))
+        let comfortMin = visibleMinY + margin
+        let comfortMax = visibleMaxY - margin
+        let overflowsTop = rect.minY < comfortMin - 0.5
+        let overflowsBottom = rect.maxY > comfortMax + 0.5
+        if overflowsTop && overflowsBottom { return nil }
+        if !overflowsTop && !overflowsBottom { return nil }
+
         let minOffset = -inset.top
         let maxOffset = max(minOffset, scrollView.contentSize.height - scrollView.bounds.height + inset.bottom)
+        var target = scrollView.contentOffset.y
+        if overflowsTop {
+            target = rect.minY - margin - inset.top
+        } else {
+            target = rect.maxY + margin - (scrollView.bounds.height - inset.bottom)
+        }
+        target = min(max(target, minOffset), maxOffset)
+        guard abs(target - scrollView.contentOffset.y) > 0.5 else { return nil }
+        return target
+    }
+
+    /// One spring for the whole gesture. Repeat keys move the target; velocity
+    /// carries over, so a new `setContentOffset(animated:)` is never stacked.
+    private func animateVerticalFocusScroll(to target: CGFloat, in scrollView: UIScrollView, animated: Bool) {
+        if !animated {
+            stopVerticalFocusScroll()
+            var offset = scrollView.contentOffset
+            offset.y = target
+            scrollView.setContentOffset(offset, animated: false)
+            return
+        }
+        verticalScrollView = scrollView
+        verticalScrollTarget = target
+        guard verticalScrollLink == nil else { return }
+
+        if scrollView.layer.animationKeys()?.isEmpty == false {
+            scrollView.layer.removeAllAnimations()
+        }
+        let driver = VerticalFocusScrollDriver()
+        driver.owner = self
+        verticalScrollDriver = driver
+        let link = CADisplayLink(target: driver, selector: #selector(VerticalFocusScrollDriver.tick(_:)))
+        link.add(to: .main, forMode: .common)
+        verticalScrollLink = link
+    }
+
+    fileprivate func stepVerticalFocusScroll(_ link: CADisplayLink) {
+        guard let scrollView = verticalScrollView, scrollView.window != nil else {
+            stopVerticalFocusScroll()
+            return
+        }
+        if scrollView.isTracking {
+            stopVerticalFocusScroll()
+            return
+        }
+
+        let dt = CGFloat(min(max(link.targetTimestamp - link.timestamp, 1.0 / 120), 1.0 / 30))
+        let position = scrollView.contentOffset.y
+        let delta = verticalScrollTarget - position
+        // A short move eases. A long lead (fast repeat or a far row) tightens so
+        // the focused row is not left outside the viewport.
+        let response: CGFloat = abs(delta) > 160 ? 0.18 : 0.36
+        let dampingRatio: CGFloat = 0.86
+        let omega = 2 * CGFloat.pi / response
+        let acceleration = omega * omega * delta - 2 * dampingRatio * omega * verticalScrollVelocity
+        verticalScrollVelocity += acceleration * dt
+        var next = position + verticalScrollVelocity * dt
+
+        let inset = scrollView.adjustedContentInset
+        let minOffset = -inset.top
+        let maxOffset = max(minOffset, scrollView.contentSize.height - scrollView.bounds.height + inset.bottom)
+        if next <= minOffset {
+            next = minOffset
+            verticalScrollVelocity = 0
+        } else if next >= maxOffset {
+            next = maxOffset
+            verticalScrollVelocity = 0
+        }
+
+        if abs(verticalScrollTarget - next) < 0.5, abs(verticalScrollVelocity) < 8 {
+            next = min(max(verticalScrollTarget, minOffset), maxOffset)
+            applyVerticalOffset(next, to: scrollView)
+            stopVerticalFocusScroll()
+            return
+        }
+        applyVerticalOffset(next, to: scrollView)
+    }
+
+    private func applyVerticalOffset(_ y: CGFloat, to scrollView: UIScrollView) {
+        guard abs(y - scrollView.contentOffset.y) > 0.01 else { return }
         var offset = scrollView.contentOffset
-        offset.y = min(max(rect.midY - visibleHeight / 2 - inset.top, minOffset), maxOffset)
-        guard abs(offset.y - scrollView.contentOffset.y) > 0.5 else { return }
-        scrollView.setContentOffset(offset, animated: animated)
+        offset.y = y
+        scrollView.setContentOffset(offset, animated: false)
+    }
+
+    private func stopVerticalFocusScroll() {
+        verticalScrollLink?.invalidate()
+        verticalScrollLink = nil
+        verticalScrollDriver = nil
+        verticalScrollView = nil
+        verticalScrollVelocity = 0
+    }
+
+    /// True when `rect` lies completely to the left or right of the visible area.
+    /// A full-width row is not a horizontal miss.
+    private func isHorizontallyOutside(_ rect: CGRect, in scrollView: UIScrollView) -> Bool {
+        let inset = scrollView.adjustedContentInset
+        let minX = scrollView.contentOffset.x + inset.left
+        let width = scrollView.bounds.width - inset.left - inset.right
+        return rect.maxX < minX + 0.5 || rect.minX > minX + width - 0.5
+    }
+
+    private func hasHorizontalScroller(from view: UIView, before limit: UIView) -> Bool {
+        var current = view.superview
+        while let candidate = current, candidate !== limit {
+            if let scrollView = candidate as? UIScrollView,
+               !scrollView.isPagingEnabled,
+               isPrimarilyHorizontal(scrollView) {
+                return true
+            }
+            current = candidate.superview
+        }
+        return false
+    }
+
+    /// Brings an item back on X when it is completely off to the side and no nested
+    /// horizontal scroller already revealed it. Not animated, so a vertical hop
+    /// cannot queue another center.
+    private func revealOrthogonalItem(at indexPath: IndexPath, in collectionView: UICollectionView) {
+        collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
     }
 
     private func revealRect(_ rect: CGRect, in scrollView: UIScrollView, animated: Bool) {
@@ -525,6 +722,32 @@ private final class FocusCollectionCoordinator: NSObject {
         if scroll {
             scrollToMakeVisible(element, focusedView: nil)
         }
+        reconcileFocusVisual()
+    }
+
+    /// Coalesce to the next turn. `cellForItem` during `setContentOffset` re-enters
+    /// UICollectionView layout; a self-sizing list then measures on the scroll frame.
+    private func scheduleScrollFocusReconcile() {
+        guard pendingProbe != nil || focusedElement != nil else { return }
+        guard !scrollReconcileScheduled else { return }
+        scrollReconcileScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.scrollReconcileScheduled = false
+            self.reconcileFocusVisualForScroll()
+        }
+    }
+
+    /// contentOffset ticks on every animation frame. Rebind only when a probed
+    /// cell appears, or the focused cell is reused / scrolled away.
+    private func reconcileFocusVisualForScroll() {
+        if let probe = pendingProbe {
+            guard hostView(for: probe.element) != nil else { return }
+            reconcileFocusVisual()
+            return
+        }
+        guard let element = focusedElement else { return }
+        guard hostView(for: element) !== focusedHost else { return }
         reconcileFocusVisual()
     }
 
@@ -749,52 +972,93 @@ private final class FocusCollectionCoordinator: NSObject {
     }
 
     /// Item-to-item search inside a collection, including section headers.
-    /// Up/down pick the nearest row (header vs cells). Left/right stay in the
-    /// current row so a full-width header cannot steal a hop between cells.
+    /// Up/down stay in the same column when one exists, then take the nearest
+    /// in-heading cell. A variable-height waterfall otherwise prefers a side
+    /// cell whose bottom edge is closer than the cell stacked above.
+    /// Left/right stay in the current row so a full-width header cannot steal
+    /// a hop between cells.
+    ///
+    /// Asks the layout for one row-sized band at a time and stops at the first
+    /// in-heading hit. Score orders by distance along the heading, so a later
+    /// band cannot beat that hit. Walking every index path instead makes a
+    /// self-sizing layout measure the whole list on the frame that scrolls.
     private func sequentialItem(from current: FocusedElement, direction: FocusDirection) -> FocusedElement? {
-        guard let originFrame = layoutAttributes(for: current)?.frame else { return nil }
-        let items = allNavigableLayoutItems().filter { $0.element != current }
-        guard !items.isEmpty else { return nil }
-        let frames = items.map(\.frame)
-        let bounds = frames.reduce(originFrame) { $0.union($1) }
-        guard let index = FocusEngine.bestFrameIndex(
-            from: originFrame,
-            direction: direction,
-            frames: frames,
-            searchBounds: bounds,
-            expandPolicy: .verticalOnly
-        ) else {
-            return nil
+        guard let collectionView,
+              let originFrame = layoutAttributes(for: current)?.frame else { return nil }
+        let content = CGRect(origin: .zero, size: collectionView.contentSize)
+        guard content.width > 0.5, content.height > 0.5 else { return nil }
+
+        for step in 0..<48 {
+            let band = navigationBand(around: originFrame, direction: direction, step: step, in: collectionView)
+            guard band.intersects(content) else { break }
+            let items = navigableItems(in: band).filter { $0.element != current }
+            guard !items.isEmpty else { continue }
+            let frames = items.map(\.frame)
+            let bounds = frames.reduce(originFrame) { $0.union($1) }
+            let expandPolicy: FocusEngine.ExpandPolicy = direction.isHorizontal ? .verticalOnly : .all
+            guard let index = FocusEngine.bestFrameIndex(
+                from: originFrame,
+                direction: direction,
+                frames: frames,
+                searchBounds: bounds,
+                expandPolicy: expandPolicy
+            ) else {
+                continue
+            }
+            return items[index].element
         }
-        return items[index].element
+        return nil
     }
 
-    private func allNavigableLayoutItems() -> [(element: FocusedElement, frame: CGRect)] {
+    /// One row (or one column) further along the heading. `step` 0 is the band
+    /// that starts at the origin's near edge.
+    private func navigationBand(
+        around origin: CGRect,
+        direction: FocusDirection,
+        step: Int,
+        in collectionView: UICollectionView
+    ) -> CGRect {
+        let crossWidth = max(collectionView.contentSize.width, collectionView.bounds.width, origin.maxX, 1)
+        let index = CGFloat(step)
+        switch direction {
+        case .down, .up:
+            let span = max(origin.height, 44)
+            if direction == .down {
+                return CGRect(x: 0, y: origin.maxY - 1 + index * span, width: crossWidth, height: span + 1)
+            }
+            return CGRect(x: 0, y: origin.minY + 1 - (index + 1) * span, width: crossWidth, height: span + 1)
+        case .right, .left:
+            let span = max(origin.width, 44)
+            let height = max(origin.height, 1) + 2
+            if direction == .right {
+                return CGRect(x: origin.maxX - 1 + index * span, y: origin.minY - 1, width: span + 1, height: height)
+            }
+            return CGRect(x: origin.minX + 1 - (index + 1) * span, y: origin.minY - 1, width: span + 1, height: height)
+        }
+    }
+
+    /// Cells and supplementaries the layout already placed in `rect`.
+    /// Off-screen rows are not dequeued; a visible row that cannot focus is skipped.
+    private func navigableItems(in rect: CGRect) -> [(element: FocusedElement, frame: CGRect)] {
         guard let collectionView else { return [] }
-        var result: [(FocusedElement, CGRect)] = []
-        for section in 0..<collectionView.numberOfSections {
-            for kind in [UICollectionView.elementKindSectionHeader, UICollectionView.elementKindSectionFooter] {
-                let element = FocusedElement.supplementary(kind: kind, section: section)
-                if let frame = layoutFrameIfNavigable(element) {
-                    result.append((element, frame))
-                }
+        let attributes = collectionView.collectionViewLayout.layoutAttributesForElements(in: rect) ?? []
+        var result: [(element: FocusedElement, frame: CGRect)] = []
+        var seen: Set<FocusedElement> = []
+        for attribute in attributes {
+            guard attribute.representedElementCategory != UICollectionView.ElementCategory.decorationView else { continue }
+            guard !attribute.isHidden, attribute.alpha > 0, attribute.frame.width > 0.5, attribute.frame.height > 0.5 else { continue }
+            let element = attributesElement(from: attribute)
+            guard seen.insert(element).inserted else { continue }
+            switch element {
+            case .cell(let indexPath):
+                guard isNavigableItem(indexPath) else { continue }
+            case .supplementary:
+                break
             }
-            for item in 0..<collectionView.numberOfItems(inSection: section) {
-                let element = FocusedElement.cell(IndexPath(item: item, section: section))
-                if let frame = layoutFrameIfNavigable(element) {
-                    result.append((element, frame))
-                }
-            }
+            if let host = hostView(for: element), !hasFocusableContent(in: host) { continue }
+            result.append((element, attribute.frame))
         }
         return result
-    }
-
-    private func layoutFrameIfNavigable(_ element: FocusedElement) -> CGRect? {
-        guard isNavigableElement(element), let frame = layoutAttributes(for: element)?.frame else { return nil }
-        if hostView(for: element) == nil {
-            return frame
-        }
-        return isFocusableElement(element) ? frame : nil
     }
 
     private func entryElement(from direction: FocusDirection?) -> FocusedElement? {

@@ -510,6 +510,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>GCSupportsMultipleMicroGamepads</key>
+	<true/>
 	<key>GCSupportedGameControllers</key>
 	<array>
 		<dict>

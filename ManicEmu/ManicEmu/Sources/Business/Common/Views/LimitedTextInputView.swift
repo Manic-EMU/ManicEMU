@@ -178,14 +178,14 @@ struct LimitedTextInputView {
             
             cancelButton.snp.makeConstraints { make in
                 make.top.equalTo(line.snp.bottom)
-                make.leading.equalToSuperview()
+                make.leading.equalToSuperview().inset(R.Size.ContentSpaceMedium)
                 make.trailing.equalTo(verticalLine.snp.leading)
                 make.bottom.equalToSuperview().inset(R.Size.ContentSpaceMedium)
                 make.height.equalTo(R.Size.ButtonExtraLarge)
             }
             
             button.snp.makeConstraints { make in
-                make.trailing.equalToSuperview()
+                make.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
                 make.top.equalTo(line.snp.bottom)
                 make.leading.equalTo(verticalLine.snp.trailing)
                 make.height.equalTo(cancelButton)

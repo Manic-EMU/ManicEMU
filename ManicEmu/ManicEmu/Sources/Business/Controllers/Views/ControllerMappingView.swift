@@ -211,7 +211,11 @@ class ControllerMappingView: BaseView {
     }
     
     private func setupInit() {
+#if os(tvOS)
+        self.backgroundColor = .clear
+#else
         self.backgroundColor = .black
+#endif
         
         if gameController.inputType == .keyboard, let keyboardController = gameController as? KeyboardGameController {
             // Keyboard controllers report keys here instead of through GameControllerReceiver.
@@ -226,7 +230,7 @@ class ControllerMappingView: BaseView {
         #if os(tvOS)
         addSubview(navigationView)
         navigationView.snp.makeConstraints { make in
-            make.top.equalTo(safeAreaLayoutGuide)
+            make.top.equalTo(R.Size.SheetGrabberTopInset)
             make.leading.trailing.equalTo(safeAreaLayoutGuide).inset(R.Size.ContentSpaceHuge)
             make.height.equalTo(R.Size.NavigationHeight)
         }
@@ -363,7 +367,7 @@ class ControllerMappingView: BaseView {
         }
         
         return ASListPage.Navigation(title: title,
-                                     backgroundColor: R.Color.BackgroundPrimary,
+                                     backgroundColor: UIDevice.isTV ? R.Color.BackgroundSecondary : R.Color.BackgroundPrimary,
                                      enableClose: enableClose,
                                      closeBackground: R.Color.Red)
     }
@@ -386,7 +390,7 @@ class ControllerMappingView: BaseView {
                                         .symbolImage(R.image.keyboard_iconSymbols()),
                                         .symbolImage(R.image.refresh_iconSymbols()),
                                      ],
-                                     backgroundColor: R.Color.BackgroundPrimary)
+                                     backgroundColor: UIDevice.isTV ? R.Color.BackgroundSecondary : R.Color.BackgroundPrimary)
     }
     
     private func mapKeyboard(pressKey: String) {
@@ -731,11 +735,11 @@ class ControllerMappingView: BaseView {
                                       title: row.title,
                                       titleColor: row.titleColor,
                                       chevronTitle: row.boundTitle)
-            ], decoration: .init(style: .primary))
+            ], decoration: .init(style: UIDevice.isTV ? .secondary : .primary))
         }
         return ASListPage(sections: sections,
                           backgroundColor: .clear,
-                          enableSafeAreaBottomInsets: false)
+                          listInsets: .insets(bottom: R.Size.ContentInsetBottom(window: hostingWindow)))
     }
     
     private func reloadTVMappingList() {

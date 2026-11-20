@@ -27,13 +27,19 @@ class ControllerMappingViewController: BaseViewController {
     
     init(gameType: GameType, controller: GameController) {
         self.controllerMappingView = ControllerMappingView(gameType: gameType, controller: controller)
-        super.init(fullScreen: true)
+        super.init(fullScreen: UIDevice.isTV ? false : true)
+#if os(tvOS)
+        enableBackgroundDecoration = true
+#endif
         bindMappingCallbacks()
     }
     
     init(games: [Game], controller: GameController) {
         self.controllerMappingView = ControllerMappingView(games: games, controller: controller)
-        super.init(fullScreen: true)
+        super.init(fullScreen: UIDevice.isTV ? false : true)
+#if os(tvOS)
+        enableBackgroundDecoration = true
+#endif
         bindMappingCallbacks()
     }
     

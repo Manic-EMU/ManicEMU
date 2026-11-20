@@ -608,6 +608,8 @@ private final class SettingsBitBopPromoView: BaseView {
         super.init(frame: frame)
         layer.cornerRadius = R.Size.CornerRadiusLarge
         clipsToBounds = true
+        isFocusable = true
+        enableFocusEffects = false
         
         let backgroundView = UIImageView(image: R.image.bitbop_bg())
         backgroundView.contentMode = .scaleAspectFill

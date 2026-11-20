@@ -22,9 +22,10 @@ import UIKit
 ///    frame). Same lane-then-expand rules, clipped to the cell. Re-entering
 ///    an item restores the last inner focus.
 ///
-/// Geometry: left/right stay in the same row when a same-row target exists
-/// (page-level `.all` then fans out if the row is empty). Up/down pick the
-/// nearest in-heading target so a closer overlay is not skipped.
+/// Geometry: left/right stay on the same row. An empty row fans out to full
+/// height and picks the in-heading view whose center is closest in a straight
+/// line. Up/down use the focused view's own width as the column, widening
+/// through ancestors, and use that same center distance inside each band.
 enum FocusEngine {
 
     private static let lanePadRatio: CGFloat = 0.15
@@ -38,8 +39,7 @@ enum FocusEngine {
         case none
         /// Up/down may fan out across the search root; left/right stay in the row.
         case verticalOnly
-        /// Left/right: same row first, then nearest in-heading (side panes).
-        /// Up/down: nearest in-heading so a closer overlay is not skipped.
+        /// Same row or column first, then the nearest in-heading target.
         case all
     }
 
@@ -184,14 +184,130 @@ enum FocusEngine {
             },
             visibleBounds: bounds
         )
-        return bestCandidate(
+        if !direction.isHorizontal {
+            if let bandHit = nearestVertical(
+                from: frame,
+                direction: direction,
+                candidates: candidates,
+                origin: origin,
+                root: root,
+                excludingContainerSubtree: excludingContainerSubtree
+               ) {
+                return bandHit
+            }
+            return nearestByCenterDistance(from: frame, direction: direction, candidates: candidates)
+        }
+        if let bounds,
+           let rowHit = bestCandidate(
             from: frame,
             direction: direction,
             candidates: candidates,
             searchBounds: bounds,
-            expandPolicy: .all,
+            expandPolicy: .none,
             geometry: .collectionItemFrame
-        )
+           ) {
+            return rowHit
+        }
+        return nearestByCenterDistance(from: frame, direction: direction, candidates: candidates)
+    }
+
+    /// Up/down column. The focused view's x-range is the first band: a button
+    /// at window x 0...100 only sees views that intersect that strip. The
+    /// winner is the closest center, not the smallest vertical gap. An empty
+    /// band widens to each ancestor. A long title's pencil sits outside Play's
+    /// width but inside the detail pane, so that pane is searched before the
+    /// other column's cells.
+    private static func nearestVertical(
+        from originFrame: CGRect,
+        direction: FocusDirection,
+        candidates: [UIView],
+        origin: UIView,
+        root: UIView,
+        excludingContainerSubtree: UIView?
+    ) -> UIView? {
+        if let hit = nearestInVerticalBand(
+            from: originFrame,
+            direction: direction,
+            candidates: candidates,
+            minX: originFrame.minX,
+            maxX: originFrame.maxX
+        ) {
+            return hit
+        }
+
+        var coveredMinX = originFrame.minX
+        var coveredMaxX = originFrame.maxX
+        var ancestor = origin.superview
+        while let view = ancestor {
+            if let excluded = excludingContainerSubtree, view === excluded || view.isDescendant(of: excluded) {
+                break
+            }
+            if view !== root, !view.isDescendant(of: root) {
+                break
+            }
+            let band = frameInWindow(of: view)
+            let widens = band.minX < coveredMinX - 0.5 || band.maxX > coveredMaxX + 0.5
+            if widens,
+               let hit = nearestInVerticalBand(
+                from: originFrame,
+                direction: direction,
+                candidates: candidates,
+                minX: band.minX,
+                maxX: band.maxX
+               ) {
+                return hit
+            }
+            if widens {
+                coveredMinX = min(coveredMinX, band.minX)
+                coveredMaxX = max(coveredMaxX, band.maxX)
+            }
+            if view === root { break }
+            ancestor = view.superview
+        }
+        return nil
+    }
+
+    /// In-heading view in [minX, maxX] whose center is closest to `originFrame`.
+    private static func nearestInVerticalBand(
+        from originFrame: CGRect,
+        direction: FocusDirection,
+        candidates: [UIView],
+        minX: CGFloat,
+        maxX: CGFloat
+    ) -> UIView? {
+        guard maxX - minX > 0.5 else { return nil }
+        let narrowed = candidates.filter { view in
+            let frame = scoringFrame(for: view, direction: direction, geometry: .collectionItemFrame)
+            return frame.maxX > minX + 0.5 && frame.minX < maxX - 0.5
+        }
+        return nearestByCenterDistance(from: originFrame, direction: direction, candidates: narrowed)
+    }
+
+    /// Straight-line distance between centers. Main-axis gap is not the sort key:
+    /// a side cell whose edge is near the button can still have a farther center.
+    private static func nearestByCenterDistance(
+        from originFrame: CGRect,
+        direction: FocusDirection,
+        candidates: [UIView]
+    ) -> UIView? {
+        let originCenter = CGPoint(x: originFrame.midX, y: originFrame.midY)
+        var bestView: UIView?
+        var bestDistance = CGFloat.greatestFiniteMagnitude
+        var bestTie = CGFloat.greatestFiniteMagnitude
+        for view in candidates {
+            let frame = scoringFrame(for: view, direction: direction, geometry: .collectionItemFrame)
+            guard isInHeading(frame, of: originFrame, direction: direction) else { continue }
+            let distance = hypot(frame.midX - originCenter.x, frame.midY - originCenter.y)
+            let tie = frame.minY * 10000 + frame.minX
+            let closer = distance + 0.5 < bestDistance
+            let tied = abs(distance - bestDistance) <= 0.5 && tie < bestTie
+            if bestView == nil || closer || tied {
+                bestView = view
+                bestDistance = distance
+                bestTie = tie
+            }
+        }
+        return bestView
     }
 
     /// Mini-page search inside `host` (a collection cell, header, or similar).
@@ -253,10 +369,8 @@ enum FocusEngine {
 
     /// Geometric pick among raw frames (content space or window space).
     ///
-    /// Horizontal headings keep the row unless `.all` finds the row empty
-    /// (then the nearest in-heading target, e.g. a side pane). Vertical
-    /// headings with expand pick nearest on the main axis so a closer
-    /// overlay wins over a farther in-lane cell.
+    /// `.all` keeps the row or column when one exists, then takes the nearest
+    /// in-heading target (a side pane, once the lane is empty).
     static func bestFrameIndex(
         from originFrame: CGRect,
         direction: FocusDirection,
@@ -279,7 +393,7 @@ enum FocusEngine {
         case .verticalOnly:
             return pick(expandCrossAxis: !direction.isHorizontal)
         case .all:
-            if direction.isHorizontal, let lane = pick(expandCrossAxis: false) {
+            if let lane = pick(expandCrossAxis: false) {
                 return lane
             }
             return pick(expandCrossAxis: true)
@@ -449,26 +563,35 @@ enum FocusEngine {
     }
 
     /// Lane pass: the two frames must overlap enough on the cross axis.
-    /// A few pixels of contact from beam padding is not a shared row/column.
+    /// A few pixels of contact from beam padding is not a shared row or column.
     ///
-    /// A full-bleed view always contains a small origin on the cross axis
-    /// (a 28pt nav icon vs a list row). That is not the same column; the
-    /// expand pass should still see nearer centered overlays.
+    /// Up/down: a target much wider than the origin is not the same column
+    /// unless the overlap covers a real share of that width. A narrow icon must
+    /// not lock onto a full-width row. A narrower target inside a wide origin
+    /// still counts, so Play can move up to the pencil above it.
+    ///
+    /// Left/right: overlap is judged against the shorter height. A tall card
+    /// beside a one-line row still shares that row, because the row sits inside
+    /// the card's vertical span. Judging it against the tall card skips the
+    /// neighbor and the full-width cell then has nowhere to move.
     static func sharesLane(_ origin: CGRect, _ target: CGRect, direction: FocusDirection) -> Bool {
         let overlap: CGFloat
-        let smaller: CGFloat
-        let larger: CGFloat
+        let originCross: CGFloat
+        let targetCross: CGFloat
         if direction.isHorizontal {
             overlap = min(origin.maxY, target.maxY) - max(origin.minY, target.minY)
-            smaller = min(origin.height, target.height)
-            larger = max(origin.height, target.height)
+            originCross = origin.height
+            targetCross = target.height
         } else {
             overlap = min(origin.maxX, target.maxX) - max(origin.minX, target.minX)
-            smaller = min(origin.width, target.width)
-            larger = max(origin.width, target.width)
+            originCross = origin.width
+            targetCross = target.width
         }
+        let smaller = min(originCross, targetCross)
         guard overlap > sameRowOverlapFloor, smaller > 0.5 else { return false }
-        if larger > smaller * 2, overlap < larger * sameRowOverlapRatio {
+        if !direction.isHorizontal,
+           targetCross > originCross * 2,
+           overlap < targetCross * sameRowOverlapRatio {
             return false
         }
         return overlap >= smaller * sameRowOverlapRatio

@@ -596,10 +596,13 @@ class GameListLandscapeView: BaseView {
         }
         
         displaySections = sectionTypes.compactMap { type in
-            let games = sortGames(grouped[type] ?? []).filter(matchesSearch)
+            let games = (isCarouselEnabled ? (grouped[type] ?? []) : sortGames(grouped[type] ?? []) ).filter(matchesSearch)
             return games.isEmpty ? nil : (type, games)
         }
         displayGames = displaySections.flatMap { $0.games }
+        if isCarouselEnabled {
+            displayGames = sortGames(displayGames)
+        }
     }
     
     private func reloadAll(keepFocus: Bool) {
@@ -1750,7 +1753,7 @@ extension GameListLandscapeView: UICollectionViewDataSource {
     private func sizedCard(ratio: CGFloat) -> CGSize {
         let coverHeight = carouselCoverHeight
         var coverWidth = coverHeight * ratio
-        let maxWidth = max(bounds.width * 0.4, 100)
+        let maxWidth = max(bounds.width * 0.4, sizeScaled(100))
         coverWidth = min(coverWidth, maxWidth)
         return CGSize(width: coverWidth, height: coverHeight)
     }
@@ -1819,6 +1822,7 @@ extension GameListLandscapeView: UICollectionViewDataSource {
                        allowsFold: false)
         header.backgroundColor = .clear
         header.didTapGameCount = nil
+        header.gamesCountButton.isFocusable = false
         header.didTapPlatform = {
             if entry.gameType != .unknown {
                 ASWebView.show(url: R.URLs.History(gameType: entry.gameType))

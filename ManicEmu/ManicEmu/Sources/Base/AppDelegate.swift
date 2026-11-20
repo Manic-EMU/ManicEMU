@@ -102,6 +102,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         FocusTVBridge.install()
         // While a text field is editing, Select and arrows must reach the system keyboard.
         TVTextEntry.install()
+        #elseif os(iOS)
+        // iPad UIKit focus walks the carousel on every arrow. FocusKit owns that navigation.
+        FocusPadBridge.install()
         #endif
         // Start listening for game controller or keyboard clicks.
         FocusKeyObserver.shared.start()

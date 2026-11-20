@@ -34,14 +34,13 @@ class PriceItemCollectionCell: UICollectionViewCell {
     }()
     
     private var roundAndBorderView: RoundAndBorderView = {
-        let view = RoundAndBorderView(roundCorner: .allCorners, radius: R.Size.CornerRadiusLarge, borderWidth: 2)
-        view.enablePressEffect = true
+        let view = RoundAndBorderView(roundCorner: .allCorners, radius: R.Size.CornerRadiusLarge, borderWidth: sizeScaled(2))
         return view
     }()
     
     override init(frame: CGRect) {
         super.init(frame: frame)
-        isFocusable = true
+        enablePressEffect = true
         addSubview(roundAndBorderView)
         roundAndBorderView.snp.makeConstraints { make in
             make.edges.equalToSuperview()

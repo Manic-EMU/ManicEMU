@@ -22,6 +22,28 @@ enum FocusTVBridge {
         for cls in classes {
             disableSystemFocus(on: cls)
         }
+        // The focus map walks every descendant. App cells are not system-focusable, so stop at the cell
+        // instead of visiting each label, icon, and stack on every scroll.
+        skipAppCellFocusSearch(on: UICollectionViewCell.self)
+        skipAppCellFocusSearch(on: UITableViewCell.self)
+    }
+    
+    /// Adds a subclass override. Replacing the inherited `UIView` method would also skip alerts and the keyboard.
+    private static func skipAppCellFocusSearch(on cls: AnyClass) {
+        let selector = NSSelectorFromString("_isEligibleForFocusInteraction")
+        guard let inherited = class_getInstanceMethod(cls, selector) else { return }
+        let encoding = method_getTypeEncoding(inherited)
+        let inheritedIMP = method_getImplementation(inherited)
+        typealias Function = @convention(c) (AnyObject, Selector) -> Bool
+        let inheritedCall = unsafeBitCast(inheritedIMP, to: Function.self)
+        let block: @convention(block) (UIView) -> Bool = { view in
+            guard view.fk_tv_allowsSystemFocus else { return false }
+            return inheritedCall(view, selector)
+        }
+        let implementation = imp_implementationWithBlock(block)
+        if class_addMethod(cls, selector, implementation, encoding) { return }
+        guard let own = class_getInstanceMethod(cls, selector), own != inherited else { return }
+        method_setImplementation(own, implementation)
     }
     
     /// Classes that implement `canBecomeFocused` keep their own copy. Replacing an inherited method would
@@ -49,31 +71,41 @@ enum FocusTVBridge {
 extension UIView {
     /// System alerts are not FocusKit pages. Their buttons keep UIKit focus so the remote can activate them.
     /// Controls inside the system text UI stay focusable so the remote and controllers can move between keys.
+    ///
+    /// UIKit calls this from `canBecomeFocused` for every view while rebuilding the focus map, including
+    /// each frame a collection view scrolls. The text-UI test is a class-name lookup and only runs for
+    /// controls and cells; a plain view only walks the responder chain for an alert.
     fileprivate var fk_tv_allowsSystemFocus: Bool {
+        let keepsSystemFocus = self is UIControl || self is UICollectionViewCell || self is UITableViewCell
         var responder: UIResponder? = self
         while let current = responder {
             if current is UIAlertController { return true }
-            if fk_isSystemTextInput(current),
-               self is UIControl || self is UICollectionViewCell || self is UITableViewCell {
-                return true
-            }
+            if keepsSystemFocus, fk_isSystemTextInput(current) { return true }
             responder = current.next
         }
-        if let window = self.window, fk_isSystemTextInput(window),
-           self is UIControl || self is UICollectionViewCell || self is UITableViewCell {
-            return true
-        }
+        if keepsSystemFocus, let window = self.window, fk_isSystemTextInput(window) { return true }
         return false
     }
 }
 
+/// Class names that host the tvOS keyboard. The answer does not change for a class, so the
+/// grapheme search in `String.contains` is not repeated on the focus-map hot path.
+private enum SystemTextInputClassCache {
+    static var flags: [ObjectIdentifier: Bool] = [:]
+}
+
 private func fk_isSystemTextInput(_ responder: UIResponder) -> Bool {
-    let name = NSStringFromClass(type(of: responder))
-    return name.contains("UISystemInput")
-        || name.contains("UIInputSet")
-        || name.contains("UIKeyboard")
-        || name.contains("UITextEffects")
-        || name.contains("UIRemoteKeyboard")
+    let cls: AnyClass = type(of: responder)
+    let id = ObjectIdentifier(cls)
+    if let cached = SystemTextInputClassCache.flags[id] { return cached }
+    let name = class_getName(cls)
+    let isSystemText = strstr(name, "UISystemInput") != nil
+        || strstr(name, "UIInputSet") != nil
+        || strstr(name, "UIKeyboard") != nil
+        || strstr(name, "UITextEffects") != nil
+        || strstr(name, "UIRemoteKeyboard") != nil
+    SystemTextInputClassCache.flags[id] = isSystemText
+    return isSystemText
 }
 
 /// Tracks the system text UI. FocusKit drops the UIPress copies of Select and the arrows;

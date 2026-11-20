@@ -180,6 +180,7 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
                 }
             }
             
+            colorView.removeTapGestureRecognizers()
             colorView.addTapGesture { [weak self] gesture in
                 guard let self = self else { return }
                 if index < self.scrollView.subviews.count, let view = self.scrollView.subviews[index] as? ColorView {
