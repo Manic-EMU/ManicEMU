@@ -90,6 +90,8 @@ enum System: CaseIterable
             .gg,
             .sg1000,
             .md,
+            .mcd,
+            ._32x,
             .psp,
             ._3ds,
             .ds,

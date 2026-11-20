@@ -44,6 +44,8 @@ struct SettingItem {
              resetTips,
              /// tvOS: switch between Transfer / Local / iCloud storage.
              tvMode,
+             /// tvOS: browse Documents from a web browser.
+             tvDocuments,
              /// iOS: host a Manic EMU session for Apple TV.
              appleTV
     }
@@ -142,7 +144,7 @@ struct SettingItem {
             [R.Color.Pink]
         case .airPlay, .qq, .telegram, .shareApp, .coverScraping:
             [R.Color.Indigo]
-        case .quickGame, .iCloud, .triggerPro, .clearCache:
+        case .quickGame, .iCloud, .triggerPro, .clearCache, .tvDocuments:
             [R.Color.Yellow]
         case .fullScreenWhenConnectController, .jit, .language:
             [R.Color.Cyan]
@@ -223,6 +225,8 @@ struct SettingItem {
             ASIcon.symbol(.textBubble, colors: iconColors)
         case .tvMode:
             ASIcon.symbol(.externaldrive, colors: iconColors)
+        case .tvDocuments:
+            ASIcon.symbol(.folder, colors: iconColors)
         case .appleTV:
             ASIcon.symbol(.appletv, colors: iconColors)
         }
@@ -296,6 +300,8 @@ struct SettingItem {
             R.string.localizable.resetTips()
         case .tvMode:
             R.string.localizable.tvStorageModeTitle()
+        case .tvDocuments:
+            R.string.localizable.tvDocumentsTitle()
         case .appleTV:
             R.string.localizable.appleTVHostTitle()
         }
@@ -352,6 +358,8 @@ struct SettingItem {
             #else
             return nil
             #endif
+        } else if type == .tvDocuments {
+            return R.string.localizable.tvDocumentsDetail()
         }
         return nil
     }

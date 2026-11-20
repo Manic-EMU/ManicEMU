@@ -162,7 +162,7 @@ class Settings: Object, ObjectUpdatable {
     }
     
     var airPlayLayout: GameOption.AirPlayLayout {
-        GameOption.AirPlayLayout(rawValue: Settings.defalut.getExtraInt(key: ExtraKey.airPlayLayout.rawValue) ?? 0) ?? .embeddedTopLeft
+        GameOption.AirPlayLayout(rawValue: Settings.defalut.getExtraInt(key: ExtraKey.airPlayLayout.rawValue) ?? 3) ?? .embeddedBottomRight
     }
     
     func getPlatformVisible(platform: String) -> Bool {

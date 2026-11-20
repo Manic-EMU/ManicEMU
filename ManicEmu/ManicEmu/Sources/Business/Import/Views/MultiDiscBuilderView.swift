@@ -118,13 +118,7 @@ class MultiDiscBuilderView: BaseView {
                 guard let self else { return }
                 if let index {
                     if let url = self.generateM3uFile() {
-                        #if os(tvOS)
-                        // No share sheet on Apple TV.
-                        _ = url
-                        UIView.makeToast(message: R.string.localizable.tvFeatureUnavailable())
-                        #else
                         ShareManager.shareFile(fileUrl: url, in: self.hostingWindowScene)
-                        #endif
                     } else {
                         UIView.makeToast(message: R.string.localizable.generateM3uFailed())
                     }

@@ -22,8 +22,8 @@ class GameOptionsSortView: BaseView {
                     //reload
                     Prefference.defalut.deletePrefference(kind: .gameOptionsSort,
                                                           storeKey: .global())
-                    if self.optionGroups != GameOption.defaultGroupAndSort {
-                        self.optionGroups = GameOption.defaultGroupAndSort
+                    if self.optionGroups != GameOption.sortableDefaultGroupAndSort {
+                        self.optionGroups = GameOption.sortableDefaultGroupAndSort
                         self.listPageView.updatePage(getListPage())
                     }
                     
@@ -55,7 +55,7 @@ class GameOptionsSortView: BaseView {
             }
             
             if isChangeSort {
-                if self.optionGroups == GameOption.defaultGroupAndSort {
+                if self.optionGroups == GameOption.sortableDefaultGroupAndSort {
                     Prefference.defalut.deletePrefference(kind: .gameOptionsSort,
                                                           storeKey: .global())
                 } else {
@@ -75,7 +75,7 @@ class GameOptionsSortView: BaseView {
     }()
     
     required init?(parameters: Any...) {
-        self.optionGroups = GameOption.groupAndSortOptions(GameOption.allCases)
+        self.optionGroups = GameOption.groupAndSortOptions(GameOption.sortableCases)
         super.init(frame: .zero)
         addSubview(listPageView)
         listPageView.snp.makeConstraints { make in

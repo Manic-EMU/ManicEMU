@@ -1296,3 +1296,19 @@
 "DualScreenCornerTopRight" = "右上角";
 "DualScreenCornerTopLeft" = "左上角";
 "DualScreenCornerHidden" = "隐藏";
+
+"TVDocumentsTitle" = "文稿";
+"TVDocumentsDetail" = "在同一局域网的浏览器中管理文稿中的文件";
+"TVDocumentsPageTitle" = "文稿";
+"TVDocumentsPageDetail" = "%@\n在同一局域网的浏览器中打开此地址，即可上传、下载并管理文件。";
+"TVDocumentsStartFailed" = "无法打开文稿页面。请检查网络连接后重试。";
+"TVShareTitle" = "下载文件";
+"TVShareDetail" = "%@\n在同一局域网的浏览器中打开此地址，即可下载分享的文件。";
+"TVShareStartFailed" = "无法打开下载页面。请检查网络连接后重试。";
+"TVShareEmpty" = "没有可分享的文件。";
+"TvHideSkin" = "隐藏皮肤";
+"TvHideSkinDetail" = "隐藏屏幕上的皮肤。游戏画面的尺寸跟随「TV 缩放」。";
+"TvScaling" = "TV 缩放";
+"TvScalingDetail" = "仅在开启「隐藏皮肤」时生效。";
+"TvLayout" = "TV 布局";
+"TvLayoutDetail" = "排列两块屏幕。仅在开启「隐藏皮肤」时生效。";

@@ -237,18 +237,12 @@ class RetroAchievementsDetailView: BaseView {
             UIView.makeLoading()
             self.generateShareImage(achievement: achievement) { image in
                 UIView.hideLoading()
-                #if !os(tvOS)
                 ShareManager.shareImage(image: image, in: self.hostingWindowScene)
-                #endif
                 self.shareContentView?.removeFromSuperview()
                 self.shareContentView = nil
             }
         }
         addSubview(shareButton)
-        #if os(tvOS)
-        // No share sheet on Apple TV.
-        shareButton.isHidden = true
-        #endif
         shareButton.snp.makeConstraints { make in
             make.top.equalTo(safeAreaLayoutGuide).offset(R.Size.SheetGrabberTopInset + R.Size.ContentSpaceExtraSmall)
             if UIDevice.isPhoneDuo {

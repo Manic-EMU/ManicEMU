@@ -113,4 +113,10 @@ enum ExtraKey: String {
     case dualScreenSize
     /// `GameOption.DualScreenCorner` raw value. Missing means bottom right.
     case dualScreenPosition
+    /// tvOS only. Hides the controller skin while playing this game.
+    case tvHideSkin
+    /// tvOS only. `GameOption.AirPlayScaling` raw value used when `tvHideSkin` is on. Missing means core provided.
+    case tvScaling
+    /// tvOS only. `GameOption.AirPlayLayout` raw value for NDS and 3DS when `tvHideSkin` is on. Missing means embedded bottom right.
+    case tvLayout
 }

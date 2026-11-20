@@ -87,7 +87,11 @@ enum GameOption: Int, CaseIterable {
          editLink,
          skinButtonBinding,
          bitbop,
-         dualScreenPosition
+         dualScreenPosition,
+         // tvOS-only menu entries. Cases stay in the shared enum so synced option order keeps the same raw values.
+         tvHideSkin,
+         tvScaling,
+         tvLayout
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -139,7 +143,7 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.renameRegular_iconSymbols())
         case .cover, .coverScraping:
                 .symbolImage(R.image.cover_iconSymbols())
-        case .skins:
+        case .skins, .tvHideSkin:
                 .symbolImage(R.image.skin_iconSymbols())
         case .stateList:
                 .symbolImage(R.image.viewsavestates_iconSymbols())
@@ -249,9 +253,9 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.themeRegular_iconSymbols())
         case .swapDisk:
                 .symbolImage(R.image.disc_iconSymbols())
-        case .airPlayScaling:
+        case .airPlayScaling, .tvScaling:
                 .symbolImage(R.image.proportions_iconSymbols())
-        case .airPlayLayout, .dualScreenPosition:
+        case .airPlayLayout, .dualScreenPosition, .tvLayout:
                 .symbolImage(R.image.layout_iconSymbols())
         case .triggerPro:
                 .symbolImage(R.image.triggerpro_iconSymbols())
@@ -442,6 +446,12 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.listenWithBitBop()
         case .dualScreenPosition:
             R.string.localizable.dualScreenPosition()
+        case .tvHideSkin:
+            R.string.localizable.tvHideSkin()
+        case .tvScaling:
+            R.string.localizable.tvScaling()
+        case .tvLayout:
+            R.string.localizable.tvLayout()
         }
     }
     
@@ -487,6 +497,12 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.airPlayLayoutTips()
         case .dualScreenPosition:
             return R.string.localizable.dualScreenPositionDetail()
+        case .tvHideSkin:
+            return R.string.localizable.tvHideSkinDetail()
+        case .tvScaling:
+            return R.string.localizable.tvScalingDetail()
+        case .tvLayout:
+            return R.string.localizable.tvLayoutDetail()
         case .language:
             return R.string.localizable.consoleLanguageDesc()
         default:
@@ -603,6 +619,9 @@ enum GameOption: Int, CaseIterable {
             .airPlayLayout,
             .triggerPro,
             .screenScaling,
+            .tvHideSkin,
+            .tvScaling,
+            .tvLayout,
             .insertDisc,
             .rewind,
             .netplay,
@@ -959,6 +978,27 @@ enum GameOption: Int, CaseIterable {
                 return .chevron("\(firstGame.dualScreenSize.title) · \(firstGame.dualScreenCorner.title)")
             }
             
+        case .tvHideSkin:
+            let extraKey = ExtraKey.tvHideSkin.rawValue
+            let firstGameValue = firstGame.getExtraBool(key: extraKey) ?? false
+            if games.count == 1 {
+                return .switch(firstGameValue ? .on : .off)
+            } else if games.allSatisfy({
+                ($0.getExtraBool(key: extraKey) ?? false) == firstGameValue
+            }) {
+                return .chevron(firstGameValue ? R.string.localizable.on() : R.string.localizable.off())
+            }
+            
+        case .tvScaling:
+            if games.allSatisfy({ $0.tvScaling == firstGame.tvScaling }) {
+                return .chevron(firstGame.tvScaling.title)
+            }
+            
+        case .tvLayout:
+            if games.allSatisfy({ $0.tvLayout == firstGame.tvLayout }) {
+                return .chevron(firstGame.tvLayout.title)
+            }
+            
         case .hideControls:
             let extraKey = ExtraKey.forceFullSkin.rawValue
             let firstGameValue = firstGame.getExtraBool(key: extraKey) ?? false
@@ -1157,10 +1197,10 @@ enum GameOption: Int, CaseIterable {
     }
     
     #if os(tvOS)
-    /// Options that need touch, AirPlay, JIT, sharing, PDFKit, or the iOS-only cores never show on Apple TV.
+    /// Options that need touch, AirPlay, JIT, PDFKit, or the iOS-only cores never show on Apple TV.
     private static let tvUnavailableOptions: Set<Self> = [
         .haptic, .airplay, .airPlayScaling, .airPlayLayout, .orientation, .screenShot, .hideControls,
-        .shareRom, .shareSave, .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
+        .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
         .citraAdvanceToggle, .citraMode, .citraShader, .citraRightEyeRender, .bitbop, .gameOptionSort,
         .manual
     ]
@@ -1374,6 +1414,7 @@ enum GameOption: Int, CaseIterable {
         
         if !game.supportAirPlayLayout {
             allOptions.remove(.airPlayLayout)
+            allOptions.remove(.tvLayout)
         }
         
         if !game.supportScreenScaling {
@@ -1439,6 +1480,11 @@ enum GameOption: Int, CaseIterable {
         if !game.gameType.supportBitBop {
             allOptions.remove(.bitbop)
         }
+        
+#if !os(tvOS)
+        // Compiled for synced option order, but these only appear on Apple TV.
+        allOptions.subtract([.tvHideSkin, .tvScaling, .tvLayout])
+#endif
         
         allOptions.subtract(disableOptionsForScene(scene))
         
@@ -1552,6 +1598,26 @@ enum GameOption: Int, CaseIterable {
             }
         }
         return result
+    }
+    
+    /// Sort-screen source. tvOS-only options stay out of the iOS list; their raw values still exist for synced order.
+    static var sortableCases: [GameOption] {
+#if os(tvOS)
+        allCases
+#else
+        allCases.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }
+#endif
+    }
+    
+    static var sortableDefaultGroupAndSort: [[GameOption]] {
+#if os(tvOS)
+        defaultGroupAndSort
+#else
+        defaultGroupAndSort.compactMap { group in
+            let filtered = group.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }
+            return filtered.isEmpty ? nil : filtered
+        }
+#endif
     }
     
     static func groupAndSortOptions(_ options: [Self]) -> [[Self]] {

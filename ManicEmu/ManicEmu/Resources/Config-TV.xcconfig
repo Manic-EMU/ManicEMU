@@ -28,7 +28,7 @@ TV_EXCLUDED_SKIN = AuxiliaryLineView.swift FlexItemView.swift FlexSkinSettingVie
 
 // WebKit, Photos, pasteboard, share sheet, side menu, native cores.
 // PDFKit has an SDK stub (PDFKit.tbd) but is absent from the tvOS dyld cache, so importing it aborts launch.
-TV_EXCLUDED_API = ASWebView.swift RomPatcherView.swift WeakScriptMessageHandler.swift J2MENetworkBridge.swift GamehackingView.swift PhotoSaver.swift SideMenuShowStyle.swift PasteImporter.swift ShareManager.swift GameplayManualsView.swift ThreeDSKeyboardView.swift CitraAdvancedSettingView.swift J2MESettingView.swift ColorPickerView.swift DesktopIconCollectionViewCell.swift
+TV_EXCLUDED_API = ASWebView.swift RomPatcherView.swift WeakScriptMessageHandler.swift J2MENetworkBridge.swift GamehackingView.swift PhotoSaver.swift SideMenuShowStyle.swift PasteImporter.swift GameplayManualsView.swift ThreeDSKeyboardView.swift CitraAdvancedSettingView.swift J2MESettingView.swift ColorPickerView.swift DesktopIconCollectionViewCell.swift
 
 // iOS-only resources (the TV build copies SystemTV into the app bundle). The iOS launch screen shares its
 // basename with the TV one, so the sync script skips it instead of this list.

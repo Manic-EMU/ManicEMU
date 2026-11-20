@@ -60,12 +60,7 @@ extension GameOption {
             })
             
         case .shareRom:
-#if os(tvOS)
-            // Filtered out of tvOS menus (see GameOption.availableOptions).
-            break
-#else
             ShareManager.shareFiles(games: games, shareFileType: .rom, in: scene)
-#endif
             
         case .importSave:
             if showSaveTipsIfNeed(games: games) {
@@ -110,15 +105,10 @@ extension GameOption {
             }, in: scene)
             
         case .shareSave:
-#if os(tvOS)
-            // Filtered out of tvOS menus (see GameOption.availableOptions).
-            break
-#else
             if showSaveTipsIfNeed(games: games) {
                 return
             }
             ShareManager.shareFiles(games: games, shareFileType: .save, in: scene)
-#endif
             
         case .delete:
             UIView.makeAlert(title: R.string.localizable.gamesDelete(),
@@ -1171,6 +1161,15 @@ extension GameOption {
             
         case .bitbop:
             BitBopKit.sendToBitBop(games: games, in: scene)
+            
+        case .tvHideSkin:
+            performSwitchAction(with: games, accessoryChange: accessoryChange)
+            
+        case .tvScaling:
+            performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
+            
+        case .tvLayout:
+            performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
         }
     }
     
@@ -1188,6 +1187,8 @@ extension GameOption {
             firstGameTimeConsumingValue = (firstGame.getExtraBool(key: ExtraKey.forceFullSkin.rawValue) ?? false)
         } else if self == .rewind {
             firstGameTimeConsumingValue = (firstGame.getExtraBool(key: ExtraKey.rewind.rawValue) ?? false)
+        } else if self == .tvHideSkin {
+            firstGameTimeConsumingValue = (firstGame.getExtraBool(key: ExtraKey.tvHideSkin.rawValue) ?? false)
         }
         
         if games.count == 1 {
@@ -1229,6 +1230,11 @@ extension GameOption {
             } else if self == .rewind {
                 firstGame.updateExtra(key: ExtraKey.rewind.rawValue, value: !(firstGameTimeConsumingValue ?? false))
                 PlayViewController.updateRewind()
+            } else if self == .tvHideSkin {
+                let hideSkin = !(firstGameTimeConsumingValue ?? false)
+                firstGame.updateExtra(key: ExtraKey.tvHideSkin.rawValue, value: hideSkin)
+                PlayViewController.updateTVHideSkin()
+                hideSheetInGaming()
             }
         } else {
             var selectedIndex: Int? = nil
@@ -1242,7 +1248,8 @@ extension GameOption {
                 self == .volume && $0.volume == firstGame.volume ||
                 self == .swapScreen && $0.swapScreen == firstGame.swapScreen ||
                 self == .hideControls && ($0.getExtraBool(key: ExtraKey.forceFullSkin.rawValue) ?? false) == (firstGameTimeConsumingValue ?? false) ||
-                self == .rewind && ($0.getExtraBool(key: ExtraKey.rewind.rawValue) ?? false) == (firstGameTimeConsumingValue ?? false)
+                self == .rewind && ($0.getExtraBool(key: ExtraKey.rewind.rawValue) ?? false) == (firstGameTimeConsumingValue ?? false) ||
+                self == .tvHideSkin && ($0.getExtraBool(key: ExtraKey.tvHideSkin.rawValue) ?? false) == (firstGameTimeConsumingValue ?? false)
             }) {
                 if self == .jit {
                     selectedIndex = firstGame.jit ? 0 : 1
@@ -1261,6 +1268,8 @@ extension GameOption {
                 } else if self == .hideControls {
                     selectedIndex = (firstGameTimeConsumingValue ?? false) ? 0 : 1
                 } else if self == .rewind {
+                    selectedIndex = (firstGameTimeConsumingValue ?? false) ? 0 : 1
+                } else if self == .tvHideSkin {
                     selectedIndex = (firstGameTimeConsumingValue ?? false) ? 0 : 1
                 }
             }
@@ -1283,6 +1292,8 @@ extension GameOption {
                 detail = R.string.localizable.microphoneTips()
             } else if self == .rewind {
                 detail = R.string.localizable.rewindDesc()
+            } else if self == .tvHideSkin {
+                detail = R.string.localizable.tvHideSkinDetail()
             }
             
             OptionsSheetView.show(icon: icon,
@@ -1312,7 +1323,13 @@ extension GameOption {
                             game.updateExtra(key: ExtraKey.forceFullSkin.rawValue, value: index == 0)
                         } else if self == .rewind {
                             game.updateExtra(key: ExtraKey.rewind.rawValue, value: index == 0)
+                        } else if self == .tvHideSkin {
+                            game.updateExtra(key: ExtraKey.tvHideSkin.rawValue, value: index == 0)
                         }
+                    }
+                    if self == .tvHideSkin {
+                        PlayViewController.updateTVHideSkin()
+                        hideSheetInGaming()
                     }
                     accessoryChange?()
                     if games.allSatisfy({ $0.isDolphinCore }) {
@@ -1461,6 +1478,12 @@ extension GameOption {
             }
         } else if self == .airPlayScaling {
             options = GameOption.AirPlayScaling.allCases.map({ $0.title })
+        } else if self == .tvScaling {
+            options = GameOption.AirPlayScaling.allCases.map({ $0.title })
+            detail = R.string.localizable.tvScalingDetail()
+        } else if self == .tvLayout {
+            options = GameOption.AirPlayLayout.allCases.map({ $0.title })
+            detail = R.string.localizable.tvLayoutDetail()
         } else if self == .airPlayLayout {
             options = GameOption.AirPlayLayout.allCases.map({ $0.title })
             detail = R.string.localizable.airPlayLayoutTips()
@@ -1667,6 +1690,34 @@ extension GameOption {
                         UIView.makeToast(message: R.string.localizable.airPlayLayout() + ": " + Settings.defalut.airPlayLayout.title)
                     }
                     hideSheetInGaming()
+                    resumeEmulationIfNeed()
+                    
+                } else if self == .tvScaling, let scaling = GameOption.AirPlayScaling(rawValue: index) {
+                    games.forEach {
+                        if $0.tvScaling != scaling {
+                            $0.updateExtra(key: ExtraKey.tvScaling.rawValue, value: index)
+                        }
+                    }
+                    // Saved either way. The picture only moves while Hide Skin is on.
+                    if PlayViewController.isGaming, firstGame.tvHideSkin {
+                        PlayViewController.updateTVScaling()
+                        UIView.makeToast(message: R.string.localizable.tvScaling() + ": " + scaling.title)
+                        hideSheetInGaming()
+                    }
+                    resumeEmulationIfNeed()
+                    
+                } else if self == .tvLayout, let layout = GameOption.AirPlayLayout(rawValue: index) {
+                    games.forEach {
+                        if $0.tvLayout != layout {
+                            $0.updateExtra(key: ExtraKey.tvLayout.rawValue, value: index)
+                        }
+                    }
+                    // Saved either way. The two screens only move while Hide Skin is on.
+                    if PlayViewController.isGaming, firstGame.tvHideSkin {
+                        PlayViewController.updateTVLayout()
+                        UIView.makeToast(message: R.string.localizable.tvLayout() + ": " + layout.title)
+                        hideSheetInGaming()
+                    }
                     resumeEmulationIfNeed()
                     
                 } else if self == .screenScaling {

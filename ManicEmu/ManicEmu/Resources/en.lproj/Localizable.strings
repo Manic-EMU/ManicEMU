@@ -1291,6 +1291,15 @@ Press the controller button to complete mapping...";
 "TVWebUploadTitle" = "Upload Files over Wi-Fi";
 "TVWebUploadDetail" = "%@\nOpen this address in a browser on the same network, then upload files.";
 "TVWebUploadStartFailed" = "Couldn’t start the upload page. Check your network connection and try again.";
+"TVDocumentsTitle" = "Documents";
+"TVDocumentsDetail" = "Manage files in Documents from a browser on the same network";
+"TVDocumentsPageTitle" = "Documents";
+"TVDocumentsPageDetail" = "%@\nOpen this address in a browser on the same network to upload, download, and manage files.";
+"TVDocumentsStartFailed" = "Couldn’t start the documents page. Check your network connection and try again.";
+"TVShareTitle" = "Download Files";
+"TVShareDetail" = "%@\nOpen this address in a browser on the same network to download the shared files.";
+"TVShareStartFailed" = "Couldn’t start the download page. Check your network connection and try again.";
+"TVShareEmpty" = "No files to share.";
 "TVImportServiceListFilesDetail" = "Import games, skins, game saves over Wi-Fi";
 "TVAddServiceTitle" = "Add %@ Service";
 
@@ -1306,3 +1315,10 @@ Press the controller button to complete mapping...";
 "DualScreenCornerTopRight" = "Top Right";
 "DualScreenCornerTopLeft" = "Top Left";
 "DualScreenCornerHidden" = "Hidden";
+
+"TvHideSkin" = "Hide Skin";
+"TvHideSkinDetail" = "Hides the on-screen skin. Picture size follows TV Scaling.";
+"TvScaling" = "TV Scaling";
+"TvScalingDetail" = "Only applies when Hide Skin is on.";
+"TvLayout" = "TV Layout";
+"TvLayoutDetail" = "Arranges the two screens. Only applies when Hide Skin is on.";

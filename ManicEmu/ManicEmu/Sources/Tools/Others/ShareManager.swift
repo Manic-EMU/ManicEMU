@@ -32,6 +32,7 @@ class ShareManager: NSObject {
     }()
 }
 
+#if !os(tvOS)
 extension ShareManager: UIActivityItemSource {
     func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
         return metadata.url!
@@ -59,6 +60,7 @@ extension ShareManager: UIActivityItemSource {
         }
     }
 }
+#endif
 
 extension ShareManager {
     static func shareFiles(games: [Game], shareFileType: ShareFileType, in scene: UIWindowScene?) {
@@ -107,6 +109,9 @@ extension ShareManager {
                 }
             }
             
+            #if os(tvOS)
+            TVShareManager.present(fileUrls: [url])
+            #else
             if let topVc = topViewController(in: scene) {
                 let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
                 if let ppvc = activityViewController.popoverPresentationController {
@@ -114,6 +119,7 @@ extension ShareManager {
                 }
                 topVc.present(activityViewController, animated: true)
             }
+            #endif
             
         } else {
             //分享多个文件
@@ -157,6 +163,9 @@ extension ShareManager {
                 return
             }
             
+            #if os(tvOS)
+            TVShareManager.present(fileUrls: urls)
+            #else
             if let topVc = topViewController(in: scene) {
                 let activityViewController = UIActivityViewController(activityItems: urls, applicationActivities: nil)
                 if let ppvc = activityViewController.popoverPresentationController {
@@ -164,6 +173,7 @@ extension ShareManager {
                 }
                 topVc.present(activityViewController, animated: true)
             }
+            #endif
         }
     }
     
@@ -177,6 +187,9 @@ extension ShareManager {
     }
     
     static func shareFiles(fileUrls: [URL], in scene: UIWindowScene?) {
+        #if os(tvOS)
+        TVShareManager.present(fileUrls: fileUrls)
+        #else
         if let topVc = topViewController(in: scene) {
             let activityViewController = UIActivityViewController(activityItems: fileUrls, applicationActivities: nil)
             if let ppvc = activityViewController.popoverPresentationController {
@@ -184,6 +197,7 @@ extension ShareManager {
             }
             topVc.present(activityViewController, animated: true)
         }
+        #endif
     }
     
     static func shareImage(image: UIImage, in scene: UIWindowScene?) {

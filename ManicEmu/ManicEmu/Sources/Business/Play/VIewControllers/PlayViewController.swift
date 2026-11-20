@@ -142,6 +142,11 @@ class PlayViewController: GameViewController {
     private var isFirstTimeSetGBPalette = true;
     
     private var aiplayScaledDimensions: CGSize = .zero
+#if os(tvOS)
+    /// Play-view size last used for the skinless picture. Skips a repeat layout.
+    private var tvPictureContainerSize: CGSize = .zero
+    private var isRelayoutTVPicture = false
+#endif
     /// iOS 27 external-display registration. Held as Any because the type is iOS 27 only.
     private var airPlaySceneRegistration: Any?
     
@@ -868,6 +873,13 @@ class PlayViewController: GameViewController {
             })
         }
     }
+    
+#if os(tvOS)
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        relayoutTVPicture()
+    }
+#endif
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
@@ -2587,6 +2599,9 @@ extension PlayViewController {
         if controllerView.isIncludeSwitch {
             controllerView.updateSwitchState(skinSwitchBindDatas)
         }
+#if os(tvOS)
+        applyTVHideSkinVisibility()
+#endif
     }
     
     /// Azahar / Citra / Wii motion rotation: 0 portrait, 1 landscapeLeft, 2 upside down, 3 landscapeRight.
@@ -2898,17 +2913,19 @@ extension PlayViewController {
         if let gameMetalView {
             if gameMetalView.superview == view {
                 gameMetalView.snp.remakeConstraints { make in
-                    if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS {
-                        if let dualScreenViewFrame = getDualScreenViewFrame() {
-                            make.left.equalTo(dualScreenViewFrame.minX)
-                            make.top.equalTo(dualScreenViewFrame.minY)
-                            make.width.equalTo(dualScreenViewFrame.width)
-                            make.height.equalTo(dualScreenViewFrame.height)
+                    self.pinGamePicture(make) {
+                        if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS {
+                            if let dualScreenViewFrame = self.getDualScreenViewFrame() {
+                                make.left.equalTo(dualScreenViewFrame.minX)
+                                make.top.equalTo(dualScreenViewFrame.minY)
+                                make.width.equalTo(dualScreenViewFrame.width)
+                                make.height.equalTo(dualScreenViewFrame.height)
+                            } else {
+                                make.edges.equalTo(self.controllerView)
+                            }
                         } else {
-                            make.edges.equalTo(controllerView)
+                            make.edges.equalTo(self.gameView)
                         }
-                    } else {
-                        make.edges.equalTo(gameView)
                     }
                 }
             }
@@ -2944,17 +2961,19 @@ extension PlayViewController {
                 guard let gameMetalView else { return }
                 self.view.insertSubview(gameMetalView, belowSubview: controllerView)
                 gameMetalView.snp.makeConstraints { make in
-                    if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS {
-                        if let dualScreenViewFrame = self.getDualScreenViewFrame() {
-                            make.left.equalTo(dualScreenViewFrame.minX)
-                            make.top.equalTo(dualScreenViewFrame.minY)
-                            make.width.equalTo(dualScreenViewFrame.width)
-                            make.height.equalTo(dualScreenViewFrame.height)
+                    self.pinGamePicture(make) {
+                        if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS {
+                            if let dualScreenViewFrame = self.getDualScreenViewFrame() {
+                                make.left.equalTo(dualScreenViewFrame.minX)
+                                make.top.equalTo(dualScreenViewFrame.minY)
+                                make.width.equalTo(dualScreenViewFrame.width)
+                                make.height.equalTo(dualScreenViewFrame.height)
+                            } else {
+                                make.edges.equalTo(self.controllerView)
+                            }
                         } else {
-                            make.edges.equalTo(self.controllerView)
+                            make.edges.equalTo(self.gameView)
                         }
-                    } else {
-                        make.edges.equalTo(self.gameView)
                     }
                 }
                 gameMetalView.isHidden = true
@@ -3049,7 +3068,9 @@ extension PlayViewController {
         if let gameMetalView {
             if gameMetalView.superview == view {
                 gameMetalView.snp.remakeConstraints { make in
-                    make.edges.equalTo(gameView)
+                    self.pinGamePicture(make) {
+                        make.edges.equalTo(self.gameView)
+                    }
                 }
             }
         } else {
@@ -3058,7 +3079,9 @@ extension PlayViewController {
             guard let gameMetalView else { return }
             self.view.insertSubview(gameMetalView, belowSubview: controllerView)
             gameMetalView.snp.makeConstraints { make in
-                make.edges.equalTo(self.gameView)
+                self.pinGamePicture(make) {
+                    make.edges.equalTo(self.gameView)
+                }
             }
             gameMetalView.isHidden = true
             
@@ -3098,7 +3121,9 @@ extension PlayViewController {
         if let gameMetalView {
             if gameMetalView.superview == view {
                 gameMetalView.snp.remakeConstraints { make in
-                    make.edges.equalTo(gameView)
+                    self.pinGamePicture(make) {
+                        make.edges.equalTo(self.gameView)
+                    }
                 }
             }
         } else {
@@ -3110,7 +3135,9 @@ extension PlayViewController {
             guard let gameMetalView else { return }
             self.view.insertSubview(gameMetalView, belowSubview: controllerView)
             gameMetalView.snp.makeConstraints { make in
-                make.edges.equalTo(self.gameView)
+                self.pinGamePicture(make) {
+                    make.edges.equalTo(self.gameView)
+                }
             }
             gameMetalView.isHidden = true
             
@@ -3174,7 +3201,9 @@ extension PlayViewController {
         if let gameMetalView {
             if gameMetalView.superview == view {
                 gameMetalView.snp.remakeConstraints { make in
-                    make.edges.equalTo(gameView)
+                    self.pinGamePicture(make) {
+                        make.edges.equalTo(self.gameView)
+                    }
                 }
             }
         } else {
@@ -3187,7 +3216,9 @@ extension PlayViewController {
             guard let gameMetalView else { return }
             self.view.insertSubview(gameMetalView, belowSubview: controllerView)
             gameMetalView.snp.makeConstraints { make in
-                make.edges.equalTo(self.gameView)
+                self.pinGamePicture(make) {
+                    make.edges.equalTo(self.gameView)
+                }
             }
             gameMetalView.isHidden = true
             
@@ -3204,6 +3235,100 @@ extension PlayViewController {
         }
     }
     
+    /// Skinless tvOS picture is centered and sized here. Otherwise `skin` keeps the skin-driven frame.
+    private func pinGamePicture(_ make: ConstraintMaker, skin: () -> Void) {
+#if os(tvOS)
+        if manicGame.tvHideSkin {
+            pinTVPicture(make)
+            return
+        }
+#endif
+        skin()
+    }
+    
+#if os(tvOS)
+    private func applyTVHideSkinVisibility() {
+        let hide = manicGame.tvHideSkin
+        if hide {
+            // Hide the core view before the skin, so DeltaCore's hidden-controller layout cannot flash it.
+            gameViews.forEach { $0.isHidden = true }
+            controllerView.isHidden = true
+        } else {
+            controllerView.isHidden = false
+            gameViews.forEach { $0.isHidden = false }
+            tvPictureContainerSize = .zero
+        }
+    }
+    
+    private func corePictureDimensions() -> CGSize {
+        var dimensions = emulatorCore?.deltaCore.videoFormat.dimensions ?? CGSize(width: 480, height: 360)
+        if dimensions.width > 0, dimensions.height > 0 {
+            if manicGame.gameType == .ds || manicGame.gameType == ._3ds {
+                dimensions.height = dimensions.height/2
+            }
+            return dimensions
+        }
+        return CGSize(width: 480, height: 360)
+    }
+    
+    /// Height fills the play view. Width follows the AirPlay scaling aspect and may overflow.
+    private func tvPictureSize(container: CGSize,
+                               dimensions: CGSize,
+                               scaling: GameOption.AirPlayScaling) -> CGSize {
+        guard container.width > 1, container.height > 1 else {
+            return CGSize(width: 1, height: 1)
+        }
+        var adjusted = dimensions
+        let longSide = max(adjusted.width, adjusted.height)
+        switch scaling {
+        case .square, .standard, .widescreen:
+            let ratio = scaling.ratio
+            guard ratio.width > 0, ratio.height > 0 else { break }
+            if adjusted.width >= adjusted.height {
+                adjusted = CGSize(width: longSide, height: longSide * ratio.height / ratio.width)
+            } else {
+                adjusted = CGSize(width: longSide * ratio.width / ratio.height, height: longSide)
+            }
+        case .full:
+            if adjusted.width >= adjusted.height {
+                adjusted = CGSize(width: longSide, height: longSide * container.height / container.width)
+            } else {
+                adjusted = CGSize(width: longSide * container.width / container.height, height: longSide)
+            }
+        case .coreProvided:
+            break
+        }
+        guard adjusted.height > 0 else { return container }
+        let scale = container.height / adjusted.height
+        return CGSize(width: adjusted.width * scale, height: container.height)
+    }
+    
+    private func pinTVPicture(_ make: ConstraintMaker) {
+        let size = tvPictureSize(container: view.bounds.size,
+                                 dimensions: corePictureDimensions(),
+                                 scaling: manicGame.tvScaling)
+        make.center.equalToSuperview()
+        make.width.equalTo(size.width)
+        make.height.equalTo(size.height)
+    }
+    
+    private func relayoutTVPicture(updateScreenLayout: Bool = true) {
+        guard !isRelayoutTVPicture else { return }
+        guard manicGame.tvHideSkin, let gameMetalView, gameMetalView.superview == view else { return }
+        let container = view.bounds.size
+        guard container.width > 1, container.height > 1 else { return }
+        guard container != tvPictureContainerSize else { return }
+        isRelayoutTVPicture = true
+        defer { isRelayoutTVPicture = false }
+        tvPictureContainerSize = container
+        gameMetalView.snp.remakeConstraints { make in
+            self.pinTVPicture(make)
+        }
+        if updateScreenLayout {
+            updateDualScreenViews()
+        }
+    }
+#endif
     private func updateDualScreenViews() {
         guard manicGame.gameType == .ds || manicGame.gameType == ._3ds else { return }
         let usingShaderPath = Prefference.defalut.getPrefference(kind: .shader,
@@ -3212,16 +3337,50 @@ extension PlayViewController {
                                                                  bestEfforts: true)?.shaderValue
         let isOriginalShader = usingShaderPath == nil || usingShaderPath == ""
         
-        if ExternalSceneDelegate.isAirPlaying {
+#if os(tvOS)
+        let usesCustomLayout = ExternalSceneDelegate.isAirPlaying || manicGame.tvHideSkin
+#else
+        let usesCustomLayout = ExternalSceneDelegate.isAirPlaying
+#endif
+        if usesCustomLayout {
             guard let hostingWindow else { return }
+#if os(tvOS)
+            let layoutType = manicGame.tvHideSkin ? manicGame.tvLayout : Settings.defalut.airPlayLayout
+#else
             let layoutType = Settings.defalut.airPlayLayout
+#endif
             var layout: String = ""
             let ratio = 0.3
             
-            let scale = isOriginalShader ? hostingWindow.screen.scale : 1.25
+            var scale = isOriginalShader ? hostingWindow.screen.scale : 1.25
+#if os(tvOS)
+            var dimensions: CGSize
+            if manicGame.tvHideSkin {
+                // tvScaling already sized gameMetalView. This buffer is that view, in pixels.
+                view.layoutIfNeeded()
+                guard let gameMetalView else { return }
+                let pointSize = gameMetalView.bounds.size
+                guard pointSize.width > 1, pointSize.height > 1 else { return }
+                dimensions = CGSize(width: pointSize.width * scale, height: pointSize.height * scale)
+                // DeSmuME paints both screens on the CPU into this whole buffer and uploads it every frame.
+                // Cap the long side so repeated layout changes do not keep a full-TV software frame.
+                if manicGame.gameType == .ds, manicGame.defaultCore != 0 {
+                    let maxSide: CGFloat = 1024
+                    let longSide = max(dimensions.width, dimensions.height)
+                    if longSide > maxSide {
+                        let factor = maxSide / longSide
+                        dimensions = CGSize(width: dimensions.width * factor, height: dimensions.height * factor)
+                        scale *= factor
+                    }
+                }
+            } else {
+                dimensions = aiplayScaledDimensions.applying(CGAffineTransform(scaleX: scale, y: scale))
+            }
+#else
             let dimensions = aiplayScaledDimensions.applying(CGAffineTransform(scaleX: scale, y: scale))
+#endif
             let bufferSize = "\(dimensions.width.rounded1()),\(dimensions.height.rounded1())"
-            let bottomRatio = 0.75 //NDS和3DS的bottom屏幕都是3:4
+            let bottomRatio = 0.75 // Bottom screens of NDS and 3DS are both 3:4
             switch layoutType {
             case .embeddedTopLeft, .embeddedTopRight, .embeddedBottomLeft, .embeddedBottomRight:
                 let bottomWidth = dimensions.width*ratio
@@ -4584,6 +4743,27 @@ extension PlayViewController {
         if let currentPlayViewController {
             currentPlayViewController.updateScreenScaling()
         }
+    }
+    
+    static func updateTVHideSkin() {
+#if os(tvOS)
+        currentPlayViewController?.updateSkin()
+#endif
+    }
+    
+    static func updateTVScaling() {
+#if os(tvOS)
+        guard let currentPlayViewController, currentPlayViewController.manicGame.tvHideSkin else { return }
+        currentPlayViewController.tvPictureContainerSize = .zero
+        currentPlayViewController.relayoutTVPicture()
+#endif
+    }
+    
+    static func updateTVLayout() {
+#if os(tvOS)
+        guard let currentPlayViewController, currentPlayViewController.manicGame.tvHideSkin else { return }
+        currentPlayViewController.updateDualScreenViews()
+#endif
     }
 
     static func updateDualScreenViews() {

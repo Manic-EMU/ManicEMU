@@ -74,7 +74,7 @@ class SettingsListView: BaseView {
                                   .init(type: .skin),
                                   .init(type: .coverScraping)]
             case .advance:
-                var advance: [SettingItem] = [.init(type: .tvMode)]
+                var advance: [SettingItem] = [.init(type: .tvMode), .init(type: .tvDocuments)]
                 if TVStorage.shared.currentMode == .iCloud {
                     advance.append(.init(type: .iCloud))
                 }
@@ -473,6 +473,12 @@ class SettingsListView: BaseView {
                         case .tvMode:
                             #if os(tvOS)
                             TVSceneDelegate.requestModeSwitch()
+                            #endif
+                            break
+                            
+                        case .tvDocuments:
+                            #if os(tvOS)
+                            TVDocumentsManager.present()
                             #endif
                             break
                             

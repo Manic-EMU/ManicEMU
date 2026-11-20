@@ -1047,6 +1047,29 @@ class Game: Object, ObjectUpdatable {
         return .stretch
     }
     
+    /// tvOS only. Missing means the skin stays visible.
+    var tvHideSkin: Bool {
+        getExtraBool(key: ExtraKey.tvHideSkin.rawValue) ?? false
+    }
+    
+    /// tvOS only. Used when `tvHideSkin` is on. Missing means core provided.
+    var tvScaling: GameOption.AirPlayScaling {
+        if let raw = getExtraInt(key: ExtraKey.tvScaling.rawValue),
+           let scaling = GameOption.AirPlayScaling(rawValue: raw) {
+            return scaling
+        }
+        return .coreProvided
+    }
+    
+    /// tvOS only. NDS and 3DS screen arrangement when `tvHideSkin` is on. Missing means embedded bottom right.
+    var tvLayout: GameOption.AirPlayLayout {
+        if let raw = getExtraInt(key: ExtraKey.tvLayout.rawValue),
+           let layout = GameOption.AirPlayLayout(rawValue: raw) {
+            return layout
+        }
+        return .embeddedBottomRight
+    }
+    
     var j2meScreenSize: J2MESize {
         if let sizeString = getExtraString(key: ExtraKey.j2meScreenSize.rawValue),
            let size = J2MESize(stringValue: sizeString) {

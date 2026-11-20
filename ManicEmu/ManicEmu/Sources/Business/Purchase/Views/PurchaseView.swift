@@ -97,7 +97,7 @@ class PurchaseView: BaseView, ViewTransition {
             }
             redeemOfferCode.onFocusChange = { [weak redeemOfferCode] focused in
                 guard let redeemOfferCode else { return }
-                guard window.overrideUserInterfaceStyle == .dark else { return }
+                guard UIDevice.isDarkMode else { return }
                 if focused {
                     redeemOfferCode.textColor = R.Color.LabelPrimary
                 } else {

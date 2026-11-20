@@ -14,6 +14,44 @@ is_tv_target() {
     [[ "${TARGET_NAME:-}" == "ManicEmuTV" || "${1:-}" == "--tv" ]]
 }
 
+# Mirrors GameType.reuseGameType() for platforms that ship a skininfo instead of a TV skin.
+# A real *_TV.manicskin already in System.core is left as-is.
+reuse_tv_skins() {
+    local dest="$1"
+    local pairs=(
+        "FDS:NES"
+        "DOOM:DOS"
+        "C64:DOS"
+        "Amiga:DOS"
+        "MCD:MD"
+        "32X:MD"
+    )
+    local pair target template skininfo template_skin output tmp
+    for pair in "${pairs[@]}"; do
+        target="${pair%%:*}"
+        template="${pair#*:}"
+        if [[ -f "$SRC_DIR/${target}_TV.manicskin" ]]; then
+            continue
+        fi
+        skininfo="$SRC_DIR/${target}_TV.skininfo"
+        template_skin="$dest/${template}_TV.manicskin"
+        output="$dest/${target}_TV.manicskin"
+        if [[ ! -f "$skininfo" || ! -f "$template_skin" ]]; then
+            echo "error: TV skin reuse missing inputs for ${target} (template ${template})" >&2
+            exit 1
+        fi
+        cp "$template_skin" "$output"
+        tmp="$(mktemp -d)"
+        cp "$skininfo" "$tmp/info.json"
+        (
+            cd "$tmp"
+            zip -q "$output" info.json
+        )
+        rm -rf "$tmp"
+        echo "Reuse TV skin: ${template}_TV -> ${target}_TV"
+    done
+}
+
 copy_tv_bundle() {
     if [[ -z "${TARGET_BUILD_DIR:-}" || -z "${UNLOCALIZED_RESOURCES_FOLDER_PATH:-}" ]]; then
         echo "error: Copy SystemTV resources must run as an Xcode build phase" >&2
@@ -35,6 +73,7 @@ copy_tv_bundle() {
         --exclude 'RomPatcher/' \
         "$SRC_DIR/" "$dest/"
     # A directory is only a Bundle if it has an Info.plist. Resource lookups use Bundle(url:).
+    reuse_tv_skins "$dest"
     cat > "$dest/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -155,7 +194,7 @@ tmp_zip="$(mktemp -u "${TMPDIR:-/tmp}/System.core.XXXXXX")"
 cleanup() { rm -f "$tmp_zip"; }
 trap cleanup EXIT
 
-zip_args=(-9 -q -r "$tmp_zip" . -x "*.DS_Store" -x "*/.DS_Store" -x "*_TV.manicskin")
+zip_args=(-9 -q -r "$tmp_zip" . -x "*.DS_Store" -x "*/.DS_Store" -x "*_TV.manicskin" -x "*_TV.skininfo")
 if is_release_target; then
     echo "Gen System.core: excluding Libretro/system/fbneo"
     zip_args+=(-x "Libretro/system/fbneo/*")

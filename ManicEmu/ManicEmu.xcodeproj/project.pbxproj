@@ -2636,6 +2636,11 @@
 		E540852930AD4DD3002FE698 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = E540852830AD4DD3002FE698 /* ZIPFoundation */; };
 		E54086D530AFD700002FE698 /* TVShareManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54086D430AFD6FA002FE698 /* TVShareManager.swift */; };
 		E54086DF30AFDB04002FE698 /* TVDocumentsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54086DE30AFDAF5002FE698 /* TVDocumentsManager.swift */; };
+		E540870230B00001002FE698 /* TVDocuments.html in Resources */ = {isa = PBXBuildFile; fileRef = E540870130B00001002FE698 /* TVDocuments.html */; };
+		E540870430B00001002FE698 /* tv-documents.js in Resources */ = {isa = PBXBuildFile; fileRef = E540870330B00001002FE698 /* tv-documents.js */; };
+		E540870630B00001002FE698 /* TVShare.html in Resources */ = {isa = PBXBuildFile; fileRef = E540870530B00001002FE698 /* TVShare.html */; };
+		E540870730B01001002FE698 /* ShareManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DF84E82D64249D00AA0AAB /* ShareManager.swift */; };
+		E540871630B06FE5002FE698 /* TVCursorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E540871030B06FC0002FE698 /* TVCursorView.swift */; };
 		E540A95830A67F5C00FC884D /* atari800.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90830A67F1B00FC884D /* atari800.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95930A67F5C00FC884D /* azahar.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90930A67F1B00FC884D /* azahar.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95A30A67F5C00FC884D /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90A30A67F1B00FC884D /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -8080,6 +8085,10 @@
 		E524FC013090E591009885DA /* BitBopKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitBopKit.swift; sourceTree = "<group>"; };
 		E54086D430AFD6FA002FE698 /* TVShareManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVShareManager.swift; sourceTree = "<group>"; };
 		E54086DE30AFDAF5002FE698 /* TVDocumentsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVDocumentsManager.swift; sourceTree = "<group>"; };
+		E540870130B00001002FE698 /* TVDocuments.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = TVDocuments.html; sourceTree = "<group>"; };
+		E540870330B00001002FE698 /* tv-documents.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "tv-documents.js"; sourceTree = "<group>"; };
+		E540870530B00001002FE698 /* TVShare.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = TVShare.html; sourceTree = "<group>"; };
+		E540871030B06FC0002FE698 /* TVCursorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVCursorView.swift; sourceTree = "<group>"; };
 		E540A90830A67F1B00FC884D /* atari800.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = atari800.libretro.framework; path = tvOS/atari800.libretro.framework; sourceTree = "<group>"; };
 		E540A90930A67F1B00FC884D /* azahar.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = azahar.libretro.framework; path = tvOS/azahar.libretro.framework; sourceTree = "<group>"; };
 		E540A90A30A67F1B00FC884D /* bsnes-jg.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "bsnes-jg.libretro.framework"; path = "tvOS/bsnes-jg.libretro.framework"; sourceTree = "<group>"; };
@@ -8922,6 +8931,9 @@
 				57B591DD2FD06473003C4235 /* Info.plist */,
 				CC1A335634BEF9A286FDA2D6 /* ManicEmuTV.entitlements */,
 				E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */,
+				E540870130B00001002FE698 /* TVDocuments.html */,
+				E540870330B00001002FE698 /* tv-documents.js */,
+				E540870530B00001002FE698 /* TVShare.html */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -8938,6 +8950,7 @@
 		57B5921E2FD068EC003C4235 /* Tools */ = {
 			isa = PBXGroup;
 			children = (
+				E540871030B06FC0002FE698 /* TVCursorView.swift */,
 				E54086DE30AFDAF5002FE698 /* TVDocumentsManager.swift */,
 				E54086D430AFD6FA002FE698 /* TVShareManager.swift */,
 				752C04EC59C608DBAA806107 /* TVFilesImporter.swift */,
@@ -15344,6 +15357,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E540870230B00001002FE698 /* TVDocuments.html in Resources */,
+				E540870430B00001002FE698 /* tv-documents.js in Resources */,
+				E540870630B00001002FE698 /* TVShare.html in Resources */,
 				E50594EA30AAB04B007FE1FF /* Assets.xcassets in Resources */,
 				57B591E52FD06473003C4235 /* TVAssets.xcassets in Resources */,
 				92B104481B78A384B58ECEA7 /* file_icon.png in Resources */,
@@ -16426,6 +16442,7 @@
 				58EB3074C9640C993E1ED937 /* INIFile.swift in Sources */,
 				AA2084FF68D270F3A1A4C386 /* GameCoverModifyView.swift in Sources */,
 				B67A66369FEDC1F9CEDD59C3 /* ControllersSettingView.swift in Sources */,
+				E540871630B06FE5002FE698 /* TVCursorView.swift in Sources */,
 				773682E422CF967365343C7B /* ImageFetcher.swift in Sources */,
 				4FE6F03B37DC0970C939DCCC /* ASSwitch.swift in Sources */,
 				B702B1B23D8592F742938D15 /* LocaleExtensions.swift in Sources */,
@@ -16727,6 +16744,7 @@
 				954968ACDE278D93593DD75B /* DisabledTapSwitch.swift in Sources */,
 				B6B6060A3CF9F71F39B955E0 /* UIScreenExtensions.swift in Sources */,
 				E54086D530AFD700002FE698 /* TVShareManager.swift in Sources */,
+				E540870730B01001002FE698 /* ShareManager.swift in Sources */,
 				1930A570ACC05020EA7D13E0 /* EmulatorInteractionKit.swift in Sources */,
 				EC210D462AB315D672B5153C /* MS.swift in Sources */,
 				82D993C3D2A48E8E26F64C4D /* AppDelegate.swift in Sources */,
