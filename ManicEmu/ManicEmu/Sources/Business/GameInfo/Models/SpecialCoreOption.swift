@@ -161,6 +161,7 @@ enum SpecialCoreOption: String {
     case prboom_rumble = "prboom-rumble"
     //dos
     case dosbox_pure_cpu_core
+    case dosbox_pure_mouse_input
     //symbian
     case eka2l1_cpu_backend
     case screen_buffer_sync

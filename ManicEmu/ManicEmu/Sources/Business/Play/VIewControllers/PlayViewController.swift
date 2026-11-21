@@ -146,6 +146,8 @@ class PlayViewController: GameViewController {
     /// Play-view size last used for the skinless picture. Skips a repeat layout.
     private var tvPictureContainerSize: CGSize = .zero
     private var isRelayoutTVPicture = false
+    /// Remote-app pointer over the game picture. Only touch-capable platforms get one.
+    private var tvCursorView: TVCursorView?
 #endif
     /// iOS 27 external-display registration. Held as Any because the type is iOS 27 only.
     private var airPlaySceneRegistration: Any?
@@ -2023,7 +2025,7 @@ extension PlayViewController {
             } else if manicGame.gameType == .doom  {
                 updateLibretroCoreConfigs(core: .PrBoom, configs: [.prboom_resolution: "320x200"], safeMode: true)
             } else if manicGame.gameType == .dos {
-                updateLibretroCoreConfigs(core: .DOSBoxPure, configs: [:])
+                updateLibretroCoreConfigs(core: .DOSBoxPure, configs: [.dosbox_pure_mouse_input: "pad"])
             } else if manicGame.gameType == .symbian {
                 var deviceIndex: Int? = nil
                 if let app = manicGame.symbianSystemApp {
@@ -2337,7 +2339,8 @@ extension PlayViewController {
                     setupUniversalScript(gameType: .dos)
                 }
                 updateLibretroCoreConfigs(core: .DOSBoxPure, configs: [
-                    .dosbox_pure_cpu_core: enableJIT ? "dynamic" : "normal"
+                    .dosbox_pure_cpu_core: enableJIT ? "dynamic" : "normal",
+                    .dosbox_pure_mouse_input: "pad"
                 ])
             } else if manicGame.gameType == .symbian {
                 let enableJIT = LibretroCore.jitAvailable() && manicGame.jit
@@ -2930,6 +2933,9 @@ extension PlayViewController {
                 }
             }
             updateDualScreenViews()
+#if os(tvOS)
+            updateTVCursor()
+#endif
         } else {
             DispatchQueue.main.asyncAfter(delay: 0.35) { [weak self] in
                 guard let self = self else { return }
@@ -2977,6 +2983,9 @@ extension PlayViewController {
                     }
                 }
                 gameMetalView.isHidden = true
+#if os(tvOS)
+                self.updateTVCursor()
+#endif
                 if let corePath = self.manicGame.libretroCorePath {
                     var compltion: (([AnyHashable: Any]?)-> Void)? = nil
                     if manicGame.isAzahar3DS {
@@ -3327,6 +3336,25 @@ extension PlayViewController {
         if updateScreenLayout {
             updateDualScreenViews()
         }
+    }
+    
+    /// Remote-app pointer, same size as the picture. DOS, and Wii keep their own cursor.
+    private func updateTVCursor() {
+        switch manicGame.gameType {
+        case .symbian, .dos, .wii, ._3ds, .ds:
+            break
+        default:
+            return
+        }
+        guard let gameMetalView, gameMetalView.superview === view else { return }
+        let cursor = tvCursorView ?? TVCursorView()
+        tvCursorView = cursor
+        view.insertSubview(cursor, aboveSubview: gameMetalView)
+        cursor.snp.remakeConstraints { make in
+            make.edges.equalTo(gameMetalView)
+        }
+        let showHand = manicGame.gameType == .symbian || manicGame.gameType == ._3ds || manicGame.gameType == .ds
+        cursor.setCursorVisible(showHand)
     }
 #endif
     private func updateDualScreenViews() {
@@ -4620,15 +4648,27 @@ extension PlayViewController {
     }
     
     static func refreshExternalInputSink() {
+        // The Remote app pad mode depends on the sink, including the early returns below.
+        defer {
+#if os(tvOS)
+            MFiGameController.updateRemoteAppDpadReporting()
+#endif
+        }
         // Capture owns the controller. The mapping page itself stays on FocusKit so it can be dismissed.
         if ControllerMappingViewController.isCapturingInput {
             ExternalInputDispatch.sink = .mapping
             FocusSystem.shared.isEnabled = false
+#if os(tvOS)
+            TVCursorView.endActiveTouch()
+#endif
             return
         }
         if ControllerMappingViewController.isShowing {
             ExternalInputDispatch.sink = .focusKit
             FocusSystem.shared.isEnabled = true
+#if os(tvOS)
+            TVCursorView.endActiveTouch()
+#endif
             return
         }
         if isEmulationActive {
@@ -4639,6 +4679,11 @@ extension PlayViewController {
             ExternalInputDispatch.sink = .focusKit
             FocusSystem.shared.isEnabled = true
         }
+#if os(tvOS)
+        if ExternalInputDispatch.sink != .gameplay {
+            TVCursorView.endActiveTouch()
+        }
+#endif
     }
     
     static var enableAirplay: Bool {
