@@ -621,15 +621,18 @@ class GameListView: BaseView {
                 self.coverSizes[gameType] = coverSize
             }
             
+            // Space above the card so the focus lift clears a pinned header.
+            // The group grows by this amount; the item stays at the calculated card height.
+            let focusLiftInset = R.Size.ContentSpaceExtraSmall / 2
             let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: widthDimension,
                                                                                  heightDimension: .absolute(itemEstimatedHeight)))
             group = NSCollectionLayoutGroup.horizontal(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
-                                                                                          heightDimension: .absolute(itemEstimatedHeight)),
+                                                                                          heightDimension: .absolute(itemEstimatedHeight + focusLiftInset)),
                                                        subitem: item, count: Int(column))
             
             group.interItemSpacing = NSCollectionLayoutSpacing.fixed(itemSpacing)
             let groupHorizontalInset = R.Size.ContentSpaceMedium-R.Size.GamesListSelectionEdge
-            group.contentInsets = NSDirectionalEdgeInsets(top: 0,
+            group.contentInsets = NSDirectionalEdgeInsets(top: focusLiftInset,
                                                           leading: groupHorizontalInset,
                                                           bottom: 0,
                                                           trailing: groupHorizontalInset)

@@ -21,7 +21,7 @@ class FeaturesCell: UICollectionViewCell {
     var questionButton: SymbolButton = {
         let view = SymbolButton(image: UIImage(symbol: .questionmarkCircleFill, size: sizeScaled(12), color: R.Color.LabelPrimary.forceStyle(.dark)))
         view.backgroundColor = .clear
-        view.enableFocusEffects = false
+        view.focusEffectStyle = .roundCorner
         view.isFocusable = false
         return view
     }()

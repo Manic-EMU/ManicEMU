@@ -52,7 +52,7 @@ class GameInfoDetailView: BaseView {
                                             sizeStyle: .fixHeight(R.Size.ButtonLarge,
                                                                   insets: .init(horizontal: R.Size.ItemHeightMedium*2,
                                                                                 vertical: R.Size.ContentSpaceSmall*2))))
-        view.enableFocusEffects = false
+        view.focusEffectStyle = .roundCorner
         view.didTapButton = { [weak self] in
             guard let self = self else { return }
             self.game.handleTapAction(forceQuick: true, in: self.hostingWindowScene)

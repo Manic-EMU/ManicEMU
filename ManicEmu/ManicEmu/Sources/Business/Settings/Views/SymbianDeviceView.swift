@@ -29,7 +29,7 @@ class SymbianDeviceView: BaseView {
             super.init(frame: frame)
             backgroundColor = .clear
             enablePressEffect = true
-            enableFocusEffects = false
+            focusEffectStyle = .roundCorner
             
             contentView.addSubview(iconView)
             iconView.snp.makeConstraints { make in

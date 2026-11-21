@@ -52,7 +52,7 @@ class HomeTabBar: BaseView {
             titleLabel.alpha = isSelected ? 1 : 0
             
             enablePressEffect = true
-            enableFocusEffects = false
+            focusEffectStyle = .none
             
             let contentView = UIView()
             contentView.addSubviews([symbolView, titleLabel])
@@ -301,6 +301,18 @@ class HomeTabBar: BaseView {
             self?.currentSelection = .settings
             return true
         }
+        let onFocusChange: (Bool)->Void = { [weak self] focused in
+            if focused {
+                self?.indicatorView.layerBorderColor = R.Color.FocusColor.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+                self?.indicatorView.layerBorderWidth = sizeScaled(3)
+            } else {
+                self?.indicatorView.layerBorderColor = .clear
+                self?.indicatorView.layerBorderWidth = 0
+            }
+        }
+        gamesBar.onFocusChange = onFocusChange
+        importBar.onFocusChange = onFocusChange
+        settingsBar.onFocusChange = onFocusChange
         #if os(tvOS)
         // The system focus engine moves between the bars themselves; the bar is not a focus level there.
         [gamesBar, importBar, settingsBar].forEach { $0.isFocusable = true }

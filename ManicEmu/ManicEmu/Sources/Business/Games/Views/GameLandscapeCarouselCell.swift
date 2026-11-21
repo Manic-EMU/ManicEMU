@@ -188,9 +188,9 @@ class GameLandscapeCarouselCell: UICollectionViewCell {
         super.init(frame: frame)
         backgroundColor = .clear
         contentView.backgroundColor = .clear
-        cardView.enableFocusEffects = false
-        coverView.enableFocusEffects = false
-        emptyCardView.enableFocusEffects = false
+        cardView.focusEffectStyle = .roundCorner
+        coverView.focusEffectStyle = .roundCorner
+        emptyCardView.focusEffectStyle = .roundCorner
         
         contentView.addSubview(cardView)
         cardView.snp.makeConstraints { make in

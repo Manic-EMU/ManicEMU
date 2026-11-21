@@ -423,4 +423,8 @@ extension UIView {
     func removeTapGestureRecognizers() {
         gestureRecognizers?.filter({ $0 is UITapGestureRecognizer }).forEach(removeGestureRecognizer)
     }
+    
+    func removeLongPressGestureRecognizers() {
+        gestureRecognizers?.filter({ $0 is UILongPressGestureRecognizer }).forEach(removeGestureRecognizer)
+    }
 }

@@ -630,7 +630,7 @@ extension ASListPageView {
             return bottomButton
         }
         let view = ASButtonView(bottom)
-        view.enableFocusEffects = false
+        view.focusEffectStyle = .roundCorner
         bottomButton = view
         return view
     }

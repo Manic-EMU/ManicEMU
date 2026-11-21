@@ -227,7 +227,7 @@ class RetroAchievementsListCell: UICollectionViewCell {
             let achievement = datas[indexPath.row]
             cell.setData(achievement: achievement, isHardcoreList: isHardcoreList)
             cell.enablePressEffect = true
-            cell.enableFocusEffects = false
+            cell.focusEffectStyle = .roundCorner
             return cell
         }
         

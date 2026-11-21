@@ -89,7 +89,7 @@ class TriggerProPreviewController: BaseViewController {
     private lazy var addButton: UIView = {
         let view = UIView()
         view.enablePressEffect = true
-        view.enableFocusEffects = false
+        view.focusEffectStyle = .roundCorner
         let iconContainerView = RoundAndBorderView(roundCorner: .allCorners, radius: R.Size.CornerRadiusMedium)
         iconContainerView.backgroundColor = R.Color.BackgroundPrimary
         view.addSubview(iconContainerView)

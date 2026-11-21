@@ -31,10 +31,22 @@ extension Focusable {
     func performPrimaryAction() -> Bool { fk_defaultPerformPrimaryAction() }
 }
 
+// MARK: - Focus appearance
+
+/// Visual treatment applied when a view gains focus. The lift (`focusEffect`) is independent.
+enum FocusEffectStyle: Int {
+    /// Invert interface style and background, and round corners when the radius is zero.
+    case reverseInterface
+    /// Keep colors, round corners when needed, and draw a focus border.
+    case roundCorner
+    /// Leave appearance unchanged.
+    case none
+}
+
 // MARK: - UIView 关联属性（零成本接入）
 
 private var FocusableIsFocusableKey: UInt8 = 0
-private var FocusableEnableFocusEffectsKey: UInt8 = 0
+private var FocusableFocusEffectStyleKey: UInt8 = 0
 private var FocusableOnFocusChangeKey: UInt8 = 0
 private var FocusableOnConfirmKey: UInt8 = 0
 private var FocusableCommandsKey: UInt8 = 0
@@ -50,15 +62,24 @@ extension UIView {
         }
     }
 
-    /// 是否在聚焦时改 userInterfaceStyle / backgroundColor / layerCornerRadius。默认 true。
-    /// 不影响抬起（`focusEffect`）。设为 false 时仍可聚焦，`onFocusChange` 仍会回调。
-    var enableFocusEffects: Bool {
-        get { (objc_getAssociatedObject(self, &FocusableEnableFocusEffectsKey) as? Bool) ?? true }
+    /// Focus appearance drawn on top of the lift. Default is `.reverseInterface`.
+    /// Does not affect `focusEffect` or `onFocusChange`.
+    var focusEffectStyle: FocusEffectStyle {
+        get {
+            guard let raw = objc_getAssociatedObject(self, &FocusableFocusEffectStyleKey) as? NSNumber,
+                  let style = FocusEffectStyle(rawValue: raw.intValue) else {
+                return .reverseInterface
+            }
+            return style
+        }
         set {
-            let wasEnabled = enableFocusEffects
-            objc_setAssociatedObject(self, &FocusableEnableFocusEffectsKey, newValue, .OBJC_ASSOCIATION_RETAIN)
-            if wasEnabled && !newValue {
-                fk_restoreFocusAppearance()
+            let previous = focusEffectStyle
+            guard previous != newValue else { return }
+            objc_setAssociatedObject(self, &FocusableFocusEffectStyleKey, NSNumber(value: newValue.rawValue), .OBJC_ASSOCIATION_RETAIN)
+            guard focusEffect || fk_focusAppearanceInfo != nil else { return }
+            fk_restoreFocusAppearance()
+            if newValue != .none {
+                fk_applyFocusAppearance(style: newValue)
             }
         }
     }
@@ -144,14 +165,9 @@ extension UIView {
 
     fileprivate func fk_defaultApplyFocus(_ focused: Bool) {
         if focused {
-#if os(tvOS)
-            fk_applyFocusAppearance(enableEffects: enableFocusEffects)
-#else
-            if enableFocusEffects {
-                fk_applyFocusAppearance(enableEffects: true)
+            if focusEffectStyle != .none {
+                fk_applyFocusAppearance(style: focusEffectStyle)
             }
-#endif
-            
         } else {
             fk_restoreFocusAppearance()
         }
@@ -159,7 +175,8 @@ extension UIView {
         onFocusChange?(focused)
     }
 
-    private func fk_applyFocusAppearance(enableEffects: Bool) {
+    private func fk_applyFocusAppearance(style: FocusEffectStyle) {
+        guard style != .none else { return }
         if fk_focusAppearanceInfo == nil {
             fk_focusAppearanceInfo = FocusAppearanceInfo(userInterfaceStyle: overrideUserInterfaceStyle,
                                                          backgroundColor: backgroundColor,
@@ -167,15 +184,15 @@ extension UIView {
                                                          layerBorderColor: layerBorderColor,
                                                          layerBorderWidth: layerBorderWidth)
         }
-        if enableEffects {
+        if style == .reverseInterface {
             overrideUserInterfaceStyle = UIDevice.isDarkMode ? .light : .dark
-            backgroundColor = R.Color.BackgroundPrimary.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+            backgroundColor = R.Color.FocusColor.forceStyle(UIDevice.isDarkMode ? .light : .dark)
         }
         if layerCornerRadius == 0 {
             let w = bounds.width
             let h = bounds.height
             guard w > 0.5, h > 0.5 else { return }
-            if h > 150 {
+            if h >= sizeScaled(100) {
                 layerCornerRadius = R.Size.CornerRadiusMedium
             } else {
                 let shortest = min(w, h)
@@ -183,20 +200,17 @@ extension UIView {
                 let aspectRatio = longest / shortest
                 if aspectRatio > 1.1 {
                     layerCornerRadius = shortest / 2.0
-                } else if shortest / longest > 0.9 {
+                } else if shortest / longest > 0.92 {
                     layerCornerRadius = h / 2.0
                 } else {
                     layerCornerRadius = R.Size.AppleIconCornerRadius(height: h)
                 }
             }
         }
-        
-#if os(tvOS)
-        if !enableEffects {
-            layerBorderColor = R.Color.BackgroundPrimary.forceStyle(UIDevice.isDarkMode ? .light : .dark)
-            layerBorderWidth = sizeScaled(2)
+        if style == .roundCorner {
+            layerBorderColor = R.Color.FocusColor.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+            layerBorderWidth = sizeScaled(3)
         }
-#endif
     }
 
     private func fk_restoreFocusAppearance() {
@@ -204,10 +218,8 @@ extension UIView {
         overrideUserInterfaceStyle = info.userInterfaceStyle
         backgroundColor = info.backgroundColor
         layerCornerRadius = info.layerCornerRadius
-#if os(tvOS)
         layerBorderColor = info.layerBorderColor
         layerBorderWidth = info.layerBorderWidth
-#endif
         fk_focusAppearanceInfo = nil
     }
 

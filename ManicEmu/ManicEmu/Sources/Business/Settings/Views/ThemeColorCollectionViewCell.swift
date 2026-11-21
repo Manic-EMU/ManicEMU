@@ -71,6 +71,19 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
         override init(frame: CGRect) {
             super.init(frame: frame)
             enablePressEffect = true
+            focusEffectStyle = .none
+            onFocusChange = { [weak self] focused in
+                guard let self else { return }
+                if focused {
+                    self.layerBorderColor = R.Color.FocusColor.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+                    self.layerBorderWidth = sizeScaled(3)
+                    self.layerCornerRadius = sizeScaled(48)/2
+                } else {
+                    self.layerBorderColor = .clear
+                    self.layerBorderWidth = 0
+                    self.layerCornerRadius = 0
+                }
+            }
             
             addSubview(animatedGradientView)
             animatedGradientView.snp.makeConstraints { make in
@@ -204,6 +217,7 @@ class ThemeColorCollectionViewCell: UICollectionViewCell {
                 }
             }
             
+            colorView.removeLongPressGestureRecognizers()
             colorView.addLongPressGesture { [weak self] gesture in
                 guard let self = self else { return }
                 

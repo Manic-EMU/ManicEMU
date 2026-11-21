@@ -54,7 +54,7 @@ class CoverStyleCollectionViewCell: UICollectionViewCell {
         view.minimumTrackTintColor = R.Color.Main
         view.maximumTrackTintColor = R.Color.BackgroundTertiary
         view.enableFocusAdjustment()
-        view.enableFocusEffects = false
+        view.focusEffectStyle = .roundCorner
         return view
     }()
     

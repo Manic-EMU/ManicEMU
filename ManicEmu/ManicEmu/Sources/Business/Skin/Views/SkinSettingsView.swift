@@ -944,6 +944,9 @@ extension SkinSettingsView: UICollectionViewDelegate {
             return true
         } else {
             if indexPath.row == currentSkins.count {
+#if os(tvOS)
+                FilesImporter.shared.presentImportController(supportedTypes: UTType.skinTypes, in: self.hostingWindowScene)
+#else
                 UIView.makeAlert(title: R.string.localizable.skinAddTitle(), detail: R.string.localizable.newSkinDesc(), cancelTitle: R.string.localizable.visitSite("DELTASTYLES"), confirmTitle: R.string.localizable.openFile(), cancelAction: { [weak self] in
                     guard let self else { return }
                     ASWebView.show(url: R.URLs.DeltaStyles(gameType: self.gameType))
@@ -951,6 +954,7 @@ extension SkinSettingsView: UICollectionViewDelegate {
                     guard let self else { return }
                     FilesImporter.shared.presentImportController(supportedTypes: UTType.skinTypes, in: self.hostingWindowScene)
                 })
+#endif
             } else {
                 if let currentUsingIndex, currentUsingIndex == indexPath.row {
                     return false

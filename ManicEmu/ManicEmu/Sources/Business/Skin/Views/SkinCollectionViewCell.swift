@@ -113,7 +113,7 @@ class SkinCollectionViewCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         enablePressEffect = true
-        enableFocusEffects = false
+        focusEffectStyle = .roundCorner
         
         layerCornerRadius = R.Size.CornerRadiusMedium
         backgroundColor = R.Color.BackgroundPrimary

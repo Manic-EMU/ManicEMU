@@ -973,8 +973,10 @@ private final class FocusCollectionCoordinator: NSObject {
 
     /// Item-to-item search inside a collection, including section headers.
     /// Up/down stay in the same column when one exists, then take the nearest
-    /// in-heading cell. A variable-height waterfall otherwise prefers a side
-    /// cell whose bottom edge is closer than the cell stacked above.
+    /// in-heading cell. A full-width header that contains the cover is part of
+    /// that column, so it is reached before the cover in the next section.
+    /// A variable-height waterfall otherwise prefers a side cell whose bottom
+    /// edge is closer than the cell stacked above.
     /// Left/right stay in the current row so a full-width header cannot steal
     /// a hop between cells.
     ///
@@ -1001,7 +1003,8 @@ private final class FocusCollectionCoordinator: NSObject {
                 direction: direction,
                 frames: frames,
                 searchBounds: bounds,
-                expandPolicy: expandPolicy
+                expandPolicy: expandPolicy,
+                wideTargetContainingOriginSharesLane: !direction.isHorizontal
             ) else {
                 continue
             }

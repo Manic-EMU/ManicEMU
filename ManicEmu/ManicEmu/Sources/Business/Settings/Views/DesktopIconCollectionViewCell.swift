@@ -41,7 +41,20 @@ class DesktopIconCollectionViewCell: UICollectionViewCell {
             super.init(frame: frame)
             
             enablePressEffect = true
-            enableFocusEffects = false
+            focusEffectStyle = .none
+            onFocusChange = { [weak self] focused in
+                guard let self else { return }
+                if focused {
+                    self.layerBorderColor = R.Color.FocusColor.forceStyle(UIDevice.isDarkMode ? .light : .dark)
+                    self.layerBorderWidth = sizeScaled(3)
+                    self.layerCornerRadius = R.Size.AppleIconCornerRadius(height: self.height)
+                } else {
+                    self.layerBorderColor = .clear
+                    self.layerBorderWidth = 0
+                    self.layerCornerRadius = 0
+                    self.layer.masksToBounds = false
+                }
+            }
             
             addSubview(imageView)
             imageView.snp.makeConstraints { make in

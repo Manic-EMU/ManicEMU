@@ -85,7 +85,13 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         styles.append(.chevron(.init(title: chevronTitle)))
         let view = ASListItemView()
         view.styles = styles
-        view.enablePressEffect = true
+        if let chevron = view.chevronViews.first {
+            chevron.enablePressEffect = true
+            chevron.onFocusConfirm = { [weak view] in
+                view?.fk_fireTapGestures()
+                return true
+            }
+        }
         view.addTapGesture { [weak self] gesture in
             guard let self else { return }
             let options = GameSortType.allCases.map { $0.title }
@@ -122,7 +128,14 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         styles.append(.chevron(.init(title: chevronTitle)))
         let view = ASListItemView()
         view.styles = styles
-        view.enablePressEffect = true
+        if let chevron = view.chevronViews.first {
+            chevron.enablePressEffect = true
+            chevron.onFocusConfirm = { [weak view] in
+                view?.fk_fireTapGestures()
+                return true
+            }
+        }
+        
         view.addTapGesture { [weak self] gesture in
             guard let self else { return }
             let options = GameSortOrder.allCases.map { $0.title }

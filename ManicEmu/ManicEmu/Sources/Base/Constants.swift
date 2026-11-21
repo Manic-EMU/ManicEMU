@@ -505,6 +505,8 @@ extension _R {
                                         dark: UIColor(hexString: "#1B1B20")!)
         
         static let BitBop = UIColor(hexString: "#7700FF")!
+        
+        static let FocusColor = BackgroundTertiary
     }
     
     struct _Path {

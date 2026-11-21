@@ -685,7 +685,7 @@ private final class SteamGridDBImageCell: UICollectionViewCell {
         contentView.addSubview(imageView)
         applyDisplayStyle(.grid)
         enablePressEffect = true
-        enableFocusEffects = false
+        focusEffectStyle = .roundCorner
     }
     
     required init?(coder: NSCoder) {

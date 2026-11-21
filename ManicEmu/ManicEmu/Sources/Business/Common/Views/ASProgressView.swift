@@ -65,7 +65,7 @@ class ASProgressView: BaseView {
             self.updateValue(sender.value)
         }
         slider.enableFocusAdjustment()
-        slider.enableFocusEffects = false
+        slider.focusEffectStyle = .roundCorner
         return slider
     }()
     

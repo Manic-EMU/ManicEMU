@@ -19,7 +19,7 @@ class SettingsMembershipView: BaseView {
         super.init(frame: frame)
         
         enablePressEffect = true
-        enableFocusEffects = false
+        focusEffectStyle = .roundCorner
         
         let containerView = UIView()
         containerView.layerCornerRadius = R.Size.CornerRadiusLarge

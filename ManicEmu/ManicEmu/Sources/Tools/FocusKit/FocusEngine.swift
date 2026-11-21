@@ -376,7 +376,8 @@ enum FocusEngine {
         direction: FocusDirection,
         frames: [CGRect],
         searchBounds: CGRect,
-        expandPolicy: ExpandPolicy = .verticalOnly
+        expandPolicy: ExpandPolicy = .verticalOnly,
+        wideTargetContainingOriginSharesLane: Bool = false
     ) -> Int? {
         func pick(expandCrossAxis: Bool) -> Int? {
             pickIndex(
@@ -384,7 +385,8 @@ enum FocusEngine {
                 direction: direction,
                 frames: frames,
                 bounds: searchBounds,
-                expandCrossAxis: expandCrossAxis
+                expandCrossAxis: expandCrossAxis,
+                wideTargetContainingOriginSharesLane: wideTargetContainingOriginSharesLane
             )
         }
         switch expandPolicy {
@@ -415,7 +417,8 @@ enum FocusEngine {
         direction: FocusDirection,
         frames: [CGRect],
         bounds: CGRect,
-        expandCrossAxis: Bool
+        expandCrossAxis: Bool,
+        wideTargetContainingOriginSharesLane: Bool
     ) -> Int? {
         let beam = searchRect(from: origin, direction: direction, bounds: bounds, expandCrossAxis: expandCrossAxis)
         guard beam.width > 0.5, beam.height > 0.5 else { return nil }
@@ -429,7 +432,8 @@ enum FocusEngine {
                 to: target,
                 direction: direction,
                 beam: beam,
-                requireLane: !expandCrossAxis
+                requireLane: !expandCrossAxis,
+                wideTargetContainingOriginSharesLane: wideTargetContainingOriginSharesLane
             ) else {
                 continue
             }
@@ -529,11 +533,17 @@ enum FocusEngine {
         to target: CGRect,
         direction: FocusDirection,
         beam: CGRect,
-        requireLane: Bool
+        requireLane: Bool,
+        wideTargetContainingOriginSharesLane: Bool
     ) -> Score? {
         guard isInHeading(target, of: origin, direction: direction) else { return nil }
         if requireLane {
-            guard sharesLane(origin, target, direction: direction) else { return nil }
+            guard sharesLane(
+                origin,
+                target,
+                direction: direction,
+                wideTargetContainingOriginSharesLane: wideTargetContainingOriginSharesLane
+            ) else { return nil }
         }
 
         let hit = target.intersection(beam)
@@ -574,7 +584,17 @@ enum FocusEngine {
     /// beside a one-line row still shares that row, because the row sits inside
     /// the card's vertical span. Judging it against the tall card skips the
     /// neighbor and the full-width cell then has nowhere to move.
-    static func sharesLane(_ origin: CGRect, _ target: CGRect, direction: FocusDirection) -> Bool {
+    ///
+    /// `wideTargetContainingOriginSharesLane`: a section header is much wider
+    /// than a cover, but the cover sits inside it. Collection search treats
+    /// that header as the same column, so it wins over the next cover. Page
+    /// search leaves this off.
+    static func sharesLane(
+        _ origin: CGRect,
+        _ target: CGRect,
+        direction: FocusDirection,
+        wideTargetContainingOriginSharesLane: Bool = false
+    ) -> Bool {
         let overlap: CGFloat
         let originCross: CGFloat
         let targetCross: CGFloat
@@ -592,6 +612,10 @@ enum FocusEngine {
         if !direction.isHorizontal,
            targetCross > originCross * 2,
            overlap < targetCross * sameRowOverlapRatio {
+            if wideTargetContainingOriginSharesLane,
+               overlap >= originCross * sameRowOverlapRatio {
+                return true
+            }
             return false
         }
         return overlap >= smaller * sameRowOverlapRatio

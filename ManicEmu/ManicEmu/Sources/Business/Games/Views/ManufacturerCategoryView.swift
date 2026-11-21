@@ -17,7 +17,7 @@ class ManufacturerCategoryView: BaseView {
             super.init(frame: frame)
             backgroundColor = .clear
             enablePressEffect = true
-            enableFocusEffects = false
+            focusEffectStyle = .roundCorner
             
             
             addSubview(normalImageView)
