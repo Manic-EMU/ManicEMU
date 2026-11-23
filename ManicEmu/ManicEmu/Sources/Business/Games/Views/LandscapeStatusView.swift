@@ -18,6 +18,8 @@ class LandscapeStatusView: UIView {
             glassEffect.tintColor = R.Color.BackgroundSecondary.withAlphaComponent(0.2)
             glassEffect.isInteractive = true
             view.effect = glassEffect
+        } else {
+            view.contentView.backgroundColor = R.Color.BackgroundSecondary
         }
         view.masksToBounds = true
         return view
@@ -58,12 +60,6 @@ class LandscapeStatusView: UIView {
         
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
-        
-        if #available(iOS 26.0, tvOS 26.0, *) {
-            
-        } else {
-            backgroundColor = R.Color.BackgroundSecondary
-        }
         
         addSubview(effectContainerView)
         effectContainerView.snp.makeConstraints { make in

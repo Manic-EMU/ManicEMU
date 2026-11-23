@@ -567,8 +567,14 @@ class Game: Object, ObjectUpdatable {
             } else {
                 return .FinalBurnNeo
             }
-        } else if gameType == ._3ds, defaultCore == 1 {
+        } else if gameType == ._3ds {
+#if os(tvOS)
             return .Azahar
+#else
+            if defaultCore == 1 {
+                return .Azahar
+            }
+#endif
         } else if gameType == .a2600 {
             return .Stella
         } else if gameType == .a5200 {
@@ -678,8 +684,14 @@ class Game: Object, ObjectUpdatable {
             } else {
                 return Bundle.main.path(forResource: "fbneo.libretro", ofType: "framework", inDirectory: "Frameworks")
             }
-        } else if gameType == ._3ds, defaultCore == 1 {
+        } else if gameType == ._3ds {
+#if os(tvOS)
             return Bundle.main.path(forResource: "azahar.libretro", ofType: "framework", inDirectory: "Frameworks")
+#else
+            if defaultCore == 1 {
+                return Bundle.main.path(forResource: "azahar.libretro", ofType: "framework", inDirectory: "Frameworks")
+            }
+#endif
         } else if gameType == .a2600 {
             return Bundle.main.path(forResource: "stella.libretro", ofType: "framework", inDirectory: "Frameworks")
         } else if gameType == .a5200 {
@@ -985,11 +997,19 @@ class Game: Object, ObjectUpdatable {
     }
     
     var isCitra3DS: Bool {
+#if os(tvOS)
+        return false
+#else
         return gameType == ._3ds && defaultCore == 0
+#endif
     }
     
     var isAzahar3DS: Bool {
+#if os(tvOS)
+        return true
+#else
         return gameType == ._3ds && defaultCore == 1
+#endif
     }
     
     var isJGenesisCore: Bool {

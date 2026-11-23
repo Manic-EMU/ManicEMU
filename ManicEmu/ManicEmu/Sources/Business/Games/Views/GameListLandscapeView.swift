@@ -341,6 +341,7 @@ class GameListLandscapeView: BaseView {
         
         
         functionStack.addArrangedSubviews([historyButton, themeButton, importButton, settingsButton])
+        importButton.isHidden = !HomeTabBar.allowsImport
         functionStack.axis = .horizontal
         functionStack.spacing = R.Size.ContentSpaceSmall
         navigationView.addSubview(functionStack)
@@ -1848,6 +1849,7 @@ extension GameListLandscapeView: UICollectionViewDelegate {
         guard isCarouselCollectionView(collectionView) else { return }
         if showsEmptyCard {
             UIDevice.generateHaptic()
+            guard HomeTabBar.allowsImport else { return }
             NotificationCenter.default.post(name: R.NotificationName.HomeSelectionChange, object: HomeTabBar.BarSelection.imports)
             return
         }

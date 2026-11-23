@@ -343,7 +343,7 @@ class SaveStateListView: BaseView {
                                                title: R.string.localizable.gameSaveContinue(),
                                                titleColor: R.Color.LabelPrimary,
                                                titleFont: R.Font.Caption(),
-                                               background: R.Color.BackgroundQuaternary,
+                                               background: R.Color.BackgroundTertiary,
                                                sizeStyle: .fixHeight(R.Size.ButtonExtraExtraSmall,
                                                                      insets: UIEdgeInsets(top: R.Size.ContentSpaceTiny,
                                                                                           //The icons will have some spacing to keep the visual balance.

@@ -41,6 +41,7 @@ class SettingsListView: BaseView {
     private var membershipNotification: Any? = nil
     private var iCloudDriveSyncChangeNotification: Any? = nil
     private var iCloudEnableChangeNotification: Any? = nil
+    private var libraryMergeNotification: Any? = nil
     
     var didTapDetailView: ((UIView)->Void)? = nil
     
@@ -196,6 +197,13 @@ class SettingsListView: BaseView {
         iCloudEnableChangeNotification = NotificationCenter.default.addObserver(forName: R.NotificationName.iCloudEnableChange, object: nil, queue: .main) { [weak self] _ in
             self?.reloadCell(for: .init(type: .iCloud))
         }
+        
+        #if os(tvOS)
+        // The list is built once. A later host snapshot updates the live Realm object, so rebuild the rows.
+        libraryMergeNotification = NotificationCenter.default.addObserver(forName: ManicTransferProtocol.libraryDidMerge, object: nil, queue: .main) { [weak self] _ in
+            self?.reloadData()
+        }
+        #endif
     }
     
     @MainActor required init?(coder: NSCoder) {
@@ -211,6 +219,9 @@ class SettingsListView: BaseView {
         }
         if let iCloudEnableChangeNotification {
             NotificationCenter.default.removeObserver(iCloudEnableChangeNotification)
+        }
+        if let libraryMergeNotification {
+            NotificationCenter.default.removeObserver(libraryMergeNotification)
         }
     }
     

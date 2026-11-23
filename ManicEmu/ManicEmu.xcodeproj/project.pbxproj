@@ -2641,6 +2641,11 @@
 		E540870630B00001002FE698 /* TVShare.html in Resources */ = {isa = PBXBuildFile; fileRef = E540870530B00001002FE698 /* TVShare.html */; };
 		E540870730B01001002FE698 /* ShareManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DF84E82D64249D00AA0AAB /* ShareManager.swift */; };
 		E540871630B06FE5002FE698 /* TVCursorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E540871030B06FC0002FE698 /* TVCursorView.swift */; };
+		E54087E730B210B7002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087E630B210B7002FE698 /* CocoaAsyncSocket */; };
+		E54087E930B210C5002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087E830B210C5002FE698 /* CocoaAsyncSocket */; };
+		E54087EB30B210CD002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087EA30B210CD002FE698 /* CocoaAsyncSocket */; };
+		E54087ED30B210D5002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087EC30B210D5002FE698 /* CocoaAsyncSocket */; };
+		E54087EF30B210DE002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087EE30B210DE002FE698 /* CocoaAsyncSocket */; };
 		E540A95830A67F5C00FC884D /* atari800.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90830A67F1B00FC884D /* atari800.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95930A67F5C00FC884D /* azahar.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90930A67F1B00FC884D /* azahar.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95A30A67F5C00FC884D /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90A30A67F1B00FC884D /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -8183,6 +8188,7 @@
 				00000000000051A1000001DC /* WebDavKit in Frameworks */,
 				00000000000051A1000001DE /* DominantColors in Frameworks */,
 				00000000000051A1000001DF /* PLzmaSDK in Frameworks */,
+				E54087E930B210C5002FE698 /* CocoaAsyncSocket in Frameworks */,
 				00000000000051A1000001E0 /* CloudServiceKit in Frameworks */,
 				00000000000051A1000001E1 /* Fireworks in Frameworks */,
 				00000000000051A1000001E2 /* ZipArchive in Frameworks */,
@@ -8265,6 +8271,7 @@
 				5790954A303C7D9100A53656 /* IQKeyboardManagerSwift in Frameworks */,
 				5790954B303C7D9100A53656 /* SFSafeSymbols in Frameworks */,
 				5790954C303C7D9100A53656 /* NVActivityIndicatorView in Frameworks */,
+				E54087ED30B210D5002FE698 /* CocoaAsyncSocket in Frameworks */,
 				5790954D303C7D9100A53656 /* MarqueeLabel in Frameworks */,
 				5790954E303C7D9100A53656 /* CollectionViewPagingLayout in Frameworks */,
 				5790954F303C7D9100A53656 /* ConfettiSwiftUI in Frameworks */,
@@ -8304,6 +8311,7 @@
 				16373A678D3F8D2D19B4ABA9 /* DeltaCore in Frameworks */,
 				E54083B630AC84C8002FE698 /* BlankSlate in Frameworks */,
 				C6087E6813458E5233BC030A /* ColorfulX in Frameworks */,
+				E54087EF30B210DE002FE698 /* CocoaAsyncSocket in Frameworks */,
 				E54084BE30AD4359002FE698 /* SMBClient in Frameworks */,
 				E54083B930AC84E5002FE698 /* Closures in Frameworks */,
 				E54083BC30AC84F7002FE698 /* BlurUIKit in Frameworks */,
@@ -8369,6 +8377,7 @@
 				57ABFACA2FE98443001C1425 /* CollectionViewPagingLayout in Frameworks */,
 				A8D9BF2608324215AB272D58 /* BlankSlate in Frameworks */,
 				8B4A567A714641A89C989853 /* VisualEffectView in Frameworks */,
+				E54087E730B210B7002FE698 /* CocoaAsyncSocket in Frameworks */,
 				390955369D6D495092F62AC2 /* Device in Frameworks */,
 				09F571A7F5D7461983B3A140 /* ColorfulX in Frameworks */,
 				E2CFD49A14B2461EA3CBFA66 /* SwiftSoup in Frameworks */,
@@ -8470,6 +8479,7 @@
 				57C7590B2FD42C2E0093A2B3 /* IQKeyboardManagerSwift in Frameworks */,
 				57C758FC2FD42AF00093A2B3 /* SFSafeSymbols in Frameworks */,
 				578E26D42FD41D9300A2749A /* NVActivityIndicatorView in Frameworks */,
+				E54087EB30B210CD002FE698 /* CocoaAsyncSocket in Frameworks */,
 				578E24442FD3EEE300A2749A /* MarqueeLabel in Frameworks */,
 				578E20912FD16DA500A2749A /* CollectionViewPagingLayout in Frameworks */,
 				57E48D912D8D736B008000A3 /* ConfettiSwiftUI in Frameworks */,
@@ -15006,6 +15016,9 @@
 				00000000000051A10000000D /* PBXTargetDependency */,
 			);
 			name = ManicEmuSimulator;
+			packageProductDependencies = (
+				E54087E830B210C5002FE698 /* CocoaAsyncSocket */,
+			);
 			productName = ManicEMU;
 			productReference = 00000000000051A100000002 /* ManicEmuSimulator.app */;
 			productType = "com.apple.product-type.application";
@@ -15030,6 +15043,9 @@
 				57E8A110304A4A1100000009 /* PBXTargetDependency */,
 			);
 			name = ManicEmuSideload;
+			packageProductDependencies = (
+				E54087EC30B210D5002FE698 /* CocoaAsyncSocket */,
+			);
 			productName = ManicEMU;
 			productReference = 5790958B303C7D9100A53656 /* ManicEmuSideload.app */;
 			productType = "com.apple.product-type.application";
@@ -15095,6 +15111,7 @@
 				E540851D30AD4D1B002FE698 /* WebDavKit */,
 				E540852530AD4D7B002FE698 /* ZipArchive */,
 				E540852830AD4DD3002FE698 /* ZIPFoundation */,
+				E54087EE30B210DE002FE698 /* CocoaAsyncSocket */,
 			);
 			productName = ManicEmuTV;
 			productReference = 57B5917A2FD06468003C4235 /* ManicEmuTV.app */;
@@ -15138,6 +15155,9 @@
 				57E8A110304A4A11000000A3 /* PBXTargetDependency */,
 			);
 			name = ManicEmuDebug;
+			packageProductDependencies = (
+				E54087E630B210B7002FE698 /* CocoaAsyncSocket */,
+			);
 			productName = ManicEMU;
 			productReference = 57CDCF792FD5CBD3005BA4C8 /* ManicEmuDebug.app */;
 			productType = "com.apple.product-type.application";
@@ -15178,6 +15198,9 @@
 				57BFBEB12DD489C700AABF98 /* PBXTargetDependency */,
 			);
 			name = ManicEmuRelease;
+			packageProductDependencies = (
+				E54087EA30B210CD002FE698 /* CocoaAsyncSocket */,
+			);
 			productName = ManicEMU;
 			productReference = A5A001EF24555A5F006E0F0E /* ManicEmu.app */;
 			productType = "com.apple.product-type.application";
@@ -15307,6 +15330,7 @@
 				E540851C30AD4D1B002FE698 /* XCRemoteSwiftPackageReference "WebDAVKitSwift" */,
 				E540852430AD4D7B002FE698 /* XCRemoteSwiftPackageReference "ZipArchive" */,
 				E540852730AD4DD3002FE698 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */,
 			);
 			productRefGroup = A5A001F024555A5F006E0F0E /* Products */;
 			projectDirPath = "";
@@ -19730,6 +19754,14 @@
 				kind = branch;
 			};
 		};
+		E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/robbiehanson/CocoaAsyncSocket.git";
+			requirement = {
+				kind = exactVersion;
+				version = 7.6.5;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -20264,6 +20296,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E540852730AD4DD3002FE698 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;
+		};
+		E54087E630B210B7002FE698 /* CocoaAsyncSocket */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */;
+			productName = CocoaAsyncSocket;
+		};
+		E54087E830B210C5002FE698 /* CocoaAsyncSocket */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */;
+			productName = CocoaAsyncSocket;
+		};
+		E54087EA30B210CD002FE698 /* CocoaAsyncSocket */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */;
+			productName = CocoaAsyncSocket;
+		};
+		E54087EC30B210D5002FE698 /* CocoaAsyncSocket */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */;
+			productName = CocoaAsyncSocket;
+		};
+		E54087EE30B210DE002FE698 /* CocoaAsyncSocket */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E54087E530B210B7002FE698 /* XCRemoteSwiftPackageReference "CocoaAsyncSocket" */;
+			productName = CocoaAsyncSocket;
 		};
 		F3B8C426FD4318DE81B8C3F6 /* SwiftCloudDrive */ = {
 			isa = XCSwiftPackageProductDependency;

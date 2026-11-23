@@ -20,23 +20,28 @@ class HomeViewController: BaseViewController {
     
     private let gamesViewController = GamesViewController()
     
-    private let importViewController = ImportViewController()
+    /// Nil in tvOS Transfer mode. Import is not created, so it cannot be opened.
+    private let importViewController: ImportViewController? = {
+        guard HomeTabBar.allowsImport else { return nil }
+        return ImportViewController()
+    }()
     
     private let settingsViewController = SettingsViewController()
     
     private lazy var childControllers: [BaseViewController] = {
-        if Locale.isRTLLanguage {
-            [settingsViewController, importViewController, gamesViewController]
-        } else {
-            [gamesViewController, importViewController, settingsViewController]
-        }
-        
+        let ordered: [BaseViewController?] = Locale.isRTLLanguage
+            ? [settingsViewController, importViewController, gamesViewController]
+            : [gamesViewController, importViewController, settingsViewController]
+        return ordered.compactMap { $0 }
     }()
     
     private lazy var pageViewManager: PageViewManager = {
         let style = PageStyle()
         style.contentViewBackgroundColor = UIDevice.isPad ? UIColor(.dm, light: .white, dark: .black) : .clear
-        let manager = PageViewManager(style: style, titles: HomeTabBar.BarSelection.allCases.map { String($0.rawValue) }, childViewControllers: childControllers)
+        let titles = HomeTabBar.allowsImport
+            ? HomeTabBar.BarSelection.allCases.map { String($0.rawValue) }
+            : childControllers.map { Self.pageTitle(for: $0) }
+        let manager = PageViewManager(style: style, titles: titles, childViewControllers: childControllers)
         if UIDevice.isPhone {
             manager.contentView.backgroundColor = R.Color.BackgroundPrimary
             let backgroundMask = PageBackgroundMaskView()
@@ -57,15 +62,23 @@ class HomeViewController: BaseViewController {
         let view = HomeTabBar(orientation: UIDevice.isPhoneDuoCompactWidth ? .portrait : .landscape)
         view.selectionChange = { [weak self] selection in
             guard let self else { return }
-            var selection = selection
-            if Locale.isRTLLanguage {
-                if selection == .games {
-                    selection = .settings
-                } else if selection == .settings {
-                    selection = .games
+            let page: Int
+            if HomeTabBar.allowsImport {
+                var mapped = selection
+                if Locale.isRTLLanguage {
+                    if mapped == .games {
+                        mapped = .settings
+                    } else if mapped == .settings {
+                        mapped = .games
+                    }
                 }
+                page = mapped.rawValue
+            } else if let index = self.pageIndex(for: selection) {
+                page = index
+            } else {
+                return
             }
-            self.pageViewManager.setCurrentPage(selection.rawValue)
+            self.pageViewManager.setCurrentPage(page)
             switch selection {
             case .games:
                 Log.debug("切换到游戏")
@@ -122,7 +135,7 @@ class HomeViewController: BaseViewController {
         case .games:
             return gamesViewController
         case .imports:
-            return importViewController
+            return importViewController ?? gamesViewController
         case .settings:
             return settingsViewController
         }
@@ -156,6 +169,7 @@ class HomeViewController: BaseViewController {
         homeSelectionChangeNotification = NotificationCenter.default.addObserver(forName: R.NotificationName.HomeSelectionChange, object: nil, queue: .main) { [weak self] notification in
             guard let self = self else { return }
             if let selection = notification.object as? HomeTabBar.BarSelection {
+                if !HomeTabBar.allowsImport && selection == .imports { return }
                 if self.presentedViewController == nil {
                     if self.homeTabBar.currentSelection != selection {
                         self.homeTabBar.currentSelection = selection
@@ -278,7 +292,11 @@ class HomeViewController: BaseViewController {
         }
         if Locale.isRTLLanguage {
             DispatchQueue.main.asyncAfter(delay: 0.35) { [weak self] in
-                self?.pageViewManager.setCurrentPage(HomeTabBar.BarSelection.settings.rawValue)
+                guard let self else { return }
+                let index = HomeTabBar.allowsImport
+                    ? HomeTabBar.BarSelection.settings.rawValue
+                    : (self.pageIndex(for: .settings) ?? 0)
+                self.pageViewManager.setCurrentPage(index)
             }
         }
         
@@ -417,13 +435,17 @@ class HomeViewController: BaseViewController {
             guard let self else { return }
             // Tab bar lives on HomeViewController; include it in this tab's page-level search.
             context.addAdditionalSearchRoot(self.homeTabBar)
-            context.addCommands([
+            var tabCommands = [
                 FocusCommand(key: FocusKey("control+1"), title: R.string.localizable.tabbarTitleGames(), action: { [weak self] in
                     self?.homeTabBar.currentSelection = .games
-                }),
-                FocusCommand(key: FocusKey("control+2"), title: R.string.localizable.tabbarTitleImport(), action: { [weak self] in
+                })
+            ]
+            if HomeTabBar.allowsImport {
+                tabCommands.append(FocusCommand(key: FocusKey("control+2"), title: R.string.localizable.tabbarTitleImport(), action: { [weak self] in
                     self?.homeTabBar.currentSelection = .imports
-                }),
+                }))
+            }
+            tabCommands.append(contentsOf: [
                 FocusCommand(key: FocusKey("control+3"), title: R.string.localizable.tabbarTitleSettings(), action: { [weak self] in
                     self?.homeTabBar.currentSelection = .settings
                 }),
@@ -434,6 +456,7 @@ class HomeViewController: BaseViewController {
                     self?.homeTabBar.nextSelection()
                 })
             ])
+            context.addCommands(tabCommands)
             
             if self.homeTabBar.currentSelection == .games {
                 let commands = [FocusCommand(key: FocusKey("l1"), title: R.string.localizable.scrollToFirstGame(), action: { [weak self] in
@@ -463,15 +486,14 @@ class HomeViewController: BaseViewController {
     /// Horizontal search found no target in this tab: move to the adjacent sibling tab.
     private func handleTabFocusExit(_ direction: FocusDirection) {
         guard direction.isHorizontal else { return }
-        var offset = direction == .right ? 1 : -1
-        if Locale.isRTLLanguage {
-            offset = -offset
-        }
-        guard let newSelection = HomeTabBar.BarSelection(rawValue: homeTabBar.currentSelection.rawValue + offset) else {
-            return
-        }
+        let forward = direction == .right
+        let goNext = Locale.isRTLLanguage ? !forward : forward
         shouldHandoffTabFocus = true
-        homeTabBar.currentSelection = newSelection
+        if goNext {
+            homeTabBar.nextSelection()
+        } else {
+            homeTabBar.previousSelection()
+        }
     }
     
     private func updateGamesFocusCommands(focusContext: FocusContext) {
@@ -519,8 +541,35 @@ extension HomeViewController: PageContentViewDelegate {
         }
     }
     
+    private static func pageTitle(for controller: UIViewController) -> String {
+        switch controller {
+        case is GamesViewController: return String(HomeTabBar.BarSelection.games.rawValue)
+        case is ImportViewController: return String(HomeTabBar.BarSelection.imports.rawValue)
+        default: return String(HomeTabBar.BarSelection.settings.rawValue)
+        }
+    }
+    
+    /// Page index of a tab. Nil when that tab is not part of this home, such as Import during Transfer.
+    private func pageIndex(for selection: HomeTabBar.BarSelection) -> Int? {
+        childControllers.firstIndex { controller in
+            switch selection {
+            case .games: return controller is GamesViewController
+            case .imports: return controller is ImportViewController
+            case .settings: return controller is SettingsViewController
+            }
+        }
+    }
+    
     private func getSelection(for index: Int? = nil) -> HomeTabBar.BarSelection? {
         if let index {
+            if !HomeTabBar.allowsImport {
+                guard childControllers.indices.contains(index) else { return nil }
+                switch childControllers[index] {
+                case is GamesViewController: return .games
+                case is ImportViewController: return .imports
+                default: return .settings
+                }
+            }
             var realIndex = index
             if Locale.isRTLLanguage {
                 if index == HomeTabBar.BarSelection.games.rawValue {

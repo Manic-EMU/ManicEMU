@@ -20,19 +20,42 @@ final class TVDocumentsManager: NSObject {
     private var uploader: GCDWebUploader?
     private var didFinish = false
     
+#if DEBUG
+    private static let isDEBUG = true
+#else
+    private static let isDEBUG = false
+#endif
+    
     static func present() {
+        if Self.isDEBUG {
+            UIView.makeToast(message: "Already running at \(active?.address ?? "NULL")!")
+            return
+        }
         active?.forceClose()
         let session = TVDocumentsManager()
         active = session
         session.begin()
     }
     
+#if DEBUG
+    static func debug() {
+        active?.forceClose()
+        let session = TVDocumentsManager()
+        active = session
+        session.begin()
+    }
+#endif
+    
     private func begin() {
         guard Self.prepareDirectory() else {
             failToStart()
             return
         }
+#if DEBUG
+        let server = GCDWebUploader(uploadDirectory: TVStorage.cachesPath)
+#else
         let server = GCDWebUploader(uploadDirectory: R.Path.Document)
+#endif
         server.allowHiddenItems = true
         registerHandlers(on: server)
         uploader = server
@@ -40,7 +63,9 @@ final class TVDocumentsManager: NSObject {
             failToStart()
             return
         }
+#if !DEBUG
         showSheet()
+#endif
     }
     
     /// The built-in POST /move renames collisions to "name (1)". These handlers replace that for this server only.

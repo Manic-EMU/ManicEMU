@@ -58,6 +58,9 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         if !window.isKeyWindow {
             window.makeKeyAndVisible()
         }
+#if DEBUG
+        TVDocumentsManager.debug()
+#endif
     }
     
     /// Activate `mode`, open its Realm and show the shared home screen.
@@ -117,6 +120,27 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         })
     }
     
+    /// Leave Transfer after the offline alert. Unsent changes still ask before they are dropped.
+    static func leaveTransferAfterOfflineChoice() {
+        if PlayViewController.isGaming {
+            UIView.makeToast(message: R.string.localizable.tvModeSwitchWhilePlaying())
+            return
+        }
+        let pending = TVTransferClient.shared.pendingWriteBackCount
+        if TVStorage.shared.currentMode?.isTransfer == true, pending > 0 {
+            UIView.makeAlert(title: R.string.localizable.tvTransferPendingTitle(),
+                             detail: R.string.localizable.tvTransferPendingDetail(pending),
+                             cancelTitle: R.string.localizable.cancelTitle(),
+                             confirmTitle: R.string.localizable.tvTransferDiscardAndSwitch(),
+                             confirmAction: {
+                TVTransferClient.shared.discardPendingWriteBacks()
+                performModeSwitch()
+            })
+            return
+        }
+        performModeSwitch()
+    }
+    
     /// Stop sync / transfer first so nothing scans the old folder after the link moves.
     private static func performModeSwitch() {
         UIView.hideAllAlert()
@@ -130,7 +154,12 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         // Drop the UI holding Realm objects of the old mode before the link moves.
         FocusSystem.shared.reset()
-        setRoot(TVModeSelectViewController())
+        
+        TVSceneDelegate.hasSelectEnterMode = false
+        
+        autoreleasepool {
+            setRoot(TVModeSelectViewController())
+        }
         TVStorage.shared.deactivate()
     }
     

@@ -35,7 +35,7 @@ final class TVLaunchViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        let backgroundImageView = UIImageView(image: R.image.launch_bg())
+        let backgroundImageView = UIImageView(image: R.image.tv_launch_bg_dark())
         backgroundImageView.contentMode = .scaleAspectFill
         backgroundImageView.clipsToBounds = true
         view.addSubviews([backgroundImageView, iconImageView, titleImageView, indicator])
@@ -50,27 +50,21 @@ final class TVLaunchViewController: UIViewController {
         titleImageView.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             make.top.equalTo(iconImageView.snp.bottom).offset(R.Size.ContentSpaceHuge)
+            // Storyboard title width is 138.5 × sizeScale. The launch screen does not run the asset scaler.
+            make.width.equalTo(sizeScaled(138.5))
             make.height.equalTo(60)
         }
         indicator.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             make.top.equalTo(titleImageView.snp.bottom).offset(R.Size.ContentSpaceHuge)
         }
-        iconImageView.alpha = 0
-        iconImageView.transform = CGAffineTransform(scaleX: 0.8, y: 0.8)
-        titleImageView.alpha = 0
+        indicator.startAnimating()
     }
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard !didStartLoading else { return }
         didStartLoading = true
-        UIView.animate(withDuration: 0.6, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 0) {
-            self.iconImageView.alpha = 1
-            self.iconImageView.transform = .identity
-            self.titleImageView.alpha = 1
-        }
-        indicator.startAnimating()
         prepare()
     }
     
@@ -80,7 +74,7 @@ final class TVLaunchViewController: UIViewController {
         var resourcesReady = true
         
         group.enter()
-        // The bundle check is synchronous; yield one turn so the animation starts first.
+        // The bundle check is synchronous; yield one turn so the spinner can paint first.
         DispatchQueue.main.async {
             ResourcesKit.loadResources { isSuccess in
                 resourcesReady = isSuccess

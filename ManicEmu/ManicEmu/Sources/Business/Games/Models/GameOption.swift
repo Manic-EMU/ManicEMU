@@ -1270,6 +1270,12 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.switchCore)
         }
         
+#if os(tvOS)
+        if game.gameType == ._3ds {
+            allOptions.remove(.switchCore)
+        }
+#endif
+        
 #if !SIDE_LOAD
         if game.gameType == .md ||
             game.gameType == ._32x ||

@@ -383,6 +383,20 @@ struct Database {
         completion?()
     }
     
+    #if os(tvOS)
+    /// Drop live Realm objects before `TVStorage` renames `Runtime`.
+    /// The cache key is the path string, which does not change across modes, so an instance
+    /// opened earlier keeps the previous mode's file even after the bytes on disk have moved.
+    static func prepareForStorageSwap() {
+        Settings.discardLiveCache()
+        Theme.discardLiveCache()
+        Prefference.discardLiveCache()
+        ThemeManager.shared.stopObserving()
+        TVStorage.shared.stopMirroringImportServices()
+        autoreleasepool { }
+    }
+    #endif
+    
     static var realm: Realm {
         let config = defaultConfig
         do {
@@ -424,7 +438,8 @@ struct Database {
     private static var defaultConfig: Realm.Configuration {
         var config = Realm.Configuration.defaultConfiguration
         #if os(tvOS)
-        // Open by resolved per-mode path so each storage mode gets its own Realm cache entry.
+        // Every mode occupies this same Runtime path. Close the previous Realm before the
+        // directory is renamed, or the cache keeps serving the file that used to live here.
         config.fileURL = TVStorage.shared.realmFileURL
         #else
         if !FileManager.default.fileExists(atPath: R.Path.Realm) {

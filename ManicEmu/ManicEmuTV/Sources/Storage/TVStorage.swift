@@ -217,6 +217,8 @@ final class TVStorage {
             createContents(at: runtime)
             return
         }
+        // The open Realm is keyed by this path. Close it before the rename or it keeps the old file.
+        Database.prepareForStorageSwap()
         if fileManager.fileExists(atPath: runtime) {
             let parked = Self.modesRootPath.appendingPathComponent(runtimeFolder)
             if fileManager.fileExists(atPath: parked) {

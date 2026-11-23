@@ -22,7 +22,15 @@ enum TransferRecordCodec {
     static let formatVersion = 1
     
     /// Types accepted over the wire, in apply order (children before parents so list links resolve).
-    static let supportedTypes: [String] = [GameCheat.className(), GameSaveState.className(), Game.className()]
+    static let supportedTypes: [String] = [
+        GameCheat.className(),
+        GameSaveState.className(),
+        ControllerMapping.className(),
+        Settings.className(),
+        Theme.className(),
+        Prefference.className(),
+        Game.className()
+    ]
     
     private enum Key {
         static let version = "version"
@@ -62,6 +70,9 @@ enum TransferRecordCodec {
                 guard let encoded = encodeValue(value, assetFiles: &assetFiles) else { continue }
                 fields[key] = encoded
             }
+            // `Data` columns (every table's `extras`, plus Prefference blobs) are read from the row.
+            // A CKRecord built for CloudKit can omit them, and the receiver would then keep its old bytes.
+            mergeDataFields(from: object, into: &fields)
             records.append([Key.type: record.recordType,
                             Key.name: record.recordID.recordName,
                             Key.fields: fields])
@@ -115,22 +126,43 @@ enum TransferRecordCodec {
                       let fields = entry[Key.fields] as? [String: Any],
                       let object = makeObject(type: type, name: name, fields: fields, assetDirectory: assetDirectory, realm: realm) else { continue }
                 preserveLocalState(of: object, in: realm)
+                ignoreIncomingDeletion(of: object, in: realm)
                 realm.add(object, update: .modified)
+                // `.modified` leaves an existing Data column alone when the rebuilt value does not compare
+                // as changed. Write those columns onto the live row from the payload.
+                // CreamAsset has no primary key, so the same update can also drop the link or its file name.
+                if let managed = existingObject(matching: object, in: realm) {
+                    writeDataFields(fields, to: managed)
+                    CreamAssetLinks.bind(from: object, to: managed)
+                }
                 count += 1
             }
         }
         return count
     }
     
+    /// Copy every persisted `Data` column from the live row. Nil stays absent so the receiver does not clear a value the sender never had.
+    private static func mergeDataFields(from object: Object, into fields: inout [String: Any]) {
+        for property in object.objectSchema.properties where property.type == .data && !property.isArray {
+            if let data = object[property.name] as? Data {
+                fields[property.name] = data
+            } else {
+                fields.removeValue(forKey: property.name)
+            }
+        }
+    }
+    
+    /// Assign payload `Data` columns on the managed row inside the caller's write.
+    private static func writeDataFields(_ fields: [String: Any], to object: Object) {
+        for property in object.objectSchema.properties where property.type == .data && !property.isArray {
+            guard let data = fields[property.name] as? Data else { continue }
+            object[property.name] = data
+        }
+    }
+    
     /// The sender only knows part of the receiver's data: keep assets it did not send and list items it has not seen.
     private static func preserveLocalState(of object: Object, in realm: Realm) {
-        let existing: Object?
-        switch object {
-        case let game as Game: existing = realm.object(ofType: Game.self, forPrimaryKey: game.id)
-        case let state as GameSaveState: existing = realm.object(ofType: GameSaveState.self, forPrimaryKey: state.name)
-        case let cheat as GameCheat: existing = realm.object(ofType: GameCheat.self, forPrimaryKey: cheat.id)
-        default: existing = nil
-        }
+        let existing = existingObject(matching: object, in: realm)
         guard let existing else { return }
         for property in object.objectSchema.properties
         where property.type == .object && !property.isArray && property.objectClassName == CreamAsset.className() {
@@ -160,8 +192,40 @@ enum TransferRecordCodec {
         case GameCheat.className():
             return GameCheat.object(from: makeRecord(type: type, name: name, zoneID: GameCheat.zoneID, fields: fields, assetDirectory: assetDirectory),
                                     realm: realm, listElementTypes: lists)
+        case ControllerMapping.className():
+            return ControllerMapping.object(from: makeRecord(type: type, name: name, zoneID: ControllerMapping.zoneID, fields: fields, assetDirectory: assetDirectory),
+                                            realm: realm, listElementTypes: lists)
+        case Settings.className():
+            return Settings.object(from: makeRecord(type: type, name: name, zoneID: Settings.zoneID, fields: fields, assetDirectory: assetDirectory),
+                                   realm: realm, listElementTypes: lists)
+        case Theme.className():
+            return Theme.object(from: makeRecord(type: type, name: name, zoneID: Theme.zoneID, fields: fields, assetDirectory: assetDirectory),
+                                realm: realm, listElementTypes: lists)
+        case Prefference.className():
+            return Prefference.object(from: makeRecord(type: type, name: name, zoneID: Prefference.zoneID, fields: fields, assetDirectory: assetDirectory),
+                                      realm: realm, listElementTypes: lists)
         default:
             return nil
+        }
+    }
+    
+    /// A TV delete must not remove or tombstone the host's row. Keep the host flag, or force false for a new row.
+    private static func ignoreIncomingDeletion(of object: Object, in realm: Realm) {
+        guard object.objectSchema["isDeleted"] != nil else { return }
+        let existingFlag = existingObject(matching: object, in: realm)?.value(forKey: "isDeleted") as? Bool
+        object.setValue(existingFlag ?? false, forKey: "isDeleted")
+    }
+    
+    private static func existingObject(matching object: Object, in realm: Realm) -> Object? {
+        switch object {
+        case let game as Game: return realm.object(ofType: Game.self, forPrimaryKey: game.id)
+        case let state as GameSaveState: return realm.object(ofType: GameSaveState.self, forPrimaryKey: state.name)
+        case let cheat as GameCheat: return realm.object(ofType: GameCheat.self, forPrimaryKey: cheat.id)
+        case let mapping as ControllerMapping: return realm.object(ofType: ControllerMapping.self, forPrimaryKey: mapping.id)
+        case let settings as Settings: return realm.object(ofType: Settings.self, forPrimaryKey: settings.name)
+        case let theme as Theme: return realm.object(ofType: Theme.self, forPrimaryKey: theme.name)
+        case let preference as Prefference: return realm.object(ofType: Prefference.self, forPrimaryKey: preference.name)
+        default: return nil
         }
     }
     
@@ -196,5 +260,59 @@ enum TransferRecordCodec {
             return references as CKRecordValue
         }
         return value as? CKRecordValue
+    }
+}
+
+/// CreamAsset links copied between devices. The class has no primary key, so `==` is pointer identity
+/// and a Realm update can keep the row while dropping `uniqueFileName`. Callers compare rows with
+/// `isSameObject(as:)` and finish a write by pointing every link at the file name from the source.
+enum CreamAssetLinks {
+    /// File name stored on the asset. An empty name resolves to the CreamAsset directory itself.
+    static func fileName(_ asset: CreamAsset?) -> String? {
+        guard let asset, !asset.isInvalidated else { return nil }
+        let name = asset.filePath.lastPathComponent
+        guard !name.isEmpty, !name.contains("/"), !name.contains(":"),
+              name != CreamAsset.creamAssetDefaultURL().lastPathComponent else { return nil }
+        return name
+    }
+    
+    /// `{primaryKey}_{property}`, the name `CreamAsset.create(objectID:propName:)` writes.
+    /// Used when the linked row exists but the copy lost `uniqueFileName`.
+    static func conventionalFileName(owner: Object, property: String) -> String? {
+        guard let primary = owner.objectSchema.primaryKeyProperty?.name else { return nil }
+        let identifier: String
+        switch owner[primary] {
+        case let string as String where !string.isEmpty:
+            identifier = string
+        case let number as Int:
+            identifier = String(number)
+        default:
+            return nil
+        }
+        let name = "\(identifier)_\(property)"
+        guard !name.contains("/"), !name.contains(":") else { return nil }
+        return name
+    }
+    
+    /// Source file name, or the conventional name when the link exists but the stored name is empty.
+    /// A nil link stays nil so this side does not invent an asset the other side does not have.
+    static func resolvedFileName(asset: CreamAsset?, owner: Object, property: String) -> String? {
+        if let name = fileName(asset) { return name }
+        guard asset != nil else { return nil }
+        return conventionalFileName(owner: owner, property: property)
+    }
+    
+    /// Point each CreamAsset on `destination` at the file `source` names. Properties `source` leaves empty are unchanged.
+    static func bind(from source: Object, to destination: Object) {
+        for property in source.objectSchema.properties where isAsset(property) {
+            guard let name = resolvedFileName(asset: source[property.name] as? CreamAsset, owner: source, property: property.name) else { continue }
+            let current = destination[property.name] as? CreamAsset
+            guard fileName(current) != name else { continue }
+            destination[property.name] = CreamAsset.reference(fileName: name)
+        }
+    }
+    
+    static func isAsset(_ property: Property) -> Bool {
+        property.type == .object && !property.isArray && property.objectClassName == CreamAsset.className()
     }
 }

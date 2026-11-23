@@ -188,50 +188,18 @@ class HomeTabBar: BaseView {
     }()
     
     
-    /// 选中状态更改回调
+    /// Called when the selected tab changes.
     var selectionChange: ((BarSelection) -> Void)?
 
     private weak var focusedBar: BarView?
     private weak var lastFocusedBar: BarView?
     
-    /// 当前的选中状态 修改此值会回调selectionChange
-    var currentSelection: BarSelection = .games {
-        willSet {
-            if newValue != currentSelection { //切换tab
-                //反选上一次的tab
-                var barView: BarView
-                switch currentSelection {
-                case .games:
-                    barView = gamesBar
-                case .imports:
-                    barView = importBar
-                case .settings:
-                    barView = settingsBar
-                }
-                barView.isSelected = false
-                
-                //选择新tab
-                switch newValue {
-                case .games:
-                    barView = gamesBar
-                case .imports:
-                    barView = importBar
-                case .settings:
-                    barView = settingsBar
-                }
-                barView.isSelected = true
-                
-                //更新约束和动画
-                updateViewsConstraints()
-                UIView.springAnimate { [weak self] in
-                    self?.layoutIfNeeded()
-                }
-                UIDevice.generateHaptic()
-            }
-        }
-        didSet {
-            selectionChange?(currentSelection)
-        }
+    private var storedSelection: BarSelection = .games
+    
+    /// Selected tab. Assigning the same value still notifies `selectionChange`.
+    var currentSelection: BarSelection {
+        get { storedSelection }
+        set { applySelection(newValue) }
     }
     
     /// Rebuilt from the current selection, so assigning the same or opposite value stays consistent.
@@ -317,17 +285,41 @@ class HomeTabBar: BaseView {
         // The system focus engine moves between the bars themselves; the bar is not a focus level there.
         [gamesBar, importBar, settingsBar].forEach { $0.isFocusable = true }
         importBar.isHidden = hidesImportTab
+        if hidesImportTab {
+            importBar.isFocusable = false
+            importBar.isUserInteractionEnabled = false
+        }
         #endif
     }
     
-    /// Transfer mode on Apple TV mirrors the iPhone library, so there is nothing to import.
-    private var hidesImportTab: Bool {
+    /// Transfer mode has no Import page, so that selection is ignored.
+    private func applySelection(_ newValue: BarSelection) {
+        if newValue == .imports && hidesImportTab {
+            return
+        }
+        if newValue != storedSelection {
+            barView(for: storedSelection).isSelected = false
+            barView(for: newValue).isSelected = true
+            storedSelection = newValue
+            updateViewsConstraints()
+            UIView.springAnimate { [weak self] in
+                self?.layoutIfNeeded()
+            }
+            UIDevice.generateHaptic()
+        }
+        selectionChange?(storedSelection)
+    }
+    
+    /// Transfer mode on Apple TV mirrors the iPhone library, so Import does not exist there.
+    static var allowsImport: Bool {
         #if os(tvOS)
-        return TVStorage.shared.currentMode?.isTransfer == true
+        return TVStorage.shared.currentMode?.isTransfer != true
         #else
-        return false
+        return true
         #endif
     }
+    
+    private var hidesImportTab: Bool { !Self.allowsImport }
     
     /// Landscape bar width: the selected tab takes half, the others a quarter each.
     private func landscapeWidth(for bar: BarView, contentWidth: CGFloat) -> CGFloat {
@@ -577,7 +569,9 @@ extension HomeTabBar: FocusContainer {
 }
 
 extension HomeTabBar {
-    private var orderedBars: [BarView] { [gamesBar, importBar, settingsBar] }
+    private var orderedBars: [BarView] {
+        hidesImportTab ? [gamesBar, settingsBar] : [gamesBar, importBar, settingsBar]
+    }
 
     private func barView(for selection: BarSelection) -> BarView {
         switch selection {

@@ -63,6 +63,9 @@ extension PlayViewController {
     /// Called from `viewDidDisappear` on Apple TV.
     func tvGameDidDisappear(game: Game) {
         flushGameSaves(game: game, didExit: true)
+        if !game.isLibretroType {
+            NotificationCenter.default.post(name: .tvGameSavesDidFlush, object: game.id, userInfo: [tvGameDidExitKey: true])
+        }
         activeGameEventViewController?.willMove(toParent: nil)
         activeGameEventViewController?.view.removeFromSuperview()
         activeGameEventViewController?.removeFromParent()

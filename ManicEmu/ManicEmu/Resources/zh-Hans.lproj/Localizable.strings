@@ -1223,7 +1223,7 @@
 "TVScanToOpen" = "用 iPhone 或 iPad 扫描以打开此页面。";
 "TVModeSelectTitle" = "选择游戏库的存放位置";
 "TVModeTransferTitle" = "iPhone / iPad";
-"TVModeTransferDetail" = "通过局域网游玩 iPhone 或 iPad 上的游戏库。存档会写回该设备。";
+
 "TVModeLocalTitle" = "Apple TV";
 "TVModeLocalDetail" = "将游戏保存在这台 Apple TV 上。空间不足时，tvOS 可能会清除这些存储；从网络服务导入的游戏可以重新下载。";
 "TVModeICloudTitle" = "iCloud";
@@ -1312,3 +1312,16 @@
 "TvScalingDetail" = "仅在开启「隐藏皮肤」时生效。";
 "TvLayout" = "TV 布局";
 "TvLayoutDetail" = "排列两块屏幕。仅在开启「隐藏皮肤」时生效。";
+
+"TVModeSelectWelcome" = "欢迎使用 Manic EMU";
+"TVModeReselectHint" = "之后可在「设置」中重新选择。";
+"TVModeTransferDetail" = "通过局域网游玩 iPhone 或 iPad 上的游戏库。\n存档会发回该设备。";
+"TVTransferCodeStepOpen" = "在 iPhone 或 iPad 上打开 Manic EMU";
+"TVTransferCodeStepSettings" = "前往设置 › Apple TV";
+"TVTransferCodeStepEnter" = "选择这台 Apple TV 并输入配对码";
+"TVTransferPairingExpired" = "配对码已更改。请输入 iPhone 或 iPad 上显示的新配对码。";
+"TVTransferOfflineAlertTitle" = "%@ 已离线";
+"TVTransferOfflineAlertDetail" = "重新上线前，此设备无法收发数据。";
+"TVTransferOfflineUse" = "继续离线";
+"TVTransferSwitchLibrary" = "切换游戏库";
+"TVTransferOfflineToast" = "%@ 已离线，暂时无法收发数据。";

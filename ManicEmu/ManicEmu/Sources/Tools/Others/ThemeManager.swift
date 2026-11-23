@@ -52,6 +52,12 @@ class ThemeManager {
         updateGamelist()
     }
     
+    /// Release the Theme observer so a storage-mode swap can close the Realm it came from.
+    func stopObserving() {
+        (themeUpdateToken as? NotificationToken)?.invalidate()
+        themeUpdateToken = nil
+    }
+    
     private func updateIcon(isSetup: Bool = false) {
         Log.debug("开始更新图标")
         let theme = Theme.defalut

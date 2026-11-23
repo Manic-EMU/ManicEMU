@@ -88,6 +88,11 @@ class Theme: Object, ObjectUpdatable {
         cachedDefault = (TVStorage.shared.generation, value)
         return value
     }
+    
+    /// Drop the object that keeps the previous mode's Realm open across a directory swap.
+    static func discardLiveCache() {
+        cachedDefault = nil
+    }
     #else
     static let defalut: Theme  = {
         return Database.realm.object(ofType: Theme.self, forPrimaryKey: Theme.defaultName)!

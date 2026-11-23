@@ -54,13 +54,6 @@ class TVHostView: BaseView {
         return view
     }()
     
-    private let devicesStackView: UIStackView = {
-        let view = UIStackView()
-        view.axis = .vertical
-        view.spacing = R.Size.ContentSpaceExtraSmall
-        return view
-    }()
-    
     private lazy var newCodeButton: UIButton = makeButton(title: R.string.localizable.appleTVHostNewCode()) {
         TVHostServer.shared.regeneratePairCode()
     }
@@ -79,7 +72,7 @@ class TVHostView: BaseView {
         backgroundColor = R.Color.BackgroundPrimary
         
         let scrollView = UIScrollView()
-        let contentStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel, codeTitleLabel, codeLabel, statusLabel, devicesStackView, newCodeButton, stopButton])
+        let contentStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel, codeTitleLabel, codeLabel, statusLabel, newCodeButton, stopButton])
         contentStack.axis = .vertical
         contentStack.spacing = R.Size.ContentSpaceMedium
         contentStack.setCustomSpacing(R.Size.ContentSpaceTiny, after: codeTitleLabel)
@@ -174,26 +167,6 @@ class TVHostView: BaseView {
             status += "\n" + activity
         }
         statusLabel.text = status
-        
-        devicesStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        let devices = server.pairedDevices
-        if !devices.isEmpty {
-            let header = UILabel()
-            header.font = R.Font.Footnote(emphasis: true)
-            header.textColor = R.Color.LabelSecondary
-            header.text = R.string.localizable.appleTVHostPairedDevices()
-            devicesStackView.addArrangedSubview(header)
-        }
-        for device in devices {
-            let row = makeButton(title: R.string.localizable.appleTVHostRevoke(device.deviceName)) {
-                UIView.makeAlert(detail: R.string.localizable.appleTVHostRevokeConfirm(device.deviceName),
-                                 confirmTitle: R.string.localizable.confirmTitle(),
-                                 confirmAction: {
-                    TVHostServer.shared.revoke(deviceId: device.deviceId)
-                })
-            }
-            devicesStackView.addArrangedSubview(row)
-        }
     }
 }
 

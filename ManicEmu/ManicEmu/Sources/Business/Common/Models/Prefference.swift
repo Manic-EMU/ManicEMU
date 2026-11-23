@@ -220,6 +220,11 @@ class Prefference: Object {
         cachedDefault = (TVStorage.shared.generation, value)
         return value
     }
+    
+    /// Drop the object that keeps the previous mode's Realm open across a directory swap.
+    static func discardLiveCache() {
+        cachedDefault = nil
+    }
     #else
     static let defalut: Prefference  = {
         return Database.realm.object(ofType: Prefference.self, forPrimaryKey: Prefference.defaultName)!
