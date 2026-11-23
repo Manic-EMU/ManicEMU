@@ -10,9 +10,6 @@
 import RealmSwift
 
 import IceCream
-#if !SIMULATOR && !os(tvOS)
-import Citra
-#endif
 import SmartCodable
 import Kingfisher
 
@@ -185,31 +182,12 @@ class Game: Object, ObjectUpdatable {
         
         var localUrl = URL(fileURLWithPath: R.Path.Data.appendingPathComponent(fileName))
 #if !SIMULATOR
-#if os(tvOS)
-        if isAzaharArticBase {
-            return URL(string: "articinio://\(name)")!
-        } else if isPSPPBPGame, let gamePath = getExtraString(key: ExtraKey.pspPBPGamePath.rawValue) {
-            return URL(fileURLWithPath: R.Path.PSPGame.appendingPathComponent(gamePath))
-        } else if gameType == .symbian {
-            if isSymbianHomeMenu, let app = symbianSystemApp {
-                return URL(string: "uid://\(app.uid)")!
-            } else {
-                return URL(string: "uid://\(id)")!
-            }
-        } else if gameType == .ps1, fileExtension.lowercased() == "bin" {
-            // Beetle/PCSX cannot load a raw .bin; prefer the sibling .cue when it exists.
-            let cueUrl = localUrl.deletingPathExtension().appendingPathExtension("cue")
-            if FileManager.default.fileExists(atPath: cueUrl.path) {
-                return cueUrl
-            }
-        }
-#else
         if gameType == ._3ds,
            fileExtension.lowercased() == "app",
-           let ciaPath = CitraCore.shared().getCIAContentPath(identifier: identifierFor3DS, isSdmc: true) {
+           let ciaPath = ThreeDS.getCiaContentPath(identifier: identifierFor3DS, isSdmc: true) {
             localUrl = URL(fileURLWithPath: ciaPath)
             if !FileManager.default.fileExists(atPath: localUrl.path),
-               let urlInNand = CitraCore.shared().getCIAContentPath(identifier: identifierFor3DS, isSdmc: false){
+               let urlInNand = ThreeDS.getCiaContentPath(identifier: identifierFor3DS, isSdmc: false) {
                 localUrl = URL(fileURLWithPath: urlInNand)
             }
             return localUrl
@@ -230,7 +208,6 @@ class Game: Object, ObjectUpdatable {
                 return cueUrl
             }
         }
-#endif
 #endif
         return localUrl
     }
@@ -262,9 +239,9 @@ class Game: Object, ObjectUpdatable {
     //游戏自带存档路径
     var gameSaveUrl: URL {
         if gameType == ._3ds {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
             //存档 sdmc/Nintendo 3DS/000...0/000...0/title/[game-TID-high]/[game-TID-low]/data/00000001/
-            if let titlePath = CitraCore.shared().getTitlePath(identifier: identifierFor3DS, isSdmc: true) {
+            if let titlePath = ThreeDS.getTitlePath(identifier: identifierFor3DS, isSdmc: true) {
                 return URL(fileURLWithPath: titlePath.appendingPathComponent("data/00000001/"))
             }
 #endif
@@ -427,6 +404,10 @@ class Game: Object, ObjectUpdatable {
                 return false
             }
             requireBIOS = R.BIOS.MegaCDBios.filter({ required ? $0.required : true })
+        } else if gameType == ._32x {
+            // PicoDrive and JGenesis boot 32X without firmware.
+            guard isBlastEmCore else { return false }
+            requireBIOS = R.BIOS.S32XBios.filter({ required ? $0.required : true })
         } else if gameType == .ss {
             if defaultCore == 0 {
                 requireBIOS = Array(R.BIOS.SaturnBios[1...2]).filter({ required ? $0.required : true })
@@ -514,6 +495,8 @@ class Game: Object, ObjectUpdatable {
             return .ClownMDEmu
         } else if isGearSystemCore {
             return .Gearsystem
+        } else if isBlastEmCore {
+            return .BlastEm
         } else if gameType == .ss {
             if self.fileExtension.lowercased() == "iso" || defaultCore == 1 {
                 return .Yabause
@@ -628,6 +611,8 @@ class Game: Object, ObjectUpdatable {
             return Bundle.main.path(forResource: "clownmdemu.libretro", ofType: "framework", inDirectory: "Frameworks")
         } else if isGearSystemCore {
             return Bundle.main.path(forResource: "gearsystem.libretro", ofType: "framework", inDirectory: "Frameworks")
+        } else if isBlastEmCore {
+            return Bundle.main.path(forResource: "blastem.libretro", ofType: "framework", inDirectory: "Frameworks")
         } else if gameType == .ss {
             if self.fileExtension.lowercased() == "iso" || defaultCore == 1 {
                 return Bundle.main.path(forResource: "yabause.libretro", ofType: "framework", inDirectory: "Frameworks")
@@ -747,6 +732,16 @@ class Game: Object, ObjectUpdatable {
         return false
     }
     
+    var isBlastEmCore: Bool {
+        if (gameType == .md && defaultCore == 2) ||
+            ((gameType == .ms || gameType == .gg || gameType == .sg1000) && defaultCore == 2) ||
+            (gameType == ._32x && defaultCore == 2) ||
+            (gameType == .mcd && defaultCore == 3) {
+            return true
+        }
+        return false
+    }
+    
     var hasTransferPak: Bool {
         guard gameType == .n64 else { return false }
         let romPath = romUrl.path
@@ -830,6 +825,11 @@ class Game: Object, ObjectUpdatable {
             return false
         }
         if isRuffleCore {
+            return false
+        }
+        // BlastEm only exposes SYSTEM_RAM for Mega Drive and Master System.
+        // 32X and Sega CD need extra RAM and publish no memory map, so achievements cannot run.
+        if isBlastEmCore, gameType == ._32x || gameType == .mcd {
             return false
         }
         return true
@@ -1292,7 +1292,8 @@ class Game: Object, ObjectUpdatable {
             gameType == .amiga ||
             gameType == .c64 ||
             gameType == .sg1000 ||
-            gameType == .ngp  {
+            gameType == .ngp ||
+            isBlastEmCore {
             return false
         }
         return true

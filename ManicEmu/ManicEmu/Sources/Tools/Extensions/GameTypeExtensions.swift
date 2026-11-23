@@ -562,17 +562,23 @@ extension GameType {
             return [EmulationCore.mGBA.name, EmulationCore.VBAM.name, EmulationCore.gpSP.name]
         } else if self == .md {
 #if SIDE_LOAD
-            return [EmulationCore.ClownMDEmu.name, EmulationCore.PicoDrive.name]
+            return [EmulationCore.ClownMDEmu.name, EmulationCore.PicoDrive.name, EmulationCore.BlastEm.name]
+#else
+            return [EmulationCore.ClownMDEmu.name, "", EmulationCore.BlastEm.name]
 #endif
         } else if self == .ms || self == .gg || self == .sg1000 {
 #if SIDE_LOAD
-            return [EmulationCore.Gearsystem.name, EmulationCore.PicoDrive.name]
+            return [EmulationCore.Gearsystem.name, EmulationCore.PicoDrive.name, EmulationCore.BlastEm.name]
+#else
+            return [EmulationCore.Gearsystem.name, "", EmulationCore.BlastEm.name]
 #endif
         } else if self == .gb || self == .gbc {
             return [EmulationCore.Gambatte.name, EmulationCore.mGBA.name, EmulationCore.VBAM.name, EmulationCore.MesenS.name]
         } else if self == .arcade {
 #if SIDE_LOAD
             return [EmulationCore.MAME.name, EmulationCore.FinalBurnNeo.name]
+#else
+            return [EmulationCore.MAME.name, ""]
 #endif
         } else if self == ._3ds {
 #if os(tvOS)
@@ -582,16 +588,18 @@ extension GameType {
 #endif
         } else if self == ._32x {
 #if SIDE_LOAD
-            return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name]
+            return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name, EmulationCore.BlastEm.name]
+#else
+            return ["", EmulationCore.JGenesis.name, EmulationCore.BlastEm.name]
 #endif
         } else if self == .mcd {
 #if SIDE_LOAD
-            return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name]
+            return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
 #else
 #if os(tvOS)
-            return ["", "", EmulationCore.ClownMDEmu.name]
+            return ["", "", EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
 #else
-            return ["", EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name]
+            return ["", EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
 #endif
 #endif
         } else if self == .ds {
@@ -872,6 +880,8 @@ extension GameType {
     var biosItems: [BIOSItem] {
         if self == .mcd {
             return R.BIOS.MegaCDBios
+        } else if self == ._32x {
+            return R.BIOS.S32XBios
         } else if self == .ss {
             return R.BIOS.SaturnBios
         } else if self == .ds {

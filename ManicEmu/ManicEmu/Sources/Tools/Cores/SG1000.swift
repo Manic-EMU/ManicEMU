@@ -48,6 +48,9 @@ extension GameType
 }
 
 struct SG1000: DeltaCoreProtocol {
+    /// Set from the playing game. BlastEm's 2-button read is not PicoDrive's SMS order.
+    static var isBlastEmCore: Bool = false
+
     static let core = SG1000()
     
     var name: String { "SG-1000" }
@@ -91,6 +94,19 @@ Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
     }
     
     func gameInputToCoreInput(gameInput: SG1000GameInput) -> LibretroButton? {
+        // Same pad bits as SMS: PicoDrive RetroPad A/B are buttons 2/1.
+        // BlastEm's TH1 read: RetroPad A = button 1, RetroPad R = button 2.
+        if SG1000.isBlastEmCore {
+            if gameInput == .a { return .R1 }
+            else if gameInput == .b { return .A }
+            else if gameInput == .start { return .start }
+            else if gameInput == .select { return .select }
+            else if gameInput == .up { return .up }
+            else if gameInput == .down { return .down }
+            else if gameInput == .left { return .left }
+            else if gameInput == .right { return .right }
+            return nil
+        }
         if gameInput == .a { return .A }
         else if gameInput == .b { return .B }
         else if gameInput == .start { return .start }

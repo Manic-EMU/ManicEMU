@@ -81,6 +81,20 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
             case .local:
                 TVStorage.shared.restoreImportServicesIfNeeded()
                 TVStorage.shared.startMirroringImportServices()
+                
+                //3DS Resources
+                let seeddbURL = URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("seeddb.bin"))
+                let fontURL = URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("shared_font.bin"))
+                let fm = FileManager.default
+                if !fm.fileExists(atPath: seeddbURL.path) {
+                    let bundledSeeddbURL = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("seeddb.bin"))
+                    try? FileManager.safeCopyItem(at: bundledSeeddbURL, to: seeddbURL, shouldReplace: true)
+                }
+                if !fm.fileExists(atPath: fontURL.path) {
+                    let bundledfontURL = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("shared_font.bin"))
+                    try? FileManager.safeCopyItem(at: bundledfontURL, to: fontURL, shouldReplace: true)
+                }
+                
             case .transfer(let hostId):
                 TVTransferClient.shared.start(hostId: hostId)
             }

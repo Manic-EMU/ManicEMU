@@ -90,6 +90,7 @@ extension GameType
 
 struct DS: DeltaCoreProtocol {
     static let core = DS()
+    static var isDeSmuMECore: Bool = false
     
     var name: String { "DS" }
     var identifier: String { "com.aoshuang.DSCore" }
@@ -117,7 +118,6 @@ struct DS: DeltaCoreProtocol {
 
 class DSEmulatorBridge : EmulatorBridgeBase {
     static let shared = DSEmulatorBridge()
-    var isDeSmuMECore: Bool = false
 
     private var leftThumbstickPosition: CGPoint = .zero
     private var rightThumbstickPosition: CGPoint = .zero
@@ -170,9 +170,9 @@ class DSEmulatorBridge : EmulatorBridgeBase {
         else if gameInput == .r { return .R1 }
         else if gameInput == .l1 { return .L1 }
         else if gameInput == .r1 { return .R1 }
-        else if gameInput == .l2 { return isDeSmuMECore ? .L3 : .L2 }
-        else if gameInput == .l3 { return isDeSmuMECore ? .L2 : .L3 }
-        else if gameInput == .r3 { return isDeSmuMECore ? .R2 : .R3 }
+        else if gameInput == .l2 { return DS.isDeSmuMECore ? .L3 : .L2 }
+        else if gameInput == .l3 { return DS.isDeSmuMECore ? .L2 : .L3 }
+        else if gameInput == .r3 { return DS.isDeSmuMECore ? .R2 : .R3 }
         else if gameInput == .start { return .start }
         else if gameInput == .select { return .select }
         else if gameInput == .up { return .up }

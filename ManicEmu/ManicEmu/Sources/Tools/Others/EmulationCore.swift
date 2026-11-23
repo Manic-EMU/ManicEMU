@@ -53,7 +53,8 @@ enum EmulationCore: CaseIterable {
          gpSP,
          MesenS,
          Symbian,
-         Ruffle
+         Ruffle,
+         BlastEm
     
     var name: String {
         switch self {
@@ -149,6 +150,8 @@ enum EmulationCore: CaseIterable {
             "Symbian"
         case .Ruffle:
             "Ruffle"
+        case .BlastEm:
+            "BlastEm"
         }
     }
     
@@ -238,6 +241,8 @@ enum EmulationCore: CaseIterable {
             return [.symbian]
         case .Ruffle:
             return [.flash]
+        case .BlastEm:
+            return [.md, .mcd, ._32x, .ms, .gg, .sg1000]
         }
     }
     

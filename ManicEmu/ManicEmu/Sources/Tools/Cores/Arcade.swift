@@ -88,6 +88,8 @@ extension GameType {
 struct Arcade: DeltaCoreProtocol {
     static let core = Arcade()
     
+    static var isSegaArcade: Bool = false
+    
     var name: String { "Arcade" }
     var identifier: String { "com.aoshuang.ArcadeCore" }
     
@@ -117,17 +119,15 @@ class ArcadeEmulatorBridge : EmulatorBridgeBase {
     private var thumbstickPosition: CGPoint = .zero
 
     private let analogDpad = LibretroNetplayAnalogDpad()
-    
-    var isSegaArcade: Bool = false
 
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
         guard playerIndex >= 0 else { return }
         if input == ArcadeGameInput.leftThumbstickUp || input == ArcadeGameInput.leftThumbstickDown {
             leftThumbstickPosition.y = input == ArcadeGameInput.leftThumbstickUp ? value : -value
-            analogDpad.moveStick(isLeft: true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: playerIndex, forceSyncDpad: isSegaArcade)
+            analogDpad.moveStick(isLeft: true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: playerIndex, forceSyncDpad: Arcade.isSegaArcade)
         } else if input == ArcadeGameInput.leftThumbstickLeft || input == ArcadeGameInput.leftThumbstickRight {
             leftThumbstickPosition.x = input == ArcadeGameInput.leftThumbstickRight ? value : -value
-            analogDpad.moveStick(isLeft: true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: playerIndex, forceSyncDpad: isSegaArcade)
+            analogDpad.moveStick(isLeft: true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: playerIndex, forceSyncDpad: Arcade.isSegaArcade)
         } else if input == ArcadeGameInput.rightThumbstickUp || input == ArcadeGameInput.rightThumbstickDown {
             rightThumbstickPosition.y = input == ArcadeGameInput.rightThumbstickUp ? value : -value
             LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))

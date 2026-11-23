@@ -396,6 +396,88 @@ struct ThreeDS: DeltaCoreProtocol {
         }
         return value
     }
+    
+    static func getCiaContentPath(identifier: UInt64, isSdmc: Bool) -> String? {
+#if os(tvOS)
+        return LibretroCore.sharedInstance().azaharCIAContentPath(identifier: identifier, isSdmc: isSdmc)
+#elseif !SIMULATOR
+        return CitraCore.shared().getCIAContentPath(identifier: identifier, isSdmc: isSdmc)
+#else
+        return nil
+#endif
+    }
+    
+    static func getTitlePath(identifier: UInt64, isSdmc: Bool) -> String? {
+#if os(tvOS)
+        return LibretroCore.sharedInstance().azaharTitlePath(identifier: identifier, isSdmc: isSdmc)
+#elseif !SIMULATOR
+        return CitraCore.shared().getTitlePath(identifier: identifier, isSdmc: isSdmc)
+#else
+        return nil
+#endif
+    }
+    
+    enum CiaImportResult: UInt {
+        case success
+        case errorFailedToOpenFile
+        case errorFileNotFound
+        case errorAborted
+        case errorInvalid
+        case errorEncrypted
+        case unknown
+    }
+    
+    static func installCia(at url: URL) -> CiaImportResult {
+#if os(tvOS)
+        let status = LibretroCore.sharedInstance().installAzaharCIA(url.path)
+        return CiaImportResult(rawValue: status.rawValue) ?? .unknown
+#elseif !SIMULATOR
+        let status = CitraCore.shared().importGame(at: url)
+        return CiaImportResult(rawValue: status.rawValue) ?? .unknown
+#else
+        return .unknown
+#endif
+    }
+    
+    struct CiaInfo {
+        var identifier: UInt64
+        var contentPath: String?
+        var titlePath: String?
+    }
+    
+    static func getCiaInfo(url: URL, isSdmc: Bool) -> CiaInfo {
+#if os(tvOS)
+        let ciaInfo = LibretroCore.sharedInstance().azaharCIAInfo(path: url.path, isSdmc: isSdmc)
+        return CiaInfo(identifier: ciaInfo.identifier, contentPath: ciaInfo.contentPath, titlePath: ciaInfo.titlePath)
+#elseif !SIMULATOR
+        let ciaInfo = CitraCore.shared().getCIAInfo(url: url, isSdmc: isSdmc)
+        return CiaInfo(identifier: ciaInfo.identifier, contentPath: ciaInfo.contentPath, titlePath: ciaInfo.titlePath)
+#else
+        return CiaInfo(identifier: 0)
+#endif
+    }
+    
+    struct GameInfo {
+        var identifier: UInt64
+        var regions: String
+        var title: String
+    }
+    
+    static func getGameInfo(for url: URL) -> GameInfo? {
+#if os(tvOS)
+        if let info = LibretroCore.sharedInstance().azaharGameInfo(path: url.path) {
+            return GameInfo(identifier: info.identifier, regions: info.regions, title: info.title)
+        }
+        return nil
+#elseif !SIMULATOR
+        if let citraGameInfo = CitraCore.shared().information(for: url) {
+            return GameInfo(identifier: citraGameInfo.identifier, regions: citraGameInfo.regions, title: citraGameInfo.title)
+        }
+        return nil
+#else
+        return nil
+#endif
+    }
 }
 
 class ThreeDSEmulatorBridge : EmulatorBridgeBase {

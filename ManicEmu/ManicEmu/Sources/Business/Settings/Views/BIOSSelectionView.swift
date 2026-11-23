@@ -15,11 +15,12 @@ import ZipArchive
 class BIOSSelectionView: BaseView {
     
     private enum SectionIndex: Int, CaseIterable {
-        case amiga, c64, pce, ngc, wii, symbian, lynx, a7800, a5200, arcade, mcd, ss, ds, ps1, dc, gb, gbc, gba, fds, pm, _3ds
+        case _3ds, ngc, wii, arcade, ds, ps1, ss, dc, gb, gbc, gba, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
         var title: String {
             switch self {
             case .arcade: GameType.arcade.localizedName
             case .mcd: GameType.mcd.localizedName
+            case ._32x: GameType._32x.localizedName
             case .ss: GameType.ss.localizedName
             case .ds: GameType.ds.localizedName
             case .ps1: GameType.ps1.localizedName
@@ -46,6 +47,7 @@ class BIOSSelectionView: BaseView {
             switch self {
             case .arcade: return .arcade
             case .mcd: return .mcd
+            case ._32x: return ._32x
             case .ss: return .ss
             case .ds: return .ds
             case .ps1: return .ps1

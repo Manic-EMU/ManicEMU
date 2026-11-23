@@ -1813,6 +1813,18 @@ extension PlayViewController {
     
     //加载默认配置
     private func loadConfig() {
+        MD.isBlastEmCore = manicGame.gameType == .md && manicGame.isBlastEmCore
+        MCD.isJGenesisCore = manicGame.gameType == .mcd && manicGame.defaultCore == 1
+        MCD.isBlastEmCore = manicGame.gameType == .mcd && manicGame.isBlastEmCore
+        S2X.isJGenesisCore = manicGame.gameType == ._32x && manicGame.defaultCore == 1
+        S2X.isBlastEmCore = manicGame.gameType == ._32x && manicGame.isBlastEmCore
+        MS.isBlastEmCore = manicGame.gameType == .ms && manicGame.isBlastEmCore
+        GG.isBlastEmCore = manicGame.gameType == .gg && manicGame.isBlastEmCore
+        SG1000.isBlastEmCore = manicGame.gameType == .sg1000 && manicGame.isBlastEmCore
+        DS.isDeSmuMECore = manicGame.gameType == .ds && manicGame.defaultCore == 1
+        ThreeDS.isAzaharCore = manicGame.isAzahar3DS
+        Arcade.isSegaArcade = manicGame.gameType == .arcade && manicGame.isSegaArcade
+
         let enableAchievements = manicGame.safeMode ? false : manicGame.enableAchievements
         isHardcoreMode = enableAchievements ? manicGame.enableHarcore : false
         
@@ -1888,9 +1900,6 @@ extension PlayViewController {
                 updateLibretroCoreConfigs(core: .ClownMDEmu, configs: [
                     .clownmdemu_tv_standard: tvStandard
                 ], safeMode: true)
-                if manicGame.gameType == .mcd {
-                    MCD.isJGenesisCore = false
-                }
             } else if manicGame.gameType == .ss {
                 if manicGame.defaultCore == 0 {
                     updateLibretroCoreConfigs(core: .Yabause, configs: [:], safeMode: true)
@@ -1918,7 +1927,6 @@ extension PlayViewController {
                     ], safeMode: true)
                     //wfc
                     LibretroCore.sharedInstance().setNDSWFCDNS( WFC.currentDNS());
-                    DSEmulatorBridge.shared.isDeSmuMECore = false
                 } else {
                     //DeSmuME
                     updateLibretroCoreConfigs(core: .DeSmuME, configs: [
@@ -1926,7 +1934,6 @@ extension PlayViewController {
                         .desmume_firmware_language: "Auto",
                         .desmume_mic_mode: "physical"
                     ], safeMode: true)
-                    DSEmulatorBridge.shared.isDeSmuMECore = true
                 }
             } else if manicGame.gameType == .gba {
                 if manicGame.defaultCore == 1 {
@@ -1986,17 +1993,12 @@ extension PlayViewController {
                     .reicast_dynamic_cpu_ratio: "disabled"
                 ], safeMode: true)
                 LibretroCore.sharedInstance().setLibretroLogMonitor(true)
-                if manicGame.gameType == .arcade {
-                    ArcadeEmulatorBridge.shared.isSegaArcade = manicGame.isSegaArcade
-                }
             } else if manicGame.gameType == .arcade && !manicGame.isSegaArcade {
                 if manicGame.defaultCore == 0 {
                     updateLibretroCoreConfigs(core: .MAME, configs: [:], safeMode: true)
                     LibretroCore.sharedInstance().setLibretroLogMonitor(true)
                 }
-                ArcadeEmulatorBridge.shared.isSegaArcade = false
             } else if manicGame.gameType == ._3ds {
-                ThreeDS.isAzaharCore = manicGame.isAzahar3DS
                 if manicGame.isAzahar3DS {
                     updateLibretroCoreConfigs(core: .Azahar, configs: [
                         .citra_use_cpu_jit: "disabled",
@@ -2008,10 +2010,6 @@ extension PlayViewController {
                         self.manicGame.speed = .one
                     }
                 }
-            } else if manicGame.gameType == ._32x {
-                S2X.isJGenesisCore = manicGame.defaultCore == 1
-            } else if manicGame.gameType == .mcd {
-                MCD.isJGenesisCore = manicGame.defaultCore == 1
             } else if manicGame.gameType == .a2600 {
                 updateLibretroCoreConfigs(core: .Stella, configs: [:], safeMode: true)
                 self.update2600TvColor(isInit: true)
@@ -2140,9 +2138,6 @@ extension PlayViewController {
                 updateLibretroCoreConfigs(core: .ClownMDEmu, configs: [
                     .clownmdemu_tv_standard: ((manicGame.getExtraInt(key: ExtraKey.tvStandard.rawValue) ?? 0) == 0 ? "ntsc" : "pal")
                 ])
-                if manicGame.gameType == .mcd {
-                    MCD.isJGenesisCore = false
-                }
             } else if manicGame.gameType == .ss {
                 if manicGame.defaultCore == 0 {
                     updateLibretroCoreConfigs(core: .Yabause, configs: [:])
@@ -2193,7 +2188,6 @@ extension PlayViewController {
                     ])
                     //wfc
                     LibretroCore.sharedInstance().setNDSWFCDNS( WFC.currentDNS());
-                    DSEmulatorBridge.shared.isDeSmuMECore = false
                 } else {
                     //DeSmuME
                     let languageOptions = R.Strings.DSConsoleLanguage
@@ -2209,7 +2203,6 @@ extension PlayViewController {
                         .desmume_firmware_language: languageOption,
                         .desmume_mic_mode: microphone ? "physical" : "pattern"
                     ])
-                    DSEmulatorBridge.shared.isDeSmuMECore = true
                 }
             } else if manicGame.gameType == .gba {
                 if manicGame.defaultCore == 1 {
@@ -2284,17 +2277,12 @@ extension PlayViewController {
                         .reicast_sh4clock: isJitlessFlycast ? "300" : "200"
                 ])
                 LibretroCore.sharedInstance().setLibretroLogMonitor(true)
-                if manicGame.gameType == .arcade {
-                    ArcadeEmulatorBridge.shared.isSegaArcade = manicGame.isSegaArcade
-                }
             } else if manicGame.gameType == .arcade && !manicGame.isSegaArcade {
                 if manicGame.defaultCore == 0 {
                     updateLibretroCoreConfigs(core: .MAME, configs: [:])
                     LibretroCore.sharedInstance().setLibretroLogMonitor(true)
                 }
-                ArcadeEmulatorBridge.shared.isSegaArcade = false
             } else if manicGame.gameType == ._3ds {
-                ThreeDS.isAzaharCore = manicGame.isAzahar3DS
                 if manicGame.isAzahar3DS {
                     let enableJIT = LibretroCore.jitAvailable() && manicGame.jit
                     if enableJIT {
@@ -2312,10 +2300,6 @@ extension PlayViewController {
                         self.manicGame.speed = .one
                     }
                 }
-            } else if manicGame.gameType == ._32x {
-                S2X.isJGenesisCore = manicGame.defaultCore == 1
-            } else if manicGame.gameType == .mcd {
-                MCD.isJGenesisCore = manicGame.defaultCore == 1
             } else if manicGame.gameType == .a2600 {
                 updateLibretroCoreConfigs(core: .Stella, configs: [:])
                 self.update2600TvColor(isInit: true)

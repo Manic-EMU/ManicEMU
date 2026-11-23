@@ -115,6 +115,8 @@ class BIOSCollectionViewCell: UICollectionViewCell {
             var biosItems = [BIOSItem]()
             if gameType == .mcd {
                 biosItems = R.BIOS.MegaCDBios
+            } else if gameType == ._32x {
+                biosItems = R.BIOS.S32XBios
             } else if gameType == .ss {
                 biosItems = R.BIOS.SaturnBios
             } else if gameType == .ds {
@@ -398,6 +400,8 @@ class BIOSCollectionViewCell: UICollectionViewCell {
         var itemCount = 0
         if gameType == .mcd {
             itemCount = R.BIOS.MegaCDBios.count
+        } else if gameType == ._32x {
+            itemCount = R.BIOS.S32XBios.count
         } else if gameType == .ss {
             itemCount = R.BIOS.SaturnBios.count
         } else if gameType == .ds {

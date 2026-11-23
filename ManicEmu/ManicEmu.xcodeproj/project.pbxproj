@@ -783,7 +783,6 @@
 		5726FED82D71B63E00041AD5 /* CacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5726FED72D71B63A00041AD5 /* CacheManager.swift */; };
 		5726FF462D741F5C00041AD5 /* ColorfulX in Frameworks */ = {isa = PBXBuildFile; productRef = 5726FF452D741F5C00041AD5 /* ColorfulX */; };
 		5726FF812D74AC9D00041AD5 /* RoundAndBorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5726FF802D74AC8D00041AD5 /* RoundAndBorderView.swift */; };
-		572918D32F8B9F7200985D2C /* snes9x.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5729188A2F8B9F6400985D2C /* snes9x.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		572918D52F8B9F7A00985D2C /* pcsx.rearmed.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 572918892F8B9F6400985D2C /* pcsx.rearmed.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		572C5CB42F6E983600776F8C /* J2MENetworkBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572C5CB32F6E983600776F8C /* J2MENetworkBridge.swift */; };
 		572D026B2F87E3F8000BD6F4 /* PretendoNetworkingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572D02682F87E3F1000BD6F4 /* PretendoNetworkingView.swift */; };
@@ -854,7 +853,6 @@
 		5760A3A63029E813002CCF6B /* ShaderToy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5760A3A53029E80D002CCF6B /* ShaderToy.swift */; };
 		5760A3A73029E813002CCF6B /* ShaderToy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5760A3A53029E80D002CCF6B /* ShaderToy.swift */; };
 		57655C1B2DF6AD04003E4A6E /* MD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57655C1A2DF6AD02003E4A6E /* MD.swift */; };
-		57655C222DF6B970003E4A6E /* picodrive.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57655C1E2DF6B94C003E4A6E /* picodrive.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57655C262DF6BCF3003E4A6E /* PlatformSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57655C252DF6BCE3003E4A6E /* PlatformSelectionView.swift */; };
 		576A7DA82E3B4B1400008E35 /* PS1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576A7DA72E3B4B1200008E35 /* PS1.swift */; };
 		576A7DAE2E3B4FD400008E35 /* mednafen.psx.hw.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 576A7DAA2E3B4FBC00008E35 /* mednafen.psx.hw.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1977,7 +1975,6 @@
 		57CDCF512FD5CBD3005BA4C8 /* Libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57BFBE172DD32F7700AABF98 /* Libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF522FD5CBD3005BA4C8 /* azahar.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 578E22F12FD1EE6600A2749A /* azahar.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF532FD5CBD3005BA4C8 /* pcsx.rearmed.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 572918892F8B9F6400985D2C /* pcsx.rearmed.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		57CDCF542FD5CBD3005BA4C8 /* snes9x.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5729188A2F8B9F6400985D2C /* snes9x.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF562FD5CBD3005BA4C8 /* dosbox.pure.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 578452BE2F6A7F380020A88F /* dosbox.pure.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF572FD5CBD3005BA4C8 /* prboom.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 20B6A88FB41ED3142FD4FD9E /* prboom.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF582FD5CBD3005BA4C8 /* virtualjaguar.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 573CEE9D2F23403100EA24F1 /* virtualjaguar.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -2004,7 +2001,6 @@
 		57CDCF6F2FD5CBD3005BA4C8 /* mupen64plus.next.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57D0BC0D2E1AD31A008C3049 /* mupen64plus.next.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF702FD5CBD3005BA4C8 /* yabause.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57DCE8522E0F97780079E3AA /* yabause.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF712FD5CBD3005BA4C8 /* mednafen.saturn.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57DCE79D2E0C43310079E3AA /* mednafen.saturn.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		57CDCF722FD5CBD3005BA4C8 /* picodrive.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57655C1E2DF6B94C003E4A6E /* picodrive.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF732FD5CBD3005BA4C8 /* nestopia.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57F0D83C2DE2C59900760F57 /* nestopia.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF742FD5CBD3005BA4C8 /* ppsspp.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57BFBE712DD3360A00AABF98 /* ppsspp.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF852FD5CC08005BA4C8 /* FLEX in Frameworks */ = {isa = PBXBuildFile; productRef = 57CDCF842FD5CC08005BA4C8 /* FLEX */; };
@@ -2646,6 +2642,10 @@
 		E54087EB30B210CD002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087EA30B210CD002FE698 /* CocoaAsyncSocket */; };
 		E54087ED30B210D5002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087EC30B210D5002FE698 /* CocoaAsyncSocket */; };
 		E54087EF30B210DE002FE698 /* CocoaAsyncSocket in Frameworks */ = {isa = PBXBuildFile; productRef = E54087EE30B210DE002FE698 /* CocoaAsyncSocket */; };
+		E54088E230B43598002FE698 /* blastem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E54088D530B4353D002FE698 /* blastem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E54088D530B4353D002FE698 /* blastem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E54088D530B4353D002FE698 /* blastem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E54088E530B435D8002FE698 /* blastem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E54088D630B4354C002FE698 /* blastem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95830A67F5C00FC884D /* atari800.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90830A67F1B00FC884D /* atari800.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95930A67F5C00FC884D /* azahar.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90930A67F1B00FC884D /* azahar.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A95A30A67F5C00FC884D /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90A30A67F1B00FC884D /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -2907,6 +2907,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614930543815007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				57909691303EF3A300A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
 				5790960E303D795200A53656 /* gpsp.libretro.framework in Embed Frameworks */,
@@ -2972,6 +2973,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E54088E230B43598002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614730543805007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				5790968F303EF38F00A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
 				57909605303D793A00A53656 /* gpsp.libretro.framework in Embed Frameworks */,
@@ -2986,7 +2988,6 @@
 				57CDCF512FD5CBD3005BA4C8 /* Libretro.framework in Embed Frameworks */,
 				57CDCF522FD5CBD3005BA4C8 /* azahar.libretro.framework in Embed Frameworks */,
 				57CDCF532FD5CBD3005BA4C8 /* pcsx.rearmed.libretro.framework in Embed Frameworks */,
-				57CDCF542FD5CBD3005BA4C8 /* snes9x.libretro.framework in Embed Frameworks */,
 				57CDCF562FD5CBD3005BA4C8 /* dosbox.pure.libretro.framework in Embed Frameworks */,
 				57CDCF572FD5CBD3005BA4C8 /* prboom.libretro.framework in Embed Frameworks */,
 				57CDCF582FD5CBD3005BA4C8 /* virtualjaguar.libretro.framework in Embed Frameworks */,
@@ -3013,7 +3014,6 @@
 				57CDCF6F2FD5CBD3005BA4C8 /* mupen64plus.next.libretro.framework in Embed Frameworks */,
 				57CDCF702FD5CBD3005BA4C8 /* yabause.libretro.framework in Embed Frameworks */,
 				57CDCF712FD5CBD3005BA4C8 /* mednafen.saturn.libretro.framework in Embed Frameworks */,
-				57CDCF722FD5CBD3005BA4C8 /* picodrive.libretro.framework in Embed Frameworks */,
 				57CDCF732FD5CBD3005BA4C8 /* nestopia.libretro.framework in Embed Frameworks */,
 				57CDCF742FD5CBD3005BA4C8 /* ppsspp.libretro.framework in Embed Frameworks */,
 			);
@@ -3026,6 +3026,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C61483054380D007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				57909690303EF39B00A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
 				57909608303D794200A53656 /* gpsp.libretro.framework in Embed Frameworks */,
@@ -3040,7 +3041,6 @@
 				57C75A072FD498480093A2B3 /* Libretro.framework in Embed Frameworks */,
 				578E22F42FD1EE7500A2749A /* azahar.libretro.framework in Embed Frameworks */,
 				572918D52F8B9F7A00985D2C /* pcsx.rearmed.libretro.framework in Embed Frameworks */,
-				572918D32F8B9F7200985D2C /* snes9x.libretro.framework in Embed Frameworks */,
 				578452C02F6A7F500020A88F /* dosbox.pure.libretro.framework in Embed Frameworks */,
 				D90358FF409D7405F5E406CC /* prboom.libretro.framework in Embed Frameworks */,
 				573CEEAB2F23408400EA24F1 /* virtualjaguar.libretro.framework in Embed Frameworks */,
@@ -3065,7 +3065,6 @@
 				57D0BC0F2E1AD35D008C3049 /* mupen64plus.next.libretro.framework in Embed Frameworks */,
 				57DCE8542E0F978B0079E3AA /* yabause.libretro.framework in Embed Frameworks */,
 				57DCE7A12E0C434C0079E3AA /* mednafen.saturn.libretro.framework in Embed Frameworks */,
-				57655C222DF6B970003E4A6E /* picodrive.libretro.framework in Embed Frameworks */,
 				57F0D83E2DE2C5AE00760F57 /* nestopia.libretro.framework in Embed Frameworks */,
 				57BFBE732DD3361800AABF98 /* ppsspp.libretro.framework in Embed Frameworks */,
 			);
@@ -3088,6 +3087,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E54088E530B435D8002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				E540A95830A67F5C00FC884D /* atari800.libretro.framework in Embed Frameworks */,
 				E540A95930A67F5C00FC884D /* azahar.libretro.framework in Embed Frameworks */,
 				E540A95A30A67F5C00FC884D /* bsnes-jg.libretro.framework in Embed Frameworks */,
@@ -8094,6 +8094,8 @@
 		E540870330B00001002FE698 /* tv-documents.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "tv-documents.js"; sourceTree = "<group>"; };
 		E540870530B00001002FE698 /* TVShare.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = TVShare.html; sourceTree = "<group>"; };
 		E540871030B06FC0002FE698 /* TVCursorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVCursorView.swift; sourceTree = "<group>"; };
+		E54088D530B4353D002FE698 /* blastem.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = blastem.libretro.framework; sourceTree = "<group>"; };
+		E54088D630B4354C002FE698 /* blastem.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = blastem.libretro.framework; path = tvOS/blastem.libretro.framework; sourceTree = "<group>"; };
 		E540A90830A67F1B00FC884D /* atari800.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = atari800.libretro.framework; path = tvOS/atari800.libretro.framework; sourceTree = "<group>"; };
 		E540A90930A67F1B00FC884D /* azahar.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = azahar.libretro.framework; path = tvOS/azahar.libretro.framework; sourceTree = "<group>"; };
 		E540A90A30A67F1B00FC884D /* bsnes-jg.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "bsnes-jg.libretro.framework"; path = "tvOS/bsnes-jg.libretro.framework"; sourceTree = "<group>"; };
@@ -14175,6 +14177,7 @@
 		57C75AD42FD572260093A2B3 /* Cores */ = {
 			isa = PBXGroup;
 			children = (
+				E54088D530B4353D002FE698 /* blastem.libretro.framework */,
 				570C6146305437FE007E0C53 /* mednafen.wswan.libretro.framework */,
 				57909689303EF38000A53656 /* mesen-s.libretro.framework */,
 				03741E2E8CB24E5790E97476 /* puae.libretro.framework */,
@@ -14877,6 +14880,7 @@
 		B860547B398E0DF4BD7DC1B6 /* tvOS */ = {
 			isa = PBXGroup;
 			children = (
+				E54088D630B4354C002FE698 /* blastem.libretro.framework */,
 				210E4A913671029BD4449B51 /* nestopia.libretro.framework */,
 				E540A90830A67F1B00FC884D /* atari800.libretro.framework */,
 				E540A90930A67F1B00FC884D /* azahar.libretro.framework */,

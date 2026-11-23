@@ -65,6 +65,8 @@ extension GameType
 
 struct S2X: DeltaCoreProtocol {
     static var isJGenesisCore: Bool = false
+    /// Set from the playing game. BlastEm's RetroPad order is not PicoDrive's.
+    static var isBlastEmCore: Bool = false
     
     static let core = S2X()
     
@@ -117,6 +119,27 @@ class S2XEmulatorBridge : EmulatorBridgeBase {
     }
     
     func gameInputToCoreInput(gameInput: S2XGameInput) -> LibretroButton? {
+        // BlastEm poll map: B=A, A=B, Y=X, X=Y, L=Z, R=C, Select=Mode, Start=Start.
+        // L2/R2 are not sampled, same as PicoDrive.
+        if S2X.isBlastEmCore {
+            if gameInput == .a { return .B }
+            else if gameInput == .b { return .A }
+            else if gameInput == .c { return .R1 }
+            else if gameInput == .x { return .Y }
+            else if gameInput == .y { return .X }
+            else if gameInput == .z { return .L1 }
+            else if gameInput == .l { return .L2 }
+            else if gameInput == .l1 { return .L2 }
+            else if gameInput == .r { return .R2 }
+            else if gameInput == .r1 { return .R2 }
+            else if gameInput == .start { return .start }
+            else if gameInput == .select { return .select }
+            else if gameInput == .up { return .up }
+            else if gameInput == .down { return .down }
+            else if gameInput == .left { return .left }
+            else if gameInput == .right { return .right }
+            return nil
+        }
         if gameInput == .a { return .Y }
         else if gameInput == .b { return .B }
         else if gameInput == .c { return .A }

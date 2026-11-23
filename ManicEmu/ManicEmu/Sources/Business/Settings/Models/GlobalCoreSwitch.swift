@@ -53,6 +53,14 @@ struct GlobalCoreSwitch: SmartCodable, Equatable {
             if gameType == ._3ds {
                 //The default core for the 3DS has been changed to Azahar.
                 configs[gameType.localizedShortName] = EmulationCore.Azahar.name
+            } else if gameType == ._32x || gameType == .mcd {
+#if !SIDE_LOAD
+#if os(tvOS)
+                configs[gameType.localizedShortName] = EmulationCore.BlastEm.name
+#else
+                configs[gameType.localizedShortName] = EmulationCore.JGenesis.name
+#endif
+#endif          
             } else {
                 configs[gameType.localizedShortName] = gameType.supportCores.first(where: { !$0.isEmpty })
             }

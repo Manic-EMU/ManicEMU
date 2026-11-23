@@ -13,9 +13,6 @@ import ZipArchive
 import ZIPFoundation
 import IceCream
 import SmartCodable
-#if !SIMULATOR && !os(tvOS)
-import Citra
-#endif
 import PLzmaSDK
 import Unrar
 
@@ -499,8 +496,8 @@ extension FilesImporter {
             var ciaTitleUrl: URL? = nil
             let originalUrl = url
             var url = url
-#if !SIMULATOR && !os(tvOS)
-            var threeDSGameInfo: CitraGameInformation? = nil
+#if !SIMULATOR
+            var threeDSGameInfo: ThreeDS.GameInfo? = nil
             if FileType.get3DSExtensions().contains([url.pathExtension.lowercased()]) {
                 if ThreeDS.isEncryptedROM(at: url), !ThreeDS.hasAesKeys {
                     Log.debug("Encrypted 3DS ROM imported without aes_keys.txt")
@@ -510,8 +507,8 @@ extension FilesImporter {
                 }
                 if url.pathExtension.lowercased() == "cia" {
                     Log.debug("开始安装")
-                    let status = CitraCore.shared().importGame(at: url)
-                    let ciaInfo = CitraCore.shared().getCIAInfo(url: url, isSdmc: true)
+                    let status = ThreeDS.installCia(at: url)
+                    let ciaInfo = ThreeDS.getCiaInfo(url: url, isSdmc: true)
                     if let titlePath = ciaInfo.titlePath {
                         ciaTitleUrl = URL(fileURLWithPath: titlePath)
                     }
@@ -551,7 +548,7 @@ extension FilesImporter {
                         return
                     }
                 }
-                if let gameInfo = CitraCore.shared().information(for: url) {
+                if let gameInfo = ThreeDS.getGameInfo(for: url) {
                     Log.debug("获取游戏信息 identifier:\(gameInfo.identifier) title:\(gameInfo.title)")
                     threeDSGameInfo = gameInfo
                 } else {
@@ -636,7 +633,7 @@ extension FilesImporter {
                     game.name = originalUrl.deletingPathExtension().lastPathComponent
                     game.fileExtension = url.pathExtension
                     game.importDate = Date()
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
                     //handle 3ds game info
                     if let threeDSGameInfo {
                         //读取3DS信息
@@ -697,14 +694,18 @@ extension FilesImporter {
                         game.gameType = gameType
                         ///Handling game info for specific game types.
 #if !SIDE_LOAD
-                        //32x mcd
-                        if game.gameType == ._32x || gameType == .mcd {
 #if os(tvOS)
+                        //32x mcd Force the default core
+                        if game.gameType == ._32x {
                             game.defaultCore = 2
-#else
-                            game.defaultCore = 1
-#endif
+                        } else if gameType == .mcd {
+                            game.defaultCore = 3
                         }
+#else
+                        if game.gameType == ._32x || gameType == .mcd {
+                            game.defaultCore = 1
+                        }
+#endif
 #endif
                         
                         //Using the default core configured by the user.

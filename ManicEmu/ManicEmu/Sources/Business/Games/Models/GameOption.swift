@@ -1264,27 +1264,12 @@ enum GameOption: Int, CaseIterable {
         }
         
         if game.gameType.supportCores.count == 0 ||
+            game.gameType.supportCores.count(where: { !$0.isEmpty }) == 1 ||
             (game.gameType == .ss && game.fileExtension.lowercased() == "iso") ||
             game.isArticBaseHomeMenu ||
             game.isSegaArcade {
             allOptions.remove(.switchCore)
         }
-        
-#if os(tvOS)
-        if game.gameType == ._3ds {
-            allOptions.remove(.switchCore)
-        }
-#endif
-        
-#if !SIDE_LOAD
-        if game.gameType == .md ||
-            game.gameType == ._32x ||
-            game.gameType == .arcade ||
-            game.isGearSystemCore {
-            //The App Store versions of md, 32x, arcade, ms, gg, and sg-1000 don’t support core switching.
-            allOptions.remove(.switchCore)
-        }
-#endif
         
         if game.gameType != .dos || game.isDOSHomeMenuGame {
             allOptions.remove(.genHomeMenu)

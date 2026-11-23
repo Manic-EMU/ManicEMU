@@ -1429,6 +1429,13 @@ extension _R {
             BIOSItem(fileName: "bios_CD_J.bin", imported: false, desc: "MegaCD JP BIOS", required: true)
         ]
         
+        /// BlastEm looks these up in the libretro system directory. PicoDrive and JGenesis do not.
+        static let S32XBios = [
+            BIOSItem(fileName: "32X_G_BIOS.bin", imported: false, desc: "32X 68K BIOS", required: true),
+            BIOSItem(fileName: "32X_M_BIOS.bin", imported: false, desc: "32X Main SH2 BIOS", required: true),
+            BIOSItem(fileName: "32X_S_BIOS.bin", imported: false, desc: "32X Sub SH2 BIOS", required: true)
+        ]
+        
         static let SaturnBios = [
             BIOSItem(fileName: "saturn_bios.bin", imported: false, desc: "Yabause Saturn BIOS", required: false),
             BIOSItem(fileName: "sega_101.bin", imported: false, desc: "Beetle Saturn JP BIOS for JP games", required: true),
