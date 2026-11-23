@@ -1333,3 +1333,8 @@ Press the controller button to complete mapping...";
 "TvScalingDetail" = "Only applies when Hide Skin is on.";
 "TvLayout" = "TV Layout";
 "TvLayoutDetail" = "Arranges the two screens. Only applies when Hide Skin is on.";
+
+"AppleTVHostDevice" = "Device";
+"AppleTVHostKeepScreenOn" = "Keep the screen on";
+"AppleTVHostKeepConnected" = "Keep this page connected so saves and other data can transfer successfully.";
+"AppleTVHostDisconnect" = "Disconnect";

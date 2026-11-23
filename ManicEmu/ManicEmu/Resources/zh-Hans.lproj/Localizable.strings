@@ -1325,3 +1325,8 @@
 "TVTransferOfflineUse" = "继续离线";
 "TVTransferSwitchLibrary" = "切换游戏库";
 "TVTransferOfflineToast" = "%@ 已离线，暂时无法收发数据。";
+
+"AppleTVHostDevice" = "设备";
+"AppleTVHostKeepScreenOn" = "保持屏幕常亮";
+"AppleTVHostKeepConnected" = "请保持此页面连接，以便存档和其他数据顺利传输。";
+"AppleTVHostDisconnect" = "断开连接";
