@@ -7,19 +7,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
-import CloudKit
 
-/// Three entry cards: iPhone / iPad, Apple TV, iCloud. The focused card scales from 480 to 520.
+/// Two entry cards: iPhone / iPad and Apple TV. The focused card scales from 480 to 520.
+/// iCloud sync is a switch inside the Apple TV library, not a third library.
 final class TVModeSelectViewController: UIViewController {
     private enum Entry: CaseIterable {
-        case transfer, local, iCloud
+        case transfer, local
         
         /// Design symbol. `iphone.case` is newer than the deployment target, so each entry has a fallback.
         var symbolName: String {
             switch self {
             case .transfer: return "iphone.case"
             case .local: return "externaldrive.fill"
-            case .iCloud: return "icloud.fill"
             }
         }
         
@@ -27,16 +26,13 @@ final class TVModeSelectViewController: UIViewController {
             switch self {
             case .transfer: return .iphone
             case .local: return .externaldriveFill
-            case .iCloud: return .icloudFill
             }
         }
         
-        /// Nil draws the brand gradient instead of a flat tint.
-        var accent: UIColor? {
+        var accent: UIColor {
             switch self {
             case .transfer: return R.Color.Indigo.forceStyle(.light)
             case .local: return R.Color.Green.forceStyle(.light)
-            case .iCloud: return nil
             }
         }
         
@@ -44,7 +40,6 @@ final class TVModeSelectViewController: UIViewController {
             switch self {
             case .transfer: return R.Color.Indigo.forceStyle(.light).withAlphaComponent(0.1)
             case .local: return R.Color.Green.forceStyle(.light).withAlphaComponent(0.1)
-            case .iCloud: return R.Color.BackgroundTertiary
             }
         }
         
@@ -52,7 +47,6 @@ final class TVModeSelectViewController: UIViewController {
             switch self {
             case .transfer: return R.string.localizable.tvModeTransferTitle()
             case .local: return R.string.localizable.tvModeLocalTitle()
-            case .iCloud: return R.string.localizable.tvModeICloudTitle()
             }
         }
         
@@ -60,27 +54,13 @@ final class TVModeSelectViewController: UIViewController {
             switch self {
             case .transfer: return R.string.localizable.tvModeTransferDetail()
             case .local: return R.string.localizable.tvModeLocalDetail()
-            case .iCloud: return R.string.localizable.tvModeICloudDetail()
             }
         }
         
         func matches(_ mode: TVStorageMode?) -> Bool {
             switch (self, mode) {
-            case (.transfer, .transfer?), (.local, .local?), (.iCloud, .iCloud?): return true
+            case (.transfer, .transfer?), (.local, .local?): return true
             default: return false
-            }
-        }
-    }
-    
-    /// Result of the last CloudKit account check; nil until the first probe returns.
-    private(set) static var iCloudAccountAvailable: Bool?
-    
-    /// Ask CloudKit for the account state; `completion` runs on main.
-    static func probeICloud(completion: (() -> Void)? = nil) {
-        CKContainer.default().accountStatus { status, _ in
-            DispatchQueue.main.async {
-                iCloudAccountAvailable = status == .available
-                completion?()
             }
         }
     }
@@ -155,10 +135,10 @@ final class TVModeSelectViewController: UIViewController {
             make.centerX.equalToSuperview()
             make.width.lessThanOrEqualToSuperview().offset(-160)
         }
-        // 480 cards, 60pt gaps. Centers sit 540pt apart, matching the design at 1920×1080.
+        // Two 480pt cards with a 60pt gap, centered.
         stackView.snp.makeConstraints { make in
             make.center.equalToSuperview()
-            make.width.equalTo(1560)
+            make.width.equalTo(1020)
             make.height.equalTo(ModeCardView.side)
         }
         hintStack.snp.makeConstraints { make in
@@ -236,36 +216,6 @@ final class TVModeSelectViewController: UIViewController {
             TVTransferPairingView.show { hostId in
                 TVSceneDelegate.enter(mode: .transfer(hostId: hostId))
             }
-        case .iCloud:
-            enterICloudIfAllowed()
-        }
-    }
-    
-    /// iCloud needs membership, a CloudKit account and iCloud Drive.
-    private func enterICloudIfAllowed() {
-        guard PurchaseManager.isMember else {
-            present(PurchaseViewController(), animated: true)
-            return
-        }
-        let check = {
-            guard Self.iCloudAccountAvailable == true,
-                  FileManager.default.ubiquityIdentityToken != nil else {
-                UIView.makeAlert(title: R.string.localizable.tvModeICloudTitle(),
-                                 detail: R.string.localizable.tvModeICloudUnavailable(),
-                                 cancelTitle: R.string.localizable.confirmTitle())
-                return
-            }
-            TVSceneDelegate.enter(mode: .iCloud)
-        }
-        if Self.iCloudAccountAvailable == true {
-            check()
-        } else {
-            // The account may have been added since launch.
-            UIView.makeLoading()
-            Self.probeICloud {
-                UIView.hideLoading()
-                check()
-            }
         }
     }
 }
@@ -278,14 +228,13 @@ private final class ModeCardView: BaseView, Focusable {
     private let symbolName: String
     private let fallback: SFSymbol
     private let symbolView = UIImageView()
-    private let gradientSymbol = GradientSymbolView()
     private let well = IconWellView()
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
     
     init(symbolName: String,
          fallback: SFSymbol,
-         accent: UIColor?,
+         accent: UIColor,
          wellColor: UIColor,
          title: String,
          detail: String) {
@@ -302,15 +251,8 @@ private final class ModeCardView: BaseView, Focusable {
         addSubview(well)
         symbolView.contentMode = .center
         symbolView.tintColor = accent
-        gradientSymbol.isHidden = accent != nil
-        symbolView.isHidden = accent == nil
-        if accent == nil {
-            gradientSymbol.symbolName = symbolName
-            gradientSymbol.fallback = fallback
-        } else {
-            symbolView.image = makeSymbolImage().withRenderingMode(.alwaysTemplate)
-        }
-        well.addSubviews([symbolView, gradientSymbol])
+        symbolView.image = makeSymbolImage().withRenderingMode(.alwaysTemplate)
+        well.addSubview(symbolView)
         
         titleLabel.font = UIFont.systemFont(ofSize: 30, weight: .medium)
         titleLabel.textColor = R.Color.LabelPrimary
@@ -328,9 +270,6 @@ private final class ModeCardView: BaseView, Focusable {
             make.size.equalTo(124)
         }
         symbolView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-        gradientSymbol.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
         titleLabel.snp.makeConstraints { make in
@@ -420,66 +359,5 @@ private final class IconWellView: UIView {
     
     private func updateBorderColor() {
         borderLayer.strokeColor = R.Color.Border.resolvedColor(with: traitCollection).cgColor
-    }
-}
-
-/// `icloud.fill` masked by the design gradient (indigo → purple → red → orange, 85.35°).
-private final class GradientSymbolView: UIView {
-    var symbolName = "icloud.fill"
-    var fallback: SFSymbol = .icloudFill
-    
-    private let gradientLayer = CAGradientLayer()
-    private let maskLayer = CALayer()
-    private var renderedSize: CGSize = .zero
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isUserInteractionEnabled = false
-        let colors = [R.Color.Indigo, R.Color.Purple, R.Color.Red, R.Color.Orange].map {
-            $0.forceStyle(.light).cgColor
-        }
-        gradientLayer.colors = colors
-        gradientLayer.locations = [0, 0.35127, 0.64889, 1]
-        let points = Self.gradientPoints(angle: 85.35)
-        gradientLayer.startPoint = points.0
-        gradientLayer.endPoint = points.1
-        layer.addSublayer(gradientLayer)
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        gradientLayer.frame = bounds
-        guard bounds.width > 1, bounds.size != renderedSize else { return }
-        renderedSize = bounds.size
-        let config = UIImage.SymbolConfiguration(pointSize: 60, weight: .medium)
-        let image = UIImage(systemName: symbolName, withConfiguration: config)
-            ?? UIImage(systemSymbol: fallback, withConfiguration: config)
-        let symbol = image.withTintColor(.black, renderingMode: .alwaysOriginal)
-        let renderer = UIGraphicsImageRenderer(size: bounds.size)
-        let maskImage = renderer.image { _ in
-            let origin = CGPoint(x: (bounds.width - symbol.size.width) / 2,
-                                 y: (bounds.height - symbol.size.height) / 2)
-            symbol.draw(at: origin)
-        }
-        maskLayer.frame = bounds
-        maskLayer.contentsScale = maskImage.scale
-        maskLayer.contents = maskImage.cgImage
-        gradientLayer.mask = maskLayer
-    }
-    
-    /// CSS `linear-gradient` angle: 0° points up and increases clockwise.
-    private static func gradientPoints(angle: CGFloat) -> (CGPoint, CGPoint) {
-        let radians = angle * .pi / 180
-        let dx = sin(radians)
-        let dy = -cos(radians)
-        let tx = abs(dx) > 0.0001 ? 0.5 / abs(dx) : .greatestFiniteMagnitude
-        let ty = abs(dy) > 0.0001 ? 0.5 / abs(dy) : .greatestFiniteMagnitude
-        let reach = min(tx, ty)
-        return (CGPoint(x: 0.5 - dx * reach, y: 0.5 - dy * reach),
-                CGPoint(x: 0.5 + dx * reach, y: 0.5 + dy * reach))
     }
 }

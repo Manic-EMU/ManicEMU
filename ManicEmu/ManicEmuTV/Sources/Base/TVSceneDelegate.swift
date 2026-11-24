@@ -41,7 +41,7 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     func sceneDidBecomeActive(_ scene: UIScene) {
-        if TVStorage.shared.currentMode == .iCloud {
+        if TVStorage.shared.currentMode == .local, Settings.iCloudSyncEnableValue {
             FilesSyncManager.shared.handleDidBecomeActive()
         }
         if TVStorage.shared.currentMode?.isTransfer == true {
@@ -65,6 +65,10 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     /// Activate `mode`, open its Realm and show the shared home screen.
     static func enter(mode: TVStorageMode) {
+        if case .transfer = mode {
+            // The host snapshot must not join CloudKit. Stop before Runtime is renamed.
+            SyncManager.shared.stopSync()
+        }
         let activation: TVStorage.Activation
         do {
             activation = try TVStorage.shared.activate(mode)
@@ -76,13 +80,11 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         Database.setup {
             ThemeManager.shared.setup()
             switch mode {
-            case .iCloud:
-                SyncManager.shared.startSync()
             case .local:
                 TVStorage.shared.restoreImportServicesIfNeeded()
                 TVStorage.shared.startMirroringImportServices()
                 
-                //3DS Resources
+                // 3DS system files. Copy only when missing so an iCloud download is not replaced by the bundle.
                 let seeddbURL = URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("seeddb.bin"))
                 let fontURL = URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("shared_font.bin"))
                 let fm = FileManager.default
@@ -93,6 +95,9 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                 if !fm.fileExists(atPath: fontURL.path) {
                     let bundledfontURL = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("shared_font.bin"))
                     try? FileManager.safeCopyItem(at: bundledfontURL, to: fontURL, shouldReplace: true)
+                }
+                if Settings.iCloudSyncEnableValue {
+                    SyncManager.shared.startSync()
                 }
                 
             case .transfer(let hostId):
@@ -159,7 +164,8 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     private static func performModeSwitch() {
         UIView.hideAllAlert()
         switch TVStorage.shared.currentMode {
-        case .iCloud:
+        case .local:
+            // Stop before Runtime moves so sync is not scanning a directory that is about to be renamed.
             SyncManager.shared.stopSync()
         case .transfer:
             TVTransferClient.shared.stop()
@@ -200,23 +206,41 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         })
     }
     
-    /// The system purged this mode's cache: iCloud and Transfer rebuild by themselves, Local offers re-fetch.
+    /// The system purged this mode's cache. A confirmed CloudKit account refills Local; otherwise offer a re-fetch from the import source.
     private static func handlePurge(mode: TVStorageMode) {
         switch mode {
         case .local:
-            if !TVStorage.shared.recoverableEntries.isEmpty {
-                UIView.makeAlert(title: R.string.localizable.tvCachePurgedTitle(),
-                                 detail: R.string.localizable.tvCachePurgedLocalDetail(),
-                                 cancelTitle: R.string.localizable.cancelTitle(),
-                                 confirmTitle: R.string.localizable.tvRecoverFromSource(),
-                                 confirmAction: {
-                    TVLocalRecovery.start()
-                })
-            } else {
-                UIView.makeToast(message: R.string.localizable.tvCachePurgedTitle())
+            // The account status is still nil until the first callback. Treating that as signed-in
+            // skipped source recovery and then never came back to it.
+            guard Settings.iCloudSyncEnableValue else {
+                offerLocalRecovery()
+                return
             }
-        case .iCloud, .transfer:
+            SyncManager.shared.accountIsAvailable { available in
+                if available {
+                    UIView.makeToast(message: R.string.localizable.tvCachePurgedRefetching())
+                } else {
+                    offerLocalRecovery()
+                }
+            }
+        case .transfer:
             UIView.makeToast(message: R.string.localizable.tvCachePurgedRefetching())
+        }
+    }
+
+    /// Re-importing while CloudKit is about to restore the same games would create duplicates.
+    /// This path runs only when sync is off or the account is known to be unavailable.
+    private static func offerLocalRecovery() {
+        if !TVStorage.shared.recoverableEntries.isEmpty {
+            UIView.makeAlert(title: R.string.localizable.tvCachePurgedTitle(),
+                             detail: R.string.localizable.tvCachePurgedLocalDetail(),
+                             cancelTitle: R.string.localizable.cancelTitle(),
+                             confirmTitle: R.string.localizable.tvRecoverFromSource(),
+                             confirmAction: {
+                TVLocalRecovery.start()
+            })
+        } else {
+            UIView.makeToast(message: R.string.localizable.tvCachePurgedTitle())
         }
     }
 }

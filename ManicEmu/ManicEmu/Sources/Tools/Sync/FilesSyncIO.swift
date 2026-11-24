@@ -9,6 +9,58 @@
 import Foundation
 import SwiftCloudDrive
 
+/// Opens the shared iCloud Drive container off the main thread.
+/// A nil identity token is not treated as signed-out until the container URL has been requested once.
+enum FilesSyncUbiquity {
+    /// Same container both apps entitle, and the same document scope iOS declares.
+    static let containerIdentifier = "iCloud.com.aoshuang.manicemu"
+
+    private static let lock = NSLock()
+    private static var waiters: [CheckedContinuation<Bool, Never>] = []
+    private static var probing = false
+    /// One daemon call serves a burst of transfers. Failures are cached too, so a signed-out
+    /// account does not repeat the lookup for every file.
+    private static var cached: (ready: Bool, until: TimeInterval)?
+
+    /// Safe to call from the main thread. The daemon request always runs in the background.
+    static func prepareContainer() async -> Bool {
+        await withCheckedContinuation { continuation in
+            lock.lock()
+            let now = Date().timeIntervalSince1970
+            if let cached, now < cached.until {
+                let ready = cached.ready
+                lock.unlock()
+                continuation.resume(returning: ready)
+                return
+            }
+            waiters.append(continuation)
+            let startProbe = !probing
+            probing = true
+            lock.unlock()
+            guard startProbe else { return }
+            DispatchQueue.global(qos: .utility).async {
+                let ready = probeContainer()
+                lock.lock()
+                cached = (ready, Date().timeIntervalSince1970 + 2)
+                probing = false
+                let pending = waiters
+                waiters.removeAll()
+                lock.unlock()
+                pending.forEach { $0.resume(returning: ready) }
+            }
+        }
+    }
+
+    /// One request. Repeating it does not make a missing container appear, and sleeping here
+    /// stalls every transfer that is waiting on the result.
+    private static func probeContainer() -> Bool {
+        let url = FileManager.default.url(forUbiquityContainerIdentifier: containerIdentifier)
+        let token = FileManager.default.ubiquityIdentityToken != nil
+        Log.debug("[iCloud Sync] ubiquity container url=\(url?.path ?? "nil") token=\(token)")
+        return url != nil
+    }
+}
+
 /// One pass over the Drive tree. `notDownloaded` matters because placeholders report a
 /// misleading on-disk size, which would otherwise look like a conflict.
 struct FilesSyncCloudListing {
@@ -159,14 +211,20 @@ final class FilesSyncIO {
             }
             return (cloudDrive, false)
         }
-        if needsAccountCheck, FileManager.default.ubiquityIdentityToken == nil {
-            resetSession()
-            throw FilesSyncIOError.notSignedIn
+        if needsAccountCheck {
+            // The identity token is not consulted here: tvOS only fills it in after the
+            // container URL is requested, and that request is what `prepareContainer` does.
+            let available = await FilesSyncUbiquity.prepareContainer()
+            if !available {
+                resetSession()
+                throw FilesSyncIOError.notSignedIn
+            }
         }
         if let cached { return cached }
         Log.debug("[iCloud Sync] CloudDrive init begin main=\(Thread.isMainThread)")
         let startedAt = Date()
-        let drive = try await CloudDrive(options: Self.driveOptions)
+        let drive = try await CloudDrive(ubiquityContainerIdentifier: FilesSyncUbiquity.containerIdentifier,
+                                          options: Self.driveOptions)
         Log.debug("[iCloud Sync] CloudDrive init end elapsed=\(String(format: "%.2f", Date().timeIntervalSince(startedAt)))s")
         // Another task may have won the race; keep its instance so only one file monitor lives.
         return withStateLock { () -> CloudDrive in
@@ -258,7 +316,7 @@ final class FilesSyncIO {
     }
     
     private func ubiquityURL(relativePath: String) -> URL? {
-        FileManager.default.url(forUbiquityContainerIdentifier: nil)?
+        FileManager.default.url(forUbiquityContainerIdentifier: FilesSyncUbiquity.containerIdentifier)?
             .appendingPathComponent("Documents", isDirectory: true)
             .appendingPathComponent(relativePath)
     }

@@ -1233,7 +1233,7 @@ Press the controller button to complete mapping...";
 "TVModeTransferTitle" = "iPhone / iPad";
 "TVModeTransferDetail" = "Play the library on your iPhone or iPad over the local network.\nSaves are written back to that device.";
 "TVModeLocalTitle" = "Apple TV";
-"TVModeLocalDetail" = "Keep games on this Apple TV. tvOS may clear this storage when space runs low; games imported from a network service can be downloaded again.";
+"TVModeLocalDetail" = "Keep games on this Apple TV. Turn on iCloud Sync in Settings to sync this library with your other devices. tvOS may clear the local copy when space runs low.";
 "TVModeICloudTitle" = "iCloud";
 "TVModeICloudDetail" = "Sync your library and saves with iCloud. Requires membership.";
 "TVModeICloudUnavailable" = "Sign in to iCloud in Settings and turn on iCloud Drive, then try again.";

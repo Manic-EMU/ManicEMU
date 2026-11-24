@@ -87,6 +87,27 @@ class SyncManager: NSObject {
         }
 #endif
     }
+
+    /// `true` only when CloudKit has reported an available account. Unknown stays unknown until the callback.
+    func accountIsAvailable(_ completion: @escaping (Bool) -> Void) {
+#if SIDE_LOAD
+        completion(false)
+#else
+        if let iCloudServiceEnable {
+            DispatchQueue.main.async {
+                completion(iCloudServiceEnable)
+            }
+            return
+        }
+        CKContainer.default().accountStatus { [weak self] status, _ in
+            let available = status == .available
+            DispatchQueue.main.async {
+                self?.iCloudServiceEnable = available
+                completion(available)
+            }
+        }
+#endif
+    }
     
     static func upload(localFilePath: String) {
         FilesSyncManager.shared.noteLocalChange(path: localFilePath)

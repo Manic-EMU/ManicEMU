@@ -14,11 +14,10 @@ import RealmSwift
 
 /// Where the Apple TV library lives. Inactive modes sit in `Caches/Modes/<folder>`. The active one is the real
 /// directory `Caches/Runtime`, so `R.Path.Document` / `R.Path.Library` never change. tvOS refuses `symlink`.
+/// iCloud is not a separate library: Local stores files on this Apple TV, and Settings can sync that library.
 enum TVStorageMode: Equatable {
-    /// Data imported on this Apple TV only.
+    /// Data stored on this Apple TV. iCloud sync is optional and follows the iOS switch.
     case local
-    /// The member's iCloud library, synced with the same stack as iOS.
-    case iCloud
     /// Borrowed from an iPhone / iPad host; the host owns the data.
     case transfer(hostId: String)
     
@@ -26,7 +25,6 @@ enum TVStorageMode: Equatable {
     var folderName: String {
         switch self {
         case .local: return "Local"
-        case .iCloud: return "iCloud"
         case .transfer(let hostId):
             let safeId = hostId.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == "-" }
             return "Transfer-" + String(String.UnicodeScalarView(safeId))
@@ -37,16 +35,14 @@ enum TVStorageMode: Equatable {
     var storageValue: String {
         switch self {
         case .local: return "local"
-        case .iCloud: return "icloud"
         case .transfer(let hostId): return "transfer:" + hostId
         }
     }
     
     init?(storageValue: String) {
-        if storageValue == "local" {
+        // `icloud` is the pre-merge mode. Treat it as Local so a missed rewrite still focuses the right card.
+        if storageValue == "local" || storageValue == "icloud" {
             self = .local
-        } else if storageValue == "icloud" {
-            self = .iCloud
         } else if storageValue.hasPrefix("transfer:") {
             self = .transfer(hostId: String(storageValue.dropFirst("transfer:".count)))
         } else {
@@ -57,7 +53,6 @@ enum TVStorageMode: Equatable {
     var title: String {
         switch self {
         case .local: return R.string.localizable.tvModeLocalTitle()
-        case .iCloud: return R.string.localizable.tvModeICloudTitle()
         case .transfer: return R.string.localizable.tvModeTransferTitle()
         }
     }
@@ -91,7 +86,13 @@ final class TVStorage {
         static let initializedModes = "TVStorageInitializedModes"
         static let recoveryIndex = "TVStorageRecoveryIndex"
         static let runtimeFolder = "TVStorageRuntimeFolder"
+        static let mergedICloudMode = "TVStorageMergedICloudMode"
     }
+    
+    /// Folder name used before iCloud was folded into Local.
+    private static let legacyICloudFolder = "iCloud"
+    /// Same UserDefaults key as `Settings.iCloudSyncEnable`. Written here so migration does not start sync.
+    private static let iCloudSyncEnableKey = "iCloudSyncEnable"
     
     /// Result of switching the runtime root.
     struct Activation {
@@ -132,6 +133,8 @@ final class TVStorage {
         let fileManager = FileManager.default
         try? fileManager.createDirectory(atPath: Self.sharedCachePath, withIntermediateDirectories: true)
         try? fileManager.createDirectory(atPath: Self.modesRootPath, withIntermediateDirectories: true)
+        // Before any Realm opens. An iCloud library already sitting at Runtime is renamed in place.
+        migrateLegacyICloudModeIfNeeded()
         // A purge removes Runtime. Recreate it as the idle folder; an existing Runtime is the last mode.
         if !fileManager.fileExists(atPath: Self.runtimeRootPath) {
             try? attachRuntime(folder: Self.idleFolderName)
@@ -240,6 +243,185 @@ final class TVStorage {
             throw error
         }
         runtimeFolder = folder
+    }
+    
+    // MARK: Legacy iCloud mode
+    
+    /// One shot: the old iCloud mode becomes Local. The library that was not last used is renamed under Modes and kept.
+    private func migrateLegacyICloudModeIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: DefaultKey.mergedICloudMode) else { return }
+        
+        let fileManager = FileManager.default
+        let runtimeExists = fileManager.fileExists(atPath: Self.runtimeRootPath)
+        let icloudAtRuntime = runtimeExists && runtimeFolder == Self.legacyICloudFolder
+        let localAtRuntime = runtimeExists && runtimeFolder == TVStorageMode.local.folderName
+        let icloudPath = icloudAtRuntime
+            ? Self.runtimeRootPath
+            : Self.modesRootPath.appendingPathComponent(Self.legacyICloudFolder)
+        let localPath = localAtRuntime
+            ? Self.runtimeRootPath
+            : Self.modesRootPath.appendingPathComponent(TVStorageMode.local.folderName)
+        let icloudHasContent = hasLibraryContent(at: icloudPath)
+        let localHasContent = hasLibraryContent(at: localPath)
+        let lastValue = defaults.string(forKey: DefaultKey.lastMode)
+        let lastWasICloud = lastValue == "icloud"
+        // Promote when the iCloud library is the only one, or the one the user last opened.
+        // A purged iCloud library (no bytes left) still turns sync on if Local is empty, so CloudKit can refill it.
+        let shouldPromoteICloud = icloudHasContent && (!localHasContent || lastWasICloud)
+        let purgedICloudOnly = lastWasICloud && !icloudHasContent && !localHasContent
+        
+        do {
+            if shouldPromoteICloud && localHasContent {
+                try promoteICloudReplacingLocal(icloudAtRuntime: icloudAtRuntime,
+                                                 localAtRuntime: localAtRuntime,
+                                                 localPath: localPath)
+            } else if shouldPromoteICloud {
+                try promoteICloud(icloudAtRuntime: icloudAtRuntime,
+                                  localAtRuntime: localAtRuntime,
+                                  localPath: localPath)
+            } else if icloudHasContent {
+                try retireICloud(icloudAtRuntime: icloudAtRuntime, icloudPath: icloudPath, localPath: localPath)
+            } else {
+                try discardEmptyICloud(icloudAtRuntime: icloudAtRuntime,
+                                        icloudPath: icloudPath,
+                                        localHasContent: localHasContent)
+            }
+        } catch {
+            // Leave the flag unset so the next launch can retry. Moves above are into new folders, so a retry still finds the bytes.
+            Log.error("TVStorage iCloud mode migration failed: \(error)")
+            return
+        }
+        defaults.set(true, forKey: DefaultKey.mergedICloudMode)
+        
+        if shouldPromoteICloud || purgedICloudOnly {
+            defaults.set(true, forKey: Self.iCloudSyncEnableKey)
+        }
+        if lastWasICloud {
+            defaults.set(TVStorageMode.local.storageValue, forKey: DefaultKey.lastMode)
+        }
+        var initialized = Set(defaults.stringArray(forKey: DefaultKey.initializedModes) ?? [])
+        initialized.remove(Self.legacyICloudFolder)
+        if shouldPromoteICloud || lastWasICloud {
+            initialized.insert(TVStorageMode.local.folderName)
+        }
+        defaults.set(Array(initialized), forKey: DefaultKey.initializedModes)
+        Log.info("TVStorage merged iCloud mode promote:\(shouldPromoteICloud) purged:\(purgedICloudOnly) sync:\(shouldPromoteICloud || purgedICloudOnly)")
+    }
+    
+    /// Realm file or any regular file under Documents. Empty folders and the sentinel do not count.
+    private func hasLibraryContent(at root: String) -> Bool {
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: root) else { return false }
+        let realmPath = root.appendingPathComponent("Library/Realm/default.realm")
+        if fileManager.fileExists(atPath: realmPath) { return true }
+        let documents = URL(fileURLWithPath: root.appendingPathComponent("Documents"))
+        guard let enumerator = fileManager.enumerator(at: documents,
+                                                      includingPropertiesForKeys: [.isRegularFileKey],
+                                                      options: [.skipsHiddenFiles]) else { return false }
+        for case let url as URL in enumerator {
+            if (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true {
+                return true
+            }
+        }
+        return false
+    }
+    
+    /// iCloud is the only library. Leave its bytes in place when they already occupy Runtime.
+    private func promoteICloud(icloudAtRuntime: Bool, localAtRuntime: Bool, localPath: String) throws {
+        if icloudAtRuntime {
+            if localPath != Self.runtimeRootPath {
+                try removeDirectoryIfPresent(localPath)
+            }
+            runtimeFolder = TVStorageMode.local.folderName
+            return
+        }
+        let icloudPath = Self.modesRootPath.appendingPathComponent(Self.legacyICloudFolder)
+        if localAtRuntime {
+            try removeDirectoryIfPresent(Self.runtimeRootPath)
+            try moveReplacing(from: icloudPath, to: Self.runtimeRootPath)
+            runtimeFolder = TVStorageMode.local.folderName
+            return
+        }
+        try removeDirectoryIfPresent(localPath)
+        try moveReplacing(from: icloudPath, to: Self.modesRootPath.appendingPathComponent(TVStorageMode.local.folderName))
+    }
+    
+    /// Both libraries have data and the user last used iCloud. Archive Local, then adopt the iCloud bytes.
+    private func promoteICloudReplacingLocal(icloudAtRuntime: Bool, localAtRuntime: Bool, localPath: String) throws {
+        if icloudAtRuntime {
+            try moveReplacing(from: localPath, to: uniqueModesPath(baseName: "Local-archived"))
+            runtimeFolder = TVStorageMode.local.folderName
+            return
+        }
+        let icloudPath = Self.modesRootPath.appendingPathComponent(Self.legacyICloudFolder)
+        if localAtRuntime {
+            try moveReplacing(from: Self.runtimeRootPath, to: uniqueModesPath(baseName: "Local-archived"))
+            try moveReplacing(from: icloudPath, to: Self.runtimeRootPath)
+            runtimeFolder = TVStorageMode.local.folderName
+            return
+        }
+        try moveReplacing(from: localPath, to: uniqueModesPath(baseName: "Local-archived"))
+        try moveReplacing(from: icloudPath, to: Self.modesRootPath.appendingPathComponent(TVStorageMode.local.folderName))
+    }
+    
+    /// Both libraries have data and the user last used Local or Transfer. Keep Local; park the iCloud bytes.
+    private func retireICloud(icloudAtRuntime: Bool, icloudPath: String, localPath: String) throws {
+        let archived = uniqueModesPath(baseName: "iCloud-retired")
+        if icloudAtRuntime {
+            // Runtime is the only name the next launch looks up. If adopting Local fails,
+            // put the iCloud bytes back there instead of leaving them in the archive.
+            try moveReplacing(from: Self.runtimeRootPath, to: archived)
+            do {
+                try moveReplacing(from: localPath, to: Self.runtimeRootPath)
+            } catch {
+                if !FileManager.default.fileExists(atPath: Self.runtimeRootPath),
+                   FileManager.default.fileExists(atPath: archived) {
+                    try? FileManager.default.moveItem(atPath: archived, toPath: Self.runtimeRootPath)
+                }
+                throw error
+            }
+            runtimeFolder = TVStorageMode.local.folderName
+            return
+        }
+        try moveReplacing(from: icloudPath, to: archived)
+    }
+    
+    /// Drop an empty iCloud shell. An empty Runtime that was the iCloud mode becomes Local without a rename of bytes.
+    private func discardEmptyICloud(icloudAtRuntime: Bool, icloudPath: String, localHasContent: Bool) throws {
+        if icloudAtRuntime {
+            if localHasContent {
+                // Local's bytes live under Modes. Removing the empty Runtime lets launch attach Idle.
+                try removeDirectoryIfPresent(Self.runtimeRootPath)
+            } else {
+                runtimeFolder = TVStorageMode.local.folderName
+            }
+            return
+        }
+        try removeDirectoryIfPresent(icloudPath)
+    }
+    
+    /// `baseName`, or `baseName-<timestamp>` when that folder is already there. Never overwrites an archive.
+    private func uniqueModesPath(baseName: String) -> String {
+        let fileManager = FileManager.default
+        let plain = Self.modesRootPath.appendingPathComponent(baseName)
+        if !fileManager.fileExists(atPath: plain) { return plain }
+        let stamped = Self.modesRootPath.appendingPathComponent(baseName + "-" + String(Int(Date().timeIntervalSince1970)))
+        if !fileManager.fileExists(atPath: stamped) { return stamped }
+        return Self.modesRootPath.appendingPathComponent(baseName + "-" + UUID().uuidString)
+    }
+    
+    private func moveReplacing(from source: String, to destination: String) throws {
+        if FileManager.default.fileExists(atPath: destination) {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        try FileManager.default.moveItem(atPath: source, toPath: destination)
+    }
+    
+    private func removeDirectoryIfPresent(_ path: String) throws {
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: path) else { return }
+        try fileManager.removeItem(atPath: path)
     }
 }
 

@@ -68,7 +68,7 @@ final class TVLaunchViewController: UIViewController {
         prepare()
     }
     
-    /// Resources, entitlement refresh and iCloud probe run together; the picker appears when all are done.
+    /// Shared resources are prepared, then the mode picker appears.
     private func prepare() {
         let group = DispatchGroup()
         var resourcesReady = true
@@ -80,11 +80,6 @@ final class TVLaunchViewController: UIViewController {
                 resourcesReady = isSuccess
                 group.leave()
             }
-        }
-        
-        group.enter()
-        TVModeSelectViewController.probeICloud {
-            group.leave()
         }
         
         group.notify(queue: .main) { [weak self] in

@@ -72,19 +72,42 @@ enum FilesSyncPolicy {
         documentsRelativePath(from: url.path)
     }
     
+    /// Roots that belong to the tvOS runtime layout, not to the iOS Documents tree.
+    private static let misrootedPrefixes = ["Runtime", "Caches", "Modes", "Library", "Shared"]
+    
     static func documentsRelativePath(from path: String) -> String? {
-        let document = R.Path.Document
-        if path.hasPrefix(document) {
-            var relative = String(path.dropFirst(document.count))
-            if relative.hasPrefix("/") {
-                relative.removeFirst()
+        let standardized = (path as NSString).standardizingPath
+        let document = (R.Path.Document as NSString).standardizingPath
+        let relative: String
+        let prefix = document + "/"
+        if standardized == document {
+            return nil
+        } else if standardized.hasPrefix(prefix) {
+            relative = String(standardized.dropFirst(prefix.count))
+        } else if let range = standardized.range(of: "/Documents/") {
+            // Ubiquity container URLs are not under the local Documents root. The container's
+            // Documents folder is still the same relative tree iOS uploads.
+            relative = String(standardized[range.upperBound...])
+        } else {
+            return nil
+        }
+        guard !relative.isEmpty, !isMisrooted(relative) else {
+            if !relative.isEmpty {
+                Log.debug("[iCloud Sync] rejected mis-rooted relative path: \(relative)")
             }
-            return relative.isEmpty ? nil : relative
+            return nil
         }
-        if let range = path.range(of: "/Documents/") {
-            return String(path[range.upperBound...])
+        return relative
+    }
+    
+    /// A tvOS runtime prefix must not become an iCloud Drive key. iOS would never see that tree.
+    private static func isMisrooted(_ relative: String) -> Bool {
+        for root in misrootedPrefixes {
+            if relative == root || relative.hasPrefix(root + "/") {
+                return true
+            }
         }
-        return nil
+        return false
     }
     
     static func localURL(relativePath: String) -> URL {

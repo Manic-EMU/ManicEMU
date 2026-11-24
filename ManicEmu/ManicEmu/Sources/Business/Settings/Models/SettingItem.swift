@@ -42,7 +42,7 @@ struct SettingItem {
              featuredItems,
              coverScraping,
              resetTips,
-             /// tvOS: switch between Transfer / Local / iCloud storage.
+             /// tvOS: switch between Transfer and the on-device library. iCloud sync is a setting of that library.
              tvMode,
              /// tvOS: browse Documents from a web browser.
              tvDocuments,

@@ -68,28 +68,20 @@ class Settings: Object, ObjectUpdatable {
     var iCloudSyncEnable: Bool = false
     /// UserDefaults only; safe from any thread. Do not read `Settings.defalut` off its Realm thread.
     static var iCloudSyncEnableValue: Bool { false }
-#elseif os(tvOS)
-    /// Apple TV: sync runs exactly while the iCloud storage mode is active; the mode switch owns start / stop.
-    var iCloudSyncEnable: Bool {
-        set {
-            NotificationCenter.default.post(name: R.NotificationName.iCloudEnableChange, object: nil)
-        }
-        get {
-            TVStorage.shared.currentMode == .iCloud
-        }
-    }
-    static var iCloudSyncEnableValue: Bool {
-        TVStorage.shared.currentMode == .iCloud
-    }
 #else
+    /// Stored in UserDefaults, not Realm, so a fresh install starts off and the flag is not synced across devices.
+    /// On Apple TV the engine runs only while the Local library is active. Transfer must not publish the host snapshot.
     var iCloudSyncEnable: Bool {
         set {
             UserDefaults.standard.set(newValue, forKey: "iCloudSyncEnable")
-            if newValue {
-                //开启iCloud同步
+            #if os(tvOS)
+            let canRun = TVStorage.shared.currentMode == .local
+            #else
+            let canRun = true
+            #endif
+            if newValue && canRun {
                 SyncManager.shared.startSync()
-            } else {
-                //关闭iCloud同步
+            } else if !newValue {
                 SyncManager.shared.stopSync()
             }
             NotificationCenter.default.post(name: R.NotificationName.iCloudEnableChange, object: nil)

@@ -182,9 +182,10 @@ class ICloudSettingView: BaseView {
     }
     
     private func refreshContainerSizeIfNeeded() {
-        guard let iCloudPath = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.path else { return }
         containerSizeWorkItem?.cancel()
         let work = DispatchWorkItem { [weak self] in
+            // The container lookup can block, and on tvOS it is also what makes the container available.
+            guard let iCloudPath = FileManager.default.url(forUbiquityContainerIdentifier: FilesSyncUbiquity.containerIdentifier)?.path else { return }
             let text = FileType.humanReadableFileSize(CacheManager.folderSize(atPath: iCloudPath)) ?? R.string.localizable.iCloudSynced()
             DispatchQueue.main.async {
                 guard let self else { return }

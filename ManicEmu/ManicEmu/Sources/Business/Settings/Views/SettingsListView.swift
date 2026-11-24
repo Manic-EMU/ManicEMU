@@ -76,7 +76,8 @@ class SettingsListView: BaseView {
                                   .init(type: .coverScraping)]
             case .advance:
                 var advance: [SettingItem] = [.init(type: .tvMode), .init(type: .tvDocuments)]
-                if TVStorage.shared.currentMode == .iCloud {
+                // Transfer is the host's library. Syncing it would publish that snapshot and pull this Apple TV's cloud library in.
+                if TVStorage.shared.currentMode == .local {
                     advance.append(.init(type: .iCloud))
                 }
                 advance.append(contentsOf: [.init(type: .fullScreenWhenConnectController),

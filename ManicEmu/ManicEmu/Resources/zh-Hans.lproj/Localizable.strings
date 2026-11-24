@@ -1225,7 +1225,7 @@
 "TVModeTransferTitle" = "iPhone / iPad";
 
 "TVModeLocalTitle" = "Apple TV";
-"TVModeLocalDetail" = "将游戏保存在这台 Apple TV 上。空间不足时，tvOS 可能会清除这些存储；从网络服务导入的游戏可以重新下载。";
+"TVModeLocalDetail" = "将游戏保存在这台 Apple TV 上。在“设置”中打开iCloud同步，即可将此游戏库与你的其他设备同步。当存储空间不足时，tvOS可能会清除本地副本。";
 "TVModeICloudTitle" = "iCloud";
 "TVModeICloudDetail" = "通过 iCloud 同步游戏库和存档。需要会员。";
 "TVModeICloudUnavailable" = "请在「设置」中登录 iCloud 并打开 iCloud 云盘，然后重试。";
