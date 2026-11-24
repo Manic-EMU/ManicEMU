@@ -171,6 +171,9 @@ class GameInfoDetailView: BaseView {
                 Game.change { _ in
                     self.game.aliasName = text
                 }
+#if os(tvOS)
+                TVTopShelfPublisher.shared.publish()
+#endif
                 self.titleLabel.text = text
             }
         })

@@ -182,6 +182,12 @@ final class TVModeSelectViewController: UIViewController {
         }
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
+        TVTopShelfRouter.modeSelectDidAppear(self)
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        TVTopShelfRouter.modeSelectWillDisappear(self)
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -227,8 +233,7 @@ private final class ModeCardView: BaseView, Focusable {
     
     private let symbolName: String
     private let fallback: SFSymbol
-    private let symbolView = UIImageView()
-    private let well = IconWellView()
+    private let well = IconWellView(side: IconWellView.designSide)
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
     
@@ -247,12 +252,8 @@ private final class ModeCardView: BaseView, Focusable {
         layer.cornerRadius = 24
         clipsToBounds = true
         
-        well.backgroundColor = wellColor
         addSubview(well)
-        symbolView.contentMode = .center
-        symbolView.tintColor = accent
-        symbolView.image = makeSymbolImage().withRenderingMode(.alwaysTemplate)
-        well.addSubview(symbolView)
+        well.apply(symbolName: symbolName, fallback: fallback, accent: accent, wellColor: wellColor)
         
         titleLabel.font = UIFont.systemFont(ofSize: 30, weight: .medium)
         titleLabel.textColor = R.Color.LabelPrimary
@@ -267,10 +268,7 @@ private final class ModeCardView: BaseView, Focusable {
         
         well.snp.makeConstraints { make in
             make.leading.top.equalToSuperview().offset(36)
-            make.size.equalTo(124)
-        }
-        symbolView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.size.equalTo(IconWellView.designSide)
         }
         titleLabel.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(184)
@@ -314,41 +312,92 @@ private final class ModeCardView: BaseView, Focusable {
             layerBorderWidth = 0
         }
     }
-    
-    private func makeSymbolImage() -> UIImage {
-        let config = UIImage.SymbolConfiguration(pointSize: 60, weight: .medium)
-        if let image = UIImage(systemName: symbolName, withConfiguration: config) {
-            return image
-        }
-        return UIImage(systemSymbol: fallback, withConfiguration: config)
-    }
 }
 
-/// Icon tile: 124pt, 24pt corners, 4pt border drawn fully inside the bounds.
-private final class IconWellView: UIView {
-    private let borderLayer = CAShapeLayer()
+/// Icon tile from the mode card. Design size is 124; a smaller side scales the corner, border, and symbol.
+final class IconWellView: UIView {
+    static let designSide: CGFloat = 124
+    private static let designCorner: CGFloat = 24
+    private static let designBorder: CGFloat = 4
+    private static let designSymbol: CGFloat = 60
     
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        layer.cornerRadius = 24
+    private let borderLayer = CAShapeLayer()
+    private let symbolView = UIImageView()
+    enum Outline {
+        case roundedRect
+        case circle
+    }
+    
+    private var symbolName: String?
+    private var fallback: SFSymbol?
+    private var outline: Outline = .roundedRect
+    private var laidOutSide: CGFloat = 0
+    
+    init(side: CGFloat) {
+        super.init(frame: CGRect(x: 0, y: 0, width: side, height: side))
         clipsToBounds = true
+        isOpaque = false
         borderLayer.fillColor = UIColor.clear.cgColor
-        borderLayer.lineWidth = 4
         borderLayer.zPosition = 1
         layer.addSublayer(borderLayer)
+        symbolView.contentMode = .center
+        addSubview(symbolView)
+        symbolView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
+    func apply(symbolName: String, fallback: SFSymbol, accent: UIColor, wellColor: UIColor, outline: Outline = .roundedRect) {
+        self.symbolName = symbolName
+        self.fallback = fallback
+        self.outline = outline
+        backgroundColor = wellColor
+        symbolView.tintColor = accent
+        laidOutSide = 0
+        setNeedsLayout()
+    }
+    
+    /// Draws this well into the current Top Shelf card context. The card is baked in dark mode.
+    func renderMark(in rect: CGRect) {
+        bounds = CGRect(origin: .zero, size: rect.size)
+        frame = bounds
+        overrideUserInterfaceStyle = .dark
+        layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat()
+        let scale = abs(UIGraphicsGetCurrentContext()?.ctm.a ?? traitCollection.displayScale)
+        format.scale = scale > 0 ? scale : 1
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: bounds.size, format: format).image { context in
+            layer.render(in: context.cgContext)
+        }
+        image.draw(in: rect)
+    }
+    
     override func layoutSubviews() {
         super.layoutSubviews()
+        let side = min(bounds.width, bounds.height)
+        guard side > 0 else { return }
+        let scale = side / Self.designSide
+        borderLayer.lineWidth = Self.designBorder * scale
         let inset = borderLayer.lineWidth / 2
         let rect = bounds.insetBy(dx: inset, dy: inset)
         borderLayer.frame = bounds
-        borderLayer.path = UIBezierPath(roundedRect: rect, cornerRadius: max(0, layer.cornerRadius - inset)).cgPath
+        switch outline {
+        case .roundedRect:
+            layer.cornerRadius = Self.designCorner * scale
+            borderLayer.path = UIBezierPath(roundedRect: rect, cornerRadius: max(0, layer.cornerRadius - inset)).cgPath
+        case .circle:
+            layer.cornerRadius = side / 2
+            borderLayer.path = UIBezierPath(ovalIn: rect).cgPath
+        }
         updateBorderColor()
+        guard side != laidOutSide else { return }
+        laidOutSide = side
+        updateSymbol(pointSize: Self.designSymbol * scale)
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -359,5 +408,13 @@ private final class IconWellView: UIView {
     
     private func updateBorderColor() {
         borderLayer.strokeColor = R.Color.Border.resolvedColor(with: traitCollection).cgColor
+    }
+    
+    private func updateSymbol(pointSize: CGFloat) {
+        guard let symbolName, let fallback else { return }
+        let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .medium)
+        let image = UIImage(systemName: symbolName, withConfiguration: config)
+            ?? UIImage(systemSymbol: fallback, withConfiguration: config)
+        symbolView.image = image.withRenderingMode(.alwaysTemplate)
     }
 }

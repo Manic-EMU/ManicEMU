@@ -350,7 +350,6 @@
 		00000000000051A100000164 /* FilesSyncPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5603052D8AA0017A6C3 /* FilesSyncPolicy.swift */; };
 		00000000000051A100000165 /* FilesSyncIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5643052D8AA0017A6C3 /* FilesSyncIndex.swift */; };
 		00000000000051A100000166 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
-		9D267328A9A20DAE8F1CE519 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		00000000000051A100000167 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
 		00000000000051A100000168 /* FilesSyncWatchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5703052D8AA0017A6C3 /* FilesSyncWatchers.swift */; };
 		00000000000051A100000169 /* FilesSyncRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */; };
@@ -573,6 +572,7 @@
 		0E72030F805BA684A67D7580 /* ServiceIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A392D5B22E9796B800F920E7 /* ServiceIconView.swift */; };
 		0E839C256753F2524A1B0DBC /* JGenesisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5781F5AB2EF45C6900916D8B /* JGenesisView.swift */; };
 		0E964747C5B24B348A8665E0 /* Wii.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2DDA01B1DB4E15B8F0C5C6 /* Wii.swift */; };
+		0EFC8104B0EDE8F576A672E6 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		0F1B0A5DC9EC543559BAFBBC /* FocusShortcutsTipsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BA7463303486E20039E284 /* FocusShortcutsTipsView.swift */; };
 		0F25E27E86F326F76CFB2E65 /* PurchaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B278BA802A32DA9000D0458D /* PurchaseManager.swift */; };
 		0F29A91BF77B02FE1633B522 /* PlayHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5770068A2D438F7400762E8F /* PlayHistoryView.swift */; };
@@ -2155,9 +2155,6 @@
 		57EBA5693052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
 		57EBA56A3052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
 		57EBA56B3052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
-		82E7EA432F16577BC27B876A /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
-		8679BDA5A8CFD73C35C6D862 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
-		6AE3D85B8677D82EA98B1EB9 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		57EBA56D3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
 		57EBA56E3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
 		57EBA56F3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
@@ -2271,6 +2268,7 @@
 		68A01101202609150000000B /* RommLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A011012026091500000009 /* RommLibrary.swift */; };
 		68A01101202609150000000C /* RommLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A011012026091500000009 /* RommLibrary.swift */; };
 		6A636A1380EC2CA88C97E736 /* SettingsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F632FD2D71822A007270E8 /* SettingsListView.swift */; };
+		6AE3D85B8677D82EA98B1EB9 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		6B74399EA5FCA107CC9E6829 /* ASButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5796DB1F2FE418490051F661 /* ASButton.swift */; };
 		6B9D545EB67D5F2C59C239AD /* GradientLabelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576F0E112D8816F200D2A1BA /* GradientLabelView.swift */; };
 		6D0F4652B49251E97D3111E2 /* GlobalCoreSwitchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578E4B4F2F8A2AA50027E6D0 /* GlobalCoreSwitchView.swift */; };
@@ -2325,11 +2323,13 @@
 		822982A13C608D68E21B18AF /* FLASH.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6809D2DE31034EF5B9135498 /* FLASH.swift */; };
 		82A58D937A818EEDDA396A0B /* UIFontExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2383F502A2733DF000563E6 /* UIFontExtensions.swift */; };
 		82D993C3D2A48E8E26F64C4D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A001F224555A5F006E0F0E /* AppDelegate.swift */; };
+		82E7EA432F16577BC27B876A /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		838776A42C9524D7D2E515A7 /* BackgroundMusicKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BD83041748700DB526E /* BackgroundMusicKit.swift */; };
 		845051C935BCE97C01A60A71 /* CKAccountStatusExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DA89312D8328420074052A /* CKAccountStatusExtensions.swift */; };
 		84592DE39ABF5AAA43C491FA /* ASViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5796DAF92FE4146D0051F661 /* ASViewLayout.swift */; };
 		84DD786E3BB02A3BA69891A0 /* SequenceExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D483A930217B010030A771 /* SequenceExtensions.swift */; };
 		851B5B08F99A452A91D3DC9D /* SideMenu in Frameworks */ = {isa = PBXBuildFile; productRef = 578E26D82FD41E1200A2749A /* SideMenu */; };
+		8679BDA5A8CFD73C35C6D862 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		868DDC9C0AC48A9D4CA705CD /* GB.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E8B0812E1CDB8800F93E60 /* GB.swift */; };
 		87004C10A495943C16B6DDC1 /* TVHostServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E05462FA7E9F57B93615AAE /* TVHostServer.swift */; };
 		878518EC174E7A03157B1C0D /* CheatTypeExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B6ECCC2D798419002E619C /* CheatTypeExtensions.swift */; };
@@ -2376,6 +2376,7 @@
 		9CB8322A6AB93A1550686DF0 /* TransferRecordCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1CA39A628BB2947AFD3FF9 /* TransferRecordCodec.swift */; };
 		9CEFA033F10AE7AD932B697F /* AddCheatCodeContentCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B6ECCA2D797CA7002E619C /* AddCheatCodeContentCell.swift */; };
 		9D0B07E2C48CB83FF764A018 /* ASListItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C65AE62FD6B2D600BB73E0 /* ASListItemView.swift */; };
+		9D267328A9A20DAE8F1CE519 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		9D838348AD3DBBCE0694F2A8 /* MAMEKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B5E3222ECCCD0100DE17E9 /* MAMEKit.swift */; };
 		9DBDB1AE9506A5DC2CC7356E /* CategorySelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F1D4012FF215ED00FC5B2A /* CategorySelectionView.swift */; };
 		9E1DA40CDE973F72011F4B09 /* ConfettiSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 44DAC565987EF1568489F334 /* ConfettiSwiftUI */; };
@@ -2573,6 +2574,9 @@
 		E4B2F6F6408B2BCCF4F743AB /* N64.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D0BC092E1AD2BB008C3049 /* N64.swift */; };
 		E4DFA97292C840F29BC49ED5 /* RuffleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B188E5A6DD343E5960ABEF0 /* RuffleView.swift */; };
 		E50594EA30AAB04B007FE1FF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5A001FB24555A5F006E0F0E /* Assets.xcassets */; };
+		E51F173730B551A300936206 /* TVServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E51F173630B551A300936206 /* TVServices.framework */; };
+		E51F173F30B551A300936206 /* ManicEmuTVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E51F173530B551A300936206 /* ManicEmuTVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E51F175330B551D300936206 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51F174F30B551D300936206 /* ContentProvider.swift */; };
 		E520DED8306E9606003F83BE /* UIViewControllerExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E520DED7306E95FC003F83BE /* UIViewControllerExtensions.swift */; };
 		E520DED9306E9606003F83BE /* UIViewControllerExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E520DED7306E95FC003F83BE /* UIViewControllerExtensions.swift */; };
 		E520DEDA306E9606003F83BE /* UIViewControllerExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E520DED7306E95FC003F83BE /* UIViewControllerExtensions.swift */; };
@@ -2699,6 +2703,12 @@
 		E5D10A010000000000000014 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5E9C2CDA946CCDDD3BE4B50 /* FileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D48250301702B20030A771 /* FileBrowserView.swift */; };
 		E5E9CE1830AAC0C800A95805 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */; };
+		E5TS000230B5600100936201 /* TopShelfSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5TS000130B5600100936201 /* TopShelfSnapshot.swift */; };
+		E5TS000330B5600100936201 /* TopShelfSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5TS000130B5600100936201 /* TopShelfSnapshot.swift */; };
+		E5TS000530B5600100936201 /* TVTopShelfPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5TS000430B5600100936201 /* TVTopShelfPublisher.swift */; };
+		E5TS000730B5600100936201 /* TVTopShelfCardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5TS000630B5600100936201 /* TVTopShelfCardRenderer.swift */; };
+		E5TS000930B5600100936201 /* TVTopShelfRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5TS000830B5600100936201 /* TVTopShelfRouter.swift */; };
+		E5TS000B30B5600100936201 /* TVServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E51F173630B551A300936206 /* TVServices.framework */; };
 		E6941DE22B969530716B2DFC /* TitleSortCollectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578E4BA32F8A9B140027E6D0 /* TitleSortCollectionCell.swift */; };
 		E6B07E29DC06431EF8349F05 /* ASText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5796DB072FE416B60051F661 /* ASText.swift */; };
 		E6E01737603DF88B78D49390 /* SettingsMembershipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57ABFB602FEBC334001C1425 /* SettingsMembershipView.swift */; };
@@ -2752,7 +2762,6 @@
 		F6B0616A41487397831729C7 /* BIOSCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5706AFC52DF7DAA20066122E /* BIOSCollectionViewCell.swift */; };
 		F71C8BBAFB18AFF03DB2D3C5 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
 		F75F75C95EEE263E8CAFB1EE /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
-		0EFC8104B0EDE8F576A672E6 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		F7BC34D4D1511FDED758001D /* PretendoHomeMenuCollectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572D02832F87EC6B000BD6F4 /* PretendoHomeMenuCollectionCell.swift */; };
 		F86B554686AA4FD091DF9AEE /* IQKeyboardManagerSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 57C7590A2FD42C2E0093A2B3 /* IQKeyboardManagerSwift */; };
 		F982E784531AA6B4BDAE126D /* GBC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 574ABE982E6021520045F76E /* GBC.swift */; };
@@ -2828,6 +2837,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 57BFBE162DD32F7700AABF98;
 			remoteInfo = Libretro;
+		};
+		E51F173C30B551A300936206 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A5A001E724555A5F006E0F0E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E51F173430B551A300936206;
+			remoteInfo = ManicEmuTVTopShelf;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -3082,6 +3098,17 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E51F173E30B551A300936206 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E51F173F30B551A300936206 /* ManicEmuTVTopShelf.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -7985,7 +8012,6 @@
 		57EBA5603052D8AA0017A6C3 /* FilesSyncPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncPolicy.swift; sourceTree = "<group>"; };
 		57EBA5643052D8AA0017A6C3 /* FilesSyncIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncIndex.swift; sourceTree = "<group>"; };
 		57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncEngine.swift; sourceTree = "<group>"; };
-		B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncCloudKit.swift; sourceTree = "<group>"; };
 		57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncIO.swift; sourceTree = "<group>"; };
 		57EBA5703052D8AA0017A6C3 /* FilesSyncWatchers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncWatchers.swift; sourceTree = "<group>"; };
 		57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncRecord.swift; sourceTree = "<group>"; };
@@ -8078,12 +8104,17 @@
 		B2F4B7AF2A138C74003B0E07 /* PhotoSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSaver.swift; sourceTree = "<group>"; };
 		B2F4B7B12A147226003B0E07 /* UIViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewExtensions.swift; sourceTree = "<group>"; };
 		B3275BEAC4526D001C1158E4 /* TVLaunchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVLaunchViewController.swift; sourceTree = "<group>"; };
+		B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncCloudKit.swift; sourceTree = "<group>"; };
 		B7E4A91C2FD0A11E00C00002 /* TVAssetImageScaler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVAssetImageScaler.swift; sourceTree = "<group>"; };
 		B93489E15EFD47F2AE825436 /* Amiga.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Amiga.swift; sourceTree = "<group>"; };
 		CC1A335634BEF9A286FDA2D6 /* ManicEmuTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ManicEmuTV.entitlements; sourceTree = "<group>"; };
 		D11EFB29859E811AFDD8433A /* Config-TV.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Config-TV.xcconfig"; sourceTree = "<group>"; };
 		DBEE1BDD4D2B46E4C6675816 /* TVTransferClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTransferClient.swift; sourceTree = "<group>"; };
 		DD68E04E9381B0692DC60DB9 /* listPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = listPage.swift; sourceTree = "<group>"; };
+		E51F173530B551A300936206 /* ManicEmuTVTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ManicEmuTVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E51F173630B551A300936206 /* TVServices.framework */ = {isa = PBXFileReference; name = TVServices.framework; path = Library/Frameworks/TVServices.framework; sourceTree = DEVELOPER_DIR; };
+		E51F174F30B551D300936206 /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
+		E51F175030B551D300936206 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E520DED7306E95FC003F83BE /* UIViewControllerExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewControllerExtensions.swift; sourceTree = "<group>"; };
 		E524FA4F30879AB6009885DA /* DuoTabletopControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoTabletopControlView.swift; sourceTree = "<group>"; };
 		E524FA8D30886483009885DA /* DuoTabletopControlWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoTabletopControlWindow.swift; sourceTree = "<group>"; };
@@ -8145,6 +8176,11 @@
 		E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProHUDExtensions.swift; sourceTree = "<group>"; };
 		E5D10A010000000000000001 /* DuoLayoutKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoLayoutKit.swift; sourceTree = "<group>"; };
 		E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		E5TS000130B5600100936201 /* TopShelfSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelfSnapshot.swift; sourceTree = "<group>"; };
+		E5TS000430B5600100936201 /* TVTopShelfPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTopShelfPublisher.swift; sourceTree = "<group>"; };
+		E5TS000630B5600100936201 /* TVTopShelfCardRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTopShelfCardRenderer.swift; sourceTree = "<group>"; };
+		E5TS000830B5600100936201 /* TVTopShelfRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTopShelfRouter.swift; sourceTree = "<group>"; };
+		E5TS000C30B5600100936201 /* ManicEmuTVTopShelf.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ManicEmuTVTopShelf.entitlements; sourceTree = "<group>"; };
 		F0C500000000000000000101 /* FocusTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTypes.swift; sourceTree = "<group>"; };
 		F0C500000000000000000102 /* Focusable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Focusable.swift; sourceTree = "<group>"; };
 		F0C500000000000000000103 /* FocusContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusContainer.swift; sourceTree = "<group>"; };
@@ -8294,6 +8330,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E54084F030AD4A65002FE698 /* Tiercel in Frameworks */,
+				E5TS000B30B5600100936201 /* TVServices.framework in Frameworks */,
 				57B5923C2FD072C3003C4235 /* SnapKit in Frameworks */,
 				E540844930AC95ED002FE698 /* GCDWebUploader in Frameworks */,
 				57B592402FD07394003C4235 /* SwifterSwift in Frameworks */,
@@ -8494,6 +8531,14 @@
 				578E24012FD31C0100A2749A /* ZIPFoundation in Frameworks */,
 				57F8A0B12FD31C0100A274A1 /* Unrar in Frameworks */,
 				576C8D9A30335C8100AEB08F /* AttributedString in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E51F173230B551A300936206 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E51F173730B551A300936206 /* TVServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -8935,6 +8980,7 @@
 				57B5921E2FD068EC003C4235 /* Tools */,
 				5B353CFB8C23AD18C5CE7A98 /* Focus */,
 				56C57341427287268E6F791A /* Launch */,
+				E5TS000A30B5600100936201 /* TopShelf */,
 				4FBC68C0AF24DA009E3DF067 /* Play */,
 				45AC21B4D621CE53FE593EF8 /* Storage */,
 				5B8FBE9AF48FAE29FCBAB34A /* Transfer */,
@@ -14705,6 +14751,7 @@
 			children = (
 				A5A001F124555A5F006E0F0E /* ManicEmu */,
 				57B591E42FD06473003C4235 /* ManicEmuTV */,
+				E51F175130B551D300936206 /* ManicEmuTVTopShelf */,
 				57C75ACA2FD571A10093A2B3 /* Libretro */,
 				57BA85AC30356A620039E284 /* System.core */,
 				A5A001F024555A5F006E0F0E /* Products */,
@@ -14722,6 +14769,7 @@
 				00000000000051A100000002 /* ManicEmuSimulator.app */,
 				5790958B303C7D9100A53656 /* ManicEmuSideload.app */,
 				57E8A110304A4A1100000001 /* JITEnabler.appex */,
+				E51F173530B551A300936206 /* ManicEmuTVTopShelf.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -14950,8 +14998,20 @@
 				57E8A110304A4A1100000035 /* CFNetwork.framework */,
 				57E8A110304A4A1100000036 /* SystemConfiguration.framework */,
 				57E8A110304A4A1100000037 /* IOKit.framework */,
+				E51F173630B551A300936206 /* TVServices.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E51F175130B551D300936206 /* ManicEmuTVTopShelf */ = {
+			isa = PBXGroup;
+			children = (
+				E51F174F30B551D300936206 /* ContentProvider.swift */,
+				E5TS000130B5600100936201 /* TopShelfSnapshot.swift */,
+				E51F175030B551D300936206 /* Info.plist */,
+				E5TS000C30B5600100936201 /* ManicEmuTVTopShelf.entitlements */,
+			);
+			path = ManicEmuTVTopShelf;
 			sourceTree = "<group>";
 		};
 		E524FA843088644C009885DA /* DuoTabletop */ = {
@@ -14963,6 +15023,16 @@
 				E524FA8D30886483009885DA /* DuoTabletopControlWindow.swift */,
 			);
 			path = DuoTabletop;
+			sourceTree = "<group>";
+		};
+		E5TS000A30B5600100936201 /* TopShelf */ = {
+			isa = PBXGroup;
+			children = (
+				E5TS000630B5600100936201 /* TVTopShelfCardRenderer.swift */,
+				E5TS000430B5600100936201 /* TVTopShelfPublisher.swift */,
+				E5TS000830B5600100936201 /* TVTopShelfRouter.swift */,
+			);
+			path = TopShelf;
 			sourceTree = "<group>";
 		};
 		EEA12A1114B60EFCA66AFB39 /* Transfer */ = {
@@ -15071,12 +15141,14 @@
 				57B591782FD06468003C4235 /* Resources */,
 				BACE848F641A1CF08F52309E /* Copy SystemTV Resources */,
 				FEC0CB6BDA92B80828830832 /* Embed Frameworks */,
+				E51F173E30B551A300936206 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				57B592492FD07A5E003C4235 /* PBXTargetDependency */,
 				A90C8D3AC5904C10E113D5C8 /* PBXTargetDependency */,
+				E51F173D30B551A300936206 /* PBXTargetDependency */,
 			);
 			name = ManicEmuTV;
 			packageProductDependencies = (
@@ -15216,6 +15288,25 @@
 			productReference = A5A001EF24555A5F006E0F0E /* ManicEmu.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E51F173430B551A300936206 /* ManicEmuTVTopShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E51F174430B551A300936206 /* Build configuration list for PBXNativeTarget "ManicEmuTVTopShelf" */;
+			buildPhases = (
+				E51F173130B551A300936206 /* Sources */,
+				E51F173230B551A300936206 /* Frameworks */,
+				E51F173330B551A300936206 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ManicEmuTVTopShelf;
+			packageProductDependencies = (
+			);
+			productName = ManicEmuTVTopShelf;
+			productReference = E51F173530B551A300936206 /* ManicEmuTVTopShelf.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -15223,7 +15314,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastSwiftUpdateCheck = 2640;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 1620;
 				ORGANIZATIONNAME = "Manic EMU";
 				TargetAttributes = {
@@ -15238,6 +15329,9 @@
 					};
 					A5A001EE24555A5F006E0F0E = {
 						CreatedOnToolsVersion = 11.2.1;
+					};
+					E51F173430B551A300936206 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -15352,6 +15446,7 @@
 				A5A001EE24555A5F006E0F0E /* ManicEmuRelease */,
 				57909380303C7D9100A53656 /* ManicEmuSideload */,
 				57B591792FD06468003C4235 /* ManicEmuTV */,
+				E51F173430B551A300936206 /* ManicEmuTVTopShelf */,
 				57BFBE162DD32F7700AABF98 /* Libretro */,
 				57E8A110304A4A1100000003 /* JITEnabler */,
 			);
@@ -15447,6 +15542,13 @@
 				A5DE1F18256BC78B0099425B /* InfoPlist.strings in Resources */,
 				A5A001FC24555A5F006E0F0E /* Assets.xcassets in Resources */,
 				57C7595D2FD451130093A2B3 /* System.core in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E51F173330B551A300936206 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -16844,6 +16946,10 @@
 				789E1816521819BE8E18DB4B /* FocusKit+tvOS.swift in Sources */,
 				F58ED904ED5BFD74E321AE5E /* TVLaunchViewController.swift in Sources */,
 				5FD4A5A2522737D94A0D52B9 /* TVModeSelectViewController.swift in Sources */,
+				E5TS000330B5600100936201 /* TopShelfSnapshot.swift in Sources */,
+				E5TS000530B5600100936201 /* TVTopShelfPublisher.swift in Sources */,
+				E5TS000730B5600100936201 /* TVTopShelfCardRenderer.swift in Sources */,
+				E5TS000930B5600100936201 /* TVTopShelfRouter.swift in Sources */,
 				E36324259ACD8D0F30F61DE0 /* PlayViewController+tvOS.swift in Sources */,
 				8099185D383B98D00FD7819D /* TVStorage.swift in Sources */,
 				18145DF77471AED0CA28C74F /* TVFilesImporter.swift in Sources */,
@@ -17800,6 +17906,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E51F173130B551A300936206 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E51F175330B551D300936206 /* ContentProvider.swift in Sources */,
+				E5TS000230B5600100936201 /* TopShelfSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -17857,6 +17972,11 @@
 			isa = PBXTargetDependency;
 			target = 57BFBE162DD32F7700AABF98 /* Libretro */;
 			targetProxy = B271EC28E563C13C2B55832B /* PBXContainerItemProxy */;
+		};
+		E51F173D30B551A300936206 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E51F173430B551A300936206 /* ManicEmuTVTopShelf */;
+			targetProxy = E51F173C30B551A300936206 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -18477,6 +18597,7 @@
 				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "${APP_BUNDLE_IDENTIFIER}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				SDKROOT = appletvos;
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -18514,6 +18635,7 @@
 				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "${APP_BUNDLE_IDENTIFIER}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				SDKROOT = appletvos;
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
@@ -18551,6 +18673,7 @@
 				MARKETING_VERSION = "$(APP_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "${APP_BUNDLE_IDENTIFIER}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				SDKROOT = appletvos;
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
@@ -19193,6 +19316,122 @@
 			};
 			name = Release;
 		};
+		E51F174030B551A300936206 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = ManicEmuTVTopShelf/ManicEmuTVTopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UU52N52JLD;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ManicEmuTVTopShelf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ManicEmuTVTopShelf;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Manic EMU. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.ManicEmuTVTopShelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 15;
+			};
+			name = Debug;
+		};
+		E51F174130B551A300936206 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = ManicEmuTVTopShelf/ManicEmuTVTopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UU52N52JLD;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ManicEmuTVTopShelf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ManicEmuTVTopShelf;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Manic EMU. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.ManicEmuTVTopShelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 15;
+			};
+			name = Release;
+		};
+		E51F174230B551A300936206 /* SideloadRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = ManicEmuTVTopShelf/ManicEmuTVTopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UU52N52JLD;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ManicEmuTVTopShelf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ManicEmuTVTopShelf;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Manic EMU. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.ManicEmuTVTopShelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 15;
+			};
+			name = SideloadRelease;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -19272,6 +19511,16 @@
 				A5A0020424555A5F006E0F0E /* Debug */,
 				A5A0020524555A5F006E0F0E /* Release */,
 				575A3A3F2DCEE98500B28FC2 /* SideloadRelease */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E51F174430B551A300936206 /* Build configuration list for PBXNativeTarget "ManicEmuTVTopShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E51F174030B551A300936206 /* Debug */,
+				E51F174130B551A300936206 /* Release */,
+				E51F174230B551A300936206 /* SideloadRelease */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

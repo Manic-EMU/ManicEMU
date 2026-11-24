@@ -38,15 +38,31 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         window.rootViewController = TVLaunchViewController()
         window.makeKeyAndVisible()
+        if let url = connectionOptions.urlContexts.first(where: { TopShelfLink(url: $0.url) != nil })?.url {
+            TVTopShelfRouter.handle(url)
+        }
+    }
+    
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        if let url = URLContexts.first(where: { TopShelfLink(url: $0.url) != nil })?.url {
+            TVTopShelfRouter.handle(url)
+        }
+    }
+    
+    func sceneWillResignActive(_ scene: UIScene) {
+        TVTopShelfRouter.sceneWillResignActive()
     }
     
     func sceneDidBecomeActive(_ scene: UIScene) {
+        // Drain a Top Shelf link only after the scene can use the network and present UI.
+        TVTopShelfRouter.sceneDidBecomeActive()
         if TVStorage.shared.currentMode == .local, Settings.iCloudSyncEnableValue {
             FilesSyncManager.shared.handleDidBecomeActive()
         }
         if TVStorage.shared.currentMode?.isTransfer == true {
             TVTransferClient.shared.resume()
         }
+        TVTopShelfPublisher.shared.publish()
     }
     
     // MARK: Mode lifecycle
@@ -64,7 +80,8 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     /// Activate `mode`, open its Realm and show the shared home screen.
-    static func enter(mode: TVStorageMode) {
+    /// `then` runs after the home screen is up, so Top Shelf can start a game in the new library.
+    static func enter(mode: TVStorageMode, then: (() -> Void)? = nil) {
         if case .transfer = mode {
             // The host snapshot must not join CloudKit. Stop before Runtime is renamed.
             SyncManager.shared.stopSync()
@@ -101,6 +118,7 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                 }
                 
             case .transfer(let hostId):
+                TVTransferClient.rememberLastConnectedHost(hostId)
                 TVTransferClient.shared.start(hostId: hostId)
             }
             setRoot(HomeViewController())
@@ -109,6 +127,8 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                 handlePurge(mode: mode)
             }
             TVSceneDelegate.hasSelectEnterMode = true
+            TVTopShelfPublisher.shared.publish()
+            then?()
         }
     }
     

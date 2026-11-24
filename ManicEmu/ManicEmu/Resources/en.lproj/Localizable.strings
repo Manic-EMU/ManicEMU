@@ -1357,3 +1357,5 @@ Press the controller button to complete mapping...";
 "ICloudRepairSyncAlreadyDone" = "Local files and iCloud already match.";
 "ICloudROMSizeLimitDesc" = "ROMs larger than this are kept on this device only, so a single large disc image does not fill up iCloud. Saves, save states, skins, and settings are never affected.";
 "TVModeICloudUnavailable" = "Sign in to iCloud in Settings, turn on iCloud for Manic EMU, then try again.";
+"TopShelfHistoryTitle" = "History";
+"TopShelfLibraryTitle" = "Library";

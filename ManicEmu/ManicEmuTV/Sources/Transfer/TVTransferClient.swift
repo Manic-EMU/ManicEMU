@@ -160,6 +160,17 @@ final class TVTransferClient {
     
     private static let keychain = Keychain(service: R.Config.AppIdentifier + ".tv.transfer-hosts")
     private static let hostsKey = "Hosts"
+    private static let lastConnectedHostKey = "TVTransferLastConnectedHostId"
+    
+    /// Host that last completed a probe or a pairing. Top Shelf uses it for the transfer card.
+    static var lastConnectedHostId: String? {
+        UserDefaults.standard.string(forKey: lastConnectedHostKey)
+    }
+    
+    static func rememberLastConnectedHost(_ hostId: String) {
+        guard !hostId.isEmpty else { return }
+        UserDefaults.standard.set(hostId, forKey: lastConnectedHostKey)
+    }
     
     private let session: URLSession = {
         let configuration = URLSessionConfiguration.default
@@ -219,7 +230,11 @@ final class TVTransferClient {
             try? Self.keychain.set(data, key: Self.hostsKey)
         }
         UserDefaults.standard.removeObject(forKey: Self.pendingKey(hostId))
+        if Self.lastConnectedHostId == hostId {
+            UserDefaults.standard.removeObject(forKey: Self.lastConnectedHostKey)
+        }
         TVStorage.shared.removeModeData(.transfer(hostId: hostId))
+        TVTopShelfPublisher.shared.publish()
     }
     
     /// Check that a saved host is serving before the library is opened.
@@ -238,7 +253,12 @@ final class TVTransferClient {
             case .down:
                 result = .failure(.unreachable)
             }
-            await MainActor.run { completion(result) }
+            await MainActor.run {
+                if case .success = result {
+                    Self.rememberLastConnectedHost(hostId)
+                }
+                completion(result)
+            }
         }
     }
     
@@ -274,6 +294,7 @@ final class TVTransferClient {
                                       deviceModel: pairResponse.host.deviceModel.isEmpty ? discovered.deviceModel : pairResponse.host.deviceModel,
                                       tcpPort: pairResponse.host.tcpPort)
                 saveHost(host)
+                Self.rememberLastConnectedHost(host.hostId)
                 result = .success(host)
             } catch let error as TransferError {
                 result = .failure(error)

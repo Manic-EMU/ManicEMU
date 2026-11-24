@@ -196,6 +196,9 @@ extension GameOption {
                             }
                         }
                     }
+#if os(tvOS)
+                    TVTopShelfPublisher.shared.publish()
+#endif
                 }
                 if sisUninstallJobs.isEmpty {
                     performDelete()

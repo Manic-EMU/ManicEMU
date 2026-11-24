@@ -1349,3 +1349,5 @@
 "ICloudRepairSyncAlreadyDone" = "本地文件与 iCloud 已经一致。";
 "ICloudROMSizeLimitDesc" = "超过此大小的 ROM 只保留在此设备上，以免单个大型光盘镜像占满 iCloud。游戏存档、即时存档、皮肤和设置始终不受影响。";
 "TVModeICloudUnavailable" = "请在“设置”中登录 iCloud，并为 Manic EMU 打开 iCloud，然后重试。";
+"TopShelfHistoryTitle" = "游玩历史";
+"TopShelfLibraryTitle" = "游戏库";

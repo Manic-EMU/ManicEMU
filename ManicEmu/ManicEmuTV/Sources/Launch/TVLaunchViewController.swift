@@ -86,6 +86,9 @@ final class TVLaunchViewController: UIViewController {
             guard let self else { return }
             self.indicator.stopAnimating()
             TVSceneDelegate.setRoot(TVModeSelectViewController())
+            TVTopShelfPublisher.shared.markLaunchFinished()
+            TVTopShelfRouter.markLaunchFinished()
+            TVTopShelfPublisher.shared.publish()
             if !resourcesReady {
                 UIView.makeAlert(title: R.string.localizable.fatalErrorTitle(),
                                  detail: R.string.localizable.fatalErrorDesc(),

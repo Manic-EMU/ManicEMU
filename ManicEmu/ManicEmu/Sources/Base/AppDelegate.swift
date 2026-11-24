@@ -132,11 +132,32 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         IQKeyboardManager.shared.isEnabled = true
         OrientationLockPin.start()
         #endif
+        #if os(tvOS)
+        // A Top Shelf URL can arrive here on a cold start and never reach the scene.
+        if let url = launchOptions?[.url] as? URL {
+            TVTopShelfRouter.handle(url)
+        }
+        #endif
         return true
     }
     
+    #if os(tvOS)
+    /// tvOS delivers a Top Shelf URL here when the app is already in the background.
+    /// The scene `openURLContexts` method is not always called in that case.
+    func application(_ application: UIApplication,
+                     open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        guard TopShelfLink(url: url) != nil else { return false }
+        TVTopShelfRouter.handle(url)
+        return true
+    }
+    #endif
+    
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         #if os(tvOS)
+        if let url = options.urlContexts.first(where: { TopShelfLink(url: $0.url) != nil })?.url {
+            TVTopShelfRouter.handle(url)
+        }
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
         #else
         var isWindowExternal = false

@@ -1503,13 +1503,16 @@ extension PlayViewController {
         }
     }
     
-    /// 更新最近游戏时间
+    /// Records when the game was last played. On Apple TV this also refreshes Top Shelf.
     private func updateLatestPlayDate() {
         let date = Date()
         Log.debug("开始游戏: \(date.timeIntervalSince1970ms)")
         Game.change { _ in
             self.manicGame.latestPlayDate = date
         }
+#if os(tvOS)
+        TVTopShelfPublisher.shared.publish()
+#endif
     }
     
     var isPaused: Bool {
