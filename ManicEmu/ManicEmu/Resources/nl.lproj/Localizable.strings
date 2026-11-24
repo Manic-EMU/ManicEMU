@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Ondersteuning";
 "OthersSettingTitle" = "Overig";
 "iCloudDisableTitle" = "iCloud niet beschikbaar";
-"iCloudDisableDetail" = "Ga naar 'Instellingen > Apple ID > iCloud' en zorg dat iCloud Schakelbaar is voor Manic EMU";
 "iCloudSyncConfilictTitle" = "iCloud-conflict";
 "iCloudSyncConfilictSaveiCloud" = "Cloud behouden";
 "iCloudSyncConfilictSaveLocal" = "Lokaal behouden";
@@ -1098,20 +1097,14 @@ Als je je setup naar een hoger niveau wilt tillen, is PlayCase de perfecte match
 "SlowMotionSpeedLimit" = "Maximale snelheid x2. Word lid voor x5 slow motion";
 "SlowMotionDesc" = "Slow motion heeft een lagere prioriteit dan versnellen. Als versnellen is ingeschakeld, wordt slow motion automatisch uitgeschakeld.";
 "ICloudROMSyncSetting" = "ROM-syncinstellingen";
-"ICloudROMSyncDesc" = "ROM-sync staat standaard aan. Uitschakelen stopt toekomstige uploads. Je kunt kiezen of bestaande kopieën uit iCloud Drive worden verwijderd. Lokale bestanden blijven op dit apparaat.";
 "ICloudROMPlatformConfig" = "Platforminstellingen";
 "ICloudROMGameConfig" = "Game-instellingen";
-"ICloudROMRemoveDriveTitle" = "Verwijderen uit iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Dit verwijdert alleen de kopie in iCloud Drive om ruimte vrij te maken. De ROM blijft op dit apparaat. Andere apparaten die hem al hebben gedownload, behouden hun lokale kopieën.";
-"ICloudROMRemoveDriveConfirm" = "Verwijderen uit iCloud Drive";
 "ICloudROMKeepDrive" = "iCloud-kopie behouden";
 "ICloudSyncPaused" = "iCloud-sync gepauzeerd";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Sync repareren";
-"ICloudRepairSyncDesc" = "Vergelijkt lokale bestanden met iCloud Drive en probeert uploads of downloads opnieuw die zijn mislukt of overgeslagen. De voortgang verschijnt hierboven. Gebruik dit als een ROM na het importeren niet in iCloud verscheen, of nadat het apparaat offline was.";
 "ICloudRepairSyncInProgress" = "Reparatie is al bezig.";
 "ICloudRepairSyncNotReady" = "iCloud-sync wordt nog gestart. Probeer het zo meteen opnieuw.";
-"ICloudRepairSyncAlreadyDone" = "Lokale bestanden en iCloud Drive komen al overeen.";
 "ICloudRepairSyncResult" = "Reparatie voltooid. %d geüpload, %d gedownload.";
 "ICloudRepairSyncResultPending" = "Reparatie voltooid. %d geüpload, %d gedownload. %d bestanden worden later opnieuw geprobeerd.";
 "ICloudROMStillSyncing" = "Deze ROM wordt nog gedownload van iCloud. Probeer het zo meteen opnieuw.";
@@ -1163,7 +1156,6 @@ Als je je setup naar een hoger niveau wilt tillen, is PlayCase de perfecte match
 "ICloudROMWiFiOnly" = "ROM's alleen via Wi-Fi synchroniseren";
 "ICloudROMSizeLimit" = "ROM-groottebeperking";
 "ICloudROMSizeLimitUnlimited" = "Geen limiet";
-"ICloudROMSizeLimitDesc" = "ROM's groter dan dit blijven alleen op dit apparaat, zodat één groot schijfimage iCloud Drive niet volloopt. Gameopslag, savestates, skins en instellingen worden nooit beïnvloed.";
 "ICloudROMTransferLimitDesc" = "Deze twee limieten gelden alleen voor ROM-bestanden. Gameopslag, savestates, skins en instellingen blijven synchroniseren via elk netwerk en bij elke grootte. Als je een game opent, wordt de ROM altijd gedownload, ook als een limiet de synchronisatie anders zou tegenhouden.";
 
 "TabletopModeDetected" = "Vouw het apparaat en draai het naar portret om de Tabletop-modus te openen.";

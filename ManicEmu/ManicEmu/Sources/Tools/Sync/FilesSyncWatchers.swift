@@ -17,6 +17,9 @@ struct FilesSyncCloudInventory {
     var bytesTotal: Int64 = 0
 }
 
+/// Read-only inventory of the legacy iCloud Drive `Documents` tree (iOS only). Feeds the
+/// Drive bridge, which imports files older versions still write there; nothing is uploaded
+/// to Drive any more.
 final class FilesSyncWatchers: NSObject {
     /// One cached row per cloud file, so an emit is pure in-memory aggregation. Reading
     /// ubiquitous attributes is an IPC round trip to the iCloud daemon, and doing it for

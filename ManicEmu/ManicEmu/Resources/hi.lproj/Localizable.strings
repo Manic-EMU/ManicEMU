@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "सपोर्ट";
 "OthersSettingTitle" = "अन्य";
 "iCloudDisableTitle" = "iCloud अस्थायी रूप से अनुपलब्ध";
-"iCloudDisableDetail" = "iCloud सिंक सेवा चालू करने का प्रयास किया गया, लेकिन यह तभी काम करेगा जब आप iCloud में लॉग इन करके Manic EMU को एक्सेस की अनुमति दें। iPhone की 'सेटिंग्स' > 'Apple ID' > 'iCloud' में जाकर iCloud ड्राइव चालू करें और Manic EMU को एक्सेस दें";
 "iCloudSyncConfilictTitle" = "iCloud सिंक कॉन्फ्लिक्ट";
 "iCloudSyncConfilictSaveiCloud" = "iCloud रखें";
 "iCloudSyncConfilictSaveLocal" = "लोकल रखें";
@@ -1099,20 +1098,14 @@ PlayCase हाई-क्वालिटी iPhone केसों पर के
 "SlowMotionSpeedLimit" = "आपकी मैक्सिमम स्लो-मोशन x2 है! x5 स्लो-मोशन के लिए मेंबरशिप अपग्रेड करें";
 "SlowMotionDesc" = "स्लो-मोशन की प्राथमिकता फास्ट-फॉरवर्ड से कम है। फास्ट-फॉरवर्ड चालू होने पर स्लो-मोशन अपने आप बंद हो जाता है।";
 "ICloudROMSyncSetting" = "ROM सिंक सेटिंग्स";
-"ICloudROMSyncDesc" = "ROM सिंक डिफ़ॉल्ट रूप से चालू है। बंद करने से आगे के अपलोड रुक जाते हैं। आप iCloud Drive से मौजूदा कॉपी हटाना चुन सकते हैं। लोकल फ़ाइलें इस डिवाइस पर रहती हैं।";
 "ICloudROMPlatformConfig" = "प्लेटफ़ॉर्म सेटिंग्स";
 "ICloudROMGameConfig" = "गेम सेटिंग्स";
-"ICloudROMRemoveDriveTitle" = "iCloud Drive से हटाएं?";
-"ICloudROMRemoveDriveDetail" = "यह जगह खाली करने के लिए केवल iCloud Drive वाली कॉपी हटाता है। ROM इस डिवाइस पर रहता है। जिन अन्य डिवाइस ने इसे डाउनलोड किया है, उनकी लोकल कॉपी बनी रहती है।";
-"ICloudROMRemoveDriveConfirm" = "iCloud Drive से हटाएं";
 "ICloudROMKeepDrive" = "iCloud कॉपी रखें";
 "ICloudSyncPaused" = "iCloud सिंक रोका गया";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "सिंक रिपेयर करें";
-"ICloudRepairSyncDesc" = "लोकल फ़ाइलों की iCloud Drive से तुलना करता है, और फेल या छूटे अपलोड/डाउनलोड फिर आज़माता है। प्रगति ऊपर दिखती है। इम्पोर्ट के बाद ROM iCloud में न दिखे, या डिवाइस ऑफलाइन रहा हो, तो इसे इस्तेमाल करें।";
 "ICloudRepairSyncInProgress" = "रिपेयर पहले से चल रहा है।";
 "ICloudRepairSyncNotReady" = "iCloud सिंक अभी शुरू हो रहा है। थोड़ी देर बाद फिर कोशिश करें।";
-"ICloudRepairSyncAlreadyDone" = "लोकल फ़ाइलें और iCloud Drive पहले से मेल खाते हैं।";
 "ICloudRepairSyncResult" = "रिपेयर पूरा। %d अपलोड, %d डाउनलोड।";
 "ICloudRepairSyncResultPending" = "रिपेयर पूरा। %d अपलोड, %d डाउनलोड। %d फ़ाइलें बाद में फिर कोशिश करेंगी।";
 "ICloudROMStillSyncing" = "यह ROM अभी iCloud से डाउनलोड हो रहा है। थोड़ी देर बाद फिर कोशिश करें।";
@@ -1164,7 +1157,6 @@ PlayCase हाई-क्वालिटी iPhone केसों पर के
 "ICloudROMWiFiOnly" = "केवल Wi-Fi पर ROM सिंक करें";
 "ICloudROMSizeLimit" = "ROM आकार सीमा";
 "ICloudROMSizeLimitUnlimited" = "कोई सीमा नहीं";
-"ICloudROMSizeLimitDesc" = "इससे बड़े ROM सिर्फ़ इस डिवाइस पर रहते हैं, ताकि एक बड़ी डिस्क इमेज iCloud Drive न भर दे। गेम सेव, सेव स्टेट्स, स्किन और सेटिंग्स प्रभावित नहीं होते।";
 "ICloudROMTransferLimitDesc" = "ये दो सीमाएँ सिर्फ़ ROM फ़ाइलों पर लागू होती हैं। गेम सेव, सेव स्टेट्स, स्किन और सेटिंग्स किसी भी नेटवर्क और किसी भी आकार पर सिंक होते रहते हैं। गेम खोलने पर उसका ROM हमेशा डाउनलोड होता है, भले ही सीमा उसे सिंक होने से रोकती।";
 
 "TabletopModeDetected" = "डिवाइस को मोड़कर पोर्ट्रेट में घुमाएं, ताकि Tabletop मोड खुल जाए।";

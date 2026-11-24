@@ -350,6 +350,7 @@
 		00000000000051A100000164 /* FilesSyncPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5603052D8AA0017A6C3 /* FilesSyncPolicy.swift */; };
 		00000000000051A100000165 /* FilesSyncIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5643052D8AA0017A6C3 /* FilesSyncIndex.swift */; };
 		00000000000051A100000166 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
+		9D267328A9A20DAE8F1CE519 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		00000000000051A100000167 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
 		00000000000051A100000168 /* FilesSyncWatchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5703052D8AA0017A6C3 /* FilesSyncWatchers.swift */; };
 		00000000000051A100000169 /* FilesSyncRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */; };
@@ -2154,6 +2155,9 @@
 		57EBA5693052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
 		57EBA56A3052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
 		57EBA56B3052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
+		82E7EA432F16577BC27B876A /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
+		8679BDA5A8CFD73C35C6D862 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
+		6AE3D85B8677D82EA98B1EB9 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		57EBA56D3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
 		57EBA56E3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
 		57EBA56F3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */; };
@@ -2748,6 +2752,7 @@
 		F6B0616A41487397831729C7 /* BIOSCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5706AFC52DF7DAA20066122E /* BIOSCollectionViewCell.swift */; };
 		F71C8BBAFB18AFF03DB2D3C5 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
 		F75F75C95EEE263E8CAFB1EE /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
+		0EFC8104B0EDE8F576A672E6 /* FilesSyncCloudKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */; };
 		F7BC34D4D1511FDED758001D /* PretendoHomeMenuCollectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572D02832F87EC6B000BD6F4 /* PretendoHomeMenuCollectionCell.swift */; };
 		F86B554686AA4FD091DF9AEE /* IQKeyboardManagerSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 57C7590A2FD42C2E0093A2B3 /* IQKeyboardManagerSwift */; };
 		F982E784531AA6B4BDAE126D /* GBC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 574ABE982E6021520045F76E /* GBC.swift */; };
@@ -7980,6 +7985,7 @@
 		57EBA5603052D8AA0017A6C3 /* FilesSyncPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncPolicy.swift; sourceTree = "<group>"; };
 		57EBA5643052D8AA0017A6C3 /* FilesSyncIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncIndex.swift; sourceTree = "<group>"; };
 		57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncEngine.swift; sourceTree = "<group>"; };
+		B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncCloudKit.swift; sourceTree = "<group>"; };
 		57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncIO.swift; sourceTree = "<group>"; };
 		57EBA5703052D8AA0017A6C3 /* FilesSyncWatchers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncWatchers.swift; sourceTree = "<group>"; };
 		57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSyncRecord.swift; sourceTree = "<group>"; };
@@ -14415,6 +14421,7 @@
 				57EBA5603052D8AA0017A6C3 /* FilesSyncPolicy.swift */,
 				57EBA5643052D8AA0017A6C3 /* FilesSyncIndex.swift */,
 				57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */,
+				B54658618ED21FAD2028A858 /* FilesSyncCloudKit.swift */,
 				57EBA56C3052D8AA0017A6C3 /* FilesSyncIO.swift */,
 				57EBA5703052D8AA0017A6C3 /* FilesSyncWatchers.swift */,
 				57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */,
@@ -15880,6 +15887,7 @@
 				E524FAB230886523009885DA /* DuoTabletopKit.swift in Sources */,
 				00000000000051A100000165 /* FilesSyncIndex.swift in Sources */,
 				00000000000051A100000166 /* FilesSyncEngine.swift in Sources */,
+				9D267328A9A20DAE8F1CE519 /* FilesSyncCloudKit.swift in Sources */,
 				00000000000051A100000167 /* FilesSyncIO.swift in Sources */,
 				00000000000051A100000168 /* FilesSyncWatchers.swift in Sources */,
 				00000000000051A100000169 /* FilesSyncRecord.swift in Sources */,
@@ -16330,6 +16338,7 @@
 				E524FAB030886523009885DA /* DuoTabletopKit.swift in Sources */,
 				57EBA5653052D8AA0017A6C3 /* FilesSyncIndex.swift in Sources */,
 				57EBA5693052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */,
+				82E7EA432F16577BC27B876A /* FilesSyncCloudKit.swift in Sources */,
 				57EBA56D3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */,
 				57EBA5713052D8AA0017A6C3 /* FilesSyncWatchers.swift in Sources */,
 				57EBA5753052D8AA0017A6C3 /* FilesSyncRecord.swift in Sources */,
@@ -16715,6 +16724,7 @@
 				4D7E18B4B89FDF4065A48175 /* FilesSyncPolicy.swift in Sources */,
 				9AF4C676EBF7EB517598352B /* FilesSyncIndex.swift in Sources */,
 				F75F75C95EEE263E8CAFB1EE /* FilesSyncEngine.swift in Sources */,
+				0EFC8104B0EDE8F576A672E6 /* FilesSyncCloudKit.swift in Sources */,
 				090FDA34C8FD4C562209F066 /* FilesSyncIO.swift in Sources */,
 				3B11180659FDF41112D76387 /* FilesSyncWatchers.swift in Sources */,
 				23B82043CF4261D78F9A8C84 /* FilesSyncRecord.swift in Sources */,
@@ -17226,6 +17236,7 @@
 				E524FAB130886523009885DA /* DuoTabletopKit.swift in Sources */,
 				57EBA5663052D8AA0017A6C3 /* FilesSyncIndex.swift in Sources */,
 				57EBA56A3052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */,
+				8679BDA5A8CFD73C35C6D862 /* FilesSyncCloudKit.swift in Sources */,
 				57EBA56E3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */,
 				57EBA5723052D8AA0017A6C3 /* FilesSyncWatchers.swift in Sources */,
 				57EBA5763052D8AA0017A6C3 /* FilesSyncRecord.swift in Sources */,
@@ -17656,6 +17667,7 @@
 				57EBA5633052D8AA0017A6C3 /* FilesSyncPolicy.swift in Sources */,
 				57EBA5673052D8AA0017A6C3 /* FilesSyncIndex.swift in Sources */,
 				57EBA56B3052D8AA0017A6C3 /* FilesSyncEngine.swift in Sources */,
+				6AE3D85B8677D82EA98B1EB9 /* FilesSyncCloudKit.swift in Sources */,
 				57EBA56F3052D8AA0017A6C3 /* FilesSyncIO.swift in Sources */,
 				57EBA5733052D8AA0017A6C3 /* FilesSyncWatchers.swift in Sources */,
 				57EBA5773052D8AA0017A6C3 /* FilesSyncRecord.swift in Sources */,

@@ -39,12 +39,29 @@ class FileBrowserView: BaseView {
         }
     }
     
+    /// One file already stored in iCloud, addressed by its Documents-relative path.
+    struct ReadOnlyFile {
+        var relativePath: String
+        var size: Int64
+        var modifiedAt: Date?
+    }
+    
+    /// In-memory listing passed to the read-only browser. Distinct from `[ReadOnlyFile]`
+    /// so the parameter list cannot be mistaken for another array.
+    private struct ReadOnlyListing {
+        var files: [ReadOnlyFile]
+    }
+    
     enum BrowserType {
         case cloudDrive
         case local
+        /// Files supplied up front and walked by path. No downloads and no edits.
+        case readOnly
     }
     
     private let browserType: BrowserType
+    private let allowsEditing: Bool
+    private let readOnlyFiles: [ReadOnlyFile]
     private let downloadSession: DownloadSession?
     private var sessionDidFinish = false
     private var pendingImportedURLs: [URL]?
@@ -141,12 +158,21 @@ class FileBrowserView: BaseView {
     
     required init?(parameters: Any...) {
         let session = parameters.compactMap({ $0 as? DownloadSession }).first
+        let listing = parameters.compactMap({ $0 as? ReadOnlyListing }).first
         if let provider = parameters.compactMap({ $0 as? CloudServiceProvider }).first {
             self.browserType = .cloudDrive
             self.provider = provider
+            self.allowsEditing = true
+            self.readOnlyFiles = []
         } else if let baseUrl = parameters.compactMap({ $0 as? URL }).first {
             self.browserType = .local
             self.baseUrl = baseUrl
+            self.allowsEditing = true
+            self.readOnlyFiles = []
+        } else if let listing {
+            self.browserType = .readOnly
+            self.allowsEditing = false
+            self.readOnlyFiles = listing.files
         } else {
             return nil
         }
@@ -159,7 +185,7 @@ class FileBrowserView: BaseView {
         case .cloudDrive:
             self.provider = parameters.compactMap({ $0 as? CloudServiceProvider }).first
             
-        case .local:
+        case .local, .readOnly:
             break
         }
         
@@ -186,6 +212,9 @@ class FileBrowserView: BaseView {
         case .local:
             guard let baseUrl else { return }
             loadFiles(url: baseUrl)
+            
+        case .readOnly:
+            loadReadOnly(directory: "")
         }
     }
     
@@ -225,6 +254,55 @@ class FileBrowserView: BaseView {
         }
     }
     
+    /// Lists the immediate children of a Documents-relative directory. Empty is the root.
+    private func loadReadOnly(directory: String) {
+        pages.append((directory, Self.children(of: directory, files: readOnlyFiles)))
+        listPageView.collectionView.scrollToTop()
+    }
+    
+    private static func children(of directory: String, files: [ReadOnlyFile]) -> [CloudItem] {
+        let prefix = directory.isEmpty ? "" : directory + "/"
+        var folderNames = Set<String>()
+        var folderDates: [String: Date] = [:]
+        var fileItems: [CloudItem] = []
+        for file in files {
+            let remainder: Substring
+            if directory.isEmpty {
+                remainder = Substring(file.relativePath)
+            } else if file.relativePath.hasPrefix(prefix) {
+                remainder = file.relativePath.dropFirst(prefix.count)
+            } else {
+                continue
+            }
+            guard !remainder.isEmpty else { continue }
+            if let slash = remainder.firstIndex(of: "/") {
+                let name = String(remainder[..<slash])
+                folderNames.insert(name)
+                if let date = file.modifiedAt, folderDates[name].map({ date > $0 }) ?? true {
+                    folderDates[name] = date
+                }
+            } else {
+                let item = CloudItem(id: file.relativePath,
+                                     name: String(remainder),
+                                     path: file.relativePath,
+                                     isDirectory: false)
+                item.size = file.size
+                item.modificationDate = file.modifiedAt
+                fileItems.append(item)
+            }
+        }
+        let folders: [CloudItem] = folderNames.map { name in
+            let path = directory.isEmpty ? name : prefix + name
+            let item = CloudItem(id: path, name: name, path: path, isDirectory: true)
+            item.modificationDate = folderDates[name]
+            return item
+        }
+        return (folders + fileItems).sorted { lhs, rhs in
+            if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
+            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
+    }
+    
     private func visibleItems(_ items: [CloudItem]) -> [CloudItem] {
         guard let downloadSession else { return items }
         return items.filter { downloadSession.allows($0) }
@@ -261,7 +339,7 @@ class FileBrowserView: BaseView {
             case .cloudDrive:
                 downloadFiles(items: selectedPageItems)
                 
-            case .local:
+            case .local, .readOnly:
                 break
             }
             
@@ -287,11 +365,14 @@ class FileBrowserView: BaseView {
                     case .local:
                         loadFiles(url: URL(fileURLWithPath: item.path))
                         
+                    case .readOnly:
+                        guard item.isDirectory else { return }
+                        loadReadOnly(directory: item.path)
                     }
                 }
             }
         } else if let index = action.longPressValue?.section {
-            guard !isEditMode else { return }
+            guard allowsEditing, !isEditMode else { return }
             if downloadSession?.allowsMultipleSelection == false { return }
             let item = currentPageItems[index]
             guard !item.isDirectory else { return }
@@ -307,11 +388,12 @@ class FileBrowserView: BaseView {
                           blankSlate: blankSlate,
                           backgroundColor: .clear,
                           pageInsets: .insets(top: R.Size.SheetGrabberTopInset),
-                          enableLongPress: true)
+                          enableLongPress: allowsEditing)
     }
     
     /// Batch edit stays available unless this browser is a single-file import session.
     private var showsBatchSelection: Bool {
+        guard allowsEditing else { return false }
         let hasFiles = currentPageItems.contains(where: { !$0.isDirectory })
         let allowsBatchSelection = downloadSession?.allowsMultipleSelection ?? true
         return hasFiles && allowsBatchSelection
@@ -333,6 +415,11 @@ class FileBrowserView: BaseView {
                 if let page = currentPage?.page as? URL {
                     title = page.relativePath
                 }
+                
+            case .readOnly:
+                if let page = currentPage?.page as? String, !page.isEmpty {
+                    title = page
+                }
             }
         } else {
             icon = .symbolImage(R.image.folder_iconSymbols())
@@ -341,7 +428,9 @@ class FileBrowserView: BaseView {
         }
         
         let tools: [ASIcon]
-        if showsBatchSelection {
+        if !allowsEditing {
+            tools = []
+        } else if showsBatchSelection {
             tools = [
                 .symbolImage(R.image.selectedit_iconSymbols()),
                 .symbolImage(R.image.cloudDownload_iconSymbols(), animated: DownloadManager.shared.hasDownloadTask)
@@ -645,6 +734,11 @@ extension FileBrowserView: ShowableView {
             sessionBrowser = view
         }
         return view
+    }
+    
+    /// Browses an already-known file list by its relative paths. Editing and navigation tools stay off.
+    static func showReadOnly(files: [ReadOnlyFile], navigationTitle: String) {
+        _ = Self.show(parameters: ReadOnlyListing(files: files), navigationTitle)
     }
     
     static func show(url: URL) {

@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Dukungan";
 "OthersSettingTitle" = "Lainnya";
 "iCloudDisableTitle" = "iCloud Tidak Tersedia";
-"iCloudDisableDetail" = "Aktifkan iCloud di Pengaturan > Apple ID > iCloud";
 "iCloudSyncConfilictTitle" = "Konflik Sinkronisasi iCloud";
 "iCloudSyncConfilictSaveiCloud" = "Simpan iCloud";
 "iCloudSyncConfilictSaveLocal" = "Simpan Lokal";
@@ -1090,20 +1089,14 @@ Jika Anda ingin meningkatkan setup Anda, PlayCase adalah pasangan sempurna untuk
 "SlowMotionSpeedLimit" = "Gerak lambat maksimum x2! Upgrade untuk x5";
 "SlowMotionDesc" = "Gerak lambat prioritasnya lebih rendah daripada maju cepat. Jika maju cepat aktif, gerak lambat mati otomatis.";
 "ICloudROMSyncSetting" = "Pengaturan Sinkronisasi ROM";
-"ICloudROMSyncDesc" = "Sinkronisasi ROM aktif secara default. Mematikannya menghentikan unggahan selanjutnya. Anda dapat memilih apakah salinan yang ada dihapus dari iCloud Drive. File lokal tetap di perangkat ini.";
 "ICloudROMPlatformConfig" = "Pengaturan Platform";
 "ICloudROMGameConfig" = "Pengaturan Permainan";
-"ICloudROMRemoveDriveTitle" = "Hapus dari iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Ini hanya menghapus salinan iCloud Drive untuk mengosongkan ruang. ROM tetap di perangkat ini. Perangkat lain yang sudah mengunduhnya tetap menyimpan salinan lokal.";
-"ICloudROMRemoveDriveConfirm" = "Hapus dari iCloud Drive";
 "ICloudROMKeepDrive" = "Simpan Salinan iCloud";
 "ICloudSyncPaused" = "Sinkronisasi iCloud Dijeda";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Perbaiki Sinkronisasi";
-"ICloudRepairSyncDesc" = "Membandingkan file lokal dengan iCloud Drive dan mencoba ulang unggahan atau unduhan yang gagal atau terlewat. Progress tampil di atas. Gunakan ini jika ROM tidak muncul di iCloud setelah impor, atau setelah perangkat offline.";
 "ICloudRepairSyncInProgress" = "Perbaikan sudah berjalan.";
 "ICloudRepairSyncNotReady" = "Sinkronisasi iCloud masih mulai. Coba lagi sebentar lagi.";
-"ICloudRepairSyncAlreadyDone" = "File lokal dan iCloud Drive sudah cocok.";
 "ICloudRepairSyncResult" = "Perbaikan selesai. Diunggah %d, diunduh %d.";
 "ICloudRepairSyncResultPending" = "Perbaikan selesai. Diunggah %d, diunduh %d. %d file akan dicoba lagi nanti.";
 "ICloudROMStillSyncing" = "ROM ini masih diunduh dari iCloud. Coba lagi sebentar lagi.";
@@ -1155,7 +1148,6 @@ Jika Anda ingin meningkatkan setup Anda, PlayCase adalah pasangan sempurna untuk
 "ICloudROMWiFiOnly" = "Sinkronkan ROM hanya lewat Wi-Fi";
 "ICloudROMSizeLimit" = "Batas ukuran ROM";
 "ICloudROMSizeLimitUnlimited" = "Tanpa batas";
-"ICloudROMSizeLimitDesc" = "ROM yang lebih besar dari ini hanya disimpan di perangkat ini, agar satu image cakram besar tidak memenuhi iCloud Drive. Simpanan, simpanan instan, skin, dan pengaturan tidak pernah terpengaruh.";
 "ICloudROMTransferLimitDesc" = "Kedua batas ini hanya berlaku untuk file ROM. Simpanan, simpanan instan, skin, dan pengaturan tetap tersinkron di jaringan apa pun dan ukuran apa pun. Membuka game selalu mengunduh ROM-nya, meski batas seharusnya menahan sinkronisasi.";
 
 "TabletopModeDetected" = "Lipat perangkat dan putar ke portrait untuk masuk ke Mode Tabletop.";

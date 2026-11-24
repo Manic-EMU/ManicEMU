@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Brukerstøtte";
 "OthersSettingTitle" = "Annet";
 "iCloudDisableTitle" = "iCloud utilgjengelig";
-"iCloudDisableDetail" = "Aktiver iCloud i iPhone-innstillinger > Apple ID > iCloud";
 "iCloudSyncConfilictTitle" = "Synkroniseringskonflikt";
 "iCloudSyncConfilictSaveiCloud" = "Behold iCloud";
 "iCloudSyncConfilictSaveLocal" = "Behold lokal";
@@ -1089,20 +1088,14 @@ Hvis du vil forbedre oppsettet ditt, er PlayCase et perfekt tilbehør til dette 
 "SlowMotionSpeedLimit" = "Maks hastighet x2 – oppgrader for x5 slowmotion";
 "SlowMotionDesc" = "Slowmotion har lavere prioritet enn spol frem. Hvis spol frem er slått på, slås slowmotion automatisk av.";
 "ICloudROMSyncSetting" = "ROM-synkroniseringsinnstillinger";
-"ICloudROMSyncDesc" = "ROM-synkronisering er på som standard. Hvis du slår den av, stoppes fremtidige opplastinger. Du kan velge om eksisterende kopier skal fjernes fra iCloud Drive. Lokale filer blir på denne enheten.";
 "ICloudROMPlatformConfig" = "Plattforminnstillinger";
 "ICloudROMGameConfig" = "Spillinnstillinger";
-"ICloudROMRemoveDriveTitle" = "Fjern fra iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Dette sletter bare kopien i iCloud Drive for å frigjøre plass. ROM-filen blir på denne enheten. Andre enheter som allerede har lastet den ned, beholder sine lokale kopier.";
-"ICloudROMRemoveDriveConfirm" = "Fjern fra iCloud Drive";
 "ICloudROMKeepDrive" = "Behold iCloud-kopi";
 "ICloudSyncPaused" = "iCloud-synkronisering satt på pause";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Reparer synkronisering";
-"ICloudRepairSyncDesc" = "Sammenligner lokale filer med iCloud Drive og prøver opplastinger eller nedlastinger på nytt som mislyktes eller ble hoppet over. Fremdriften vises ovenfor. Bruk dette hvis en ROM ikke dukket opp i iCloud etter import, eller etter at enheten har vært frakoblet.";
 "ICloudRepairSyncInProgress" = "Reparasjon pågår allerede.";
 "ICloudRepairSyncNotReady" = "iCloud-synkronisering er fortsatt i ferd med å starte. Prøv igjen om et øyeblikk.";
-"ICloudRepairSyncAlreadyDone" = "Lokale filer og iCloud Drive stemmer allerede overens.";
 "ICloudRepairSyncResult" = "Reparasjon fullført. %d lastet opp, %d lastet ned.";
 "ICloudRepairSyncResultPending" = "Reparasjon fullført. %d lastet opp, %d lastet ned. %d filer prøves på nytt senere.";
 "ICloudROMStillSyncing" = "Denne ROM-filen lastes fortsatt ned fra iCloud. Prøv igjen om et øyeblikk.";
@@ -1154,7 +1147,6 @@ Hvis du vil forbedre oppsettet ditt, er PlayCase et perfekt tilbehør til dette 
 "ICloudROMWiFiOnly" = "Synkroniser ROM-er bare over Wi-Fi";
 "ICloudROMSizeLimit" = "ROM-størrelsesgrense";
 "ICloudROMSizeLimitUnlimited" = "Ingen grense";
-"ICloudROMSizeLimitDesc" = "ROM-filer større enn dette blir bare på denne enheten, slik at ett stort plateavtrykk ikke fyller iCloud Drive. Lagring, savestates, skins og innstillinger påvirkes aldri.";
 "ICloudROMTransferLimitDesc" = "Disse to grensene gjelder bare ROM-filer. Lagring, savestates, skins og innstillinger fortsetter å synkroniseres over alle nettverk og uansett størrelse. Når du åpner et spill, lastes ROM-filen alltid ned, selv om en grense ellers ville hindret synkronisering.";
 
 "TabletopModeDetected" = "Brett enheten og roter til portrett for å gå inn i Tabletop-modus.";

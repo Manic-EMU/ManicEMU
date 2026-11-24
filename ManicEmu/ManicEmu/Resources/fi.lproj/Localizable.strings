@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Tuki";
 "OthersSettingTitle" = "Muut";
 "iCloudDisableTitle" = "iCloud ei käytettävissä";
-"iCloudDisableDetail" = "iCloud-synkronointia yritettiin käynnistää, mutta synkronointi alkaa vasta kun olet kirjautunut iCloudiin ja antanut käyttöoikeudet. Mene iPhonen \"Asetukset\" > \"Apple ID\" > \"iCloud\" ja varmista, että iCloud-levy on käytössä ja Manic EMU saa käyttää sitä";
 "iCloudSyncConfilictTitle" = "iCloud-synkronoinnin ristiriita";
 "iCloudSyncConfilictSaveiCloud" = "Säilytä iCloud";
 "iCloudSyncConfilictSaveLocal" = "Säilytä paikallinen";
@@ -1100,20 +1099,14 @@ Jos haluat parantaa kokoonpanoasi, PlayCase on täydellinen lisä tälle skinill
 "SlowMotionSpeedLimit" = "Suurin hidastus on x2! Päivitä jäseneksi saadaksesi jopa x5 hidastuksen";
 "SlowMotionDesc" = "Hidastuksella on alempi prioriteetti kuin nopeutuksella. Jos nopeutus on päällä, hidastus sammuu automaattisesti.";
 "ICloudROMSyncSetting" = "ROM-synkronoinnin asetukset";
-"ICloudROMSyncDesc" = "ROM-synkronointi on oletuksena päällä. Sen poistaminen käytöstä pysäyttää tulevat lähetykset. Voit valita, poistetaanko olemassa olevat kopiot iCloud Drivesta. Paikalliset tiedostot jäävät tälle laitteelle.";
 "ICloudROMPlatformConfig" = "Alustan asetukset";
 "ICloudROMGameConfig" = "Pelin asetukset";
-"ICloudROMRemoveDriveTitle" = "Poistetaanko iCloud Drivesta?";
-"ICloudROMRemoveDriveDetail" = "Tämä poistaa vain iCloud Drive -kopion tilan vapauttamiseksi. ROM jää tälle laitteelle. Muut laitteet, jotka ovat jo ladanneet sen, säilyttävät paikalliset kopionsa.";
-"ICloudROMRemoveDriveConfirm" = "Poista iCloud Drivesta";
 "ICloudROMKeepDrive" = "Säilytä iCloud-kopio";
 "ICloudSyncPaused" = "iCloud-synkronointi keskeytetty";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Korjaa synkronointi";
-"ICloudRepairSyncDesc" = "Vertaa paikallisia tiedostoja iCloud Driveen ja yrittää uudelleen epäonnistuneet tai väliin jääneet lähetykset ja lataukset. Edistyminen näkyy yläpuolella. Käytä tätä, jos ROM ei ilmestynyt iCloudiin tuonnin jälkeen tai jos laite oli offline.";
 "ICloudRepairSyncInProgress" = "Korjaus on jo käynnissä.";
 "ICloudRepairSyncNotReady" = "iCloud-synkronointi on vielä käynnistymässä. Yritä hetken kuluttua uudelleen.";
-"ICloudRepairSyncAlreadyDone" = "Paikalliset tiedostot ja iCloud Drive täsmäävät jo.";
 "ICloudRepairSyncResult" = "Korjaus valmis. Lähetetty %d, ladattu %d.";
 "ICloudRepairSyncResultPending" = "Korjaus valmis. Lähetetty %d, ladattu %d. %d tiedostoa yritetään myöhemmin uudelleen.";
 "ICloudROMStillSyncing" = "Tätä ROM:ia ladataan vielä iCloudista. Yritä hetken kuluttua uudelleen.";
@@ -1165,7 +1158,6 @@ Jos haluat parantaa kokoonpanoasi, PlayCase on täydellinen lisä tälle skinill
 "ICloudROMWiFiOnly" = "Synkronoi ROM-tiedostot vain Wi-Fin kautta";
 "ICloudROMSizeLimit" = "ROM-kokorajoitus";
 "ICloudROMSizeLimitUnlimited" = "Ei rajaa";
-"ICloudROMSizeLimitDesc" = "Tätä suuremmat ROM-tiedostot jäävät vain tälle laitteelle, jotta yksi suuri levykuva ei täytä iCloud Drivea. Pelitallennuksiin, pikatallennuksiin, skineihin ja asetuksiin tällä ei ole vaikutusta.";
 "ICloudROMTransferLimitDesc" = "Nämä kaksi rajoitusta koskevat vain ROM-tiedostoja. Pelitallennukset, pikatallennukset, skinit ja asetukset synkronoituvat edelleen kaikissa verkoissa ja kaikenkokoisina. Pelin avaaminen lataa ROM-tiedoston aina, vaikka rajoitus muuten estäisi synkronoinnin.";
 
 "TabletopModeDetected" = "Taita laite ja käännä se pystyasentoon, niin pääset Tabletop-tilaan.";

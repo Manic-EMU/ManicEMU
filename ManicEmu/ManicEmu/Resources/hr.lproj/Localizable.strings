@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Kontakt podrške";
 "OthersSettingTitle" = "Ostalo";
 "iCloudDisableTitle" = "iCloud trenutno nedostupan";
-"iCloudDisableDetail" = "Pokrenuta je iCloud sinkronizacija, ali će se tek početi nakon što se prijavite i autorizirate iCloud. Idite na iPhone «Postavke» > «Apple ID» > «iCloud» i provjerite da je iCloud Drive uključen i da Manic EMU ima dopuštenje za pristup";
 "iCloudSyncConfilictTitle" = "Sukob iCloud sinkronizacije";
 "iCloudSyncConfilictSaveiCloud" = "Zadrži iCloud";
 "iCloudSyncConfilictSaveLocal" = "Zadrži lokalno";
@@ -1097,20 +1096,14 @@ Ako želite unaprijediti svoju postavu, PlayCase je savršen dodatak ovom skinu.
 "SlowMotionSpeedLimit" = "Maksimalno usporeno je x2! Nadogradite na članstvo za usporeno do x5";
 "SlowMotionDesc" = "Usporeno ima niži prioritet od ubrzavanja. Ako je ubrzavanje uključeno, usporeno se automatski isključuje.";
 "ICloudROMSyncSetting" = "Postavke sinkronizacije ROM-a";
-"ICloudROMSyncDesc" = "Sinkronizacija ROM-a uključena je prema zadanim postavkama. Isključivanje zaustavlja buduća slanja. Možete odabrati želite li ukloniti postojeće kopije s iCloud Drive. Lokalne datoteke ostaju na ovom uređaju.";
 "ICloudROMPlatformConfig" = "Postavke platforme";
 "ICloudROMGameConfig" = "Postavke igre";
-"ICloudROMRemoveDriveTitle" = "Ukloniti s iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Ovo briše samo kopiju na iCloud Drive kako bi se oslobodio prostor. ROM ostaje na ovom uređaju. Drugi uređaji koji su ga već preuzeli zadržavaju svoje lokalne kopije.";
-"ICloudROMRemoveDriveConfirm" = "Ukloni s iCloud Drive";
 "ICloudROMKeepDrive" = "Zadrži iCloud kopiju";
 "ICloudSyncPaused" = "iCloud sinkronizacija pauzirana";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Popravi sinkronizaciju";
-"ICloudRepairSyncDesc" = "Uspoređuje lokalne datoteke s iCloud Drive i ponavlja slanja ili preuzimanja koja nisu uspjela ili su preskočena. Napredak se prikazuje iznad. Koristite ako se ROM nije pojavio u iCloud nakon uvoza ili nakon što je uređaj bio offline.";
 "ICloudRepairSyncInProgress" = "Popravak je već u tijeku.";
 "ICloudRepairSyncNotReady" = "iCloud sinkronizacija se još pokreće. Pokušajte za trenutak.";
-"ICloudRepairSyncAlreadyDone" = "Lokalne datoteke i iCloud Drive već se podudaraju.";
 "ICloudRepairSyncResult" = "Popravak završen. Poslano %d, preuzeto %d.";
 "ICloudRepairSyncResultPending" = "Popravak završen. Poslano %d, preuzeto %d. %d datoteka pokušat će se kasnije.";
 "ICloudROMStillSyncing" = "Ovaj se ROM još preuzima s iCloud. Pokušajte za trenutak.";
@@ -1162,7 +1155,6 @@ Ako želite unaprijediti svoju postavu, PlayCase je savršen dodatak ovom skinu.
 "ICloudROMWiFiOnly" = "Sinkroniziraj ROM-ove samo putem Wi-Fi mreže";
 "ICloudROMSizeLimit" = "Ograničenje veličine ROM-a";
 "ICloudROMSizeLimitUnlimited" = "Bez ograničenja";
-"ICloudROMSizeLimitDesc" = "ROM-ovi veći od ove veličine ostaju samo na ovom uređaju, da jedna velika slika diska ne popuni iCloud Drive. Spremanja igre, save stateovi, skinovi i postavke nikad nisu zahvaćeni.";
 "ICloudROMTransferLimitDesc" = "Ova dva ograničenja vrijede samo za ROM datoteke. Spremanja igre, save stateovi, skinovi i postavke i dalje se sinkroniziraju na bilo kojoj mreži i bilo koje veličine. Otvaranje igre uvijek preuzima ROM, čak i kad bi ograničenje inače spriječilo sinkronizaciju.";
 
 "TabletopModeDetected" = "Preklopite uređaj i okrenite zaslon u portret da biste ušli u način Tabletop.";

@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "지원 문의";
 "OthersSettingTitle" = "기타";
 "iCloudDisableTitle" = "iCloud 사용 불가";
-"iCloudDisableDetail" = "iCloud 동기화 서비스를 활성화하려고 시도했습니다. iCloud 로그인 및 권한 부여가 완료된 후에만 실제 동기화가 시작됩니다. iPhone의 '설정' > 'Apple ID' > 'iCloud'에서 iCloud Drive가 켜져 있고 Manic EMU에 대한 접근이 허용되었는지 확인하세요";
 "iCloudSyncConfilictTitle" = "iCloud 동기화 파일 충돌";
 "iCloudSyncConfilictSaveiCloud" = "iCloud 파일 유지";
 "iCloudSyncConfilictSaveLocal" = "로컬 파일 유지";
@@ -1101,20 +1100,14 @@ PlayCase는 액세서리 및 스킨 호환성을 고려하여 제작된 고품�
 "SlowMotionSpeedLimit" = "현재 최대 슬로우 모션은 2배입니다! 멤버십 업그레이드를 통해 최대 5배 슬로우 모션을 해제하세요";
 "SlowMotionDesc" = "슬로우 모션은 배속보다 우선순위가 낮습니다. 배속이 켜져 있으면 슬로우 모션이 자동으로 꺼집니다.";
 "ICloudROMSyncSetting" = "ROM 동기화 설정";
-"ICloudROMSyncDesc" = "ROM 동기화는 기본적으로 켜져 있습니다. 끄면 이후 업로드가 중단됩니다. iCloud Drive에 있는 기존 복사본을 삭제할지 선택할 수 있습니다. 이 기기의 로컬 파일은 그대로 유지됩니다.";
 "ICloudROMPlatformConfig" = "플랫폼 설정";
 "ICloudROMGameConfig" = "게임 설정";
-"ICloudROMRemoveDriveTitle" = "iCloud Drive에서 제거할까요?";
-"ICloudROMRemoveDriveDetail" = "공간을 확보하기 위해 iCloud Drive 복사본만 삭제합니다. ROM은 이 기기에 남아 있습니다. 이미 다운로드한 다른 기기의 로컬 복사본은 영향을 받지 않습니다.";
-"ICloudROMRemoveDriveConfirm" = "iCloud Drive에서 제거";
 "ICloudROMKeepDrive" = "iCloud 복사본 유지";
 "ICloudSyncPaused" = "iCloud 동기화 일시 중지됨";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "동기화 복구";
-"ICloudRepairSyncDesc" = "로컬 파일과 iCloud Drive를 비교하고, 실패하거나 누락된 업로드와 다운로드를 다시 시도합니다. 진행 상황은 위에 표시됩니다. 가져오기 후 ROM이 iCloud에 나타나지 않거나 기기가 오프라인이었던 경우 사용하세요.";
 "ICloudRepairSyncInProgress" = "복구가 이미 진행 중입니다.";
 "ICloudRepairSyncNotReady" = "iCloud 동기화가 아직 시작 중입니다. 잠시 후 다시 시도하세요.";
-"ICloudRepairSyncAlreadyDone" = "로컬 파일과 iCloud Drive가 이미 일치합니다.";
 "ICloudRepairSyncResult" = "복구가 완료되었습니다. 업로드 %d개, 다운로드 %d개.";
 "ICloudRepairSyncResultPending" = "복구가 완료되었습니다. 업로드 %d개, 다운로드 %d개. %d개 파일은 나중에 다시 시도됩니다.";
 "ICloudROMStillSyncing" = "이 ROM은 아직 iCloud에서 다운로드 중입니다. 잠시 후 다시 시도하세요.";
@@ -1166,7 +1159,6 @@ PlayCase는 액세서리 및 스킨 호환성을 고려하여 제작된 고품�
 "ICloudROMWiFiOnly" = "Wi-Fi에서만 ROM 동기화";
 "ICloudROMSizeLimit" = "ROM 크기 제한";
 "ICloudROMSizeLimitUnlimited" = "제한 없음";
-"ICloudROMSizeLimitDesc" = "이 크기보다 큰 ROM은 이 기기에만 보관되어, 용량이 큰 디스크 이미지 하나가 iCloud Drive를 채우지 않습니다. 게임 세이브, 세이브 스테이트, 스킨, 설정에는 영향을 주지 않습니다.";
 "ICloudROMTransferLimitDesc" = "이 두 제한은 ROM 파일에만 적용됩니다. 게임 세이브, 세이브 스테이트, 스킨, 설정은 네트워크 종류와 크기에 관계없이 계속 동기화됩니다. 게임을 열면 제한 때문에 동기화되지 않았더라도 ROM을 항상 다운로드합니다.";
 
 "TabletopModeDetected" = "기기를 접고 화면을 세로로 돌리면 Tabletop 모드로 들어갈 수 있습니다.";

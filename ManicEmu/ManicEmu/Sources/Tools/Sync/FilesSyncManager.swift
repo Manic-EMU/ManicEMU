@@ -6,10 +6,11 @@
 //  Copyright © 2026 Manic EMU. All rights reserved.
 //
 
-import Foundation
+import UIKit
 import CloudKit
 import Network
 import RealmSwift
+import IceCream
 
 struct FilesSyncProgress {
     enum Phase: String {
@@ -20,12 +21,23 @@ struct FilesSyncProgress {
         case unavailable
     }
     
+    /// Why transfers are on hold, shown in settings.
+    enum BlockedReason: String {
+        case quotaExceeded
+        case network
+        case account
+        case zoneDeleted
+    }
+    
     var phase: Phase = .idle
     var completedCount: Int = 0
     var totalCount: Int = 0
     var bytesTransferred: Int64 = 0
     var bytesTotal: Int64 = 0
     var currentFileName: String?
+    var blockedReason: BlockedReason?
+    /// Some records use a newer format than this build understands.
+    var needsAppUpdate = false
     
     var fraction: Float {
         if totalCount <= 0 {
@@ -69,6 +81,7 @@ final class FilesSyncManager {
     private var startPlayToken: Any?
     private var stopPlayToken: Any?
     private var accountToken: Any?
+    private var pushToken: Any?
     private var pathMonitor: NWPathMonitor?
     private var networkSatisfied = false
     private var intentToken: NotificationToken?
@@ -96,7 +109,10 @@ final class FilesSyncManager {
             DispatchQueue.main.async { self?.progress = progress }
         }
         watchers.onCloudInventory = { [weak self] inventory in
-            self?.engine.applyCloudInventory(inventory)
+            self?.engine.applyLegacyInventory(inventory)
+        }
+        engine.onZoneDeleted = { [weak self] in
+            self?.presentZoneDeletedPrompt()
         }
     }
     
@@ -108,12 +124,15 @@ final class FilesSyncManager {
             Log.debug("[iCloud Sync] Manager.start skipped (disabled) main=\(Thread.isMainThread)")
             return
         }
-        Log.debug("[iCloud Sync] Manager.start main=\(Thread.isMainThread)")
+        Log.debug("[iCloud Sync] Manager.start main=\(Thread.isMainThread) legacyDrive=\(FilesSyncLegacyDrive.isActive)")
         observeLifecycleIfNeeded()
-        watchers.start()
         engine.start()
         startPathMonitor()
-        observeIntentRecords()
+        // Read-only bridge for data older versions still keep in iCloud Drive (iOS only).
+        if FilesSyncLegacyDrive.isActive {
+            watchers.start()
+            observeIntentRecords()
+        }
 #endif
     }
     
@@ -157,7 +176,7 @@ final class FilesSyncManager {
         noteLocalRemoval(at: URL(fileURLWithPath: path))
     }
     
-    /// Drop Drive copies when the user deletes a game, even if ROM sync is off
+    /// Drop cloud copies when the user deletes a game, even if ROM sync is off
     /// and the cloud file was kept.
     func noteGameROMRemoval(for game: Game) {
 #if SIDE_LOAD
@@ -182,13 +201,11 @@ final class FilesSyncManager {
         if !Settings.iCloudSyncEnableValue {
             return .missing
         }
-        if !FilesSyncPolicy.shouldSyncROM(game) {
-            return .excluded
-        }
+        // The per-game switch only stops background transfer. A kept CloudKit copy is still pullable.
         for url in game.iCloudROMFileURLs {
             guard let relative = FilesSyncPolicy.documentsRelativePath(from: url) else { continue }
             if FileManager.default.fileExists(atPath: url.path) { continue }
-            if FilesSyncIntentStore.hasPresentIntent(relativePath: relative, isDirectory: true) {
+            if engine.hasCloudCopy(relativePath: relative, isDirectory: true) {
                 return .syncing
             }
         }
@@ -201,10 +218,6 @@ final class FilesSyncManager {
         completion?(NSError(domain: "FilesSync", code: 1, userInfo: [NSLocalizedDescriptionKey: "ROM sync disabled"]))
         return
 #else
-        if !FilesSyncPolicy.shouldSyncROM(game) {
-            completion?(NSError(domain: "FilesSync", code: 1, userInfo: [NSLocalizedDescriptionKey: "ROM sync disabled"]))
-            return
-        }
         let urls = game.iCloudROMFileURLs
         Log.debug("[iCloud Sync] ensureROM game=\(game.name) urls=\(urls.map(\.lastPathComponent).joined(separator: ","))")
         Task.detached {
@@ -214,7 +227,7 @@ final class FilesSyncManager {
                     Log.debug("[iCloud Sync] ensureROM already local: \(url.lastPathComponent)")
                     continue
                 }
-                if let error = await self.engine.ensureLocal(at: url) {
+                if let error = await self.engine.ensureLocal(at: url, ignoringROMSyncSwitch: true) {
                     lastError = error
                 }
             }
@@ -278,6 +291,18 @@ final class FilesSyncManager {
 #endif
     }
     
+    /// ROM sync was just turned off. In-flight uploads of those ROMs stop now; the keep-or-remove
+    /// prompt only applies to copies that had already finished uploading.
+    func noteROMSyncTurnedOff(for games: [Game]) {
+#if SIDE_LOAD
+        return
+#else
+        guard FilesSyncPolicy.isDriveSyncAvailable, !games.isEmpty else { return }
+        engine.abortUploads(at: games.flatMap(\.iCloudROMFileURLs))
+        engine.noteROMExclusionChanged()
+#endif
+    }
+    
     func excludeCloudROMs(for games: [Game]) {
 #if SIDE_LOAD
         return
@@ -301,7 +326,7 @@ final class FilesSyncManager {
 #endif
     }
     
-    /// Upload or evict Drive copies after the user assigns or changes GameType.
+    /// Upload or evict cloud copies after the user assigns or changes GameType.
     func applyROMSyncAfterGameTypeChange(for games: [Game]) {
 #if SIDE_LOAD
         return
@@ -356,6 +381,55 @@ final class FilesSyncManager {
         }
     }
     
+    // MARK: - Legacy iCloud Drive
+    
+    /// Legacy Drive files that have not been imported into CloudKit yet.
+    var legacyPendingCount: Int { engine.legacyPendingCount }
+    
+    /// Deletes the iCloud Drive `Documents` copy left by versions before 2.0.3 and turns the
+    /// read-only bridge off on this device. Completion runs on the main thread.
+    func deleteLegacyDrive(completion: @escaping (Error?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try FilesSyncLegacyDrive.deleteDocuments()
+                DispatchQueue.main.async {
+                    self.watchers.stop()
+                    self.intentToken = nil
+                    self.engine.retireLegacyDrive()
+                    // The freed space may be what CloudKit uploads were waiting for.
+                    self.engine.releaseQuotaHold()
+                    completion(nil)
+                }
+            } catch {
+                Log.debug("[iCloud Sync] legacy Drive delete failed: \(error)")
+                DispatchQueue.main.async { completion(error) }
+            }
+        }
+    }
+    
+    // MARK: - Zone deleted
+    
+    /// The user removed the app's iCloud data. Ask instead of silently uploading everything again.
+    func presentZoneDeletedPrompt() {
+        UIView.makeAlert(title: R.string.localizable.iCloudSyncZoneDeletedTitle(),
+                         detail: R.string.localizable.iCloudSyncZoneDeletedDetail(),
+                         cancelTitle: R.string.localizable.iCloudSyncZoneDeletedTurnOff(),
+                         confirmTitle: R.string.localizable.iCloudSyncZoneDeletedReupload(),
+                         cancelAction: {
+            Settings.defalut.iCloudSyncEnable = false
+        }, confirmAction: { [weak self] in
+            self?.restoreAfterZoneDeletion()
+        })
+    }
+    
+    /// Starts over against a fresh zone: this device's files become the new cloud copy.
+    private func restoreAfterZoneDeletion() {
+        Log.debug("[iCloud Sync] re-uploading into a recreated zone")
+        stop()
+        engine.resetForAccountChange()
+        start()
+    }
+    
     private func observeLifecycleIfNeeded() {
         if startPlayToken == nil {
             startPlayToken = NotificationCenter.default.addObserver(forName: R.NotificationName.StartPlayGame, object: nil, queue: .main) { [weak self] _ in
@@ -370,6 +444,12 @@ final class FilesSyncManager {
         if accountToken == nil {
             accountToken = NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { [weak self] _ in
                 self?.handleAccountChange()
+            }
+        }
+        if pushToken == nil {
+            // IceCream's database subscription fires for every zone, including ManicFilesZone.
+            pushToken = NotificationCenter.default.addObserver(forName: Notifications.cloudKitDataDidChangeRemotely.name, object: nil, queue: nil) { [weak self] _ in
+                self?.engine.requestCloudFetch(reason: "push")
             }
         }
     }
@@ -404,6 +484,7 @@ final class FilesSyncManager {
         Log.debug("[iCloud Sync] network path monitor stopped")
     }
     
+    /// Delete intents older versions keep writing; the bridge applies them locally.
     private func observeIntentRecords() {
 #if SIDE_LOAD
         return
@@ -419,7 +500,7 @@ final class FilesSyncManager {
                 for index in insertions + modifications where index < collection.count {
                     paths.append(collection[index].path)
                 }
-                self.engine.handleIntentPaths(paths)
+                self.engine.handleLegacyIntentPaths(paths)
             case .error(let error):
                 Log.debug("[iCloud Sync] intent observe error: \(error)")
             }

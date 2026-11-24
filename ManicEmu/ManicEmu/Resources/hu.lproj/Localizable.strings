@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Kapcsolatfelvétel";
 "OthersSettingTitle" = "Egyéb";
 "iCloudDisableTitle" = "Az iCloud jelenleg nem elérhető";
-"iCloudDisableDetail" = "Az iCloud szinkronizálási szolgáltatás bekapcsolása megtörtént, de csak akkor lesz aktív, ha bejelentkezett és engedélyezte az iCloud használatát. Lépjen az iPhone \"Beállítások\" > \"Apple ID\" > \"iCloud\" menüpontjára, és győződjön meg arról, hogy az iCloud Drive engedélyezve van, és a Manic EMU hozzáférhet";
 "iCloudSyncConfilictTitle" = "iCloud szinkronizálási ütközés";
 "iCloudSyncConfilictSaveiCloud" = "Felhőbeli mentés";
 "iCloudSyncConfilictSaveLocal" = "Helyi mentés";
@@ -1098,20 +1097,14 @@ Ha fejleszteni szeretnéd a beállításod, a PlayCase tökéletes kiegészítő
 "SlowMotionSpeedLimit" = "A maximális lassított felvétel x2! Frissítsen prémium tagságra az x5 lassított felvételért";
 "SlowMotionDesc" = "A lassított felvétel prioritása alacsonyabb, mint az előretekerésé. Ha az előretekerés be van kapcsolva, a lassított felvétel automatikusan kikapcsol.";
 "ICloudROMSyncSetting" = "ROM-szinkronizálási beállítások";
-"ICloudROMSyncDesc" = "A ROM-szinkronizálás alapértelmezés szerint be van kapcsolva. A kikapcsolás leállítja a további feltöltéseket. Kiválaszthatja, hogy eltávolítja-e a meglévő másolatokat az iCloud Drive-ról. A helyi fájlok ezen az eszközön maradnak.";
 "ICloudROMPlatformConfig" = "Platformbeállítások";
 "ICloudROMGameConfig" = "Játékbeállítások";
-"ICloudROMRemoveDriveTitle" = "Eltávolítja az iCloud Drive-ról?";
-"ICloudROMRemoveDriveDetail" = "Ez csak az iCloud Drive-másolatot törli a hely felszabadításához. A ROM ezen az eszközön marad. A többi, már letöltött eszköz megtartja a helyi másolatát.";
-"ICloudROMRemoveDriveConfirm" = "Eltávolítás az iCloud Drive-ról";
 "ICloudROMKeepDrive" = "iCloud-másolat megtartása";
 "ICloudSyncPaused" = "Az iCloud-szinkronizálás szünetel";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Szinkronizálás javítása";
-"ICloudRepairSyncDesc" = "Összehasonlítja a helyi fájlokat az iCloud Drive-val, és újrapróbálja a sikertelen vagy kimaradt feltöltéseket és letöltéseket. Az előrehaladás fent jelenik meg. Használja, ha importálás után a ROM nem jelent meg az iCloudban, vagy ha az eszköz offline volt.";
 "ICloudRepairSyncInProgress" = "A javítás már folyamatban van.";
 "ICloudRepairSyncNotReady" = "Az iCloud-szinkronizálás még indul. Próbálja újra egy pillanat múlva.";
-"ICloudRepairSyncAlreadyDone" = "A helyi fájlok és az iCloud Drive már egyeznek.";
 "ICloudRepairSyncResult" = "A javítás kész. Feltöltve: %d, letöltve: %d.";
 "ICloudRepairSyncResultPending" = "A javítás kész. Feltöltve: %d, letöltve: %d. %d fájl később újrapróbálkozik.";
 "ICloudROMStillSyncing" = "Ez a ROM még letöltődik az iCloudból. Próbálja újra egy pillanat múlva.";
@@ -1163,7 +1156,6 @@ Ha fejleszteni szeretnéd a beállításod, a PlayCase tökéletes kiegészítő
 "ICloudROMWiFiOnly" = "ROM-ok szinkronizálása csak Wi-Fi-n";
 "ICloudROMSizeLimit" = "ROM méretkorlát";
 "ICloudROMSizeLimitUnlimited" = "Nincs korlát";
-"ICloudROMSizeLimitDesc" = "Az ennél nagyobb ROM-ok csak ezen az eszközön maradnak, hogy egyetlen nagy lemezkép ne töltse fel az iCloud Drive-ot. A játékmentések, azonnali mentések, skinek és beállítások soha nem érintettek.";
 "ICloudROMTransferLimitDesc" = "Ez a két korlát csak a ROM-fájlokra vonatkozik. A játékmentések, azonnali mentések, skinek és beállítások bármely hálózaton és bármilyen méretben tovább szinkronizálódnak. A játék megnyitásakor a ROM mindig letöltődik, még akkor is, ha a korlát egyébként megakadályozná a szinkronizálást.";
 
 "TabletopModeDetected" = "Hajtsa össze az eszközt, és forgassa álló módba, hogy belépjen a Tabletop módba.";

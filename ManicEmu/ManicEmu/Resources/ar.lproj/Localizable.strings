@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "الدعم";
 "OthersSettingTitle" = "أخرى";
 "iCloudDisableTitle" = "iCloud غير متاح";
-"iCloudDisableDetail" = "انتقل إلى «الإعدادات» > «Apple ID» > «iCloud» وتأكد من تفعيل iCloud Drive";
 "iCloudSyncConfilictTitle" = "تعارض في المزامنة";
 "iCloudSyncConfilictSaveiCloud" = "احتفظ بالسحابي";
 "iCloudSyncConfilictSaveLocal" = "احتفظ بالمحلي";
@@ -1070,20 +1069,14 @@
 "SlowMotionSpeedLimit" = "الحد الأقصى للإبطاء x2! اشترك للوصول إلى إبطاء x5";
 "SlowMotionDesc" = "أولوية الإبطاء أقل من التسريع. إذا كان التسريع مفعّلاً، يُوقف الإبطاء تلقائيًا.";
 "ICloudROMSyncSetting" = "إعدادات مزامنة ROM";
-"ICloudROMSyncDesc" = "مزامنة ROM مفعّلة افتراضيًا. إيقافها يمنع الرفع اللاحق. يمكنك اختيار إزالة النسخ الموجودة من iCloud Drive. تبقى الملفات المحلية على هذا الجهاز.";
 "ICloudROMPlatformConfig" = "إعدادات المنصة";
 "ICloudROMGameConfig" = "إعدادات اللعبة";
-"ICloudROMRemoveDriveTitle" = "هل تريد الإزالة من iCloud Drive؟";
-"ICloudROMRemoveDriveDetail" = "يحذف هذا نسخة iCloud Drive فقط لتوفير مساحة. يبقى ROM على هذا الجهاز. تحتفظ الأجهزة الأخرى التي نزّلته بنسخها المحلية.";
-"ICloudROMRemoveDriveConfirm" = "إزالة من iCloud Drive";
 "ICloudROMKeepDrive" = "الاحتفاظ بنسخة iCloud";
 "ICloudSyncPaused" = "تم إيقاف مزامنة iCloud مؤقتًا";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "إصلاح المزامنة";
-"ICloudRepairSyncDesc" = "يقارن الملفات المحلية مع iCloud Drive ويعيد محاولة عمليات الرفع أو التنزيل التي فشلت أو فاتت. يظهر التقدم في الأعلى. استخدم هذا إذا لم يظهر ROM في iCloud بعد الاستيراد، أو بعد أن كان الجهاز غير متصل.";
 "ICloudRepairSyncInProgress" = "الإصلاح قيد التقدم بالفعل.";
 "ICloudRepairSyncNotReady" = "مزامنة iCloud ما زالت قيد البدء. حاول مرة أخرى بعد قليل.";
-"ICloudRepairSyncAlreadyDone" = "الملفات المحلية وiCloud Drive متطابقتان بالفعل.";
 "ICloudRepairSyncResult" = "اكتمل الإصلاح. تم رفع %d، وتم تنزيل %d.";
 "ICloudRepairSyncResultPending" = "اكتمل الإصلاح. تم رفع %d، وتم تنزيل %d. ستُعاد محاولة %d ملفات لاحقًا.";
 "ICloudROMStillSyncing" = "هذا ROM ما زال يُنزَّل من iCloud. حاول مرة أخرى بعد قليل.";
@@ -1135,7 +1128,6 @@
 "ICloudROMWiFiOnly" = "مزامنة ROM عبر Wi-Fi فقط";
 "ICloudROMSizeLimit" = "حد حجم ROM";
 "ICloudROMSizeLimitUnlimited" = "بلا حد";
-"ICloudROMSizeLimitDesc" = "تبقى ملفات ROM الأكبر من هذا على هذا الجهاز فقط، حتى لا تملأ صورة قرص كبيرة واحدة مساحة iCloud Drive. حفظ اللعبة والحفظ الفوري والسكين والإعدادات لا تتأثر أبدًا.";
 "ICloudROMTransferLimitDesc" = "ينطبق هذان الحدان على ملفات ROM فقط. يستمر حفظ اللعبة والحفظ الفوري والسكين والإعدادات بالمزامنة عبر أي شبكة وبأي حجم. فتح لعبة ينزّل ROM دائمًا، حتى إذا كان الحد سيمنع المزامنة.";
 
 "TabletopModeDetected" = "اطوِ الجهاز وأدر الشاشة إلى الوضع العمودي للدخول إلى وضع Tabletop.";

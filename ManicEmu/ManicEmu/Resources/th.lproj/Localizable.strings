@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "ติดต่อสนับสนุน";
 "OthersSettingTitle" = "อื่นๆ";
 "iCloudDisableTitle" = "iCloud ใช้งานไม่ได้ชั่วคราว";
-"iCloudDisableDetail" = "ตรวจสอบการเข้าสู่ระบบ iCloud และเปิดใช้งาน iCloud Drive ใน Settings > Apple ID > iCloud";
 "iCloudSyncConfilictTitle" = "ข้อขัดแย้งการซิงค์ iCloud";
 "iCloudSyncConfilictSaveiCloud" = "เก็บข้อมูลคลาวด์";
 "iCloudSyncConfilictSaveLocal" = "เก็บข้อมูลท้องถิ่น";
@@ -1087,20 +1086,14 @@ PlayCase มุ่งเน้นที่เคส iPhone คุณภาพส
 "SlowMotionSpeedLimit" = "สโลว์โมชันสูงสุด x2! ปลดล็อกสโลว์โมชัน x5 ด้วยการเป็นสมาชิก";
 "SlowMotionDesc" = "สโลว์โมชันสำคัญน้อยกว่าเร่งความเร็ว ถ้าเปิดเร่งความเร็ว สโลว์โมชันจะปิดเอง";
 "ICloudROMSyncSetting" = "ตั้งค่าซิงค์ ROM";
-"ICloudROMSyncDesc" = "ซิงค์ ROM เปิดเป็นค่าเริ่มต้น ปิดแล้วจะหยุดอัปโหลดต่อ คุณเลือกได้ว่าจะลบสำเนาที่มีจาก iCloud Drive หรือไม่ ไฟล์ในเครื่องยังอยู่บนอุปกรณ์นี้";
 "ICloudROMPlatformConfig" = "ตั้งค่าแพลตฟอร์ม";
 "ICloudROMGameConfig" = "ตั้งค่าเกม";
-"ICloudROMRemoveDriveTitle" = "นำออกจาก iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "ลบเฉพาะสำเนาบน iCloud Drive เพื่อเพิ่มพื้นที่ ROM ยังอยู่บนอุปกรณ์นี้ อุปกรณ์อื่นที่ดาวน์โหลดแล้วจะเก็บสำเนาในเครื่องไว้";
-"ICloudROMRemoveDriveConfirm" = "นำออกจาก iCloud Drive";
 "ICloudROMKeepDrive" = "เก็บสำเนา iCloud";
 "ICloudSyncPaused" = "หยุดซิงค์ iCloud ชั่วคราว";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "ซ่อมซิงค์";
-"ICloudRepairSyncDesc" = "เทียบไฟล์ในเครื่องกับ iCloud Drive แล้วลองอัปโหลดหรือดาวน์โหลดที่ล้มเหลวหรือพลาดอีกครั้ง ความคืบหน้าอยู่ด้านบน ใช้เมื่อนำเข้าแล้ว ROM ไม่ขึ้นใน iCloud หรืออุปกรณ์เคยออฟไลน์";
 "ICloudRepairSyncInProgress" = "กำลังซ่อมอยู่แล้ว";
 "ICloudRepairSyncNotReady" = "ซิงค์ iCloud ยังเริ่มไม่เสร็จ ลองใหม่ในอีกครู่";
-"ICloudRepairSyncAlreadyDone" = "ไฟล์ในเครื่องกับ iCloud Drive ตรงกันแล้ว";
 "ICloudRepairSyncResult" = "ซ่อมเสร็จ อัปโหลด %d ดาวน์โหลด %d";
 "ICloudRepairSyncResultPending" = "ซ่อมเสร็จ อัปโหลด %d ดาวน์โหลด %d จะลองใหม่ %d ไฟล์ในภายหลัง";
 "ICloudROMStillSyncing" = "ROM นี้ยังดาวน์โหลดจาก iCloud อยู่ ลองใหม่ในอีกครู่";
@@ -1152,7 +1145,6 @@ PlayCase มุ่งเน้นที่เคส iPhone คุณภาพส
 "ICloudROMWiFiOnly" = "ซิงค์ ROM เฉพาะ Wi-Fi";
 "ICloudROMSizeLimit" = "จำกัดขนาด ROM";
 "ICloudROMSizeLimitUnlimited" = "ไม่จำกัด";
-"ICloudROMSizeLimitDesc" = "ROM ที่ใหญ่กว่านี้จะเก็บไว้บนอุปกรณ์นี้เท่านั้น เพื่อไม่ให้ไฟล์อิมเมจแผ่นใหญ่ไฟล์เดียวเต็ม iCloud Drive เซฟเกม เซฟทันที สกิน และการตั้งค่าไม่ได้รับผลกระทบ";
 "ICloudROMTransferLimitDesc" = "ข้อจำกัดสองข้อนี้ใช้กับไฟล์ ROM เท่านั้น เซฟเกม เซฟทันที สกิน และการตั้งค่ายังซิงค์ได้ทุกเครือข่ายและทุกขนาด การเปิดเกมจะดาวน์โหลด ROM เสมอ แม้ข้อจำกัดจะกันไม่ให้ซิงค์";
 
 "TabletopModeDetected" = "พับอุปกรณ์แล้วหมุนเป็นแนวตั้ง เพื่อเข้าสู่โหมด Tabletop";

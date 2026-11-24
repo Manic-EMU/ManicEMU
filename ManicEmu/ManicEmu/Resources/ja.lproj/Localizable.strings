@@ -193,7 +193,6 @@
 "SupportSettingTitle" = "サポート";
 "OthersSettingTitle" = "その他";
 "iCloudDisableTitle" = "iCloudが無効";
-"iCloudDisableDetail" = "iPhoneの「設定」>「Apple ID」>「iCloud」でiCloud同期を有効化してください";
 "iCloudSyncConfilictTitle" = "iCloud同期コンフリクト";
 "iCloudSyncConfilictSaveiCloud" = "クラウドを保持";
 "iCloudSyncConfilictSaveLocal" = "ローカルを保持";
@@ -1093,20 +1092,14 @@ PlayCaseは、アクセサリーやスキンとの互換性を考慮して作ら
 "SlowMotionSpeedLimit" = "スローモーション上限x2。メンバーシップでx5倍スローモーション解放";
 "SlowMotionDesc" = "スローモーションは早送りより優先度が低くなります。早送りが有効な場合、スローモーションは自動的にオフになります。";
 "ICloudROMSyncSetting" = "ROM同期設定";
-"ICloudROMSyncDesc" = "ROM同期はデフォルトでオンです。オフにすると以降のアップロードは停止します。iCloud Drive 上の既存コピーを削除するかどうかも選べます。このデバイス上のローカルファイルはそのまま残ります。";
 "ICloudROMPlatformConfig" = "プラットフォーム設定";
 "ICloudROMGameConfig" = "ゲーム設定";
-"ICloudROMRemoveDriveTitle" = "iCloud Drive から削除しますか？";
-"ICloudROMRemoveDriveDetail" = "容量を確保するため、iCloud Drive 上のコピーだけを削除します。ROM はこのデバイスに残ります。すでにダウンロード済みの他のデバイスのローカルコピーは影響を受けません。";
-"ICloudROMRemoveDriveConfirm" = "iCloud Drive から削除";
 "ICloudROMKeepDrive" = "iCloud コピーを保持";
 "ICloudSyncPaused" = "iCloud同期を一時停止しました";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "同期を修復";
-"ICloudRepairSyncDesc" = "ローカルファイルと iCloud Drive を照合し、失敗または漏れたアップロード／ダウンロードを再試行します。進捗は上に表示されます。インポート後に ROM が iCloud に現れない場合や、デバイスがオフラインだった後にお使いください。";
 "ICloudRepairSyncInProgress" = "修復はすでに実行中です。";
 "ICloudRepairSyncNotReady" = "iCloud同期はまだ開始中です。しばらくしてから再試行してください。";
-"ICloudRepairSyncAlreadyDone" = "ローカルファイルと iCloud Drive はすでに一致しています。";
 "ICloudRepairSyncResult" = "修復が完了しました。アップロード %d 件、ダウンロード %d 件。";
 "ICloudRepairSyncResultPending" = "修復が完了しました。アップロード %d 件、ダウンロード %d 件。%d 件のファイルは後で再試行されます。";
 "ICloudROMStillSyncing" = "この ROM はまだ iCloud からダウンロード中です。しばらくしてから再試行してください。";
@@ -1158,7 +1151,6 @@ PlayCaseは、アクセサリーやスキンとの互換性を考慮して作ら
 "ICloudROMWiFiOnly" = "Wi-Fi のみで ROM を同期";
 "ICloudROMSizeLimit" = "ROMサイズ制限";
 "ICloudROMSizeLimitUnlimited" = "制限なし";
-"ICloudROMSizeLimitDesc" = "このサイズを超える ROM はこのデバイスにのみ保持され、大きなディスクイメージ 1 本で iCloud Drive がいっぱいになるのを防ぎます。セーブデータ、セーブステート、スキン、設定には影響しません。";
 "ICloudROMTransferLimitDesc" = "この 2 つの制限は ROM ファイルにのみ適用されます。セーブデータ、セーブステート、スキン、設定は、ネットワークの種類やサイズに関係なく同期を続けます。ゲームを開くと、制限で同期が止まっていても ROM は必ずダウンロードされます。";
 
 "TabletopModeDetected" = "デバイスを折りたたみ、縦画面に回転すると Tabletop モードに入れます。";

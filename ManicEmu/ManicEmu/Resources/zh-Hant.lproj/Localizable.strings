@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "聯繫支援";
 "OthersSettingTitle" = "其他";
 "iCloudDisableTitle" = "iCloud暫不可用";
-"iCloudDisableDetail" = "已嘗試開啟iCloud同步服務，只有當您完成iCloud登入及授權才會真正開始同步，請前往 iPhone 的「設定」>「Apple ID」>「iCloud」，確保已開啟 iCloud 雲碟並允許 Manic EMU 存取";
 "iCloudSyncConfilictTitle" = "iCloud同步檔案衝突";
 "iCloudSyncConfilictSaveiCloud" = "保留iCloud";
 "iCloudSyncConfilictSaveLocal" = "保留本地";
@@ -1103,20 +1102,14 @@ PlayCase 專注於高品質 iPhone 保護殼，設計時充分考慮了配件與
 "SlowMotionSpeedLimit" = "你的最高慢放僅限2倍！升級會員即可解鎖最高5倍慢放";
 "SlowMotionDesc" = "慢放的優先順序低於加速。如果開啟了加速，慢放會自動關閉。";
 "ICloudROMSyncSetting" = "ROM 同步設定";
-"ICloudROMSyncDesc" = "ROM 預設會同步。關閉後將停止後續上傳，並可選擇是否從 iCloud 雲碟移除既有副本。本機檔案會保留在此裝置上。";
 "ICloudROMPlatformConfig" = "平台設定";
 "ICloudROMGameConfig" = "遊戲設定";
-"ICloudROMRemoveDriveTitle" = "要從 iCloud 雲碟移除嗎？";
-"ICloudROMRemoveDriveDetail" = "此操作只會刪除 iCloud 雲碟中的副本以釋放空間。ROM 仍會保留在本機。其他裝置上已下載的本機副本不會受影響。";
-"ICloudROMRemoveDriveConfirm" = "從 iCloud 雲碟移除";
 "ICloudROMKeepDrive" = "保留 iCloud 副本";
 "ICloudSyncPaused" = "iCloud 同步已暫停";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "修復同步";
-"ICloudRepairSyncDesc" = "將本機檔案與 iCloud 雲碟進行比對，並重試失敗或遺漏的上傳和下載。進度顯示在上方。如果匯入後 ROM 未出現在 iCloud，或裝置曾離線，可使用此功能。";
 "ICloudRepairSyncInProgress" = "修復已在進行中。";
 "ICloudRepairSyncNotReady" = "iCloud 同步仍在啟動，請稍後再試。";
-"ICloudRepairSyncAlreadyDone" = "本機檔案與 iCloud 雲碟已一致。";
 "ICloudRepairSyncResult" = "修復完成。已上傳 %d 個，已下載 %d 個。";
 "ICloudRepairSyncResultPending" = "修復完成。已上傳 %d 個，已下載 %d 個。另有 %d 個檔案稍後重試。";
 "ICloudROMStillSyncing" = "此 ROM 仍在從 iCloud 下載，請稍後再試。";
@@ -1168,7 +1161,6 @@ PlayCase 專注於高品質 iPhone 保護殼，設計時充分考慮了配件與
 "ICloudROMWiFiOnly" = "僅限 Wi-Fi 同步 ROM";
 "ICloudROMSizeLimit" = "ROM 大小限制";
 "ICloudROMSizeLimitUnlimited" = "不限制";
-"ICloudROMSizeLimitDesc" = "超過此大小的 ROM 只會保留在本機，避免單一大型光碟映像檔佔滿 iCloud 雲碟。遊戲存檔、即時存檔、皮膚和設定不受影響。";
 "ICloudROMTransferLimitDesc" = "這兩項限制僅作用於 ROM 檔案。遊戲存檔、即時存檔、皮膚和設定會在任意網路、任意大小下繼續同步。開啟遊戲時始終會下載對應 ROM，即使限制本會阻止同步。";
 
 "TabletopModeDetected" = "摺疊裝置並將螢幕轉為直向，即可進入 Tabletop 模式。";

@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Destek";
 "OthersSettingTitle" = "Diğer";
 "iCloudDisableTitle" = "iCloud Kullanılamıyor";
-"iCloudDisableDetail" = "iPhone 'Ayarlar' > 'Apple ID' > 'iCloud' bölümünden iCloud Drive'ın açık olduğunu ve Manic EMU erişimine izin verdiğinizi kontrol edin";
 "iCloudSyncConfilictTitle" = "iCloud Çakışması";
 "iCloudSyncConfilictSaveiCloud" = "iCloud'u Koru";
 "iCloudSyncConfilictSaveLocal" = "Yereli Koru";
@@ -1097,20 +1096,14 @@ Kurulumunuzu bir üst seviyeye taşımak istiyorsanız, PlayCase bu kaplama içi
 "SlowMotionSpeedLimit" = "Maksimum yavaş çekim x2! Üye olarak x5 yavaş çekimi açın";
 "SlowMotionDesc" = "Yavaş çekimin önceliği hızlı ileriden düşüktür. Hızlı ileri açıksa yavaş çekim otomatik kapanır.";
 "ICloudROMSyncSetting" = "ROM Senkron Ayarları";
-"ICloudROMSyncDesc" = "ROM senkronu varsayılan olarak açıktır. Kapatmak sonraki yüklemeleri durdurur. Mevcut kopyaların iCloud Drive’dan kaldırılıp kaldırılmayacağını seçebilirsiniz. Yerel dosyalar bu cihazda kalır.";
 "ICloudROMPlatformConfig" = "Platform Ayarları";
 "ICloudROMGameConfig" = "Oyun Ayarları";
-"ICloudROMRemoveDriveTitle" = "iCloud Drive’dan kaldırılsın mı?";
-"ICloudROMRemoveDriveDetail" = "Bu işlem yalnızca yer açmak için iCloud Drive kopyasını siler. ROM bu cihazda kalır. Zaten indirmiş diğer cihazlar yerel kopyalarını korur.";
-"ICloudROMRemoveDriveConfirm" = "iCloud Drive’dan Kaldır";
 "ICloudROMKeepDrive" = "iCloud Kopyasını Tut";
 "ICloudSyncPaused" = "iCloud Senkronu Duraklatıldı";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Senkronizasyonu Onar";
-"ICloudRepairSyncDesc" = "Yerel dosyaları iCloud Drive ile karşılaştırır ve başarısız veya atlanmış yükleme ya da indirmeleri yeniden dener. İlerleme yukarıda görünür. İçe aktardıktan sonra ROM iCloud’da görünmediyse veya cihaz çevrimdışı kaldıysa bunu kullanın.";
 "ICloudRepairSyncInProgress" = "Onarım zaten sürüyor.";
 "ICloudRepairSyncNotReady" = "iCloud senkronu hâlâ başlıyor. Biraz sonra yeniden deneyin.";
-"ICloudRepairSyncAlreadyDone" = "Yerel dosyalar ve iCloud Drive zaten eşleşiyor.";
 "ICloudRepairSyncResult" = "Onarım bitti. %d yüklendi, %d indirildi.";
 "ICloudRepairSyncResultPending" = "Onarım bitti. %d yüklendi, %d indirildi. %d dosya daha sonra yeniden denenecek.";
 "ICloudROMStillSyncing" = "Bu ROM hâlâ iCloud’dan indiriliyor. Biraz sonra yeniden deneyin.";
@@ -1162,7 +1155,6 @@ Kurulumunuzu bir üst seviyeye taşımak istiyorsanız, PlayCase bu kaplama içi
 "ICloudROMWiFiOnly" = "ROM’ları yalnızca Wi-Fi üzerinden senkronize et";
 "ICloudROMSizeLimit" = "ROM boyut sınırı";
 "ICloudROMSizeLimitUnlimited" = "Sınırsız";
-"ICloudROMSizeLimitDesc" = "Bu boyuttan büyük ROM’lar yalnızca bu cihazda tutulur, böylece tek bir büyük disk görüntüsü iCloud Drive’ı doldurmaz. Oyun kayıtları, anlık kayıtlar, skin’ler ve ayarlar etkilenmez.";
 "ICloudROMTransferLimitDesc" = "Bu iki sınır yalnızca ROM dosyalarına uygulanır. Oyun kayıtları, anlık kayıtlar, skin’ler ve ayarlar her ağda ve her boyutta senkron olmaya devam eder. Bir oyunu açmak, sınır senkronu engelleyecek olsa bile ROM’u her zaman indirir.";
 
 "TabletopModeDetected" = "Tabletop moduna girmek için cihazı katlayın ve dikey konuma çevirin.";

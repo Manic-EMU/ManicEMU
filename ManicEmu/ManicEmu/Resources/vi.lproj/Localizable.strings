@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "Hỗ trợ";
 "OthersSettingTitle" = "Khác";
 "iCloudDisableTitle" = "iCloud tạm khóa";
-"iCloudDisableDetail" = "Vui lòng đăng nhập iCloud và bật iCloud Drive trong Cài đặt > Apple ID";
 "iCloudSyncConfilictTitle" = "Xung đột đồng bộ";
 "iCloudSyncConfilictSaveiCloud" = "Giữ bản đám mây";
 "iCloudSyncConfilictSaveLocal" = "Giữ bản cục bộ";
@@ -1091,20 +1090,14 @@ Nếu bạn muốn nâng cấp thiết lập của mình, PlayCase là sự kế
 "SlowMotionSpeedLimit" = "Tua chậm tối đa x2! Nâng cấp để đạt x5";
 "SlowMotionDesc" = "Tua chậm có độ ưu tiên thấp hơn tua nhanh. Nếu tua nhanh đang bật, tua chậm sẽ tự tắt.";
 "ICloudROMSyncSetting" = "Cài đặt đồng bộ ROM";
-"ICloudROMSyncDesc" = "Đồng bộ ROM được bật mặc định. Tắt sẽ ngừng tải lên sau này. Bạn có thể chọn xóa bản sao hiện có khỏi iCloud Drive. Tệp trên máy vẫn ở thiết bị này.";
 "ICloudROMPlatformConfig" = "Cài đặt nền tảng";
 "ICloudROMGameConfig" = "Cài đặt trò chơi";
-"ICloudROMRemoveDriveTitle" = "Xóa khỏi iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Chỉ xóa bản sao trên iCloud Drive để giải phóng dung lượng. ROM vẫn ở thiết bị này. Các thiết bị khác đã tải về vẫn giữ bản sao trên máy.";
-"ICloudROMRemoveDriveConfirm" = "Xóa khỏi iCloud Drive";
 "ICloudROMKeepDrive" = "Giữ bản sao iCloud";
 "ICloudSyncPaused" = "Đồng bộ iCloud đã tạm dừng";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Sửa đồng bộ";
-"ICloudRepairSyncDesc" = "So sánh tệp trên máy với iCloud Drive và thử lại các lần tải lên hoặc tải xuống bị lỗi hoặc bị bỏ sót. Tiến trình hiện ở phía trên. Dùng khi ROM không xuất hiện trên iCloud sau khi nhập, hoặc sau khi thiết bị ngoại tuyến.";
 "ICloudRepairSyncInProgress" = "Đang sửa rồi.";
 "ICloudRepairSyncNotReady" = "Đồng bộ iCloud vẫn đang khởi động. Hãy thử lại sau một lát.";
-"ICloudRepairSyncAlreadyDone" = "Tệp trên máy và iCloud Drive đã khớp.";
 "ICloudRepairSyncResult" = "Sửa xong. Đã tải lên %d, tải xuống %d.";
 "ICloudRepairSyncResultPending" = "Sửa xong. Đã tải lên %d, tải xuống %d. %d tệp sẽ thử lại sau.";
 "ICloudROMStillSyncing" = "ROM này vẫn đang tải xuống từ iCloud. Hãy thử lại sau một lát.";
@@ -1156,7 +1149,6 @@ Nếu bạn muốn nâng cấp thiết lập của mình, PlayCase là sự kế
 "ICloudROMWiFiOnly" = "Chỉ đồng bộ ROM qua Wi-Fi";
 "ICloudROMSizeLimit" = "Giới hạn dung lượng ROM";
 "ICloudROMSizeLimitUnlimited" = "Không giới hạn";
-"ICloudROMSizeLimitDesc" = "ROM lớn hơn mức này chỉ giữ trên thiết bị này, để một ảnh đĩa lớn không làm đầy iCloud Drive. Bản lưu, lưu trữ tức thời, skin và cài đặt không bị ảnh hưởng.";
 "ICloudROMTransferLimitDesc" = "Hai giới hạn này chỉ áp dụng cho tệp ROM. Bản lưu, lưu trữ tức thời, skin và cài đặt vẫn đồng bộ trên mọi mạng và mọi dung lượng. Mở trò chơi luôn tải ROM, dù giới hạn lẽ ra sẽ chặn đồng bộ.";
 
 "TabletopModeDetected" = "Gập thiết bị và xoay dọc để vào chế độ Tabletop.";

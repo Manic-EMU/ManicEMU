@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "Suport";
 "OthersSettingTitle" = "Altres";
 "iCloudDisableTitle" = "iCloud no disponible temporalment";
-"iCloudDisableDetail" = "S'ha intentat activar la sincronització amb iCloud. Només es farà efectiva quan hagis iniciat sessió i autoritzat iCloud. Ves a «Configuració» > «Apple ID» > «iCloud» i assegura't que iCloud Drive està activat i que Manic EMU té permís per accedir-hi";
 "iCloudSyncConfilictTitle" = "Conflicte de sincronització amb iCloud";
 "iCloudSyncConfilictSaveiCloud" = "Conservar el de iCloud";
 "iCloudSyncConfilictSaveLocal" = "Conservar el local";
@@ -1099,20 +1098,14 @@ Si voleu millorar la vostra configuració, PlayCase és el complement perfecte p
 "SlowMotionSpeedLimit" = "La teva velocitat màxima de càmera lenta és x2! Fes-te membre per desbloquejar fins a x5 de càmera lenta";
 "SlowMotionDesc" = "La càmera lenta té menys prioritat que l'avanç ràpid. Si l'avanç ràpid està activat, la càmera lenta s'apaga automàticament.";
 "ICloudROMSyncSetting" = "Configuració de sincronització de ROM";
-"ICloudROMSyncDesc" = "La sincronització de ROM està activada per defecte. En desactivar-la s'aturen les pujades futures. Pots triar si vols eliminar les còpies existents d'iCloud Drive. Els fitxers locals es queden en aquest dispositiu.";
 "ICloudROMPlatformConfig" = "Configuració de la plataforma";
 "ICloudROMGameConfig" = "Configuració del joc";
-"ICloudROMRemoveDriveTitle" = "Vols eliminar-ho d'iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Només s'esborra la còpia d'iCloud Drive per alliberar espai. El ROM es queda en aquest dispositiu. Els altres dispositius que ja l'han baixat conserven les còpies locals.";
-"ICloudROMRemoveDriveConfirm" = "Elimina d'iCloud Drive";
 "ICloudROMKeepDrive" = "Conserva la còpia d'iCloud";
 "ICloudSyncPaused" = "Sincronització d'iCloud en pausa";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Repara la sincronització";
-"ICloudRepairSyncDesc" = "Compara els fitxers locals amb iCloud Drive i torna a provar les pujades o baixades fallides o omeses. El progrés es mostra a dalt. Fes-ho servir si un ROM no ha aparegut a iCloud després d'importar-lo, o si el dispositiu ha estat fora de línia.";
 "ICloudRepairSyncInProgress" = "La reparació ja està en curs.";
 "ICloudRepairSyncNotReady" = "La sincronització d'iCloud encara s'està iniciant. Torna-ho a provar d'aquí a un moment.";
-"ICloudRepairSyncAlreadyDone" = "Els fitxers locals i iCloud Drive ja coincideixen.";
 "ICloudRepairSyncResult" = "Reparació acabada. Pujats %d, baixats %d.";
 "ICloudRepairSyncResultPending" = "Reparació acabada. Pujats %d, baixats %d. %d fitxers es reintentaran més tard.";
 "ICloudROMStillSyncing" = "Aquest ROM encara s'està baixant d'iCloud. Torna-ho a provar d'aquí a un moment.";
@@ -1164,7 +1157,6 @@ Si voleu millorar la vostra configuració, PlayCase és el complement perfecte p
 "ICloudROMWiFiOnly" = "Sincronitza els ROM només per Wi-Fi";
 "ICloudROMSizeLimit" = "Límit de mida de ROM";
 "ICloudROMSizeLimitUnlimited" = "Sense límit";
-"ICloudROMSizeLimitDesc" = "Els ROM més grans que aquesta mida es queden només en aquest dispositiu, perquè una sola imatge de disc gran no ompli iCloud Drive. Les partides, els estats desats, les skins i la configuració no es veuen afectats.";
 "ICloudROMTransferLimitDesc" = "Aquests dos límits s'apliquen només als fitxers ROM. Les partides, els estats desats, les skins i la configuració continuen sincronitzant-se en qualsevol xarxa i amb qualsevol mida. En obrir un joc sempre es baixa el ROM, encara que un límit n'impedeixi la sincronització.";
 
 "TabletopModeDetected" = "Plega el dispositiu i gira'l en vertical per entrar al mode Tabletop.";

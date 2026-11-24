@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "Podpora";
 "OthersSettingTitle" = "Ostatné";
 "iCloudDisableTitle" = "iCloud nie je k dispozícii";
-"iCloudDisableDetail" = "Synchronizácia cez iCloud bola pokúsene zapnutá, ale bude aktívna až po prihlásení a autorizácii iCloud. Prejdite do «Nastavenia» > «Apple ID» > «iCloud» a overte, či je zapnutý iCloud Disk a Manic EMU má povolený prístup";
 "iCloudSyncConfilictTitle" = "Konflikt synchronizácie iCloud";
 "iCloudSyncConfilictSaveiCloud" = "Ponechať iCloud";
 "iCloudSyncConfilictSaveLocal" = "Ponechať lokálne";
@@ -1098,20 +1097,14 @@ Ak chcete vylepšiť svoje nastavenie, PlayCase je perfektným doplnkom tohto sk
 "SlowMotionSpeedLimit" = "Maximálne spomalenie je x2! Odomknite spomalenie až x5 zakúpením členstva";
 "SlowMotionDesc" = "Spomalenie má nižšiu prioritu ako rýchly posun. Ak je rýchly posun zapnutý, spomalenie sa automaticky vypne.";
 "ICloudROMSyncSetting" = "Nastavenia synchronizácie ROM";
-"ICloudROMSyncDesc" = "Synchronizácia ROM je predvolene zapnutá. Vypnutím sa zastavia ďalšie nahrávania. Môžete zvoliť, či odstrániť existujúce kópie z iCloud Drive. Lokálne súbory zostanú na tomto zariadení.";
 "ICloudROMPlatformConfig" = "Nastavenia platformy";
 "ICloudROMGameConfig" = "Nastavenia hry";
-"ICloudROMRemoveDriveTitle" = "Odstrániť z iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "Odstráni sa len kópia v iCloud Drive, aby sa uvoľnilo miesto. ROM zostane na tomto zariadení. Na ostatných zariadeniach už stiahnuté lokálne kópie ostanú.";
-"ICloudROMRemoveDriveConfirm" = "Odstrániť z iCloud Drive";
 "ICloudROMKeepDrive" = "Ponechať kópiu iCloud";
 "ICloudSyncPaused" = "Synchronizácia iCloud je pozastavená";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "Opraviť synchronizáciu";
-"ICloudRepairSyncDesc" = "Porovná lokálne súbory s iCloud Drive a znova skúsi nahratia alebo stiahnutia, ktoré zlyhali alebo boli vynechané. Priebeh sa zobrazuje vyššie. Použite, ak sa ROM po importe neobjavil v iCloud, alebo keď bolo zariadenie offline.";
 "ICloudRepairSyncInProgress" = "Oprava už prebieha.";
 "ICloudRepairSyncNotReady" = "Synchronizácia iCloud sa ešte spúšťa. Skúste to o chvíľu.";
-"ICloudRepairSyncAlreadyDone" = "Lokálne súbory a iCloud Drive už súhlasia.";
 "ICloudRepairSyncResult" = "Oprava dokončená. Nahraných %d, stiahnutých %d.";
 "ICloudRepairSyncResultPending" = "Oprava dokončená. Nahraných %d, stiahnutých %d. %d súborov sa skúsi neskôr.";
 "ICloudROMStillSyncing" = "Tento ROM sa ešte sťahuje z iCloud. Skúste to o chvíľu.";
@@ -1163,7 +1156,6 @@ Ak chcete vylepšiť svoje nastavenie, PlayCase je perfektným doplnkom tohto sk
 "ICloudROMWiFiOnly" = "Synchronizovať ROM len cez Wi-Fi";
 "ICloudROMSizeLimit" = "Limit veľkosti ROM";
 "ICloudROMSizeLimitUnlimited" = "Bez limitu";
-"ICloudROMSizeLimitDesc" = "ROM väčšie ako táto veľkosť ostanú len na tomto zariadení, aby jediný veľký obraz disku nezaplnil iCloud Drive. Uloženia hier, okamžité uloženia, skiny a nastavenia nie sú nikdy ovplyvnené.";
 "ICloudROMTransferLimitDesc" = "Tieto dva limity platia len pre súbory ROM. Uloženia hier, okamžité uloženia, skiny a nastavenia sa ďalej synchronizujú v akejkoľvek sieti a pri akejkoľvek veľkosti. Otvorenie hry vždy stiahne ROM, aj keď by limit synchronizáciu inak zadržal.";
 
 "TabletopModeDetected" = "Zložte zariadenie a otočte ho na výšku, aby ste vstúpili do režimu Tabletop.";

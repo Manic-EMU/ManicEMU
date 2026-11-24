@@ -195,7 +195,6 @@
 "SupportSettingTitle" = "联系支持";
 "OthersSettingTitle" = "其他";
 "iCloudDisableTitle" = "iCloud暂不可用";
-"iCloudDisableDetail" = "已尝试开启iCloud同步服务，只有您完成iCloud登录及授权才会真正开始同步，前往 iPhone 的「设置」>「Apple ID」>「iCloud」，确保已开启 iCloud 云盘并允许 Manic EMU 访问";
 "iCloudSyncConfilictTitle" = "iCloud同步文件冲突";
 "iCloudSyncConfilictSaveiCloud" = "保留iCloud";
 "iCloudSyncConfilictSaveLocal" = "保留本地";
@@ -1119,20 +1118,14 @@
 "SlowMotionDesc" = "慢放的优先级低于加速。如果开启了加速，慢放会自动关闭。";
 
 "ICloudROMSyncSetting" = "ROM 同步配置";
-"ICloudROMSyncDesc" = "ROM 默认同步。关闭后将停止后续上传，并可选择是否从 iCloud 云盘移除已有副本。本机文件会保留在此设备上。";
 "ICloudROMPlatformConfig" = "平台设置";
 "ICloudROMGameConfig" = "游戏设置";
-"ICloudROMRemoveDriveTitle" = "要从 iCloud 云盘移除吗？";
-"ICloudROMRemoveDriveDetail" = "此操作只会删除 iCloud 云盘中的副本以释放空间。ROM 仍会保留在本机。其他设备上已下载的本地副本不会受影响。";
-"ICloudROMRemoveDriveConfirm" = "从 iCloud 云盘移除";
 "ICloudROMKeepDrive" = "保留 iCloud 副本";
 "ICloudSyncPaused" = "iCloud 同步已暂停";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "修复同步";
-"ICloudRepairSyncDesc" = "将本机文件与 iCloud 云盘进行比对，并重试失败或遗漏的上传和下载。进度显示在上方。如果导入后 ROM 未出现在 iCloud，或设备曾离线，可使用此功能。";
 "ICloudRepairSyncInProgress" = "修复已在进行中。";
 "ICloudRepairSyncNotReady" = "iCloud 同步仍在启动，请稍后再试。";
-"ICloudRepairSyncAlreadyDone" = "本机文件与 iCloud 云盘已一致。";
 "ICloudRepairSyncResult" = "修复完成。已上传 %d 个，已下载 %d 个。";
 "ICloudRepairSyncResultPending" = "修复完成。已上传 %d 个，已下载 %d 个。另有 %d 个文件稍后重试。";
 "ICloudROMStillSyncing" = "此 ROM 仍在从 iCloud 下载，请稍后再试。";
@@ -1191,7 +1184,6 @@
 "ICloudROMWiFiOnly" = "仅限 Wi-Fi 同步 ROM";
 "ICloudROMSizeLimit" = "ROM 大小限制";
 "ICloudROMSizeLimitUnlimited" = "不限制";
-"ICloudROMSizeLimitDesc" = "超过此大小的 ROM 只会保留在本机，避免单个大型光盘镜像占满 iCloud 云盘。游戏存档、即时存档、皮肤和设置不受影响。";
 "ICloudROMTransferLimitDesc" = "这两项限制仅作用于 ROM 文件。游戏存档、即时存档、皮肤和设置会在任意网络、任意大小下继续同步。打开游戏时始终会下载对应 ROM，即使限制本会阻止同步。";
 
 "TabletopModeDetected" = "折叠并将屏幕转为竖屏，即可进入 Tabletop 模式。";
@@ -1228,7 +1220,6 @@
 "TVModeLocalDetail" = "将游戏保存在这台 Apple TV 上。在“设置”中打开iCloud同步，即可将此游戏库与你的其他设备同步。当存储空间不足时，tvOS可能会清除本地副本。";
 "TVModeICloudTitle" = "iCloud";
 "TVModeICloudDetail" = "通过 iCloud 同步游戏库和存档。需要会员。";
-"TVModeICloudUnavailable" = "请在「设置」中登录 iCloud 并打开 iCloud 云盘，然后重试。";
 "TVModeEnterFailed" = "无法打开此游戏库，请重试。";
 "TVModeSwitchWhilePlaying" = "请先退出游戏，再切换游戏库。";
 "TVModeSwitchConfirm" = "要切换到另一个游戏库吗？你将返回游戏库选择界面。";
@@ -1330,3 +1321,31 @@
 "AppleTVHostKeepScreenOn" = "保持屏幕常亮";
 "AppleTVHostKeepConnected" = "请保持此页面连接，以便存档和其他数据顺利传输。";
 "AppleTVHostDisconnect" = "断开连接";
+
+"ICloudLegacyIncompatibleWarning" = "2.0.3 及更高版本无法与更早版本同步。请将所有参与同步的设备更新到最新版本。";
+"ICloudDriveCleanupTitle" = "删除 iCloud 云盘数据";
+"ICloudDriveCleanupDesc" = "从 2.0.3 起，同步不再使用 iCloud 云盘。iCloud 云盘中目前存放着 %@ 由更早版本创建的数据。若当前版本已完成同步，可以删除这些数据以释放空间。删除后，仍在旧版本上通过 iCloud 云盘同步的设备将无法继续正常同步。";
+"ICloudDriveCleanupConfirmTitle" = "删除 iCloud 云盘数据？";
+"ICloudDriveCleanupConfirmDetail" = "这将删除更早版本存放在 iCloud 云盘中的数据。当前版本已同步的文件会保留在 iCloud 和您的设备上。仍在运行旧版本的设备可能会再次把文件上传到 iCloud 云盘。";
+"ICloudDriveCleanupPendingWarning" = "有 %d 个文件只存在于 iCloud 云盘中，当前版本尚未同步，这些文件将会丢失。";
+"ICloudDriveCleanupConfirm" = "删除";
+"ICloudDriveCleanupDone" = "已删除 iCloud 云盘数据。";
+"ICloudDriveCleanupFailed" = "无法删除 iCloud 云盘数据，请稍后再试。";
+"ICloudSyncQuotaExceeded" = "iCloud 存储空间已满 · 上传已暂停";
+"ICloudSyncWaitingNetwork" = "等待网络";
+"ICloudSyncAccountUnavailable" = "iCloud 账户不可用";
+"ICloudSyncZoneDeletedTitle" = "iCloud 数据已删除";
+"ICloudSyncZoneDeletedDetail" = "Manic EMU 在 iCloud 中的数据已被删除，可能是在 iCloud 设置中删除的。同步已停止。可以重新上传此设备上的文件，或关闭 iCloud 同步。";
+"ICloudSyncZoneDeletedReupload" = "重新上传";
+"ICloudSyncZoneDeletedTurnOff" = "关闭同步";
+"ICloudSyncNeedsAppUpdate" = "部分文件需要较新版本的 Manic EMU";
+"ICloudFileManager" = "iCloud 文件";
+"iCloudDisableDetail" = "请在“设置”>[你的姓名]>iCloud 中，为 Manic EMU 打开 iCloud。";
+"ICloudROMSyncDesc" = "ROM 同步默认开启。关闭后会停止后续上传。您可以选择是否移除 iCloud 中的已有副本。本地文件会保留在此设备上。";
+"ICloudROMRemoveDriveTitle" = "从 iCloud 移除？";
+"ICloudROMRemoveDriveDetail" = "这只会删除 iCloud 副本以释放空间。ROM 会保留在此设备上。其他已下载该 ROM 的设备也会保留各自的本地副本。";
+"ICloudROMRemoveDriveConfirm" = "从 iCloud 移除";
+"ICloudRepairSyncDesc" = "对比本地文件与 iCloud，并重试失败或遗漏的上传和下载。进度显示在上方。如果导入后 ROM 没有出现在 iCloud 中，或设备曾经离线，可以使用此功能。";
+"ICloudRepairSyncAlreadyDone" = "本地文件与 iCloud 已经一致。";
+"ICloudROMSizeLimitDesc" = "超过此大小的 ROM 只保留在此设备上，以免单个大型光盘镜像占满 iCloud。游戏存档、即时存档、皮肤和设置始终不受影响。";
+"TVModeICloudUnavailable" = "请在“设置”中登录 iCloud，并为 Manic EMU 打开 iCloud，然后重试。";

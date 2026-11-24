@@ -194,7 +194,6 @@
 "SupportSettingTitle" = "תמיכה";
 "OthersSettingTitle" = "אחר";
 "iCloudDisableTitle" = "iCloud לא זמין";
-"iCloudDisableDetail" = "ניסינו להפעיל את שירות הסנכרון של iCloud, הסנכרון יתחיל רק לאחר שתתחבר ותאשר את השימוש ב-iCloud. עבור אל \"הגדרות\" > \"Apple ID\" > \"iCloud\" ב-iPhone וודא ש-iCloud Drive מופעל ו-Manic EMU מורשה לגשת אליו";
 "iCloudSyncConfilictTitle" = "קונפליקט סנכרון iCloud";
 "iCloudSyncConfilictSaveiCloud" = "שמור את גרסת הענן";
 "iCloudSyncConfilictSaveLocal" = "שמור את הגרסה המקומית";
@@ -1100,20 +1099,14 @@ PlayCase מתמקדת במעטפות iPhone איכותיות, המיוצרות �
 "SlowMotionSpeedLimit" = "המהירות המרבית שלך היא x2! שדרג לחברות כדי לקבל האטה של עד x5";
 "SlowMotionDesc" = "להאטה עדיפות נמוכה יותר מההאצה. אם ההאצה מופעלת, ההאטה נכבית אוטומטית.";
 "ICloudROMSyncSetting" = "הגדרות סנכרון ROM";
-"ICloudROMSyncDesc" = "סנכרון ROM פועל כברירת מחדל. כיבויו עוצר העלאות עתידיות. אפשר לבחור אם להסיר עותקים קיימים מ-iCloud Drive. קבצים מקומיים נשארים במכשיר זה.";
 "ICloudROMPlatformConfig" = "הגדרות פלטפורמה";
 "ICloudROMGameConfig" = "הגדרות משחק";
-"ICloudROMRemoveDriveTitle" = "להסיר מ-iCloud Drive?";
-"ICloudROMRemoveDriveDetail" = "פעולה זו מוחקת רק את העותק ב-iCloud Drive כדי לפנות מקום. ה-ROM נשאר במכשיר זה. מכשירים אחרים שכבר הורידו אותו שומרים על העותקים המקומיים.";
-"ICloudROMRemoveDriveConfirm" = "הסרה מ-iCloud Drive";
 "ICloudROMKeepDrive" = "שמירת עותק iCloud";
 "ICloudSyncPaused" = "סנכרון iCloud מושהה";
 "ICloudSyncProgressFormat" = "%d/%d";
 "ICloudRepairSync" = "תיקון סנכרון";
-"ICloudRepairSyncDesc" = "משווה קבצים מקומיים עם iCloud Drive ומנסה שוב העלאות או הורדות שנכשלו או שפספסו. ההתקדמות מוצגת למעלה. השתמש בזה אם ROM לא הופיע ב-iCloud אחרי ייבוא, או אחרי שהמכשיר היה לא מקוון.";
 "ICloudRepairSyncInProgress" = "התיקון כבר מתבצע.";
 "ICloudRepairSyncNotReady" = "סנכרון iCloud עדיין מתחיל. נסה שוב בעוד רגע.";
-"ICloudRepairSyncAlreadyDone" = "הקבצים המקומיים ו-iCloud Drive כבר תואמים.";
 "ICloudRepairSyncResult" = "התיקון הסתיים. הועלו %d, הורדו %d.";
 "ICloudRepairSyncResultPending" = "התיקון הסתיים. הועלו %d, הורדו %d. %d קבצים ינוסו שוב מאוחר יותר.";
 "ICloudROMStillSyncing" = "ROM זה עדיין מוריד מ-iCloud. נסה שוב בעוד רגע.";
@@ -1165,7 +1158,6 @@ PlayCase מתמקדת במעטפות iPhone איכותיות, המיוצרות �
 "ICloudROMWiFiOnly" = "סנכרון ROM ב-Wi-Fi בלבד";
 "ICloudROMSizeLimit" = "מגבלת גודל ROM";
 "ICloudROMSizeLimitUnlimited" = "ללא הגבלה";
-"ICloudROMSizeLimitDesc" = "קבצי ROM גדולים מזה נשארים במכשיר זה בלבד, כדי שתמונת דיסק גדולה אחת לא תמלא את iCloud Drive. שמירות משחק, שמירות מיידיות, skin והגדרות אינם מושפעים.";
 "ICloudROMTransferLimitDesc" = "שתי המגבלות האלה חלות על קבצי ROM בלבד. שמירות משחק, שמירות מיידיות, skin והגדרות ממשיכים להסתנכרן בכל רשת ובכל גודל. פתיחת משחק תמיד מורידה את ה-ROM, גם אם מגבלה הייתה מונעת סנכרון.";
 
 "TabletopModeDetected" = "קפלו את המכשיר וסובבו את המסך למצב אנכי כדי להיכנס למצב Tabletop.";

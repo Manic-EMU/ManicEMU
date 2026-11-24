@@ -327,12 +327,6 @@ class PlayViewController: GameViewController {
             if availability == .syncing {
                 UIView.makeToast(message: R.string.localizable.iCloudROMStillSyncing())
             }
-            if !FilesSyncPolicy.shouldSyncROM(game) {
-                if availability != .syncing {
-                    UIView.makeToast(message: R.string.localizable.loadGameErrorRomNotExist())
-                }
-                return
-            }
             UIView.makeLoading()
             FilesSyncManager.shared.ensureROM(for: game) { error in
                 UIView.hideLoading()
