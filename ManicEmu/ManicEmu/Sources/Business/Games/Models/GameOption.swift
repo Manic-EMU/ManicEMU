@@ -91,7 +91,8 @@ enum GameOption: Int, CaseIterable {
          // tvOS-only menu entries. Cases stay in the shared enum so synced option order keeps the same raw values.
          tvHideSkin,
          tvScaling,
-         tvLayout
+         tvLayout,
+         playOnWatch
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -285,6 +286,8 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.keyboard_iconSymbols())
         case .bitbop:
                 .symbolImage(R.image.bitbop_iconSymbols(), colors: [R.Color.Main])
+        case .playOnWatch:
+                .symbol(.applewatch)
         }
     }
     
@@ -452,6 +455,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.tvScaling()
         case .tvLayout:
             R.string.localizable.tvLayout()
+        case .playOnWatch:
+            R.string.localizable.playOnWatch()
         }
     }
     
@@ -503,6 +508,8 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.tvScalingDetail()
         case .tvLayout:
             return R.string.localizable.tvLayoutDetail()
+        case .playOnWatch:
+            return R.string.localizable.playOnWatchDetail()
         case .language:
             return R.string.localizable.consoleLanguageDesc()
         default:
@@ -625,6 +632,7 @@ enum GameOption: Int, CaseIterable {
             .insertDisc,
             .rewind,
             .netplay,
+            .playOnWatch,
             .reload,
             .quit
         ],
@@ -1084,6 +1092,17 @@ enum GameOption: Int, CaseIterable {
                     return .chevron(R.string.localizable.skinSegmentPortraitTitle())
                 }
             }
+
+        case .playOnWatch:
+            let extraKey = ExtraKey.playOnWatch.rawValue
+            let firstGameValue = firstGame.getExtraBool(key: extraKey) ?? false
+            if games.count == 1 {
+                return .switch(firstGameValue ? .on : .off)
+            } else if games.allSatisfy({
+                ($0.getExtraBool(key: extraKey) ?? false) == firstGameValue
+            }) {
+                return .chevron(firstGameValue ? R.string.localizable.on() : R.string.localizable.off())
+            }
             
         case .rename,
                 .cover,
@@ -1202,7 +1221,7 @@ enum GameOption: Int, CaseIterable {
         .haptic, .airplay, .airPlayScaling, .airPlayLayout, .orientation, .screenShot, .hideControls,
         .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
         .citraAdvanceToggle, .citraMode, .citraShader, .citraRightEyeRender, .bitbop, .gameOptionSort,
-        .manual
+        .manual, .playOnWatch
     ]
     
     /// Transfer mode mirrors the iPhone library, so the library itself is edited on the iPhone.
@@ -1471,6 +1490,15 @@ enum GameOption: Int, CaseIterable {
         if !game.gameType.supportBitBop {
             allOptions.remove(.bitbop)
         }
+        
+        #if os(iOS)
+        // Category switches such as GB → CHM are not watch systems, so the switch stays hidden.
+        if WatchSyncService.systemIdentifier(game.effectiveGameType) == nil {
+            allOptions.remove(.playOnWatch)
+        }
+        #else
+        allOptions.remove(.playOnWatch)
+        #endif
         
 #if !os(tvOS)
         // Compiled for synced option order, but these only appear on Apple TV.

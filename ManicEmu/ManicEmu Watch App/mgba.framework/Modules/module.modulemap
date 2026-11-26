@@ -1,0 +1,4 @@
+framework module mgba {
+  header "mgba.h"
+  export *
+}

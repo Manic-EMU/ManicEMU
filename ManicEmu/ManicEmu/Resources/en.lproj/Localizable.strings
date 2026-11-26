@@ -1359,3 +1359,7 @@ Press the controller button to complete mapping...";
 "TVModeICloudUnavailable" = "Sign in to iCloud in Settings, turn on iCloud for Manic EMU, then try again.";
 "TopShelfHistoryTitle" = "History";
 "TopShelfLibraryTitle" = "Library";
+"PlayOnWatch" = "Play on Apple Watch";
+"PlayOnWatchDetail" = "When on, the ROM is sent to Apple Watch and game saves stay in sync.";
+"WatchSaveReplaceTitle" = "Replace Game Save";
+"WatchSaveReplaceDetail" = "A different game save for %@ arrived from Apple Watch. Replace the one on this device?";

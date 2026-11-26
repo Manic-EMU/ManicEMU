@@ -1351,3 +1351,8 @@
 "TVModeICloudUnavailable" = "请在“设置”中登录 iCloud，并为 Manic EMU 打开 iCloud，然后重试。";
 "TopShelfHistoryTitle" = "游玩历史";
 "TopShelfLibraryTitle" = "游戏库";
+
+"PlayOnWatch" = "在 Apple Watch 上游玩";
+"PlayOnWatchDetail" = "开启后，会将 ROM 发送到 Apple Watch，并保持游戏存档同步。";
+"WatchSaveReplaceTitle" = "替换游戏存档";
+"WatchSaveReplaceDetail" = "Apple Watch 传来了「%@」的另一份游戏存档。要替换此设备上的游戏存档吗？";

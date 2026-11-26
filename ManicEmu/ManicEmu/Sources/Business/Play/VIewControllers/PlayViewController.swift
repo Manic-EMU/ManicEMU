@@ -857,6 +857,11 @@ class PlayViewController: GameViewController {
         updateSkin()
         // Update audio
         updateAudio()
+        #if os(iOS)
+        if manicGame.getExtraBool(key: ExtraKey.playOnWatch.rawValue) == true {
+            WatchSyncService.shared.setPlaying(gameId: manicGame.id)
+        }
+        #endif
 #if os(tvOS)
         tvGameDidAppear(game: manicGame)
 #else
@@ -879,6 +884,9 @@ class PlayViewController: GameViewController {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        #if os(iOS)
+        WatchSyncService.shared.setPlaying(gameId: nil)
+        #endif
         resetOrientationConfig()
         if manicGame.safeMode {
             manicGame.safeMode = false

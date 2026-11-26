@@ -118,6 +118,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // In-app purchase setup
         PurchaseManager.setup()
+
+        #if os(iOS)
+        WatchSyncService.shared.activate()
+        #endif
         
         // Membership changes
         NotificationCenter.default.addObserver(forName: R.NotificationName.MembershipChange, object: nil, queue: .main) { _ in

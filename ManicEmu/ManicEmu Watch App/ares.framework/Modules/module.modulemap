@@ -1,0 +1,5 @@
+framework module ares {
+  umbrella header "AresCore.h"
+  export *
+  module * { export * }
+}

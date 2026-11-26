@@ -314,7 +314,7 @@ class Game: Object, ObjectUpdatable {
             return URL(fileURLWithPath: R.Path.Holani.appendingPathComponent("\(name).srm"))
         } else if gameType == .pce {
             return URL(fileURLWithPath: R.Path.BeetlePCE.appendingPathComponent("\(name).srm"))
-        } else if gameType == .ngp {
+        } else if gameType == .ngp || effectiveGameType == .ngpc {
             return URL(fileURLWithPath: R.Path.BeetleNeoPop.appendingPathComponent("\(name).flash"))
         } else if gameType == .wsc {
             return URL(fileURLWithPath: R.Path.BeetleWonderSwan.appendingPathComponent("\(name).srm"))

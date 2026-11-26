@@ -15,6 +15,11 @@ import Haptica
 #endif
 import ProHUD
 
+/// Holds the next BIOS prompt until that import page finishes.
+private final class WatchFirmwarePrompt {
+    var run: (([String]) -> Void)?
+}
+
 extension GameOption {
     func performAction(with games: [Game],
                        in scene: UIWindowScene?,
@@ -1173,8 +1178,68 @@ extension GameOption {
             
         case .tvLayout:
             performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
+        case .playOnWatch:
+            #if os(iOS)
+            performPlayOnWatch(with: games, in: scene, accessoryChange: accessoryChange)
+            #endif
         }
     }
+
+    #if os(iOS)
+    /// Membership is required to turn the switch on. Turning it off always deletes the watch copy.
+    /// NGP and NGPC stay off until their BIOS is imported. GB, GBC, and GBA send a BIOS only when one is already imported.
+    private func performPlayOnWatch(with games: [Game],
+                                    in scene: UIWindowScene?,
+                                    accessoryChange: (() -> Void)?) {
+        let key = ExtraKey.playOnWatch.rawValue
+        let enable = games.contains { ($0.getExtraBool(key: key) ?? false) == false }
+        if enable && !PurchaseManager.isMember {
+            topViewController(in: scene)?.present(PurchaseViewController(featuresType: .advance), animated: true)
+            accessoryChange?()
+            return
+        }
+        let blocked = enable
+            ? games.filter { ($0.getExtraBool(key: key) ?? false) == false && !WatchSyncService.shared.firmwareAvailable(for: $0.effectiveGameType) }
+            : []
+        let blockedIDs = Set(blocked.map(\.id))
+        commitPlayOnWatch(enable, games: games.filter { !blockedIDs.contains($0.id) }, key: key)
+        if enable && PlayViewController.isGaming, let first = games.first, !blockedIDs.contains(first.id) {
+            WatchSyncService.shared.setPlaying(gameId: first.id)
+        }
+        accessoryChange?()
+        guard !blocked.isEmpty else { return }
+        let firstID = games.first?.id
+        let prompt = WatchFirmwarePrompt()
+        prompt.run = { [weak prompt] pendingIDs in
+            guard let prompt else { return }
+            let pending = pendingIDs.compactMap { Database.realm.object(ofType: Game.self, forPrimaryKey: $0) }
+            let ready = pending.filter { WatchSyncService.shared.firmwareAvailable(for: $0.effectiveGameType) }
+            let waiting = pending.filter { !WatchSyncService.shared.firmwareAvailable(for: $0.effectiveGameType) }
+            if !ready.isEmpty {
+                GameOption.playOnWatch.commitPlayOnWatch(true, games: ready, key: key)
+                if PlayViewController.isGaming, let firstID, ready.contains(where: { $0.id == firstID }) {
+                    WatchSyncService.shared.setPlaying(gameId: firstID)
+                }
+                accessoryChange?()
+            }
+            guard let next = waiting.first else { return }
+            BIOSSelectionView.show(gameType: next.effectiveGameType, onImported: { [prompt] in
+                guard WatchSyncService.shared.firmwareAvailable(for: next.effectiveGameType) else { return }
+                prompt.run?(pendingIDs)
+            })
+        }
+        prompt.run?(blocked.map(\.id))
+    }
+
+    private func commitPlayOnWatch(_ enable: Bool, games: [Game], key: String) {
+        for game in games {
+            let current = game.getExtraBool(key: key) ?? false
+            if current == enable { continue }
+            game.updateExtra(key: key, value: enable)
+            WatchSyncService.shared.setEnabled(enable, game: game)
+        }
+    }
+    #endif
     
     private func performSwitchAction(with games: [Game],
                                      accessoryChange: (() -> Void)? = nil,

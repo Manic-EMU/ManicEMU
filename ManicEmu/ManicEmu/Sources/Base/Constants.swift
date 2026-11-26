@@ -1482,6 +1482,14 @@ extension _R {
         static let GBABios = [
             BIOSItem(fileName: "gba_bios.bin", imported: false, desc: "Game Boy Advance BIOS", required: false)
         ]
+
+        static let NGPBios = [
+            BIOSItem(fileName: "ngp_bios.bin", imported: false, desc: "Neo Geo Pocket BIOS", required: false)
+        ]
+
+        static let NGPCBios = [
+            BIOSItem(fileName: "ngpc_bios.bin", imported: false, desc: "Neo Geo Pocket Color BIOS", required: false)
+        ]
         
         static let FDSBios = [
             BIOSItem(fileName: "disksys.rom", imported: false, desc: "Family Computer Disk System BIOS", required: false)

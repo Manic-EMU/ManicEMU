@@ -119,4 +119,5 @@ enum ExtraKey: String {
     case tvScaling
     /// tvOS only. `GameOption.AirPlayLayout` raw value for NDS and 3DS when `tvHideSkin` is on. Missing means embedded bottom right.
     case tvLayout
+    case playOnWatch
 }

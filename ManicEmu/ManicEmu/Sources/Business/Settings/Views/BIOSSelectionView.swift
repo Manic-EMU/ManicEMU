@@ -15,7 +15,7 @@ import ZipArchive
 class BIOSSelectionView: BaseView {
     
     private enum SectionIndex: Int, CaseIterable {
-        case _3ds, ngc, wii, arcade, ds, ps1, ss, dc, gb, gbc, gba, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
+        case _3ds, ngc, wii, arcade, ds, ps1, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
         var title: String {
             switch self {
             case .arcade: GameType.arcade.localizedName
@@ -28,6 +28,8 @@ class BIOSSelectionView: BaseView {
             case .gb: GameType.gb.localizedName
             case .gbc: GameType.gbc.localizedName
             case .gba: GameType.gba.localizedName
+            case .ngp: GameType.ngp.localizedName
+            case .ngpc: GameType.ngpc.localizedName
             case .fds: GameType.fds.localizedName
             case .pm: GameType.pm.localizedName
             case ._3ds: GameType._3ds.localizedName
@@ -55,6 +57,8 @@ class BIOSSelectionView: BaseView {
             case .gb: return .gb
             case .gbc: return .gbc
             case .gba: return .gba
+            case .ngp: return .ngp
+            case .ngpc: return .ngpc
             case .fds: return .fds
             case .pm: return .pm
             case ._3ds: return ._3ds
@@ -74,6 +78,8 @@ class BIOSSelectionView: BaseView {
     private let gameType: GameType?
     private var biosItemMaps: [GameType: [BIOSItem]]
     private let showClose: Bool
+    /// Play on Apple Watch waits until the required BIOS file has been imported.
+    var onBIOSImported: (() -> Void)?
     
     private lazy var listPageView: ASListPageView = {
         let view = ASListPageView(getListPage())
@@ -451,6 +457,13 @@ class BIOSSelectionView: BaseView {
                             UIView.makeToast(message: R.string.localizable.biosImportSuccess((matchs+mameMatchs).reduce("") { $0 + $1.fileName + "\n" }))
                             
                             self.reloadImportState(gameType: gameType, updateViews: true)
+                            #if os(iOS)
+                            let watchFirmware = ["gb_bios.bin", "gbc_bios.bin", "gba_bios.bin", "disksys.rom", "ngp_bios.bin", "ngpc_bios.bin"]
+                            if matchs.contains(where: { watchFirmware.contains($0.fileName.lowercased()) }) {
+                                self.onBIOSImported?()
+                                WatchSyncService.shared.refresh()
+                            }
+                            #endif
                             
                             if gameType == .ds {
                                 let ndsBiosCompletion = gameType.isNDSBiosComplete()
@@ -581,7 +594,8 @@ class BIOSSelectionView: BaseView {
 }
 
 extension BIOSSelectionView: ShowableView {
-    static func show(gameType: GameType) {
-        Self.show(parameters: gameType)
+    static func show(gameType: GameType, onImported: (() -> Void)? = nil) {
+        let view = Self.show(parameters: gameType)
+        view?.onBIOSImported = onImported
     }
 }

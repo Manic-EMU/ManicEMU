@@ -896,6 +896,10 @@ extension GameType {
             return R.BIOS.GBCBios
         }  else if self == .gba {
             return R.BIOS.GBABios
+        } else if self == .ngp {
+            return R.BIOS.NGPBios
+        } else if self == .ngpc {
+            return R.BIOS.NGPCBios
         }  else if self == .fds {
             return R.BIOS.FDSBios
         }  else if self == .pm {
