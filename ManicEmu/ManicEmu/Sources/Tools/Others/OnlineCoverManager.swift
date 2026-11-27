@@ -8,10 +8,570 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 
-import Fuse
 import SwiftSoup
-import CryptoKit
 import IceCream
+import SQLite
+import Kingfisher
+
+/// Platform ids match `PLATFORMS` in `Scripts/build_boxarts_db.py`. Do not renumber shipped ids.
+fileprivate enum BoxartPlatform: Int, CaseIterable {
+    case nintendo3DS = 1
+    case nintendoDS = 2
+    case gameBoyAdvance = 3
+    case gameBoyColor = 4
+    case gameBoy = 5
+    case nes = 6
+    case fds = 7
+    case snes = 8
+    case psp = 9
+    case megaDrive = 10
+    case megaCD = 11
+    case thirtyTwoX = 12
+    case gameGear = 13
+    case masterSystem = 14
+    case sg1000 = 15
+    case saturn = 16
+    case nintendo64 = 17
+    case virtualBoy = 18
+    case pokemonMini = 19
+    case playStation = 20
+    case dreamcast = 21
+    case naomi = 22
+    case atomiswave = 23
+    case mame = 24
+    case atari2600 = 25
+    case atari5200 = 26
+    case atari7800 = 27
+    case jaguar = 28
+    case lynx = 29
+    case xbox360 = 30
+    case doom = 31
+    case dos = 32
+    case xbox = 33
+    case playStation2 = 34
+    case gameCube = 35
+    case wii = 36
+    case pcEngine = 37
+    case pcEngineCD = 38
+    case superGrafx = 39
+    case neoGeoPocket = 40
+    case neoGeoPocketColor = 41
+    case wonderSwanColor = 42
+    case wonderSwan = 43
+    case commodore64 = 44
+    case amiga = 45
+    case wiiU = 46
+    
+    var folder: String { record.folder }
+    var repo: String { record.repo }
+    
+    init?(repo: String) {
+        guard let match = Self.allCases.first(where: { $0.repo == repo }) else { return nil }
+        self = match
+    }
+    
+    init?(folder: String) {
+        guard let match = Self.allCases.first(where: { $0.folder == folder }) else { return nil }
+        self = match
+    }
+    
+    static func resolve(gameType: GameType, isNaomi: Bool, isAtomiswave: Bool) -> BoxartPlatform? {
+        switch gameType {
+        case ._3ds: return .nintendo3DS
+        case .ds: return .nintendoDS
+        case .gba: return .gameBoyAdvance
+        case .gbc: return .gameBoyColor
+        case .gb, .chm: return .gameBoy
+        case .nes: return .nes
+        case .fds: return .fds
+        case .snes: return .snes
+        case .psp: return .psp
+        case .md: return .megaDrive
+        case .mcd: return .megaCD
+        case ._32x: return .thirtyTwoX
+        case .gg: return .gameGear
+        case .ms: return .masterSystem
+        case .sg1000: return .sg1000
+        case .ss: return .saturn
+        case .n64: return .nintendo64
+        case .vb: return .virtualBoy
+        case .pm: return .pokemonMini
+        case .ps1: return .playStation
+        case .dc: return .dreamcast
+        case .arcade:
+            if isNaomi { return .naomi }
+            if isAtomiswave { return .atomiswave }
+            return .mame
+        case .a2600: return .atari2600
+        case .a5200: return .atari5200
+        case .a7800: return .atari7800
+        case .jaguar: return .jaguar
+        case .lynx: return .lynx
+        case .xbox360: return .xbox360
+        case .doom: return .doom
+        case .dos, .win95, .win98: return .dos
+        case .xbox: return .xbox
+        case .ps2: return .playStation2
+        case .ngc: return .gameCube
+        case .wii: return .wii
+        case .pce, .turbografx_16: return .pcEngine
+        case .turbografx_cd: return .pcEngineCD
+        case .supergrafx: return .superGrafx
+        case .ngp: return .neoGeoPocket
+        case .ngpc: return .neoGeoPocketColor
+        case .wsc: return .wonderSwanColor
+        case .ws: return .wonderSwan
+        case .c64: return .commodore64
+        case .amiga: return .amiga
+        case .wiiu: return .wiiU
+        default: return nil
+        }
+    }
+    
+    private var record: (folder: String, repo: String) {
+        switch self {
+        case .nintendo3DS: return ("Nintendo - Nintendo 3DS", "Nintendo_-_Nintendo_3DS")
+        case .nintendoDS: return ("Nintendo - Nintendo DS", "Nintendo_-_Nintendo_DS")
+        case .gameBoyAdvance: return ("Nintendo - Game Boy Advance", "Nintendo_-_Game_Boy_Advance")
+        case .gameBoyColor: return ("Nintendo - Game Boy Color", "Nintendo_-_Game_Boy_Color")
+        case .gameBoy: return ("Nintendo - Game Boy", "Nintendo_-_Game_Boy")
+        case .nes: return ("Nintendo - Nintendo Entertainment System", "Nintendo_-_Nintendo_Entertainment_System")
+        case .fds: return ("Nintendo - Family Computer Disk System", "Nintendo_-_Family_Computer_Disk_System")
+        case .snes: return ("Nintendo - Super Nintendo Entertainment System", "Nintendo_-_Super_Nintendo_Entertainment_System")
+        case .psp: return ("Sony - PlayStation Portable", "Sony_-_PlayStation_Portable")
+        case .megaDrive: return ("Sega - Mega Drive - Genesis", "Sega_-_Mega_Drive_-_Genesis")
+        case .megaCD: return ("Sega - Mega-CD - Sega CD", "Sega_-_Mega-CD_-_Sega_CD")
+        case .thirtyTwoX: return ("Sega - 32X", "Sega_-_32X")
+        case .gameGear: return ("Sega - Game Gear", "Sega_-_Game_Gear")
+        case .masterSystem: return ("Sega - Master System - Mark III", "Sega_-_Master_System_-_Mark_III")
+        case .sg1000: return ("Sega - SG-1000", "Sega_-_SG-1000")
+        case .saturn: return ("Sega - Saturn", "Sega_-_Saturn")
+        case .nintendo64: return ("Nintendo - Nintendo 64", "Nintendo_-_Nintendo_64")
+        case .virtualBoy: return ("Nintendo - Virtual Boy", "Nintendo_-_Virtual_Boy")
+        case .pokemonMini: return ("Nintendo - Pokemon Mini", "Nintendo_-_Pokemon_Mini")
+        case .playStation: return ("Sony - PlayStation", "Sony_-_PlayStation")
+        case .dreamcast: return ("Sega - Dreamcast", "Sega_-_Dreamcast")
+        case .naomi: return ("Sega - Naomi", "Sega_-_Naomi")
+        case .atomiswave: return ("Atomiswave", "Atomiswave")
+        case .mame: return ("MAME", "MAME")
+        case .atari2600: return ("Atari - 2600", "Atari_-_2600")
+        case .atari5200: return ("Atari - 5200", "Atari_-_5200")
+        case .atari7800: return ("Atari - 7800", "Atari_-_7800")
+        case .jaguar: return ("Atari - Jaguar", "Atari_-_Jaguar")
+        case .lynx: return ("Atari - Lynx", "Atari_-_Lynx")
+        case .xbox360: return ("Microsoft - Xbox 360", "Microsoft_-_Xbox_360")
+        case .doom: return ("DOOM", "DOOM")
+        case .dos: return ("DOS", "DOS")
+        case .xbox: return ("Microsoft - Xbox", "Microsoft_-_Xbox")
+        case .playStation2: return ("Sony - PlayStation 2", "Sony_-_PlayStation_2")
+        case .gameCube: return ("Nintendo - GameCube", "Nintendo_-_GameCube")
+        case .wii: return ("Nintendo - Wii", "Nintendo_-_Wii")
+        case .pcEngine: return ("NEC - PC Engine - TurboGrafx 16", "NEC_-_PC_Engine_-_TurboGrafx_16")
+        case .pcEngineCD: return ("NEC - PC Engine CD - TurboGrafx-CD", "NEC_-_PC_Engine_CD_-_TurboGrafx-CD")
+        case .superGrafx: return ("NEC - PC Engine SuperGrafx", "NEC_-_PC_Engine_SuperGrafx")
+        case .neoGeoPocket: return ("SNK - Neo Geo Pocket", "SNK_-_Neo_Geo_Pocket")
+        case .neoGeoPocketColor: return ("SNK - Neo Geo Pocket Color", "SNK_-_Neo_Geo_Pocket_Color")
+        case .wonderSwanColor: return ("Bandai - WonderSwan Color", "Bandai_-_WonderSwan_Color")
+        case .wonderSwan: return ("Bandai - WonderSwan", "Bandai_-_WonderSwan")
+        case .commodore64: return ("Commodore - 64", "Commodore_-_64")
+        case .amiga: return ("Commodore - Amiga", "Commodore_-_Amiga")
+        case .wiiU: return ("Nintendo - Wii U", "Nintendo_-_Wii_U")
+        }
+    }
+}
+
+fileprivate struct OnlineCoverFile {
+    var repo: String
+    var folder: String
+    var fileName: String
+}
+
+fileprivate enum OnlineCoverProvider {
+    case jsDelivr
+    case libretro
+    
+    func url(for file: OnlineCoverFile) -> URL? {
+        switch self {
+        case .jsDelivr:
+            let root = "https://cdn.jsdelivr.net/gh/libretro-thumbnails/\(file.repo)@master/Named_Boxarts"
+            return URL(string: root).map { OnlineCoverDownload.appendingRelativePath(file.fileName, to: $0) }
+        case .libretro:
+            guard let root = URL(string: "https://thumbnails.libretro.com") else { return nil }
+            let directory = root
+                .appendingPathComponent(file.folder)
+                .appendingPathComponent("Named_Boxarts")
+            return OnlineCoverDownload.appendingRelativePath(file.fileName, to: directory)
+        }
+    }
+}
+
+fileprivate enum OnlineCoverDownload {
+    /// First entry is stored on the game and requested first. Move one to the front to switch hosts.
+    static var providers: [OnlineCoverProvider] = [.jsDelivr, .libretro]
+    
+    static func primaryURL(repo: String, folder: String, fileName: String) -> URL? {
+        let file = OnlineCoverFile(repo: repo, folder: folder, fileName: fileName)
+        return providers.first?.url(for: file)
+    }
+    
+    static func candidateURLs(for file: OnlineCoverFile) -> [URL] {
+        providers.compactMap { $0.url(for: file) }
+    }
+    
+    static func coverFile(from url: URL) -> OnlineCoverFile? {
+        guard let host = url.host?.lowercased() else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        guard let namedIndex = parts.firstIndex(of: "Named_Boxarts"),
+              namedIndex > 0,
+              namedIndex + 1 < parts.count else { return nil }
+        let fileName = parts[(namedIndex + 1)...].joined(separator: "/")
+        guard !fileName.isEmpty else { return nil }
+        let parent = parts[namedIndex - 1]
+        switch host {
+        case "cdn.jsdelivr.net":
+            guard parts.first == "gh", parts.dropFirst().first == "libretro-thumbnails" else { return nil }
+            guard let at = parent.lastIndex(of: "@") else { return nil }
+            let repo = String(parent[..<at])
+            guard let platform = BoxartPlatform(repo: repo) else { return nil }
+            return OnlineCoverFile(repo: platform.repo, folder: platform.folder, fileName: fileName)
+        case "thumbnails.libretro.com":
+            guard let platform = BoxartPlatform(folder: parent) else { return nil }
+            return OnlineCoverFile(repo: platform.repo, folder: platform.folder, fileName: fileName)
+        default:
+            return nil
+        }
+    }
+    
+    static func appendingRelativePath(_ relative: String, to url: URL) -> URL {
+        relative.split(separator: "/", omittingEmptySubsequences: false).reduce(url) { partial, component in
+            partial.appendingPathComponent(String(component))
+        }
+    }
+}
+
+/// Rewrites known cover hosts for every Kingfisher download, then tries the next host after a failure.
+fileprivate final class OnlineCoverURLProtocol: URLProtocol, @unchecked Sendable {
+    private static let handledKey = "OnlineCoverURLProtocolHandled"
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
+    }()
+    
+    private static let maxReferenceHops = 4
+    private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
+    
+    private let stateLock = NSLock()
+    private var activeTask: URLSessionTask?
+    private var stopped = false
+    
+    override class func canInit(with request: URLRequest) -> Bool {
+        guard URLProtocol.property(forKey: handledKey, in: request) == nil else { return false }
+        guard let url = request.url else { return false }
+        return OnlineCoverDownload.coverFile(from: url) != nil
+    }
+    
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
+    
+    override func startLoading() {
+        guard let url = request.url, let file = OnlineCoverDownload.coverFile(from: url) else {
+            client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
+            return
+        }
+        let candidates = OnlineCoverDownload.candidateURLs(for: file)
+        guard !candidates.isEmpty else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+        load(candidates, index: 0, lastError: URLError(.badServerResponse), hop: 0)
+    }
+    
+    override func stopLoading() {
+        stateLock.lock()
+        stopped = true
+        activeTask?.cancel()
+        activeTask = nil
+        stateLock.unlock()
+    }
+    
+    private func load(_ urls: [URL], index: Int, lastError: Error, hop: Int) {
+        stateLock.lock()
+        let cancelled = stopped
+        stateLock.unlock()
+        guard !cancelled else { return }
+        guard index < urls.count else {
+            #if DEBUG
+            Log.debug("[OnlineCover] all hosts failed: \(lastError)")
+            #endif
+            finishFailure(lastError)
+            return
+        }
+        let url = urls[index]
+        var next = request
+        next.url = url
+        let task = Self.session.dataTask(with: next) { [weak self] data, response, error in
+            guard let self else { return }
+            if let error {
+                if (error as? URLError)?.code == .cancelled {
+                    #if DEBUG
+                    Log.debug("[OnlineCover] cancelled: \(url.absoluteString)")
+                    #endif
+                    return
+                }
+                #if DEBUG
+                Log.debug("[OnlineCover] failed: \(url.absoluteString) \(error.localizedDescription)")
+                #endif
+                self.load(urls, index: index + 1, lastError: error, hop: hop)
+                return
+            }
+            if let http = response as? HTTPURLResponse,
+               (200..<300).contains(http.statusCode),
+               let data, !data.isEmpty {
+                if Self.isImageData(data) {
+                    #if DEBUG
+                    Log.debug("[OnlineCover] success: \(url.absoluteString) status \(http.statusCode), \(data.count) bytes")
+                    #endif
+                    self.finishSuccess(response: http, data: data)
+                    return
+                }
+                // Git stores duplicate covers as a symlink or a tiny text file naming the real image.
+                if hop < Self.maxReferenceHops,
+                   let reference = Self.imageReference(in: data),
+                   let resolved = Self.url(for: reference, relativeTo: url),
+                   let file = OnlineCoverDownload.coverFile(from: resolved) {
+                    let rewritten = OnlineCoverDownload.candidateURLs(for: file)
+                    guard rewritten.indices.contains(index) else {
+                        self.load(urls, index: index + 1, lastError: URLError(.cannotDecodeContentData), hop: hop)
+                        return
+                    }
+                    #if DEBUG
+                    Log.debug("[OnlineCover] reference: \(url.lastPathComponent) -> \(resolved.lastPathComponent)")
+                    #endif
+                    self.load(rewritten, index: index, lastError: URLError(.cannotDecodeContentData), hop: hop + 1)
+                    return
+                }
+                #if DEBUG
+                Log.debug("[OnlineCover] not an image: \(url.absoluteString) \(data.count) bytes")
+                #endif
+                self.load(urls, index: index + 1, lastError: URLError(.cannotDecodeContentData), hop: hop)
+                return
+            }
+            let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+            #if DEBUG
+            Log.debug("[OnlineCover] failed: \(url.absoluteString) status \(status)")
+            #endif
+            let failure = URLError(status == 404 ? .fileDoesNotExist : .badServerResponse)
+            self.load(urls, index: index + 1, lastError: failure, hop: hop)
+        }
+        stateLock.lock()
+        if stopped {
+            stateLock.unlock()
+            task.cancel()
+            return
+        }
+        self.activeTask = task
+        stateLock.unlock()
+        task.resume()
+    }
+    
+    private func finishSuccess(response: URLResponse, data: Data) {
+        stateLock.lock()
+        let alreadyStopped = stopped
+        stopped = true
+        activeTask = nil
+        stateLock.unlock()
+        guard !alreadyStopped else { return }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .allowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    
+    private func finishFailure(_ error: Error) {
+        stateLock.lock()
+        let alreadyStopped = stopped
+        stopped = true
+        activeTask = nil
+        stateLock.unlock()
+        guard !alreadyStopped else { return }
+        client?.urlProtocol(self, didFailWithError: error)
+    }
+    
+    private static func isImageData(_ data: Data) -> Bool {
+        if data.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return true }
+        if data.starts(with: [0xFF, 0xD8, 0xFF]) { return true }
+        if data.starts(with: Data("GIF8".utf8)) { return true }
+        if data.count >= 12,
+           data.prefix(4) == Data("RIFF".utf8),
+           data.subdata(in: 8..<12) == Data("WEBP".utf8) {
+            return true
+        }
+        return false
+    }
+    
+    /// Symlink targets and the tiny text blobs are one relative image filename.
+    private static func imageReference(in data: Data) -> String? {
+        guard data.count <= 512, let text = String(data: data, encoding: .utf8) else { return nil }
+        let trimmed = text
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\\", with: "/")
+        guard !trimmed.isEmpty,
+              trimmed.count <= 512,
+              !trimmed.contains(where: \.isNewline),
+              !trimmed.contains("\0"),
+              !trimmed.contains("://") else { return nil }
+        let ext = (trimmed as NSString).pathExtension.lowercased()
+        guard imageExtensions.contains(ext) else { return nil }
+        return trimmed
+    }
+    
+    /// Resolve a same-repo filename without leaving `Named_Boxarts`.
+    private static func url(for reference: String, relativeTo fileURL: URL) -> URL? {
+        let originalParts = fileURL.pathComponents
+        guard let namedIndex = originalParts.firstIndex(of: "Named_Boxarts") else { return nil }
+        var url = fileURL.deletingLastPathComponent()
+        for raw in reference.split(separator: "/", omittingEmptySubsequences: false) {
+            let component = String(raw)
+            if component.isEmpty || component == "." { continue }
+            if component == ".." {
+                url.deleteLastPathComponent()
+                continue
+            }
+            url.appendPathComponent(component)
+        }
+        let resolvedParts = url.pathComponents
+        guard resolvedParts.count > namedIndex + 1,
+              Array(resolvedParts.prefix(namedIndex + 1)) == Array(originalParts.prefix(namedIndex + 1)),
+              resolvedParts != originalParts else { return nil }
+        return url
+    }
+}
+
+/// Reads one platform's filenames. The connection is reused; the name list is not cached.
+fileprivate enum BoxartIndex {
+    private static let queue = DispatchQueue(label: "com.aoshuang.manicemu.boxart-index")
+    private static var connection: Connection?
+    private static var openedPath: String?
+    private static var didLogFailure = false
+    
+    static func fileNames(platform: Int) -> [String] {
+        queue.sync {
+            do {
+                let db = try open()
+                var names = [String]()
+                for row in try db.prepare("SELECT name FROM boxart WHERE platform = ?", platform) {
+                    if let name = row[0] as? String, !name.isEmpty {
+                        names.append(name)
+                    }
+                }
+                return names
+            } catch {
+                if !didLogFailure {
+                    didLogFailure = true
+                    Log.debug("[OnlineCover] boxart index unavailable: \(error)")
+                }
+                return []
+            }
+        }
+    }
+    
+    private static func open() throws -> Connection {
+        let path = R.Path.BoxArtsDB
+        if let connection, openedPath == path {
+            return connection
+        }
+        let db = try Connection(path, readonly: true)
+        connection = db
+        openedPath = path
+        return db
+    }
+}
+
+/// token_sort_ratio: sort the words, then compare with indel similarity (0...100).
+/// Punctuation only separates words. Region, revision, and translation tags stay in the score.
+fileprivate enum CoverNameMatch {
+    static let minimumScore = 70.0
+    private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
+    
+    struct Candidate {
+        var fileName: String
+        var score: Double
+    }
+    
+    static func candidates(query: String, fileNames: [String]) -> [Candidate] {
+        let queryText = sortedText(tokens(in: query))
+        guard !queryText.isEmpty else { return [] }
+        var matches = [Candidate]()
+        for fileName in fileNames {
+            let score = ratio(queryText, sortedText(tokens(in: fileName)))
+            guard score > minimumScore else { continue }
+            matches.append(Candidate(fileName: fileName, score: score))
+        }
+        matches.sort { lhs, rhs in
+            if lhs.score != rhs.score { return lhs.score > rhs.score }
+            if lhs.fileName.count != rhs.fileName.count { return lhs.fileName.count < rhs.fileName.count }
+            return lhs.fileName < rhs.fileName
+        }
+        return matches
+    }
+    
+    private static func tokens(in name: String) -> [String] {
+        var tokens = [String]()
+        var current = ""
+        for character in strippingImageExtension(name).lowercased() {
+            if character.isLetter || character.isNumber {
+                current.append(character)
+            } else if !current.isEmpty {
+                tokens.append(current)
+                current = ""
+            }
+        }
+        if !current.isEmpty {
+            tokens.append(current)
+        }
+        return tokens
+    }
+    
+    /// Only a real image suffix is removed. A version like `(2.33)` is not an extension.
+    private static func strippingImageExtension(_ name: String) -> String {
+        let file = name as NSString
+        guard imageExtensions.contains(file.pathExtension.lowercased()) else { return name }
+        return file.deletingPathExtension
+    }
+    
+    private static func sortedText(_ tokens: [String]) -> String {
+        tokens.sorted().joined(separator: " ")
+    }
+    
+    private static func ratio(_ lhs: String, _ rhs: String) -> Double {
+        if lhs.isEmpty && rhs.isEmpty { return 100 }
+        let total = lhs.count + rhs.count
+        guard total > 0 else { return 0 }
+        return 100 * Double(total - indel(lhs, rhs)) / Double(total)
+    }
+    
+    /// Insert and delete cost 1. A substitution costs 2, matching rapidfuzz's ratio.
+    private static func indel(_ lhs: String, _ rhs: String) -> Int {
+        let a = Array(lhs)
+        let b = Array(rhs)
+        if a.isEmpty { return b.count }
+        if b.isEmpty { return a.count }
+        var previous = Array(0...b.count)
+        for (row, ca) in a.enumerated() {
+            var current = [row + 1]
+            current.reserveCapacity(b.count + 1)
+            for (column, cb) in b.enumerated() {
+                let insert = current[column] + 1
+                let delete = previous[column + 1] + 1
+                let substitute = previous[column] + (ca == cb ? 0 : 2)
+                current.append(min(insert, delete, substitute))
+            }
+            previous = current
+        }
+        return previous[b.count]
+    }
+}
 
 class OnlineCoverManager {
     struct CoverMatch {
@@ -74,72 +634,7 @@ class OnlineCoverManager {
         }
         
         static func searchCovers(coverMatch: CoverMatch, fetchOne: Bool = false, persistentedTranslation: Bool = true, isCallBackMain: Bool = false, completion: (([URL], Bool)->Void)? = nil) {
-            //请求封面列表
-            let host = URL(string: "https://thumbnails.libretro.com")!
-            var boxArtUrl: URL? = nil
             switch coverMatch.gameType {
-            case ._3ds:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Nintendo 3DS/Named_Boxarts")
-            case .ds:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Nintendo DS/Named_Boxarts")
-            case .gba:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Game Boy Advance/Named_Boxarts")
-            case .gbc:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Game Boy Color/Named_Boxarts")
-            case .gb, .chm:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Game Boy/Named_Boxarts")
-            case .nes:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Nintendo Entertainment System/Named_Boxarts")
-            case .fds:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Family Computer Disk System/Named_Boxarts")
-            case .snes:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Super Nintendo Entertainment System/Named_Boxarts")
-            case .psp:
-                boxArtUrl = host.appendingPathComponent("Sony - PlayStation Portable/Named_Boxarts")
-            case .md:
-                boxArtUrl = host.appendingPathComponent("Sega - Mega Drive - Genesis/Named_Boxarts")
-            case .mcd:
-                boxArtUrl = host.appendingPathComponent("Sega - Mega-CD - Sega CD/Named_Boxarts")
-            case ._32x:
-                boxArtUrl = host.appendingPathComponent("Sega - 32X/Named_Boxarts")
-            case .gg:
-                boxArtUrl = host.appendingPathComponent("Sega - Game Gear/Named_Boxarts")
-            case .ms:
-                boxArtUrl = host.appendingPathComponent("Sega - Master System - Mark III/Named_Boxarts")
-            case .sg1000:
-                boxArtUrl = host.appendingPathComponent("Sega - SG-1000/Named_Boxarts")
-            case .ss:
-                boxArtUrl = host.appendingPathComponent("Sega - Saturn/Named_Boxarts")
-            case .n64:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Nintendo 64/Named_Boxarts")
-            case .vb:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Virtual Boy/Named_Boxarts")
-            case .pm:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Pokemon Mini/Named_Boxarts")
-            case .ps1:
-                boxArtUrl = host.appendingPathComponent("Sony - PlayStation/Named_Boxarts")
-            case .dc:
-                boxArtUrl = host.appendingPathComponent("Sega - Dreamcast/Named_Boxarts")
-            case .arcade:
-                if coverMatch.isNaomi {
-                    boxArtUrl = host.appendingPathComponent("Sega - Naomi/Named_Boxarts")
-                } else if coverMatch.isAtomiswave {
-                    boxArtUrl = host.appendingPathComponent("Atomiswave/Named_Boxarts")
-                } else {
-                    boxArtUrl = host.appendingPathComponent("MAME/Named_Boxarts")
-                }
-            case .a2600:
-                boxArtUrl = host.appendingPathComponent("Atari - 2600/Named_Boxarts")
-            case .a5200:
-                boxArtUrl = host.appendingPathComponent("Atari - 5200/Named_Boxarts")
-            case .a7800:
-                boxArtUrl = host.appendingPathComponent("Atari - 7800/Named_Boxarts")
-            case .jaguar:
-                boxArtUrl = host.appendingPathComponent("Atari - Jaguar/Named_Boxarts")
-            case .lynx:
-                boxArtUrl = host.appendingPathComponent("Atari - Lynx/Named_Boxarts")
-            case .xbox360:
-                boxArtUrl = host.appendingPathComponent("Microsoft - Xbox 360/Named_Boxarts")
             case .flash:
                 if storeCoverFromSWF(gameID: coverMatch.gameID) {
                     completion?([], false)
@@ -156,102 +651,35 @@ class OnlineCoverManager {
                                      isCallBackMain: isCallBackMain,
                                      completion: completion)
                 return
-            case .doom:
-                boxArtUrl = host.appendingPathComponent("DOOM/Named_Boxarts")
-            case .dos, .win95, .win98:
-                boxArtUrl = host.appendingPathComponent("DOS/Named_Boxarts")
-            case .xbox:
-                boxArtUrl = host.appendingPathComponent("Microsoft - Xbox/Named_Boxarts")
-            case .ps2:
-                boxArtUrl = host.appendingPathComponent("Sony - PlayStation 2/Named_Boxarts")
-            case .ngc:
-                boxArtUrl = host.appendingPathComponent("Nintendo - GameCube/Named_Boxarts")
-            case .wii:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Wii/Named_Boxarts")
-            case .pce, .turbografx_16:
-                boxArtUrl = host.appendingPathComponent("NEC - PC Engine - TurboGrafx 16/Named_Boxarts")
-            case .turbografx_cd:
-                boxArtUrl = host.appendingPathComponent("NEC - PC Engine CD - TurboGrafx-CD/Named_Boxarts")
-            case .supergrafx:
-                boxArtUrl = host.appendingPathComponent("NEC - PC Engine SuperGrafx/Named_Boxarts")
-            case .ngp:
-                boxArtUrl = host.appendingPathComponent("SNK - Neo Geo Pocket/Named_Boxarts")
-            case .ngpc:
-                boxArtUrl = host.appendingPathComponent("SNK - Neo Geo Pocket Color/Named_Boxarts")
-            case .wsc:
-                boxArtUrl = host.appendingPathComponent("Bandai - WonderSwan Color/Named_Boxarts")
-            case .ws:
-                boxArtUrl = host.appendingPathComponent("Bandai - WonderSwan/Named_Boxarts")
-            case .c64:
-                boxArtUrl = host.appendingPathComponent("Commodore - 64/Named_Boxarts")
-            case .amiga:
-                boxArtUrl = host.appendingPathComponent("Commodore - Amiga/Named_Boxarts")
-            case .wiiu:
-                boxArtUrl = host.appendingPathComponent("Nintendo - Wii U/Named_Boxarts")
             default:
-                boxArtUrl = nil
+                break
             }
-            guard let boxArtUrl else {
+            guard let platform = BoxartPlatform.resolve(gameType: coverMatch.gameType,
+                                                        isNaomi: coverMatch.isNaomi,
+                                                        isAtomiswave: coverMatch.isAtomiswave) else {
                 completion?([], false)
                 return
             }
-            
-            getMatchList(url: boxArtUrl) { matchList in
-                translateGameName(coverMatch.gameName, gameID: persistentedTranslation ? coverMatch.gameID : nil) { gameName in
-                    var onlineCoverUrls = [URL]()
-                    let fuse = Fuse()
-                    let pattern = fuse.createPattern(from: gameName)
-                    if fetchOne {
-                        //只获取一个
-                        if let result = matchList.min(by: {
-                            if let result0 = fuse.search(pattern, in: $0) {
-                                if let result1 = fuse.search(pattern, in: $1) {
-                                    return result0.score < result1.score
-                                } else {
-                                    return true
-                                }
-                            } else if let _ = fuse.search(pattern, in: $1) {
-                                return false
-                            } else {
-                                return true
-                            }
-                        }) {
-                            if let score = fuse.search(pattern, in: result)?.score, score < 0.35 {
-                                //匹配结果OK
-                                onlineCoverUrls.append(boxArtUrl.appendingPathComponent(result))
-                            }
-                        }
-                    } else {
-                        //获取多个
-                        let result = matchList.filter({
-                            if let result = fuse.search(pattern, in: $0), result.score < 0.35 {
-                                Log.debug("搜索参数:\(gameName) 结果:\($0) 分数:\(result.score)")
-                                return true
-                            } else {
-                                return false
-                            }
-                        }).sorted(by: {
-                            if let result0 = fuse.search(pattern, in: $0) {
-                                if let result1 = fuse.search(pattern, in: $1) {
-                                    return result0.score < result1.score
-                                } else {
-                                    return true
-                                }
-                            } else if let _ = fuse.search(pattern, in: $1) {
-                                return false
-                            } else {
-                                return true
-                            }
-                        }).compactMap({  boxArtUrl.appendingPathComponent($0) })
-                        onlineCoverUrls.append(contentsOf: result)
+            let matchList = BoxartIndex.fileNames(platform: platform.rawValue)
+            translateGameName(coverMatch.gameName, gameID: persistentedTranslation ? coverMatch.gameID : nil) { gameName in
+                let ranked = CoverNameMatch.candidates(query: gameName, fileNames: matchList)
+                let chosen = fetchOne ? Array(ranked.prefix(1)) : ranked
+                var onlineCoverUrls = [URL]()
+                for candidate in chosen {
+                    #if DEBUG
+                    Log.debug("[OnlineCover] \(gameName) -> \(candidate.fileName) \(candidate.score)")
+                    #endif
+                    if let url = OnlineCoverDownload.primaryURL(repo: platform.repo, folder: platform.folder, fileName: candidate.fileName) {
+                        onlineCoverUrls.append(url)
                     }
-                    if isCallBackMain {
-                        DispatchQueue.main.async {
-                            completion?(onlineCoverUrls, matchList.count == 0)
-                        }
-                    } else {
-                        completion?(onlineCoverUrls, matchList.count == 0)
+                }
+                // An empty index is not a transient outage, so do not ask to match again next launch.
+                if isCallBackMain {
+                    DispatchQueue.main.async {
+                        completion?(onlineCoverUrls, false)
                     }
+                } else {
+                    completion?(onlineCoverUrls, false)
                 }
             }
         }
@@ -324,58 +752,6 @@ class OnlineCoverManager {
             }
         }
         
-        private static func getMatchList(url: URL, completion: @escaping ([String])->Void) {
-            let matchListPath = R.Path.BoxArtsCache.appendingPathComponent("\(Insecure.MD5.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined())")
-            try? FileManager.default.createDirectory(atPath: R.Path.BoxArtsCache, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: matchListPath) {
-                //已经有搜索列表缓存
-                if let content = try? String(contentsOf: URL(fileURLWithPath: matchListPath), encoding: .utf8) {
-                    let result = content.components(separatedBy: .newlines).filter { !$0.isEmpty }
-                    DispatchQueue.global().async {
-                        if let attributes = try? FileManager.default.attributesOfItem(atPath: matchListPath), let creationDate = attributes[.creationDate] as? Date {
-                            if creationDate.daysSince(Date.now.tomorrow) < -7 {
-                               //需要更新缓存
-                                self.updateCache(url: url, cachePath: matchListPath)
-                            }
-                            
-                        } else {
-                            //无法获取创建时间 去更新缓存
-                            self.updateCache(url: url, cachePath: matchListPath)
-                        }
-                    }
-                    completion(result)
-                }
-            } else {
-                self.updateCache(url: url, cachePath: matchListPath, completion: completion)
-            }
-        }
-        
-        private static func updateCache(url: URL, cachePath: String, completion: (([String])->Void)? = nil) {
-            //没有搜索列表的缓存 尝试查找请求网络
-            URLSession.shared.dataTask(with: url) { data, response, error in
-                if let data = data, let html = String(data: data, encoding: .utf8), let document = try? SwiftSoup.parse(html) {
-                    let links = try? document.select("a").filter({ $0.hasAttr("href") }).compactMap({
-                        if let href = try? $0.attr("href"), href.hasSuffix(".png") {
-                            return href.removingPercentEncoding
-                        }
-                        return nil
-                    })
-                        
-                    if let links {
-                        //进行缓存
-                        DispatchQueue.global().async {
-                            try? links.joined(separator: "\n").writeWithCompletePath(to: URL(fileURLWithPath: cachePath))
-                        }
-                        completion?(links)
-                    } else {
-                        completion?([])
-                    }
-                } else {
-                    completion?([])
-                }
-            }.resume()
-        }
-        
         static func translateGameName(_ name: String, gameID: String? = nil, completion:((String)->Void)? = nil) {
             if name.isEnglishLanguage() {
                 Log.debug("英文语言无需翻译!")
@@ -436,6 +812,19 @@ class OnlineCoverManager {
     
     static func translateGameName(_ name: String, gameID: String? = nil, completion: ((String) -> Void)? = nil) {
         MatchOperation.translateGameName(name, gameID: gameID, completion: completion)
+    }
+    
+    /// Install the cover-host rewrite before any Kingfisher download. iOS and tvOS share this entry.
+    static func installCoverProxy() {
+        let downloader = KingfisherManager.shared.downloader
+        let configuration = downloader.sessionConfiguration
+        var classes = configuration.protocolClasses ?? []
+        let coverProtocol = ObjectIdentifier(OnlineCoverURLProtocol.self)
+        classes.removeAll { ObjectIdentifier($0) == coverProtocol }
+        classes.insert(OnlineCoverURLProtocol.self, at: 0)
+        configuration.protocolClasses = classes
+        // Assigning the same object still runs didSet, which rebuilds the session.
+        downloader.sessionConfiguration = configuration
     }
     
     static let shared = OnlineCoverManager()

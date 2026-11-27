@@ -567,7 +567,6 @@ extension _R {
         static let CitraDefaultConfig = Resource.appendingPathComponent("3DS.ini")
         static let AzaharConfig = Libretro.appendingPathComponent("config/Azahar/Azahar.opt")
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
-        static let BoxArtsCache = Cache.appendingPathComponent("BoxArtsCache")
         #if os(tvOS)
         static let Libretro = TVStorage.sharedRootPath.appendingPathComponent("Libretro")
         #else
@@ -618,6 +617,7 @@ extension _R {
         static let PUAE = Document.appendingPathComponent(EmulationCore.PUAE.name)
         static let LibretroSavePath = Document
         static let GamesDB = Resource.appendingPathComponent("Games.db")
+        static let BoxArtsDB = Resource.appendingPathComponent("boxarts.db")
         static let MAMEDB = Resource.appendingPathComponent("MAME.db")
         static let ExtrasDB = Resource.appendingPathComponent("Extras.db")
         static let Assets = Document.appendingPathComponent("Assets")

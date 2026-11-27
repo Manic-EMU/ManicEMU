@@ -85,6 +85,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Before the first catalog image: intrinsic point size follows sizeScale.
         TVAssetImageScaler.install()
         #endif
+        // Rewrite Libretro cover hosts for every Kingfisher download, including saved URLs.
+        OnlineCoverManager.installCoverProxy()
         // Logging
         LogSetup()
         

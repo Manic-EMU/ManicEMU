@@ -8168,6 +8168,7 @@
 		A5DE1F19256BC78B0099425B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A5DE1F20256BC7F10099425B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A5DE1F6B256BDD250099425B /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewController.swift; sourceTree = "<group>"; };
+		B0A7A5DB2F11A00100B28FC2 /* boxarts.db */ = {isa = PBXFileReference; lastKnownFileType = file; path = boxarts.db; sourceTree = "<group>"; };
 		B2383F502A2733DF000563E6 /* UIFontExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIFontExtensions.swift; sourceTree = "<group>"; };
 		B23E3DF12A0C9D9B0068EADA /* GradientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradientView.swift; sourceTree = "<group>"; };
 		B262620F2A260E4C00174003 /* SideMenuShowStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideMenuShowStyle.swift; sourceTree = "<group>"; };
@@ -14221,6 +14222,7 @@
 				57BA856430356A620039E284 /* FDS.skininfo */,
 				57BA856530356A620039E284 /* FDS_FLEX.skininfo */,
 				57BA856630356A620039E284 /* Games.db */,
+				B0A7A5DB2F11A00100B28FC2 /* boxarts.db */,
 				57BA856730356A620039E284 /* GB.keymapping */,
 				57BA856830356A620039E284 /* GB.manicskin */,
 				57BA856930356A620039E284 /* GB_FLEX.manicskin */,

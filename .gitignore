@@ -93,10 +93,7 @@ iOSInjectionProject/
 CoresSources
 Dependencies/*
 i18n/
-Scripts/System.core.ver
 ManicEmu/ManicEmu/Resources/System.core
-Scripts/SystemTV.core.ver
-Scripts/shared_font
 ManicEmu/ManicEmuTV/Resources/SystemTV.core
 
 AppStoreConnect
@@ -112,10 +109,10 @@ SKILL.md
 .cursor
 
 # localize working patches
-Scripts/localize
-Scripts/find_unused_resources.py
-Scripts/find_unused_types.py
-
+Scripts/
+!Scripts/tvos/sync_document_types.py
+!Scripts/GenSystemCore.sh
+!Scripts/VerifyLFS.sh
 
 #vscode
 .vscode
