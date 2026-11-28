@@ -1322,9 +1322,9 @@
 "AppleTVHostKeepConnected" = "请保持此页面连接，以便存档和其他数据顺利传输。";
 "AppleTVHostDisconnect" = "断开连接";
 
-"ICloudLegacyIncompatibleWarning" = "2.0.3 及更高版本无法与更早版本同步。请将所有参与同步的设备更新到最新版本。";
+"ICloudLegacyIncompatibleWarning" = "2.1.0 及更高版本无法与更早版本同步。请将所有参与同步的设备更新到最新版本。";
 "ICloudDriveCleanupTitle" = "删除 iCloud 云盘数据";
-"ICloudDriveCleanupDesc" = "从 2.0.3 起，同步不再使用 iCloud 云盘。iCloud 云盘中目前存放着 %@ 由更早版本创建的数据。若当前版本已完成同步，可以删除这些数据以释放空间。删除后，仍在旧版本上通过 iCloud 云盘同步的设备将无法继续正常同步。";
+"ICloudDriveCleanupDesc" = "从 2.1.0 起，同步不再使用 iCloud 云盘。iCloud 云盘中目前存放着 %@ 由更早版本创建的数据。若当前版本已完成同步，可以删除这些数据以释放空间。删除后，仍在旧版本上通过 iCloud 云盘同步的设备将无法继续正常同步。";
 "ICloudDriveCleanupConfirmTitle" = "删除 iCloud 云盘数据？";
 "ICloudDriveCleanupConfirmDetail" = "这将删除更早版本存放在 iCloud 云盘中的数据。当前版本已同步的文件会保留在 iCloud 和您的设备上。仍在运行旧版本的设备可能会再次把文件上传到 iCloud 云盘。";
 "ICloudDriveCleanupPendingWarning" = "有 %d 个文件只存在于 iCloud 云盘中，当前版本尚未同步，这些文件将会丢失。";
@@ -1356,3 +1356,8 @@
 "PlayOnWatchDetail" = "开启后，会将 ROM 发送到 Apple Watch，并保持游戏存档同步。";
 "WatchSaveReplaceTitle" = "替换游戏存档";
 "WatchSaveReplaceDetail" = "Apple Watch 传来了「%@」的另一份游戏存档。要替换此设备上的游戏存档吗？";
+
+"PS2BiosDesc" = "运行 PS2 游戏所必需。任意 PS2 BIOS 文件均可，将保存为 ps2_bios.bin。";
+"PS2StartFailed" = "无法启动 PS2 游戏：%@";
+"Ps2CheatDownloadNotPnach" = "下载的文件不是 .pnach 文件。";
+"Ps2CheatEmptyDetail" = "导入 .pnach 文件。每个方括号分组会成为一条作弊码。";

@@ -488,8 +488,9 @@ fileprivate enum BoxartIndex {
     }
 }
 
-/// token_sort_ratio: sort the words, then compare with indel similarity (0...100).
-/// Punctuation only separates words. Region, revision, and translation tags stay in the score.
+/// token_set_ratio (0...100). Words shared by both names are the match.
+/// Extra scene words on the query (CHS, DVD5, group tags) do not lower the score.
+/// Extra words on the box art (II, a subtitle, a long language list) still do.
 fileprivate enum CoverNameMatch {
     static let minimumScore = 70.0
     private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
@@ -500,12 +501,15 @@ fileprivate enum CoverNameMatch {
     }
     
     static func candidates(query: String, fileNames: [String]) -> [Candidate] {
-        let queryText = sortedText(tokens(in: query))
-        guard !queryText.isEmpty else { return [] }
+        let queryTokens = Set(tokens(in: query))
+        guard !queryTokens.isEmpty else { return [] }
         var matches = [Candidate]()
         for fileName in fileNames {
-            let score = ratio(queryText, sortedText(tokens(in: fileName)))
+            let score = tokenSetRatio(queryTokens, Set(tokens(in: fileName)))
             guard score > minimumScore else { continue }
+            #if DEBUG
+            Log.debug("[CoverMatch] query: \(query) fileName: \(fileName) score:\(score)")
+            #endif
             matches.append(Candidate(fileName: fileName, score: score))
         }
         matches.sort { lhs, rhs in
@@ -540,8 +544,23 @@ fileprivate enum CoverNameMatch {
         return file.deletingPathExtension
     }
     
-    private static func sortedText(_ tokens: [String]) -> String {
+    private static func sortedText<S: Sequence>(_ tokens: S) -> String where S.Element == String {
         tokens.sorted().joined(separator: " ")
+    }
+    
+    private static func tokenSetRatio(_ query: Set<String>, _ candidate: Set<String>) -> Double {
+        let sharedTokens = query.intersection(candidate)
+        guard !sharedTokens.isEmpty else { return 0 }
+        let shared = sortedText(sharedTokens)
+        let querySide = joining(shared, sortedText(query.subtracting(candidate)))
+        let candidateSide = joining(shared, sortedText(candidate.subtracting(query)))
+        return max(ratio(shared, querySide), ratio(shared, candidateSide), ratio(querySide, candidateSide))
+    }
+    
+    private static func joining(_ base: String, _ extra: String) -> String {
+        guard !extra.isEmpty else { return base }
+        guard !base.isEmpty else { return extra }
+        return base + " " + extra
     }
     
     private static func ratio(_ lhs: String, _ rhs: String) -> Double {

@@ -596,7 +596,7 @@ class ShaderListView: BaseView {
             if isGlsl {
                 return $0 == .n64
             } else {
-                return !$0.externalType
+                return !$0.externalType && $0 != .ps2
             }
         })
         

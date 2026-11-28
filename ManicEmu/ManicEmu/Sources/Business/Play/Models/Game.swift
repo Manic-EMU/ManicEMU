@@ -420,6 +420,8 @@ class Game: Object, ObjectUpdatable {
             requireBIOS = R.BIOS.FDSBios
         } else if gameType == .wii {
             requireBIOS = R.BIOS.WiiBios.filter({ required ? $0.required : true })
+        } else if isPCSX2Core {
+            requireBIOS = R.BIOS.PS2Bios.filter({ required ? $0.required : true })
         } else {
             return false
         }
@@ -827,6 +829,9 @@ class Game: Object, ObjectUpdatable {
         if isRuffleCore {
             return false
         }
+        if isPCSX2Core {
+            return false
+        }
         // BlastEm only exposes SYSTEM_RAM for Mega Drive and Master System.
         // 32X and Sega CD need extra RAM and publish no memory map, so achievements cannot run.
         if isBlastEmCore, gameType == ._32x || gameType == .mcd {
@@ -990,7 +995,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var isLibretroType: Bool {
-        if isCitra3DS || isJGenesisCore || isJ2MECore || isRuffleCore {
+        if isCitra3DS || isJGenesisCore || isJ2MECore || isRuffleCore || isPCSX2Core {
             return false
         }
         return true
@@ -1022,6 +1027,14 @@ class Game: Object, ObjectUpdatable {
 
     var isRuffleCore: Bool {
         return gameType == .flash
+    }
+    
+    var isPCSX2Core: Bool {
+        return gameType == .ps2
+    }
+    
+    var isExternalPS2: Bool {
+        isPCSX2Core && (getExtraBool(key: ExtraKey.isExternalPS2.rawValue) ?? false)
     }
     
     var coreNameForMultiSupport: String {
@@ -1278,6 +1291,7 @@ class Game: Object, ObjectUpdatable {
             gameType == .pm ||
             isJGenesisCore ||
             gameType.externalType ||
+            isExternalPS2 ||
             isUrlGame ||
             isAtari ||
             (gameType == .ss && defaultCore == 0) ||
@@ -1343,17 +1357,19 @@ class Game: Object, ObjectUpdatable {
             isSegaArcade ||
             gameType == .dos ||
             gameType == .symbian ||
-            isDolphinCore {
+            isDolphinCore ||
+            gameType == .ps2 {
             return true
         }
         return false
     }
     
     var supportCoreSettings: Bool {
-        if isLibretroType || isJ2MECore || isCitra3DS {
-            return true
-        }
-        return false
+#if os(tvOS)
+        return isLibretroType || isJ2MECore || isCitra3DS
+#else
+        return isLibretroType || isJ2MECore || isCitra3DS || isPCSX2Core
+#endif
     }
     
     func getCoverImage(completion: ((UIImage?) -> Void)? = nil) {
@@ -1395,7 +1411,8 @@ class Game: Object, ObjectUpdatable {
             (gameType == .n64 && !isN64ParaLLEl) ||
             gameType.externalType ||
             isUrlGame ||
-            gameType == .symbian {
+            gameType == .symbian ||
+            gameType == .ps2 {
             return false
         }
         return true
@@ -1432,7 +1449,8 @@ class Game: Object, ObjectUpdatable {
             gameType == .n64 ||
             (gameType == .ps1 && defaultCore == 0) ||
             gameType == .dc ||
-            gameType == .doom {
+            gameType == .doom ||
+            gameType == .ps2 {
             return true
         }
         return false
@@ -1480,9 +1498,11 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportScreenScaling: Bool {
+        // PCSX2 reads its aspect ratio only at boot.
         if (gameType == .mcd && defaultCore != 0) ||
             (gameType == ._32x && defaultCore != 0) ||
-            gameType == .flash {
+            gameType == .flash ||
+            isPCSX2Core {
             return false
         }
         return true
@@ -1506,8 +1526,10 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportSave: Bool {
+        // PCSX2 keeps saves on shared memory cards, not in a per-game save file.
         if isDOSHomeMenuGame ||
-            gameType == .sg1000 {
+            gameType == .sg1000 ||
+            isPCSX2Core {
             return false
         }
         return true
@@ -1535,7 +1557,7 @@ class Game: Object, ObjectUpdatable {
     /// Whether rewind is available. Requires savestate_features of serialized or higher.
     var supportRewind: Bool {
         // Non-libretro, external platforms, and URL shortcuts do not support rewind.
-        guard isLibretroType, !gameType.externalType, !isUrlGame else { return false }
+        guard isLibretroType, !gameType.externalType, !isUrlGame, !isExternalPS2 else { return false }
         // Jaguar has savestate = false. DOOM, 3DS, DC, Symbian, NGC, and Wii are basic-only.
         if gameType == .jaguar ||
             gameType == .doom ||

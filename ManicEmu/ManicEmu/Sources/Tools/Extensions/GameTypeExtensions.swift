@@ -12,20 +12,20 @@ import RealmSwift
 
 ///通过文件名后缀生成GameType
 extension GameType {
-    static var multiPlatformFileExtensions = ["chd", "iso", "bin", "cue", "m3u", "pbp", "ccd", "zip", "7z", "elf", "dol", "rvz", "wad", "prg"]
+    static var multiPlatformFileExtensions = ["chd", "iso", "bin", "cue", "m3u", "pbp", "ccd", "zip", "7z", "elf", "dol", "rvz", "wad", "prg", "cso", "gz"]
     
     static func gameTypes(multiPlatformFileExtension: String) -> [GameType] {
         let ext = multiPlatformFileExtension.lowercased()
         guard multiPlatformFileExtensions.contains(ext) else { return [] }
         switch ext {
         case "chd":
-            return [.ps1, .psp, .mcd, .ss, .dc, .pce, .amiga]
+            return [.ps1, .psp, .mcd, .ss, .dc, .pce, .amiga, .ps2]
         case "iso":
-            return [.psp, .mcd, .ss, .dos, .ngc, .wii, .amiga]
+            return [.psp, .mcd, .ss, .dos, .ngc, .wii, .amiga, .ps2]
         case "bin":
-            return [.ps1, .md, .gg, .ms, ._32x, .dc, .a2600, .a5200, .a7800, .jaguar, .c64]
+            return [.ps1, .md, .gg, .ms, ._32x, .dc, .a2600, .a5200, .a7800, .jaguar, .c64, .ps2]
         case "cue":
-            return [.ps1, .mcd, .ss, .dc, .dos, .pce, .amiga]
+            return [.ps1, .mcd, .ss, .dc, .dos, .pce, .amiga, .ps2]
         case "m3u":
             return [.ps1, .mcd, .ss, .dc, .dos, .pce, .c64, .amiga, .ngc]
         case "pbp":
@@ -46,6 +46,10 @@ extension GameType {
             return [.doom, .wii]
         case "prg":
             return [.c64, .jaguar]
+        case "cso":
+            return [.psp, .ps2]
+        case "gz":
+            return [.c64, .ps2]
         default:
             return []
         }
@@ -134,6 +138,8 @@ extension GameType {
             self = .wsc
         } else if ["swf"].contains(ext) {
             self = .flash
+        } else if ["bin", "iso", "mdf", "chd", "cso", "zso", "gz"].contains(ext) {
+            self = .ps2
         } else {
             self = .notSupport
         }
@@ -465,6 +471,7 @@ extension GameType {
         case .amiga: return Amiga.core
         case .wsc: return WSC.core
         case .flash: return FLASH.core
+        case .ps2: return PS2.core
         default: return nil
         }
     }
@@ -540,6 +547,7 @@ extension GameType {
         case .pce, .turbografx_16: return "pce"
         case .turbografx_cd: return "pcd"
         case .supergrafx: return "pce"
+        case .ps2: return "ps2"
         default: return localizedShortName.lowercased()
         }
     }
@@ -707,7 +715,7 @@ extension GameType {
     
     var supportAnalogInput: Bool {
         switch self {
-        case .psp, ._3ds, .arcade, .dc, .ps1, .n64, .dos, .ngc, .wii, .c64, .amiga:
+        case .psp, ._3ds, .arcade, .dc, .ps1, .ps2, .n64, .dos, .ngc, .wii, .c64, .amiga:
             return true
         default: return false
         }
@@ -861,7 +869,6 @@ extension GameType {
         if self == .ns ||
             self == .xbox360 ||
             self == .xbox ||
-            self == .ps2 ||
             self == .wiiu {
             return true
         }
@@ -871,7 +878,8 @@ extension GameType {
     var supportShaders: Bool {
         if self == .j2me ||
             self == .flash ||
-            externalType {
+            externalType ||
+            self == .ps2 {
             return false
         }
         return true
@@ -930,6 +938,8 @@ extension GameType {
                              imported: false,
                              desc: R.string.localizable.biosCommondDesc(),
                              required: false)]
+        } else if self == .ps2 {
+            return R.BIOS.PS2Bios
         } else if self == .wii {
             return R.BIOS.WiiBios
         }

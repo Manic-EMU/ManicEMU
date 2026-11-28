@@ -126,7 +126,7 @@ enum SpecialCoreOption: String {
     case reicast_sh4clock
     //arcade
     case mame_cheats_enable
-    //isAzahar3DS
+    //Azahar3DS
     case citra_use_cpu_jit
     case citra_required_online_lle_modules
     case citra_touch_touchscreen

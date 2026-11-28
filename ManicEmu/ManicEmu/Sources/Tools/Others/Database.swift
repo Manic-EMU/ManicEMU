@@ -364,6 +364,11 @@ struct Database {
                         games.forEach({ $0.region = 1 })
                     })
                 }
+                
+                if systemCoreVersionNumber < 210 {
+                    let games = realm.objects(Game.self).where({ $0.gameType == .ps2 })
+                    games.forEach({ $0.updateExtra(key: ExtraKey.isExternalPS2.rawValue, value: true) })
+                }
             }
             
             // After data migrations so Game.portraitSkin still points at live Skin objects.
@@ -392,7 +397,7 @@ struct Database {
         Theme.discardLiveCache()
         Prefference.discardLiveCache()
         ThemeManager.shared.stopObserving()
-        TVStorage.shared.stopMirroringImportServices()
+        TVStorage.shared.stopTrackingLocalRecovery()
         autoreleasepool { }
     }
     #endif

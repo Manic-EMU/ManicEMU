@@ -199,6 +199,16 @@ extension GameOption {
             return "1x"
         }
         
+        static var ResolutionForPS2: [Resolution] { Array(Resolution.allCases[1..<9]) }
+
+        var nextForPS2: Resolution {
+            let nextRaw = self == .undefine ? 2 : self.rawValue + 1
+            if let next = Resolution(rawValue: nextRaw), (1...8).contains(next.rawValue) {
+                return next
+            }
+            return .one
+        }
+
         var nextForN64ParaLLEl: Resolution {
             if let p = Resolution(rawValue: self.rawValue + 1), Self.ResolutionForN64ParaLLEl.contains([p]) {
                 return p

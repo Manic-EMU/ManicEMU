@@ -13,7 +13,6 @@ extension GameType {
     static let ns = GameType("public.aoshuang.game.ns")
     static let xbox360 = GameType("public.aoshuang.game.xbox360")
     static let xbox = GameType("public.aoshuang.game.xbox")
-    static let ps2 = GameType("public.aoshuang.game.ps2")
 }
 
 struct EmulatorInteractionKit {
@@ -200,6 +199,7 @@ struct EmulatorInteractionKit {
                         let ext = URL(fileURLWithPath: mg.titleId).pathExtension.lowercased()
                         game.fileExtension = ext.isEmpty ? "iso" : ext
                         game.gameType = .ps2
+                        game.extras = [ExtraKey.isExternalPS2.rawValue: true].jsonData()
                     case .melocafe:
                         // Launch key is the decimal title id. Extension is only for the library row.
                         let ext = mg.fileExtension.lowercased()

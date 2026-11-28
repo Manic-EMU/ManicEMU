@@ -262,7 +262,7 @@ extension GameOption {
                 UIPasteboard.general.string = R.URLs.XeniOSGameLaunch(gameId: firstGame.id).absoluteString
             } else if firstGame.gameType == .xbox {
                 UIPasteboard.general.string = R.URLs.DukeXGameLaunch(gameId: firstGame.id).absoluteString
-            } else if firstGame.gameType == .ps2 {
+            } else if firstGame.isExternalPS2 {
                 UIPasteboard.general.string = R.URLs.ARMSX2GameLaunch(gameId: firstGame.id).absoluteString
             } else {
                 UIPasteboard.general.string = "manicemu://launch/\(firstGame.id)"
@@ -715,6 +715,10 @@ extension GameOption {
                 CitraAdvancedSettingView.show(hideCompletion: {
                     resumeEmulationIfNeed()
                 })
+            } else if firstGame.isPCSX2Core {
+                PS2CoreConfigsView.show(games: games, hideCompletion: { _ in
+                    resumeEmulationIfNeed()
+                })
             } else {
                 LibretroCoreConfigsView.show(games: games, hideCompletion: { changeConfigs in
                     resumeEmulationIfNeed()
@@ -836,7 +840,8 @@ extension GameOption {
 
         case .resolution:
             if performImmediately {
-                performResolution(games: games, resolution: firstGame.resolution.next)
+                let next = firstGame.gameType == .ps2 ? firstGame.resolution.nextForPS2 : firstGame.resolution.next
+                performResolution(games: games, resolution: next)
             } else {
                 performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
             }
@@ -1187,12 +1192,38 @@ extension GameOption {
 
     #if os(iOS)
     /// Membership is required to turn the switch on. Turning it off always deletes the watch copy.
-    /// NGP and NGPC stay off until their BIOS is imported. GB, GBC, and GBA send a BIOS only when one is already imported.
+    /// NGP, NGPC, and FDS stay off until their BIOS is imported. GB, GBC, and GBA send a BIOS only when one is already imported.
+    /// Several games pick On or Off in a sheet instead of toggling from the first mixed row.
     private func performPlayOnWatch(with games: [Game],
                                     in scene: UIWindowScene?,
                                     accessoryChange: (() -> Void)?) {
+        guard games.count > 1 else {
+            let key = ExtraKey.playOnWatch.rawValue
+            let enable = games.contains { ($0.getExtraBool(key: key) ?? false) == false }
+            applyPlayOnWatch(enable, games: games, in: scene, accessoryChange: accessoryChange)
+            return
+        }
         let key = ExtraKey.playOnWatch.rawValue
-        let enable = games.contains { ($0.getExtraBool(key: key) ?? false) == false }
+        let firstValue = games[0].getExtraBool(key: key) ?? false
+        let selectedIndex: Int? = games.allSatisfy {
+            ($0.getExtraBool(key: key) ?? false) == firstValue
+        } ? (firstValue ? 0 : 1) : nil
+        OptionsSheetView.show(icon: icon,
+                              title: title,
+                              detail: R.string.localizable.playOnWatchDetail(),
+                              options: [R.string.localizable.on(), R.string.localizable.off()],
+                              selectedIndex: selectedIndex,
+                              completion: { index in
+            guard let index else { return }
+            self.applyPlayOnWatch(index == 0, games: games, in: scene, accessoryChange: accessoryChange)
+        })
+    }
+
+    private func applyPlayOnWatch(_ enable: Bool,
+                                  games: [Game],
+                                  in scene: UIWindowScene?,
+                                  accessoryChange: (() -> Void)?) {
+        let key = ExtraKey.playOnWatch.rawValue
         if enable && !PurchaseManager.isMember {
             topViewController(in: scene)?.present(PurchaseViewController(featuresType: .advance), animated: true)
             accessoryChange?()
@@ -1509,6 +1540,8 @@ extension GameOption {
         } else if self == .resolution {
             if firstGame.gameType == .ps1 {
                 options = GameOption.Resolution.AllResolutionTitleForPS1
+            } else if firstGame.gameType == .ps2 {
+                options = GameOption.Resolution.ResolutionForPS2.map(\.title)
             } else if firstGame.isN64ParaLLEl {
                 options = GameOption.Resolution.AllResolutionTitleForN64ParaLLEl
             } else {

@@ -61,7 +61,7 @@ enum FilesSyncUbiquity {
     }
 }
 
-/// Legacy iCloud Drive `Documents` data written before 2.0.3. Read-only on iOS until the
+/// Legacy iCloud Drive `Documents` data written before 2.1.0. Read-only on iOS until the
 /// user deletes it from settings; tvOS never had it.
 enum FilesSyncLegacyDrive {
     private static let retiredKey = "FilesSyncLegacyDriveRetired"

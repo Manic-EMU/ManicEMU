@@ -94,6 +94,14 @@ class PlayViewController: GameViewController {
         }
         return nil
     }
+    /// Built-in PCSX2 core; `gameMetalView` holds its render view.
+    private var pcsx2Core: PS2EmulatorBridge? {
+        if manicGame.isPCSX2Core {
+            return PS2EmulatorBridge.shared
+        }
+        return nil
+    }
+    private var didStartPCSX2 = false
     //监听静音键变化
     private lazy var muteSwitchMonitor = DLTAMuteSwitchMonitor()
     //kvo监听
@@ -189,7 +197,11 @@ class PlayViewController: GameViewController {
             return
         }
 #endif
-        if game.gameType == .ns || game.gameType == .xbox360 || game.gameType == .xbox || game.gameType == .ps2 || game.gameType == .wiiu {
+        if game.gameType == .ns ||
+            game.gameType == .xbox360 ||
+            game.gameType == .xbox ||
+            game.isExternalPS2 ||
+            game.gameType == .wiiu {
             holdTabletopPause = true
             if #available(iOS 27.1, tvOS 27.1, *) {
                 DuoTabletopKit.markTabletopResumeWhenActive()
@@ -902,7 +914,7 @@ class PlayViewController: GameViewController {
         // Tear down the AirPlay picture
 #if !os(tvOS)
         if let airPlayViewController = ExternalSceneDelegate.airPlayViewController, let airPlayGameView = airPlayViewController.libretroView {
-            if manicGame.isLibretroType || manicGame.isJGenesisCore || manicGame.isJ2MECore || manicGame.isRuffleCore {
+            if manicGame.isLibretroType || manicGame.isJGenesisCore || manicGame.isJ2MECore || manicGame.isRuffleCore || manicGame.isPCSX2Core {
                 airPlayGameView.parentViewController?.removeFromParent()
                 airPlayGameView.removeFromSuperview()
                 airPlayViewController.libretroView = nil
@@ -925,6 +937,11 @@ class PlayViewController: GameViewController {
         
         if manicGame.isCitra3DS {
             citraCore?.destory()
+        }
+        
+        if isBeingDismissed || isMovingFromParent {
+            // Closing without quit() must not leave the VM running; stop() is a no-op once it is down.
+            pcsx2Core?.stop()
         }
         
         removeExternalGameControllerReceivers()
@@ -1223,6 +1240,17 @@ extension PlayViewController {
                                         stateData: data)
                 }
             }
+        } else if let pcsx2Core {
+            let image = gameMetalView?.asImage()
+            let statePath = R.Path.Temp.appendingPathComponent("\(UUID().uuidString).p2s")
+            pcsx2Core.saveState(to: URL(fileURLWithPath: statePath)) { [weak self] isSuccess in
+                defer { try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: statePath)) }
+                guard let self, isSuccess else { return }
+                persistentSaveState(stateName: self.manicGame.fileName,
+                                    image: image,
+                                    statePath: statePath,
+                                    stateData: nil)
+            }
         }
     }
     
@@ -1287,6 +1315,22 @@ extension PlayViewController {
                         } else {
                             UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
                         }
+                    }
+                }
+            } else if let pcsx2Core {
+                guard let stateUrl = state.stateData?.filePath else {
+                    UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
+                    return
+                }
+                pcsx2Core.loadState(from: stateUrl) { [weak self] isSuccess in
+                    guard let self else { return }
+                    if isSuccess {
+                        self.resumeEmulationAndHandleAudio()
+                        UIView.makeToast(message: R.string.localizable.gameSaveStateLoadSuccess())
+                        self.lastLoadDate = Date.now
+                        self.updateCheatCodes()
+                    } else {
+                        UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
                     }
                 }
             }
@@ -1534,6 +1578,8 @@ extension PlayViewController {
             return j2meCore.isPaused
         } else if manicGame.isRuffleCore, let ruffleCore {
             return ruffleCore.isPaused
+        } else if let pcsx2Core {
+            return pcsx2Core.isPaused
         }
         return false
     }
@@ -1560,6 +1606,9 @@ extension PlayViewController {
             ruffleCore?.pause()
             ruffleCore?.save(to: manicGame.gameSaveUrl.path)
             didPause = true
+        } else if let pcsx2Core {
+            pcsx2Core.pause()
+            didPause = true
         }
         if didPause {
             releaseHeldExternalCoreInputs()
@@ -1583,6 +1632,9 @@ extension PlayViewController {
             updateAudio()
         } else if manicGame.isRuffleCore {
             ruffleCore?.resume()
+            updateAudio()
+        } else if let pcsx2Core {
+            pcsx2Core.resume()
             updateAudio()
         }
         PlayViewController.refreshExternalInputSink()
@@ -1665,11 +1717,21 @@ extension PlayViewController {
             } else {
                 ruffleCore?.setMute(!manicGame.volume)
             }
+        } else if let pcsx2Core {
+            if Settings.defalut.respectSilentMode, muteSwitchMonitor.isMonitoring, muteSwitchMonitor.isMuted {
+                pcsx2Core.setMute(true)
+            } else {
+                pcsx2Core.setMute(!manicGame.volume)
+            }
         }
     }
     
     private func updateCheatCodes(firstInit: Bool = false) {
         guard !manicGame.safeMode else { return }
+        if manicGame.isPCSX2Core {
+            PS2CheatFile.sync(game: manicGame)
+            return
+        }
         guard !isWFCConnect else { return }
         guard !isHardcoreMode else { return }
         if manicGame.gameType == ._3ds {
@@ -2490,6 +2552,10 @@ extension PlayViewController {
         skinSwitchBindDatas["reverseScreens"] = manicGame.swapScreen
         skinSwitchBindDatas["volume"] = manicGame.volume
         skinSwitchBindDatas["toggleControlls"] = manicGame.forceFullSkin
+
+        if manicGame.isPCSX2Core {
+            PS2CoreSettings.applyBeforeStart(game: manicGame)
+        }
     }
     
     /// Reload the controller skin for the current orientation and settings.
@@ -2587,6 +2653,7 @@ extension PlayViewController {
         //更新J2ME画面
         updateJ2MEView()
         updateRuffleView()
+        updatePCSX2View()
         
         if controllerView.isIncludeSwitch {
             controllerView.updateSwitchState(skinSwitchBindDatas)
@@ -2780,6 +2847,7 @@ extension PlayViewController {
                 view.insertSubview(gameMetalView, belowSubview: controllerView)
                 updateLibretroViews()
                 updateCitra3DSViews()
+                updatePCSX2View()
                 updateNDSCursor()
             }
         }
@@ -3233,6 +3301,60 @@ extension PlayViewController {
         }
     }
     
+    private func updatePCSX2View() {
+        guard let pcsx2Core else { return }
+        if let gameMetalView {
+            if gameMetalView.superview == view {
+                gameMetalView.snp.remakeConstraints { make in
+                    self.pinGamePicture(make) {
+                        make.edges.equalTo(self.gameView)
+                    }
+                }
+            }
+        } else {
+            let pcsx2View = pcsx2Core.makeGameView()
+            gameMetalView = pcsx2View
+            view.insertSubview(pcsx2View, belowSubview: controllerView)
+            pcsx2View.snp.makeConstraints { make in
+                self.pinGamePicture(make) {
+                    make.edges.equalTo(self.gameView)
+                }
+            }
+        }
+        startPCSX2IfNeeded()
+    }
+    
+    /// PCSX2 boots into a laid-out view inside a window, so the first boot waits until the play view is on screen.
+    /// A failed start leaves the flag clear, so the next skin update can try again.
+    private func startPCSX2IfNeeded() {
+        guard !didStartPCSX2, let pcsx2Core, let gameMetalView, gameMetalView.window != nil else { return }
+        view.layoutIfNeeded()
+        // The JIT path stays wired for the VIF/GS recompilers but only opens once PS2 is listed in `supportJit`.
+        let jit = manicGame.supportJit && manicGame.jit && LibretroCore.jitAvailable() && !manicGame.safeMode
+        let started = pcsx2Core.start(withGameURL: manicGame.romUrl,
+                                      view: gameMetalView,
+                                      mute: !manicGame.volume,
+                                      speed: 1,
+                                      jit: jit,
+                                      onStarted: { [weak self] in
+            guard let self else { return }
+            self.updateFastforward(speed: self.manicGame.speed)
+            self.updateAudio()
+            if let loadSaveState = self.loadSaveState {
+                DispatchQueue.main.asyncAfter(delay: 3, execute: { [weak self] in
+                    guard let self else { return }
+                    self.loadState(loadSaveState)
+                })
+            }
+        }, onError: { [weak self] message in
+            self?.didStartPCSX2 = false
+            UIView.makeAlert(detail: R.string.localizable.ps2StartFailed(message),
+                             detailAlignment: .left,
+                             cancelTitle: R.string.localizable.confirmTitle())
+        })
+        didStartPCSX2 = started
+    }
+    
     /// Skinless tvOS picture is centered and sized here. Otherwise `skin` keeps the skin-driven frame.
     private func pinGamePicture(_ make: ConstraintMaker, skin: () -> Void) {
 #if os(tvOS)
@@ -3589,6 +3711,13 @@ extension PlayViewController {
             } else {
                 finish()
             }
+        } else if let pcsx2Core {
+            // Stop before releasing the view: shutdown flushes memory cards and joins the GS thread that draws into it.
+            pcsx2Core.stop()
+            gameMetalView = nil
+            DispatchQueue.main.asyncAfter(delay: 0.5) {
+                self.dismiss(animated: true)
+            }
         }
     }
     
@@ -3716,6 +3845,8 @@ extension PlayViewController {
             let option = "\(320*scale)x\(200*scale)"
             LibretroCore.sharedInstance().updateRunningCoreConfigs(["prboom-resolution": option], flush: true)
             LibretroCore().reload(byKeepState: true)
+        } else if manicGame.gameType == .ps2 {
+            PS2CoreSettings.applyResolution(resolution)
         }
     }
     
@@ -3741,6 +3872,8 @@ extension PlayViewController {
             }
         } else if manicGame.isRuffleCore {
             ruffleCore?.reset()
+        } else if let pcsx2Core {
+            pcsx2Core.reset()
         }
     }
     
@@ -3791,6 +3924,12 @@ extension PlayViewController {
             }
         } else if manicGame.isRuffleCore {
             if let image = ruffleCore?.snapShot() {
+                completion?([image])
+            } else {
+                completion?(nil)
+            }
+        } else if manicGame.isPCSX2Core {
+            if let image = gameMetalView?.asImage() {
                 completion?([image])
             } else {
                 completion?(nil)
@@ -4357,6 +4496,19 @@ extension PlayViewController {
                 ruffleCore?.fastForward(speed: 5)
             case .five:
                 ruffleCore?.fastForward(speed: 7)
+            }
+        } else if let pcsx2Core {
+            switch speed {
+            case .one:
+                pcsx2Core.setSpeed(1.0)
+            case .two:
+                pcsx2Core.setSpeed(1.5)
+            case .three:
+                pcsx2Core.setSpeed(3)
+            case .four:
+                pcsx2Core.setSpeed(5)
+            case .five:
+                pcsx2Core.setSpeed(7)
             }
         } else if manicGame.isCitra3DS {
             let bridge = ThreeDSEmulatorBridge.shared

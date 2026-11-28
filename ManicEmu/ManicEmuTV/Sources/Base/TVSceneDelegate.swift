@@ -98,8 +98,7 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
             ThemeManager.shared.setup()
             switch mode {
             case .local:
-                TVStorage.shared.restoreImportServicesIfNeeded()
-                TVStorage.shared.startMirroringImportServices()
+                TVStorage.shared.startTrackingLocalRecovery()
                 
                 // 3DS system files. Copy only when missing so an iCloud download is not replaced by the bundle.
                 let seeddbURL = URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("seeddb.bin"))

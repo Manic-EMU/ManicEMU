@@ -245,6 +245,10 @@ class GameInfoView: BaseView {
         if UIDevice.isPhoneDuo {
             updateNavigationViewConstraints()
         }
+        if #available(iOS 26.0, tvOS 26.0, *), UIApplication.shared.applicationState == .background {
+            //above iOS 26.0, when entering the background, Don't know why layoutSubviews gets triggered here, causing layout errors.
+            return
+        }
         if window.size.IsRelativelyWideRectangle {
             gameInfoDetailView.frame = CGRect(origin: CGPoint(x: 0, y: height - gameInfoDetailHeight),
                                               size: CGSize(width: width/2, height: gameInfoDetailHeight))

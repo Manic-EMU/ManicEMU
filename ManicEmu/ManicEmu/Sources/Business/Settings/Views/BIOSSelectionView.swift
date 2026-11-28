@@ -15,7 +15,8 @@ import ZipArchive
 class BIOSSelectionView: BaseView {
     
     private enum SectionIndex: Int, CaseIterable {
-        case _3ds, ngc, wii, arcade, ds, ps1, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
+        case _3ds, ngc, wii, arcade, ds, ps1, ps2, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
+        
         var title: String {
             switch self {
             case .arcade: GameType.arcade.localizedName
@@ -24,6 +25,7 @@ class BIOSSelectionView: BaseView {
             case .ss: GameType.ss.localizedName
             case .ds: GameType.ds.localizedName
             case .ps1: GameType.ps1.localizedName
+            case .ps2: GameType.ps2.localizedName
             case .dc: GameType.dc.localizedName
             case .gb: GameType.gb.localizedName
             case .gbc: GameType.gbc.localizedName
@@ -53,6 +55,7 @@ class BIOSSelectionView: BaseView {
             case .ss: return .ss
             case .ds: return .ds
             case .ps1: return .ps1
+            case .ps2: return .ps2
             case .dc: return .dc
             case .gb: return .gb
             case .gbc: return .gbc
@@ -406,7 +409,9 @@ class BIOSSelectionView: BaseView {
                     for url in urls {
                         guard let biosItems = self.biosItemMaps[gameType] else { continue }
                         biosItems.forEach({ bios in
-                            if url.lastPathComponent.lowercased() == bios.fileName.lowercased() {
+                            // PS2 dumps are named after the console model, so the first picked file becomes the fixed BIOS name.
+                            if url.lastPathComponent.lowercased() == bios.fileName.lowercased() ||
+                                (gameType == .ps2 && matchs.isEmpty) {
                                 matchs.append((url, bios.fileName))
                             } else if bios.fileName == R.Strings.MAMEBiosTitle,
                                       let _ = R.BIOS.MAMEBiosMap[url.lastPathComponent.lowercased()] {

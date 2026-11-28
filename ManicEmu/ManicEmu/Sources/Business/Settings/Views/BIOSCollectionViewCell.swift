@@ -112,50 +112,7 @@ class BIOSCollectionViewCell: UICollectionViewCell {
     
     private func getBiosItems(gameType: GameType, completion: (([BIOSItem])->Void)? = nil) {
         DispatchQueue.global().async {
-            var biosItems = [BIOSItem]()
-            if gameType == .mcd {
-                biosItems = R.BIOS.MegaCDBios
-            } else if gameType == ._32x {
-                biosItems = R.BIOS.S32XBios
-            } else if gameType == .ss {
-                biosItems = R.BIOS.SaturnBios
-            } else if gameType == .ds {
-                biosItems = R.BIOS.DSBios
-            } else if gameType == .ps1 {
-                biosItems = R.BIOS.PS1Bios
-            } else if gameType == .dc {
-                biosItems = R.BIOS.DCBios
-            }  else if gameType == .gb {
-                biosItems = R.BIOS.GBBios
-            }  else if gameType == .gbc {
-                biosItems = R.BIOS.GBCBios
-            }  else if gameType == .gba {
-                biosItems = R.BIOS.GBABios
-            }  else if gameType == .fds {
-                biosItems = R.BIOS.FDSBios
-            }  else if gameType == .pm {
-                biosItems = R.BIOS.PMBios
-            } else if gameType == ._3ds {
-                biosItems = R.BIOS.ThreeDSBios
-            } else if gameType == .arcade {
-                biosItems = R.BIOS.ArcadeDSBios
-            } else if gameType == .a5200 {
-                biosItems = R.BIOS.A5200Bios
-            } else if gameType == .a7800 {
-                biosItems = R.BIOS.A7800Bios
-            } else if gameType == .lynx {
-                biosItems = R.BIOS.LynxBios
-            } else if gameType == .pce {
-                biosItems = R.BIOS.PCEBios
-            } else if gameType == .c64 {
-                biosItems = R.BIOS.C64Bios
-            } else if gameType == .amiga {
-                biosItems = R.BIOS.AmigaBios
-            } else if gameType == .wii {
-                biosItems = R.BIOS.WiiBios
-            } else if gameType == .ngc {
-                biosItems = gameType.biosItems
-            }
+            var biosItems = gameType.biosItems
             let fileManager = FileManager.default
             for (index, bios) in biosItems.enumerated() {
                 var biosInLib = R.Path.System.appendingPathComponent(bios.fileName)
@@ -240,7 +197,9 @@ class BIOSCollectionViewCell: UICollectionViewCell {
                                     var mameMatchs = [(url: URL, fileName: String)]()
                                     for url in urls {
                                         biosItems.forEach({ bios in
-                                            if url.lastPathComponent.lowercased() == bios.fileName.lowercased() {
+                                            // PS2 dumps are named after the console model, so the first picked file becomes the fixed BIOS name.
+                                            if url.lastPathComponent.lowercased() == bios.fileName.lowercased() ||
+                                                (gameType == .ps2 && matchs.isEmpty) {
                                                 matchs.append((url, bios.fileName))
                                             } else if bios.fileName == R.Strings.MAMEBiosTitle,
                                                       let _ = R.BIOS.MAMEBiosMap[url.lastPathComponent.lowercased()] {

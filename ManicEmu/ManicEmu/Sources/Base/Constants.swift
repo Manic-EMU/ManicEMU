@@ -565,8 +565,11 @@ extension _R {
         static let ThreeDSHomeMenuBase = ThreeDS.appendingPathComponent("nand/00000000000000000000000000000000/title/00040030")
         static let CitraConfig = ThreeDS.appendingPathComponent("config/config.ini")
         static let CitraDefaultConfig = Resource.appendingPathComponent("3DS.ini")
+        static let PCSX2DefaultConfig = Resource.appendingPathComponent("pcsx2.ini")
         static let AzaharConfig = Libretro.appendingPathComponent("config/Azahar/Azahar.opt")
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
+        /// PCSX2 data root: memory cards, save states, caches and settings.
+        static let PCSX2 = Document.appendingPathComponent(EmulationCore.PCSX2.name)
         #if os(tvOS)
         static let Libretro = TVStorage.sharedRootPath.appendingPathComponent("Libretro")
         #else
@@ -1465,6 +1468,11 @@ extension _R {
             BIOSItem(fileName: "scph5500.bin", imported: false, desc: "PS1 JP BIOS - Required for JP games", required: false),
             BIOSItem(fileName: "scph5501.bin", imported: false, desc: "PS1 US BIOS - Required for US games", required: false),
             BIOSItem(fileName: "scph5502.bin", imported: false, desc: "PS1 EU BIOS - Required for EU games", required: false)
+        ]
+        
+        /// Any PS2 BIOS dump is stored under this fixed name; PCSX2 detects the region itself.
+        static let PS2Bios = [
+            BIOSItem(fileName: "ps2_bios.bin", imported: false, desc: R.string.localizable.ps2BiosDesc(), required: true)
         ]
         
         static let DCBios = [

@@ -2716,9 +2716,33 @@
 		E55FB21330B5A00100E2EEE8 /* WatchShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55FB20330B5A00100E2EEE8 /* WatchShellView.swift */; };
 		E55FB21430B5A00100E2EEE8 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55FB20430B5A00100E2EEE8 /* WatchGameView.swift */; };
 		E55FB21530B5A00100E2EEE8 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E55FB20630B5A00100E2EEE8 /* Localizable.strings */; };
+		E560092C30B9554B00DAA419 /* PS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560092B30B9554900DAA419 /* PS2.swift */; };
+		E560092D30B9554B00DAA419 /* PS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560092B30B9554900DAA419 /* PS2.swift */; };
+		E560092E30B9554B00DAA419 /* PS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560092B30B9554900DAA419 /* PS2.swift */; };
+		E560092F30B9554B00DAA419 /* PS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560092B30B9554900DAA419 /* PS2.swift */; };
+		E560093030B9554B00DAA419 /* PS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560092B30B9554900DAA419 /* PS2.swift */; };
+		E560099030B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
+		E560099130B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
+		E560099230B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
+		E560099330B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
+		E560099430B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
+		E56009AB30BA94AC00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E560097B30B974F200DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E56009AC30BA94B400DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E560097B30B974F200DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E56009AD30BA94E900DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E560097B30B974F200DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A0230B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
+		E5600A0330B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
+		E5600A0430B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
+		E5600A0530B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
+		E5600A0630B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
+		E5600A1230B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
+		E5600A1330B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
+		E5600A1430B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
+		E5600A1530B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
+		E5600A1630B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
 		E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB33080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
+		E5A1C5F2300000000000A003 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5A1C5F2300000000000A001 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5D10A010000000000000011 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000012 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000013 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
@@ -2907,6 +2931,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E56009AB30BA94AC00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				00000000000051A100000204 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				00000000000051A100000205 /* mesen-s.libretro.framework in Embed Frameworks */,
 				00000000000051A100000206 /* gpsp.libretro.framework in Embed Frameworks */,
@@ -2971,6 +2996,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E56009AD30BA94E900DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614930543815007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				57909691303EF3A300A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
@@ -3049,6 +3075,7 @@
 				DE2953C2BE0E42C8A8F0EEAB /* eka2l1.libretro.framework in Embed Frameworks */,
 				57CDCF4F2FD5CBD3005BA4C8 /* MoltenVK.xcframework in Embed Frameworks */,
 				57CDCF502FD5CBD3005BA4C8 /* Citra.framework in Embed Frameworks */,
+				E5A1C5F2300000000000A003 /* PCSX2.framework in Embed Frameworks */,
 				57CDCF512FD5CBD3005BA4C8 /* Libretro.framework in Embed Frameworks */,
 				57CDCF522FD5CBD3005BA4C8 /* azahar.libretro.framework in Embed Frameworks */,
 				57CDCF532FD5CBD3005BA4C8 /* pcsx.rearmed.libretro.framework in Embed Frameworks */,
@@ -3090,6 +3117,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E56009AC30BA94B400DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C61483054380D007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				57909690303EF39B00A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
@@ -8299,7 +8327,13 @@
 		E55FB20330B5A00100E2EEE8 /* WatchShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchShellView.swift; sourceTree = "<group>"; };
 		E55FB20430B5A00100E2EEE8 /* WatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameView.swift; sourceTree = "<group>"; };
 		E55FB20530B5A00100E2EEE8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		E560092B30B9554900DAA419 /* PS2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2.swift; sourceTree = "<group>"; };
+		E560097B30B974F200DAA419 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = PCSX2.framework; sourceTree = "<group>"; };
+		E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CoreConfigsView.swift; sourceTree = "<group>"; };
+		E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CoreSettings.swift; sourceTree = "<group>"; };
+		E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CheatFile.swift; sourceTree = "<group>"; };
 		E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProHUDExtensions.swift; sourceTree = "<group>"; };
+		E5A1C5F2300000000000A001 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/PCSX2.framework; sourceTree = SOURCE_ROOT; };
 		E5D10A010000000000000001 /* DuoLayoutKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoLayoutKit.swift; sourceTree = "<group>"; };
 		E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		E5TS000130B5600100936201 /* TopShelfSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelfSnapshot.swift; sourceTree = "<group>"; };
@@ -8932,6 +8966,7 @@
 			isa = PBXGroup;
 			children = (
 				577005772D3D60B300762E8F /* GameCheat.swift */,
+				E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */,
 				5770055E2D3CC3FF00762E8F /* Skin.swift */,
 				5770055C2D3CC3D700762E8F /* GameSaveState.swift */,
 				577005592D3CC35500762E8F /* Game.swift */,
@@ -9077,6 +9112,8 @@
 			isa = PBXGroup;
 			children = (
 				5760A3693028CAF8002CCF6B /* LibretroCoreConfigsView.swift */,
+				E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */,
+				E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */,
 				57F3BAEA2F6541AB00ABF4B3 /* J2MESettingView.swift */,
 				57399ACE2E40BB4400AB73DD /* PSXSBIDescCollectionCell.swift */,
 				57399AC72E40AFB100AB73DD /* PSXSBICollectionCell.swift */,
@@ -14365,6 +14402,7 @@
 		57C75AD42FD572260093A2B3 /* Cores */ = {
 			isa = PBXGroup;
 			children = (
+				E560097B30B974F200DAA419 /* PCSX2.framework */,
 				E54088D530B4353D002FE698 /* blastem.libretro.framework */,
 				570C6146305437FE007E0C53 /* mednafen.wswan.libretro.framework */,
 				57909689303EF38000A53656 /* mesen-s.libretro.framework */,
@@ -14616,6 +14654,7 @@
 		57F0D8402DE2CD7500760F57 /* Cores */ = {
 			isa = PBXGroup;
 			children = (
+				E560092B30B9554900DAA419 /* PS2.swift */,
 				E524FBC7308F2B38009885DA /* WiiU.swift */,
 				6809D2DE31034EF5B9135498 /* FLASH.swift */,
 				16B86ECC930242969A108735 /* WSC.swift */,
@@ -15126,6 +15165,7 @@
 			children = (
 				57C75B4D2FD592860093A2B3 /* MoltenVK.xcframework */,
 				57C75AB02FD5575D0093A2B3 /* Citra.framework */,
+				E5A1C5F2300000000000A001 /* PCSX2.framework */,
 				5720CF1A2DB7756E0090C0F6 /* GLKit.framework */,
 				5720CF182DB775680090C0F6 /* OpenGLES.framework */,
 				571748382DA26F1E007CCE25 /* CoreBluetooth.framework */,
@@ -15888,6 +15928,9 @@
 				00000000000051A100000041 /* ShaderPreviewView.swift in Sources */,
 				00000000000051A100000042 /* PretendoNetworkingView.swift in Sources */,
 				00000000000051A100000043 /* CheevosPopupView.swift in Sources */,
+				E560099130B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */,
+				E5600A0330B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
+				E5600A1330B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				00000000000051A100000044 /* FocusSoundEffects.swift in Sources */,
 				00000000000051A100000045 /* GlobalCoreSwitch.swift in Sources */,
 				00000000000051A100000046 /* ASListCustomCollectionCell.swift in Sources */,
@@ -15980,6 +16023,7 @@
 				00000000000051A10000009B /* ASListToolView.swift in Sources */,
 				00000000000051A10000009C /* PhotoSaver.swift in Sources */,
 				00000000000051A10000009D /* PurchaseManager.swift in Sources */,
+				E560092C30B9554B00DAA419 /* PS2.swift in Sources */,
 				E524FC053090E598009885DA /* BitBopKit.swift in Sources */,
 				00000000000051A10000009E /* ProHUDExtensions.swift in Sources */,
 				00000000000051A10000009F /* FlexItemView.swift in Sources */,
@@ -16341,6 +16385,9 @@
 				579093B1303C7D9100A53656 /* ShaderPreviewView.swift in Sources */,
 				579093B2303C7D9100A53656 /* PretendoNetworkingView.swift in Sources */,
 				579093B3303C7D9100A53656 /* CheevosPopupView.swift in Sources */,
+				E560099230B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */,
+				E5600A0430B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
+				E5600A1430B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				576C4BE9304174AA00DB526E /* FocusSoundEffects.swift in Sources */,
 				579093B4303C7D9100A53656 /* GlobalCoreSwitch.swift in Sources */,
 				579093B5303C7D9100A53656 /* ASListCustomCollectionCell.swift in Sources */,
@@ -16433,6 +16480,7 @@
 				57909406303C7D9100A53656 /* ASListToolView.swift in Sources */,
 				57909407303C7D9100A53656 /* PhotoSaver.swift in Sources */,
 				57909408303C7D9100A53656 /* PurchaseManager.swift in Sources */,
+				E560092F30B9554B00DAA419 /* PS2.swift in Sources */,
 				E524FC033090E598009885DA /* BitBopKit.swift in Sources */,
 				E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */,
 				57909409303C7D9100A53656 /* FlexItemView.swift in Sources */,
@@ -16794,6 +16842,9 @@
 				AED256764FD54048C6549E8E /* CheevosPopupView.swift in Sources */,
 				E7CFBCA304B94F8FAD9B1795 /* ProHUDExtensions.swift in Sources */,
 				611C2675E0B6106159D5CC2C /* FocusSoundEffects.swift in Sources */,
+				E560099030B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */,
+				E5600A0230B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
+				E5600A1230B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				DBACE49ADC2DB616E1BE5EB1 /* GlobalCoreSwitch.swift in Sources */,
 				2EAF4C3902226931B83814F0 /* ASListCustomCollectionCell.swift in Sources */,
 				FDBCBF13836328C070D2E893 /* ASSheetView.swift in Sources */,
@@ -17096,6 +17147,7 @@
 				4C904B748EE5814038EEDE05 /* FeaturesCell.swift in Sources */,
 				7210107CD85ACF93D725ABDA /* SymbianFirmwareView.swift in Sources */,
 				EF7B592202A0D8A50887DA9B /* ImportServiceListCollectionViewCell.swift in Sources */,
+				E560092D30B9554B00DAA419 /* PS2.swift in Sources */,
 				80ABC8569C0925AE966FD44C /* main.swift in Sources */,
 				1C80921CAD0252E36C42E4D5 /* ManufacturerCategoryView.swift in Sources */,
 				A44D286BE7AE820B41983C02 /* SettingsBottomView.swift in Sources */,
@@ -17245,6 +17297,9 @@
 				57FD14133011C73D007F211A /* ShaderPreviewView.swift in Sources */,
 				57CDCDA32FD5CBD3005BA4C8 /* PretendoNetworkingView.swift in Sources */,
 				57CDCDA52FD5CBD3005BA4C8 /* CheevosPopupView.swift in Sources */,
+				E560099330B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */,
+				E5600A0530B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
+				E5600A1530B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				576C4BE8304174AA00DB526E /* FocusSoundEffects.swift in Sources */,
 				57CDCDA62FD5CBD3005BA4C8 /* GlobalCoreSwitch.swift in Sources */,
 				57D482B23019D3330030A771 /* ASListCustomCollectionCell.swift in Sources */,
@@ -17337,6 +17392,7 @@
 				57BF60962FE2ABF70073D318 /* ASListToolView.swift in Sources */,
 				57CDCDEA2FD5CBD3005BA4C8 /* PhotoSaver.swift in Sources */,
 				57CDCDEC2FD5CBD3005BA4C8 /* PurchaseManager.swift in Sources */,
+				E560093030B9554B00DAA419 /* PS2.swift in Sources */,
 				E524FC023090E598009885DA /* BitBopKit.swift in Sources */,
 				E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */,
 				577160AF30078D680088345B /* FlexItemView.swift in Sources */,
@@ -17704,6 +17760,9 @@
 				57DCE7DB2E0D38650079E3AA /* INIFile.swift in Sources */,
 				57D94253302CA90B00C06208 /* GameCoverModifyView.swift in Sources */,
 				5770068D2D438FEA00762E8F /* ControllersSettingView.swift in Sources */,
+				E560099430B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */,
+				E5600A0630B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
+				E5600A1630B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				57CCB34A2D65B3DC0036476B /* ImageFetcher.swift in Sources */,
 				57D483C23021D61D0030A771 /* AddTriggerButtonStyleView.swift in Sources */,
 				5796DB282FE419680051F661 /* ASSwitch.swift in Sources */,
@@ -17732,6 +17791,7 @@
 				57F632AD2D6FEC32007270E8 /* WebDavServiceProvider.swift in Sources */,
 				68A011012026091500000007 /* RommClient.swift in Sources */,
 				68A011012026091500000008 /* RommServiceProvider.swift in Sources */,
+				E560092E30B9554B00DAA419 /* PS2.swift in Sources */,
 				68A01101202609150000000C /* RommLibrary.swift in Sources */,
 				570F59102DC5BB03007BFD92 /* ThemeColorCollectionViewCell.swift in Sources */,
 				57B6ECCD2D798425002E619C /* CheatTypeExtensions.swift in Sources */,

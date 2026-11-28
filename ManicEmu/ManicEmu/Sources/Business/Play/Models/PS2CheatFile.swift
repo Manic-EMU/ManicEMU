@@ -1,0 +1,85 @@
+//
+//  PS2CheatFile.swift
+//  ManicEmu
+//
+//  Writes enabled PNACH groups into Documents/PCSX2/cheats and toggles EnableCheats.
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import Foundation
+#if !SIMULATOR && !os(tvOS)
+import PCSX2
+#endif
+
+enum PS2CheatFile {
+    struct Group {
+        let name: String
+        let code: String
+    }
+
+    /// Each `[Group]` becomes one cheat. Lines before the first group, including `gametitle=`, are ignored.
+    /// A later group with the same name is dropped. PCSX2 keeps the first and does not merge the patch lines.
+    static func parse(_ text: String) -> [Group] {
+        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        var groups: [Group] = []
+        var seenNames = Set<String>()
+        var name: String?
+        var lines: [String] = []
+
+        func flush() {
+            guard let name, !name.isEmpty, seenNames.insert(name).inserted else { return }
+            let code = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            if code.contains("patch=") {
+                groups.append(Group(name: name, code: code))
+            } else {
+                seenNames.remove(name)
+            }
+        }
+
+        for rawLine in normalized.split(separator: "\n", omittingEmptySubsequences: false) {
+            let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("["), trimmed.hasSuffix("]"), trimmed.count > 2 {
+                flush()
+                name = String(trimmed.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+                lines = [String(trimmed)]
+                continue
+            }
+            if name != nil {
+                lines.append(String(rawLine))
+            }
+        }
+        flush()
+        return groups
+    }
+
+    /// Rewrites `<CRC>.pnach` from enabled cheats and updates the core's cheat switch.
+    static func sync(game: Game) {
+        guard game.isPCSX2Core, !game.isExternalPS2 else { return }
+        let enabled = game.gameCheats.filter { !$0.isDeleted && $0.activate }
+        let names = Array(enabled.map(\.name))
+        let body = enabled.map(\.code).joined(separator: "\n")
+#if !SIMULATOR && !os(tvOS)
+        let core = PCSX2Core.shared
+        let crc = core.gameCRC(forPath: game.romUrl.path)
+        // A zero CRC while a VM is running means this is not the booted game, or the ELF is not loaded yet.
+        if core.isRunning && crc == 0 {
+            return
+        }
+#else
+        let crc: UInt32 = 0
+#endif
+        if crc != 0 {
+            let directory = URL(fileURLWithPath: R.Path.PCSX2).appendingPathComponent("cheats")
+            let fileURL = directory.appendingPathComponent(String(format: "%08X.pnach", crc))
+            do {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try body.write(to: fileURL, atomically: true, encoding: .utf8)
+            } catch {
+                Log.error("[PS2CheatFile] failed to write \(fileURL.lastPathComponent): \(error)")
+            }
+        }
+#if !SIMULATOR && !os(tvOS)
+        core.applyCheatsEnabled(!names.isEmpty, names: names)
+#endif
+    }
+}

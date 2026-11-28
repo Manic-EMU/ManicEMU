@@ -8,7 +8,6 @@
 
 import UIKit
 import IceCream
-import KeychainAccess
 import CloudServiceKit
 import RealmSwift
 
@@ -172,7 +171,7 @@ final class TVStorage {
     
     /// Drop the active mode before the user picks another one. Runtime becomes the idle folder again.
     func deactivate() {
-        stopMirroringImportServices()
+        stopTrackingLocalRecovery()
         try? attachRuntime(folder: Self.idleFolderName)
         currentMode = nil
         CreamAsset.customRootURL = nil
@@ -587,26 +586,16 @@ enum TVLocalRecovery {
     }
 }
 
-// MARK: - Import service mirror
+// MARK: - Local recovery tracking
 
 extension TVStorage {
-    private static let keychain = Keychain(service: R.Config.AppIdentifier + ".tv.import-services")
-    private static let importServicesKey = "ImportServices"
+    private static var gamesToken: NotificationToken?
     
-    private static var importServicesToken: NotificationToken?
-    
-    /// Local mode: refresh the Keychain mirror whenever a service is added, edited or removed.
-    func startMirroringImportServices() {
-        stopMirroringImportServices()
+    /// Local mode: drop recovery entries for games the user deleted, so a later recovery does not bring them back.
+    func startTrackingLocalRecovery() {
+        stopTrackingLocalRecovery()
         guard currentMode == .local else { return }
-        mirrorImportServices()
-        Self.importServicesToken = Database.realm.objects(ImportService.self).observe { [weak self] change in
-            if case .update = change {
-                self?.mirrorImportServices()
-            }
-        }
-        // Games the user deletes must not come back with a later recovery. Only deletions prune, so a
-        // recovery that is still re-importing (insertions only) keeps the remaining entries.
+        // Only deletions prune, so a recovery that is still re-importing (insertions only) keeps the remaining entries.
         Self.gamesToken = Database.realm.objects(Game.self).observe { [weak self] change in
             guard let self, case .update(let games, let deletions, _, _) = change, !deletions.isEmpty else { return }
             let remaining = Set(games.map(\.id))
@@ -614,85 +603,8 @@ extension TVStorage {
         }
     }
     
-    private static var gamesToken: NotificationToken?
-    
-    func stopMirroringImportServices() {
-        Self.importServicesToken?.invalidate()
-        Self.importServicesToken = nil
+    func stopTrackingLocalRecovery() {
         Self.gamesToken?.invalidate()
         Self.gamesToken = nil
-    }
-    
-    /// Keep a Keychain copy of the local-mode import services (with credentials) so a purge does not lose them.
-    func mirrorImportServices() {
-        guard currentMode == .local else { return }
-        let services = Database.realm.objects(ImportService.self).where { !$0.isDeleted }
-        let snapshots = services.map { ImportServiceSnapshot(service: $0) }
-        if let data = try? JSONEncoder().encode(Array(snapshots)) {
-            try? Self.keychain.set(data, key: Self.importServicesKey)
-        }
-    }
-    
-    /// Re-create mirrored import services that are missing from the (purged) local Realm.
-    func restoreImportServicesIfNeeded() {
-        guard currentMode == .local,
-              let data = try? Self.keychain.getData(Self.importServicesKey),
-              let snapshots = try? JSONDecoder().decode([ImportServiceSnapshot].self, from: data) else { return }
-        let realm = Database.realm
-        let missing = snapshots.filter { realm.object(ofType: ImportService.self, forPrimaryKey: $0.id) == nil }
-        guard !missing.isEmpty else { return }
-        try? realm.write {
-            for snapshot in missing {
-                realm.add(snapshot.makeService())
-            }
-        }
-    }
-}
-
-/// Codable copy of an `ImportService`, used only for the Keychain mirror.
-private struct ImportServiceSnapshot: Codable {
-    let id: Int
-    let type: Int
-    let extras: String?
-    let detail: String?
-    let token: String?
-    let refreshToken: String?
-    let scheme: String?
-    let host: String?
-    let port: Int?
-    let path: String?
-    let user: String?
-    let password: String?
-    
-    init(service: ImportService) {
-        id = service.id
-        type = service.type.rawValue
-        extras = service.extras
-        detail = service.detail
-        token = service.token
-        refreshToken = service.refreshToken
-        scheme = service.scheme
-        host = service.host
-        port = service.port
-        path = service.path
-        user = service.user
-        password = service.password
-    }
-    
-    func makeService() -> ImportService {
-        let service = ImportService()
-        service.id = id
-        service.type = ImportServiceType(rawValue: type) ?? .samba
-        service.extras = extras
-        service.detail = detail
-        service.token = token
-        service.refreshToken = refreshToken
-        service.scheme = scheme
-        service.host = host
-        service.port = port
-        service.path = path
-        service.user = user
-        service.password = password
-        return service
     }
 }

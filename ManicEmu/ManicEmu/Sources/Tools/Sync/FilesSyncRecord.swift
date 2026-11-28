@@ -29,7 +29,7 @@ enum FilesSyncIntentKind: Int, PersistableEnum {
 
 extension FilesSyncRecord: CKRecordConvertible & CKRecordRecoverable {}
 
-/// Intent table of the iCloud Drive era (before 2.0.3). Still synced by IceCream so older
+/// Intent table of the iCloud Drive era (before 2.1.0). Still synced by IceCream so older
 /// devices keep working, but this version only reads it for the legacy Drive bridge.
 class FilesSyncRecord: Object, ObjectUpdatable {
     /// SHA-256 of `path` so the CloudKit record name stays ASCII and under 255 characters.

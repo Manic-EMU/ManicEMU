@@ -386,7 +386,7 @@ final class FilesSyncManager {
     /// Legacy Drive files that have not been imported into CloudKit yet.
     var legacyPendingCount: Int { engine.legacyPendingCount }
     
-    /// Deletes the iCloud Drive `Documents` copy left by versions before 2.0.3 and turns the
+    /// Deletes the iCloud Drive `Documents` copy left by versions before 2.1.0 and turns the
     /// read-only bridge off on this device. Completion runs on the main thread.
     func deleteLegacyDrive(completion: @escaping (Error?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {

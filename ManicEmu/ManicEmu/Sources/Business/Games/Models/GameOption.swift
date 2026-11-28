@@ -1194,7 +1194,8 @@ enum GameOption: Int, CaseIterable {
                 .symbianDevice,
                 .coverScraping,
                 .dolphinCpuCore,
-                .bitbop
+                .bitbop,
+                .playOnWatch
             ]
         }
     }
@@ -1263,7 +1264,7 @@ enum GameOption: Int, CaseIterable {
             return [.cover, .editLink, .delete]
         }
         
-        if game.gameType.externalType {
+        if game.gameType.externalType || game.isExternalPS2 {
             return [.rename, .cover, .delete]
         }
         

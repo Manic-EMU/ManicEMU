@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 class CheatCodeListView: BaseView {
     private let game: Game
     private let isFBNeoGame: Bool
+    private let isPS2Game: Bool
     private let gameCheats: Results<GameCheat>?
     private var fbNeoCheats = [GameCheat]()
     private var datas: [GameCheat] {
@@ -103,6 +104,7 @@ class CheatCodeListView: BaseView {
             self.gameCheats = game.gameCheats.where({ !$0.isDeleted })
         }
         self.isFBNeoGame = isFBNeo
+        self.isPS2Game = game.isPCSX2Core && !game.isExternalPS2
         super.init(frame: .zero)
         
         if !isFBNeoGame {
@@ -114,6 +116,7 @@ class CheatCodeListView: BaseView {
                         self.updateNavigation()
                         self.updateContents()
                         DolphinCheatINI.sync(game: self.game)
+                        PS2CheatFile.sync(game: self.game)
                     }
                 default:
                     break
@@ -134,6 +137,7 @@ class CheatCodeListView: BaseView {
         }
         listPageView = listView
         DolphinCheatINI.sync(game: game)
+        PS2CheatFile.sync(game: game)
     }
     
     convenience init(game: Game) {
@@ -250,8 +254,7 @@ class CheatCodeListView: BaseView {
                         //delete some
                         deleteSelectedCheats()
                     }
-                } else if index == 1 {
-                    //edit
+                } else if index == 1, !isPS2Game {
                     guard let cheat = selectedDatas.first else { return }
                     AddCheatCodeView.show(game: game, editGameCheat: cheat)
                 }
@@ -270,7 +273,7 @@ class CheatCodeListView: BaseView {
                         //selected save state
                         selectedItems.insert(cheat.id)
                     }
-                } else {
+                } else if !isPS2Game {
                     AddCheatCodeView.show(game: game, editGameCheat: cheat)
                 }
             }
@@ -279,7 +282,11 @@ class CheatCodeListView: BaseView {
                 topViewController(in: hostingWindowScene)?.present(PurchaseViewController(), animated: true)
                 return
             }
-            AddCheatCodeView.show(game: game)
+            if isPS2Game {
+                importPS2Cheats()
+            } else {
+                AddCheatCodeView.show(game: game)
+            }
         } else if let index = action.longPressValue?.section {
             guard !isEditMode else { return }
             let cheat = datas[index]
@@ -308,7 +315,7 @@ class CheatCodeListView: BaseView {
     
     private func getToolView() -> ASListPage.Tool? {
         if selectedItems.count > 0 {
-            if selectedItems.count == 1 {
+            if selectedItems.count == 1, !isPS2Game {
                 return ASListPage.Tool.defaultTool(otherIcons: [
                     .symbolImage(R.image.delete_iconSymbols(), colors: [R.Color.Red]),
                     .symbolImage(R.image.edit_iconSymbols())
@@ -328,7 +335,11 @@ class CheatCodeListView: BaseView {
         if isFBNeoGame {
             return .init(icon: .image(R.image.cheatcode_empty_icon()),
                          title: R.string.localizable.fbNeoNoCheats())
-            
+        } else if isPS2Game {
+            return .init(icon: .image(R.image.cheatcode_empty_icon()),
+                         title: R.string.localizable.cheatCodeEmptyTitle(),
+                         detail: R.string.localizable.ps2CheatEmptyDetail(),
+                         layoutInsets: .insets(bottom: R.Size.ContentInsetBottom(window: hostingWindow) + R.Size.ButtonExtraLarge))
         } else {
             return .init(icon: .image(R.image.cheatcode_empty_icon()),
                          title: R.string.localizable.cheatCodeEmptyTitle(),
@@ -444,6 +455,7 @@ class CheatCodeListView: BaseView {
                 })
             }
             DolphinCheatINI.sync(game: game)
+            PS2CheatFile.sync(game: game)
         }
         
         if !UserDefaults.standard.bool(forKey: R.DefaultKey.HasShowCheatCodeWarning), activate {
@@ -542,6 +554,45 @@ class CheatCodeListView: BaseView {
             if cheats.count == 0 {
                 UIView.makeToast(message: R.string.localizable.cheatImportFailed())
             }
+        }
+    }
+
+    private func importPS2Cheats() {
+        let type = UTType(filenameExtension: "pnach") ?? .data
+        FilesImporter.shared.presentImportController(supportedTypes: [type],
+                                                     allowsMultipleSelection: true,
+                                                     manualHandle: { [weak self] urls in
+            self?.importPNACH(urls: urls)
+        }, in: hostingWindowScene)
+    }
+
+    private func importPNACH(urls: [URL]) {
+        guard let gameCheats else { return }
+        var newCheats: [GameCheat] = []
+        var index = 0
+        for url in urls {
+            let text = (try? String(contentsOf: url, encoding: .utf8))
+                ?? (try? String(contentsOf: url, encoding: .isoLatin1))
+            guard let text else { continue }
+            for group in PS2CheatFile.parse(text) {
+                if gameCheats.contains(where: { $0.code == group.code }) || newCheats.contains(where: { $0.code == group.code }) {
+                    continue
+                }
+                let cheat = GameCheat()
+                cheat.id += index
+                cheat.name = group.name
+                cheat.code = group.code
+                cheat.type = "pnach"
+                newCheats.append(cheat)
+                index += 1
+            }
+        }
+        guard newCheats.count > 0 else {
+            UIView.makeToast(message: R.string.localizable.cheatImportFailed())
+            return
+        }
+        Game.change { _ in
+            game.gameCheats.append(objectsIn: newCheats)
         }
     }
     
