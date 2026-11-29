@@ -605,6 +605,10 @@ Press the controller button to complete mapping...";
 "FilesImporterErrorBadCue" = "Failed to import \"%@\". The file may be invalid or not UTF-8 encoded. Please check the format.";
 "Leaderboard" = "Leaderboard";
 "LeaderboardStart" = "Leaderboard Start: ";
+"LeaderboardFailed" = "Leaderboard Failed: ";
+"LeaderboardAttemptFailed" = "This attempt failed.";
+"LeaderboardSubmitted" = "Leaderboard Submitted: ";
+"LeaderboardSubmittedValue" = "Your result: %@";
 "TurnOffHardcoreAlert" = "Switching to Softcore is permanent. To return to Hardcore, you must reset the game. Continue?";
 
 "AchievementsMissableAlert" = "The achievement cannot be earned after some point in the playthrough and would require another playthrough if missed";
@@ -1365,6 +1369,6 @@ Press the controller button to complete mapping...";
 "WatchSaveReplaceDetail" = "A different game save for %@ arrived from Apple Watch. Replace the one on this device?";
 "PS2BiosDesc" = "Required to play PS2 games. Any PS2 BIOS file works and is saved as ps2_bios.bin.";
 "PS2StartFailed" = "Couldn’t start the PS2 game: %@";
-"PS2ViewNotReady" = "The picture view is not ready.";
+"PS2ViewNotReady" = "The game screen isn’t ready.";
 "Ps2CheatDownloadNotPnach" = "The downloaded file is not a .pnach file.";
 "Ps2CheatEmptyDetail" = "Import a .pnach file. Each section in brackets becomes one cheat code.";

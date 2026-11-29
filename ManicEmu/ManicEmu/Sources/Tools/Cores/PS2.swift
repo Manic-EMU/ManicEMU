@@ -160,6 +160,9 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
         core.fastInterpreter = true
         core.isMuted = mute
         core.speedMultiplier = speed
+        core.achievementEventHandler = { event in
+            Self.postAchievementEvent(event)
+        }
         var didStart = false
         core.stateHandler = { state in
             guard state == .running, !didStart else { return }
@@ -186,7 +189,34 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
 #if !SIMULATOR && !os(tvOS)
         core.errorHandler = nil
         core.stateHandler = nil
+        core.achievementEventHandler = nil
         core.stop()
+#endif
+    }
+
+    /// Writes the signed-in RetroAchievements account into PCSX2 before the next start.
+    /// The token stays in the core's memory secrets layer. Manic EMU remains the account store.
+    func applyRetroAchievements(enabled: Bool, hardcore: Bool, username: String, token: String) {
+#if !SIMULATOR && !os(tvOS)
+        core.setSettingValue(enabled ? "true" : "false", section: "Achievements", key: "Enabled")
+        core.setSettingValue(hardcore ? "true" : "false", section: "Achievements", key: "ChallengeMode")
+        core.setSettingValue("false", section: "Achievements", key: "Notifications")
+        core.setSettingValue("false", section: "Achievements", key: "LeaderboardNotifications")
+        core.setSettingValue("false", section: "Achievements", key: "SoundEffects")
+        if enabled {
+            core.setSettingValue(username, section: "Achievements", key: "Username")
+            core.setSettingValue(token, section: "Achievements", key: "Token")
+        } else {
+            core.setSettingValue(nil, section: "Achievements", key: "Username")
+            core.setSettingValue(nil, section: "Achievements", key: "Token")
+        }
+#endif
+    }
+
+    /// Live hardcore switch. PCSX2 applies `ChallengeMode` on the CPU thread and can disable it without a reset.
+    func setRetroAchievementsHardcore(_ enabled: Bool) {
+#if !SIMULATOR && !os(tvOS)
+        core.setSettingValue(enabled ? "true" : "false", section: "Achievements", key: "ChallengeMode")
 #endif
     }
     
@@ -213,6 +243,15 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     func reset() {
 #if !SIMULATOR && !os(tvOS)
         core.reset()
+#endif
+    }
+    
+    func updateAnalogMode() {
+#if !SIMULATOR && !os(tvOS)
+        core.setButton(.analog, pressed: true, port: 0)
+        DispatchQueue.main.asyncAfter(delay: 0.1, execute: {
+            self.core.setButton(.analog, pressed: false, port: 0)
+        })
 #endif
     }
     
@@ -356,6 +395,126 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
         case .select: return .select
         default: return nil
         }
+    }
+
+    /// Turns a PCSX2 achievement payload into the objects PlayViewController already observes.
+    private static func postAchievementEvent(_ event: [String: Any]) {
+        guard let kind = event["kind"] as? String else { return }
+        let object: Any
+        switch kind {
+        case "unlock", "progressShow", "progressHide", "progressUpdate", "challengeShow", "challengeHide":
+            object = achievement(from: event, kind: kind)
+        case "summary":
+            object = summary(from: event)
+        case "completion":
+            object = CheevosCompletion()
+        case "leaderboard":
+            object = leaderboard(from: event)
+        case "hardcoreDisabled":
+            NotificationCenter.default.post(name: R.NotificationName.TurnOffHardcore, object: nil)
+            return
+        case "trackerShow", "trackerHide", "trackerUpdate":
+            object = tracker(from: event, kind: kind)
+        case "serverError":
+            object = (event["message"] as? String) ?? "RetroAchievements Server Error"
+        default:
+            return
+        }
+        NotificationCenter.default.post(name: Notification.Name("RetroAchievementsNotification"), object: object)
+    }
+
+    private static func achievement(from event: [String: Any], kind: String) -> CheevosAchievement {
+        let achievement = CheevosAchievement()
+        achievement.title = event["title"] as? String
+        achievement._description = event["description"] as? String
+        achievement.badgeName = event["badgeName"] as? String
+        achievement.measuredProgress = event["measuredProgress"] as? String
+        achievement.measuredPercent = CGFloat(doubleValue(event, "measuredPercent"))
+        achievement._id = intValue(event, "id")
+        achievement.points = intValue(event, "points")
+        let unlockTime = doubleValue(event, "unlockTime")
+        if unlockTime > 0 {
+            achievement.unlockTime = Date(timeIntervalSince1970: unlockTime)
+        }
+        let state = intValue(event, "state")
+        achievement.state = state
+        // Libretro stores the unlock state in `category` as well.
+        achievement.category = state
+        achievement.bucket = intValue(event, "bucket")
+        achievement.unlocked = boolValue(event, "unlocked")
+        achievement.rarity = CGFloat(doubleValue(event, "rarity"))
+        achievement.rarityHardcore = CGFloat(doubleValue(event, "rarityHardcore"))
+        achievement.type = intValue(event, "type")
+        achievement.unlockedBadgeUrl = event["unlockedBadgeUrl"] as? String
+        achievement.activeBadgeUrl = event["activeBadgeUrl"] as? String
+        switch kind {
+        case "progressShow", "progressUpdate":
+            achievement.isProgressAchievement = true
+            achievement.show = true
+        case "progressHide":
+            achievement.isProgressAchievement = true
+            achievement.show = false
+        case "challengeShow":
+            achievement.isChallengeAchievement = true
+            achievement.show = true
+        case "challengeHide":
+            achievement.isChallengeAchievement = true
+            achievement.show = false
+        default:
+            break
+        }
+        return achievement
+    }
+
+    private static func summary(from event: [String: Any]) -> CheevosSummary {
+        let summary = CheevosSummary()
+        summary.title = event["title"] as? String
+        summary.badgeUrl = event["badgeUrl"] as? String
+        summary.coreAchievementsNum = intValue(event, "coreAchievementsNum")
+        summary.unofficialAchievementsNum = intValue(event, "unofficialAchievementsNum")
+        summary.unlockedAchievementsNum = intValue(event, "unlockedAchievementsNum")
+        summary.unsupportedAchievementsNum = intValue(event, "unsupportedAchievementsNum")
+        summary.corePoints = intValue(event, "corePoints")
+        summary.unlockedPoints = intValue(event, "unlockedPoints")
+        return summary
+    }
+
+    private static func leaderboard(from event: [String: Any]) -> CheevosLeaderboard {
+        let leaderboard = CheevosLeaderboard()
+        leaderboard.title = event["title"] as? String
+        leaderboard._description = event["description"] as? String
+        leaderboard.phase = event["phase"] as? String
+        leaderboard.trackerValue = event["trackerValue"] as? String
+        return leaderboard
+    }
+
+    private static func tracker(from event: [String: Any], kind: String) -> CheevosLeaderboardTracker {
+        let tracker = CheevosLeaderboardTracker()
+        tracker._id = intValue(event, "id")
+        tracker.display = event["display"] as? String
+        tracker.show = kind != "trackerHide"
+        return tracker
+    }
+
+    private static func intValue(_ event: [String: Any], _ key: String) -> Int {
+        if let number = event[key] as? NSNumber {
+            return number.intValue
+        }
+        return event[key] as? Int ?? 0
+    }
+
+    private static func doubleValue(_ event: [String: Any], _ key: String) -> Double {
+        if let number = event[key] as? NSNumber {
+            return number.doubleValue
+        }
+        return event[key] as? Double ?? 0
+    }
+
+    private static func boolValue(_ event: [String: Any], _ key: String) -> Bool {
+        if let number = event[key] as? NSNumber {
+            return number.boolValue
+        }
+        return event[key] as? Bool ?? false
     }
 #endif
 }

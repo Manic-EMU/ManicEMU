@@ -829,7 +829,8 @@ class Game: Object, ObjectUpdatable {
         if isRuffleCore {
             return false
         }
-        if isPCSX2Core {
+        // External PS2 launches ARMSX2, which does not use this achievement path.
+        if isExternalPS2 {
             return false
         }
         // BlastEm only exposes SYSTEM_RAM for Mega Drive and Master System.
@@ -1357,8 +1358,7 @@ class Game: Object, ObjectUpdatable {
             isSegaArcade ||
             gameType == .dos ||
             gameType == .symbian ||
-            isDolphinCore ||
-            gameType == .ps2 {
+            isDolphinCore {
             return true
         }
         return false

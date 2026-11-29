@@ -24,6 +24,9 @@ typedef NS_ENUM(NSInteger, PCSX2Button) {
     PCSX2ButtonR2,
     PCSX2ButtonL3,
     PCSX2ButtonR3,
+    /// The ANALOG button between the sticks. A press toggles digital and analog mode.
+    /// The game can lock the mode; while locked, presses do not change it.
+    PCSX2ButtonAnalog,
 };
 
 typedef NS_ENUM(NSInteger, PCSX2State) {
@@ -129,6 +132,8 @@ PCSX2_EXPORT
 /// - `SPU2/Output` `Backend`: `Cubeb`. `StandardVolume` and `FastForwardVolume` are integers, 0 to 200.
 /// - `Pad1` and `Pad2` `Type`: `DualShock2` or `None`.
 /// - `Folders` `Bios` and `Filenames` `BIOS` are also written from `biosDirectory` and `biosFileName`.
+/// - `Achievements`: `Enabled`, `Username`, `Token` (moved into the in-memory secrets layer on start),
+///   `ChallengeMode` (hardcore), `Notifications`, `LeaderboardNotifications`, `SoundEffects`.
 - (void)setSettingValue:(nullable NSString *)value section:(NSString *)section key:(NSString *)key;
 
 /// Writes many overrides at once. Keys are `section|key`. One live apply runs when a game is running.
@@ -152,6 +157,19 @@ PCSX2_EXPORT
 @property (nonatomic, copy, nullable) void (^errorHandler)(NSString *message);
 /// Called on the main queue whenever `state` changes.
 @property (nonatomic, copy, nullable) void (^stateHandler)(PCSX2State state);
+
+/// Called on the main queue for RetroAchievements events. `event[@"kind"]` is one of
+/// `unlock`, `progressShow`, `progressHide`, `progressUpdate`, `challengeShow`, `challengeHide`,
+/// `summary`, `completion`, `leaderboard`, `trackerShow`, `trackerHide`, `trackerUpdate`, `serverError`,
+/// `hardcoreDisabled`.
+/// Achievement payloads use `title`, `description`, `badgeName`, `measuredProgress`, `measuredPercent`,
+/// `id`, `points`, `unlockTime`, `state`, `bucket`, `unlocked`, `rarity`, `rarityHardcore`, `type`,
+/// `unlockedBadgeUrl`, `activeBadgeUrl`. Summary adds `badgeUrl`, `coreAchievementsNum`,
+/// `unofficialAchievementsNum`, `unlockedAchievementsNum`, `unsupportedAchievementsNum`, `corePoints`,
+/// `unlockedPoints`. Leaderboard uses `phase` (`started`, `failed`, `submitted`), `title`, `description`,
+/// and `trackerValue` for a submission. Tracker uses `id`, `display`, `show`. Errors use `message`.
+/// `hardcoreDisabled` has no extra fields.
+@property (nonatomic, copy, nullable) void (^achievementEventHandler)(NSDictionary<NSString *, id> *event);
 
 // MARK: - Lifecycle
 

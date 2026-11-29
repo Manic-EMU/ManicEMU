@@ -1361,3 +1361,9 @@
 "PS2StartFailed" = "无法启动 PS2 游戏：%@";
 "Ps2CheatDownloadNotPnach" = "下载的文件不是 .pnach 文件。";
 "Ps2CheatEmptyDetail" = "导入 .pnach 文件。每个方括号分组会成为一条作弊码。";
+
+"LeaderboardFailed" = "排行榜失败：";
+"LeaderboardAttemptFailed" = "本次挑战失败。";
+"LeaderboardSubmitted" = "排行榜已提交：";
+"LeaderboardSubmittedValue" = "你的成绩：%@";
+"PS2ViewNotReady" = "游戏画面尚未就绪。";

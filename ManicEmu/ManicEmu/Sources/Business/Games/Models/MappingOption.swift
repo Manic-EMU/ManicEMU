@@ -133,6 +133,10 @@ enum MappingOption: String, CaseIterable {
             availableMappingOptions.append(.slowMotion)
         }
         
+        if games.allSatisfy({ $0.gameType == .ps2 }) {
+            availableMappingOptions.append(.toggleAnalog)
+        }
+        
         return availableMappingOptions
     }
     

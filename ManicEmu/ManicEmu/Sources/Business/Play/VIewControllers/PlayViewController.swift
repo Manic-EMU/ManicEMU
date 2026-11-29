@@ -697,16 +697,31 @@ class PlayViewController: GameViewController {
                     }
                 }
             } else if let leaderboard = notification.object as? CheevosLeaderboard {
-                //排行榜提示
-                if let title = leaderboard.title, let description = leaderboard._description {
-                    self.showRetroAchievements(title: R.string.localizable.leaderboardStart() + title, message: description, hideIcon: true);
+                let phase = leaderboard.phase ?? "started"
+                if phase == "failed" {
+                    if let title = leaderboard.title {
+                        self.showRetroAchievements(title: R.string.localizable.leaderboardFailed() + title,
+                                                   message: R.string.localizable.leaderboardAttemptFailed(),
+                                                   hideIcon: true)
+                    }
+                } else if phase == "submitted" {
+                    if let title = leaderboard.title {
+                        let message = leaderboard.trackerValue.flatMap { value -> String? in
+                            value.isEmpty ? nil : R.string.localizable.leaderboardSubmittedValue(value)
+                        } ?? leaderboard._description
+                        self.showRetroAchievements(title: R.string.localizable.leaderboardSubmitted() + title,
+                                                   message: message,
+                                                   hideIcon: true)
+                    }
+                } else if let title = leaderboard.title, let description = leaderboard._description {
+                    self.showRetroAchievements(title: R.string.localizable.leaderboardStart() + title, message: description, hideIcon: true)
+                    if let coverUrl = manicGame.onlineCoverUrl, manicGame.gameCover == nil {
+                        leaderboard.badgeUrl = coverUrl
+                    } else if let data = manicGame.gameCover?.storedData() {
+                        leaderboard.image = UIImage.tryDataImageOrPlaceholder(tryData: data, preferenceSize: .init(40))
+                    }
+                    self.leaderboards.append(leaderboard)
                 }
-                if let coverUrl = manicGame.onlineCoverUrl, manicGame.gameCover == nil {
-                    leaderboard.badgeUrl = coverUrl
-                } else if let data = manicGame.gameCover?.storedData() {
-                    leaderboard.image = UIImage.tryDataImageOrPlaceholder(tryData: data, preferenceSize: .init(40))
-                }
-                self.leaderboards.append(leaderboard)
                 
             } else if let message = notification.object as? String {
                 UIView.makeToast(message: message)
@@ -719,13 +734,19 @@ class PlayViewController: GameViewController {
             self.quit()
         }))
         notificationTokens.append(center.addObserver(forName: R.NotificationName.TurnOffHardcore, object: nil, queue: .main, using: { [weak self] notification in
-            //关闭硬核模式
+            // Session flag only. The saved preference is updated by the control that posts this.
             guard let self else { return }
             self.isHardcoreMode = false
-            LibretroCore.sharedInstance().updateLibretroConfig("cheevos_hardcore_mode_enable", value: "false")
-            LibretroCore.sharedInstance().turnOffHardcode()
-            if self.manicGame.gameType == .psp {
-                LibretroCore.sharedInstance().updateRunningCoreConfigs(["ppsspp_cheats": "enabled"], flush: false)
+            if self.manicGame.isPCSX2Core {
+                self.pcsx2Core?.setRetroAchievementsHardcore(false)
+                // Hardcore had forced cheats off. Reload them after ChallengeMode is queued, so the core applies cheats once hardcore is down.
+                self.updateCheatCodes()
+            } else {
+                LibretroCore.sharedInstance().updateLibretroConfig("cheevos_hardcore_mode_enable", value: "false")
+                LibretroCore.sharedInstance().turnOffHardcode()
+                if self.manicGame.gameType == .psp {
+                    LibretroCore.sharedInstance().updateRunningCoreConfigs(["ppsspp_cheats": "enabled"], flush: false)
+                }
             }
         }))
         notificationTokens.append(center.addObserver(forName: R.NotificationName.TurnOffAlwaysShowProgress, object: nil, queue: .main, using: {
@@ -1150,6 +1171,13 @@ extension PlayViewController {
     
     private func saveState(type: GameSaveStateType) {
         guard manicGame.supportSaveState else { return }
+        // PCSX2 only rejects loading a state in hardcore. Block the write as well.
+        if manicGame.isPCSX2Core, isHardcoreMode {
+            if type == .manualSaveState {
+                UIView.makeToast(message: R.string.localizable.notAllowHardcore())
+            }
+            return
+        }
         let now = Date.now
         if type == .manualSaveState,
            let lastSaveDate = lastSaveDate,
@@ -1318,6 +1346,10 @@ extension PlayViewController {
                     }
                 }
             } else if let pcsx2Core {
+                guard !isHardcoreMode else {
+                    UIView.makeToast(message: R.string.localizable.notAllowHardcore())
+                    return
+                }
                 guard let stateUrl = state.stateData?.filePath else {
                     UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
                     return
@@ -1416,9 +1448,13 @@ extension PlayViewController {
             guard MappingOption.availableOptions(games: [manicGame]).contains(where: { $0 == mappingKey }) else { return }
             
             if let gameOption = mappingKey.gameOption {
-                gameOption.performAction(with: [manicGame],
-                                         in: hostingWindowScene,
-                                         performImmediately: true)
+                if gameOption == .ps1ControllerMode, let pcsx2Core {
+                    pcsx2Core.updateAnalogMode()
+                } else {
+                    gameOption.performAction(with: [manicGame],
+                                             in: hostingWindowScene,
+                                             performImmediately: true)
+                }
             } else if mappingKey == .j2meSettings || mappingKey == .dosSettings {
                 GameOption.coreSettings.performAction(with: [manicGame],
                                                       in: hostingWindowScene)
@@ -2555,6 +2591,14 @@ extension PlayViewController {
 
         if manicGame.isPCSX2Core {
             PS2CoreSettings.applyBeforeStart(game: manicGame)
+            if enableAchievements, manicGame.supportRetroAchievements, let user = AchievementsUser.getUser() {
+                pcsx2Core?.applyRetroAchievements(enabled: true, hardcore: isHardcoreMode, username: user.username, token: user.token)
+                setupLeaderboardView()
+                setupAchievementProgressView()
+                setupAchievementChallengeView()
+            } else {
+                pcsx2Core?.applyRetroAchievements(enabled: false, hardcore: false, username: "", token: "")
+            }
         }
     }
     

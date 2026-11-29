@@ -19,7 +19,7 @@ class ShortcutButtonContainerView: UIView {
                 return 11
             case .dos, .amiga, .c64, .doom:
                 return UIDevice.isPhone || (UIDevice.isPad && isLandscape) ? 17 : 25
-            case .flash, .ngc, .wii:
+            case .flash, .ngc, .wii, .ps2:
                 return 8
             case .symbian, .arcade:
                 return 2
@@ -75,6 +75,8 @@ class ShortcutButtonContainerView: UIView {
                 return dimensionValue(50, 50, 40)
             case .snes:
                 return 24
+            case .ps2:
+                return dimensionValue(isLandscape ? 40 : 30, isLandscape ? 50 : 30, 30)
             default:
                 return 30
             }
@@ -101,7 +103,7 @@ class ShortcutButtonContainerView: UIView {
                 gameType == .wsc ||
                 gameType == .snes {
                 return .black.withAlphaComponent(0.25)
-            } else if gameType == ._3ds && (UIDevice.isPad || UIDevice.isPhoneDuo) {
+            } else if gameType == ._3ds && (UIDevice.isPad || UIDevice.isPhoneDuo) || gameType == .ps2 {
                 return UIColor(hexString: "#222222")!
             } else {
                 return .white.withAlphaComponent(0.25)

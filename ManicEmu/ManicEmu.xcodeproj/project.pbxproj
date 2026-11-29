@@ -2698,7 +2698,6 @@
 		E5575C2E30B7FC1300FE102E /* ManicEmu Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E55FADD930B59A8000E2EEE8 /* ManicEmu Watch App.app */; };
 		E55FADE430B59A8100E2EEE8 /* ManicEmu Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E55FADD930B59A8000E2EEE8 /* ManicEmu Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E55FADED30B59A8E00E2EEE8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E55FADE930B59A8D00E2EEE8 /* Assets.xcassets */; };
-		E55FADEE30B59A8E00E2EEE8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55FADEA30B59A8D00E2EEE8 /* ContentView.swift */; };
 		E55FADEF30B59A8E00E2EEE8 /* ManicEmuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55FADEB30B59A8D00E2EEE8 /* ManicEmuApp.swift */; };
 		E55FAE0130B59A9000E2EE01 /* ares.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E55FAE0230B59A9000E2EE01 /* ares.framework */; };
 		E55FAE0530B59A9000E2EE03 /* mgba.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E55FAE0630B59A9000E2EE03 /* mgba.framework */; };
@@ -2726,9 +2725,6 @@
 		E560099230B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
 		E560099330B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
 		E560099430B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */; };
-		E56009AB30BA94AC00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E560097B30B974F200DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		E56009AC30BA94B400DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E560097B30B974F200DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		E56009AD30BA94E900DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E560097B30B974F200DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A0230B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
 		E5600A0330B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
 		E5600A0430B9C27000DAA419 /* PS2CoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */; };
@@ -2739,10 +2735,13 @@
 		E5600A1430B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
 		E5600A1530B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
 		E5600A1630B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
+		E5600A2C30BB08FB00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A3D30BB168E00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB33080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
-		E5A1C5F2300000000000A003 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5A1C5F2300000000000A001 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5D10A010000000000000011 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000012 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000013 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
@@ -2931,7 +2930,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				E56009AB30BA94AC00DAA419 /* PCSX2.framework in Embed Frameworks */,
+				E5600A3D30BB168E00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				00000000000051A100000204 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				00000000000051A100000205 /* mesen-s.libretro.framework in Embed Frameworks */,
 				00000000000051A100000206 /* gpsp.libretro.framework in Embed Frameworks */,
@@ -2996,7 +2995,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				E56009AD30BA94E900DAA419 /* PCSX2.framework in Embed Frameworks */,
+				E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614930543815007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				57909691303EF3A300A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
@@ -3063,6 +3062,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5600A2C30BB08FB00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E230B43598002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614730543805007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				5790968F303EF38F00A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
@@ -3075,7 +3075,6 @@
 				DE2953C2BE0E42C8A8F0EEAB /* eka2l1.libretro.framework in Embed Frameworks */,
 				57CDCF4F2FD5CBD3005BA4C8 /* MoltenVK.xcframework in Embed Frameworks */,
 				57CDCF502FD5CBD3005BA4C8 /* Citra.framework in Embed Frameworks */,
-				E5A1C5F2300000000000A003 /* PCSX2.framework in Embed Frameworks */,
 				57CDCF512FD5CBD3005BA4C8 /* Libretro.framework in Embed Frameworks */,
 				57CDCF522FD5CBD3005BA4C8 /* azahar.libretro.framework in Embed Frameworks */,
 				57CDCF532FD5CBD3005BA4C8 /* pcsx.rearmed.libretro.framework in Embed Frameworks */,
@@ -3117,7 +3116,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				E56009AC30BA94B400DAA419 /* PCSX2.framework in Embed Frameworks */,
+				E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C61483054380D007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				57909690303EF39B00A53656 /* mesen-s.libretro.framework in Embed Frameworks */,
@@ -8316,7 +8315,6 @@
 		E5575B9730B70A1800FE102E /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		E55FADD930B59A8000E2EEE8 /* ManicEmu Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ManicEmu Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E55FADE930B59A8D00E2EEE8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		E55FADEA30B59A8D00E2EEE8 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E55FADEB30B59A8D00E2EEE8 /* ManicEmuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManicEmuApp.swift; sourceTree = "<group>"; };
 		E55FAE0230B59A9000E2EE01 /* ares.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = ares.framework; sourceTree = "<group>"; };
 		E55FAE0630B59A9000E2EE03 /* mgba.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = mgba.framework; sourceTree = "<group>"; };
@@ -8328,12 +8326,11 @@
 		E55FB20430B5A00100E2EEE8 /* WatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameView.swift; sourceTree = "<group>"; };
 		E55FB20530B5A00100E2EEE8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		E560092B30B9554900DAA419 /* PS2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2.swift; sourceTree = "<group>"; };
-		E560097B30B974F200DAA419 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = PCSX2.framework; sourceTree = "<group>"; };
 		E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CoreConfigsView.swift; sourceTree = "<group>"; };
 		E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CoreSettings.swift; sourceTree = "<group>"; };
 		E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CheatFile.swift; sourceTree = "<group>"; };
+		E5600A2B30BB08F300DAA419 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/PCSX2.framework; sourceTree = SOURCE_ROOT; };
 		E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProHUDExtensions.swift; sourceTree = "<group>"; };
-		E5A1C5F2300000000000A001 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/PCSX2.framework; sourceTree = SOURCE_ROOT; };
 		E5D10A010000000000000001 /* DuoLayoutKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoLayoutKit.swift; sourceTree = "<group>"; };
 		E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		E5TS000130B5600100936201 /* TopShelfSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelfSnapshot.swift; sourceTree = "<group>"; };
@@ -14402,7 +14399,6 @@
 		57C75AD42FD572260093A2B3 /* Cores */ = {
 			isa = PBXGroup;
 			children = (
-				E560097B30B974F200DAA419 /* PCSX2.framework */,
 				E54088D530B4353D002FE698 /* blastem.libretro.framework */,
 				570C6146305437FE007E0C53 /* mednafen.wswan.libretro.framework */,
 				57909689303EF38000A53656 /* mesen-s.libretro.framework */,
@@ -15165,7 +15161,7 @@
 			children = (
 				57C75B4D2FD592860093A2B3 /* MoltenVK.xcframework */,
 				57C75AB02FD5575D0093A2B3 /* Citra.framework */,
-				E5A1C5F2300000000000A001 /* PCSX2.framework */,
+				E5600A2B30BB08F300DAA419 /* PCSX2.framework */,
 				5720CF1A2DB7756E0090C0F6 /* GLKit.framework */,
 				5720CF182DB775680090C0F6 /* OpenGLES.framework */,
 				571748382DA26F1E007CCE25 /* CoreBluetooth.framework */,
@@ -15211,7 +15207,6 @@
 				E55FADE930B59A8D00E2EEE8 /* Assets.xcassets */,
 				E55FAE0230B59A9000E2EE01 /* ares.framework */,
 				E55FAE0630B59A9000E2EE03 /* mgba.framework */,
-				E55FADEA30B59A8D00E2EEE8 /* ContentView.swift */,
 				E55FADEB30B59A8D00E2EEE8 /* ManicEmuApp.swift */,
 				E55FB20130B5A00100E2EEE8 /* WatchLibrary.swift */,
 				E55FB20230B5A00100E2EEE8 /* WatchSyncClient.swift */,
@@ -18182,7 +18177,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E55FADEE30B59A8E00E2EEE8 /* ContentView.swift in Sources */,
 				E55FB11530B5A00100E2EEE8 /* WatchSyncContract.swift in Sources */,
 				E55FB21130B5A00100E2EEE8 /* WatchLibrary.swift in Sources */,
 				E55FB21230B5A00100E2EEE8 /* WatchSyncClient.swift in Sources */,
