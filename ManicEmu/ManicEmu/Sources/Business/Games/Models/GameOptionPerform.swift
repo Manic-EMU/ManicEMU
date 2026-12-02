@@ -68,6 +68,10 @@ extension GameOption {
             ShareManager.shareFiles(games: games, shareFileType: .rom, in: scene)
             
         case .importSave:
+            if firstGame.gameType == .psv {
+                importPSVSave(firstGame, in: scene)
+                return
+            }
             if showSaveTipsIfNeed(games: games) {
                 return
             }
@@ -110,6 +114,10 @@ extension GameOption {
             }, in: scene)
             
         case .shareSave:
+            if firstGame.gameType == .psv {
+                sharePSVSave(firstGame, in: scene)
+                return
+            }
             if showSaveTipsIfNeed(games: games) {
                 return
             }
@@ -124,6 +132,7 @@ extension GameOption {
                     guard game.gameType == .symbian, game.ngageRelativeFiles.isEmpty else { return [] }
                     return game.symbianInstallPackages
                 }
+                let psvTitleIDs = games.filter { $0.gameType == .psv }.map { $0.psvTitleID }
                 let performDelete = {
                     Game.change { realm in
                         for game in games {
@@ -134,6 +143,8 @@ extension GameOption {
                                 if !game.ngageRelativeFiles.isEmpty {
                                     game.uninstallFromSymbianStorage()
                                 }
+                            } else if game.gameType == .psv {
+                                // The installed app is removed from ux0 before this write.
                             } else if !game.isUrlGame, game.isRomExtsts {
                                 if game.gameType == ._3ds, game.fileExtension.lowercased() == "app", let range = game.romUrl.path.range(of: "/content/") {
                                     let gamePath = String(game.romUrl.path[...range.lowerBound])
@@ -205,7 +216,7 @@ extension GameOption {
                     TVTopShelfPublisher.shared.publish()
 #endif
                 }
-                if sisUninstallJobs.isEmpty {
+                if sisUninstallJobs.isEmpty && psvTitleIDs.isEmpty {
                     performDelete()
                     return
                 }
@@ -214,6 +225,7 @@ extension GameOption {
                     for job in sisUninstallJobs {
                         LibretroCore.uninstallSymbianGame(withUid: job.uid, index: job.index)
                     }
+                    PSVEmulatorBridge.deleteApps(psvTitleIDs)
                     DispatchQueue.main.async {
                         performDelete()
                         UIView.hideLoading()
@@ -698,14 +710,23 @@ extension GameOption {
         case .coreSettings:
             pauseEmulationIfNeed()
             #if os(tvOS)
-            // tvOS only ships libretro cores.
-            LibretroCoreConfigsView.show(games: games, hideCompletion: { changeConfigs in
-                resumeEmulationIfNeed()
-                if changeConfigs.count > 0,
-                   PlayViewController.isGaming {
-                    LibretroCore.sharedInstance().updateRunningCoreConfigs(changeConfigs, flush: false)
-                }
-            })
+            if firstGame.isPCSX2Core {
+                PS2CoreConfigsView.show(games: games, hideCompletion: { _ in
+                    resumeEmulationIfNeed()
+                })
+            } else if firstGame.isPSVCore {
+                PSVCoreConfigsView.show(game: firstGame, hideCompletion: {
+                    resumeEmulationIfNeed()
+                })
+            } else {
+                LibretroCoreConfigsView.show(games: games, hideCompletion: { changeConfigs in
+                    resumeEmulationIfNeed()
+                    if changeConfigs.count > 0,
+                       PlayViewController.isGaming {
+                        LibretroCore.sharedInstance().updateRunningCoreConfigs(changeConfigs, flush: false)
+                    }
+                })
+            }
             #else
             if firstGame.isJ2MECore {
                 J2MESettingView.show(game: firstGame, hideCompletion: {
@@ -717,6 +738,10 @@ extension GameOption {
                 })
             } else if firstGame.isPCSX2Core {
                 PS2CoreConfigsView.show(games: games, hideCompletion: { _ in
+                    resumeEmulationIfNeed()
+                })
+            } else if firstGame.isPSVCore {
+                PSVCoreConfigsView.show(game: firstGame, hideCompletion: {
                     resumeEmulationIfNeed()
                 })
             } else {
@@ -1187,6 +1212,76 @@ extension GameOption {
             #if os(iOS)
             performPlayOnWatch(with: games, in: scene, accessoryChange: accessoryChange)
             #endif
+        case .psvEnableRearTouch:
+            performSwitchAction(with: games, accessoryChange: accessoryChange)
+        case .psvUpdate:
+            updatePSVCommunityContent()
+        case .psvPatch:
+            PSVPatchView.show(game: firstGame)
+        case .psvMod:
+            PSVModView.show(game: firstGame)
+        }
+    }
+    
+    private func updatePSVCommunityContent() {
+        UIView.makeLoading()
+        PSVEmulatorBridge.updateCommunityContent { result in
+            UIView.hideLoading()
+            switch result {
+            case .success(let update):
+                UIView.makeToast(message: R.string.localizable.psvPatchesDownloaded(update.patches, update.games, update.cheatFiles))
+            case .failure:
+                UIView.makeToast(message: R.string.localizable.psvPatchesDownloadFailed())
+            }
+        }
+    }
+    
+    private func importPSVSave(_ game: Game, in scene: UIWindowScene?) {
+        var types = [UTType.folder]
+        if let zip = UTType(filenameExtension: "zip") {
+            types.append(zip)
+        }
+        FilesImporter.shared.presentImportController(supportedTypes: types,
+                                                     allowsMultipleSelection: false,
+                                                     manualHandle: { urls in
+            guard let url = urls.first else { return }
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try PSVEmulatorBridge.importSave(titleID: game.psvTitleID, from: url)
+                    DispatchQueue.main.async {
+                        UIView.makeToast(message: R.string.localizable.psvSaveImported())
+                    }
+                } catch let error as PSVContentError {
+                    let message: String
+                    switch error {
+                    case .encryptedSave: message = R.string.localizable.psvSaveEncrypted()
+                    case .wrongSave, .noSave: message = R.string.localizable.psvSaveWrongGame()
+                    default: message = R.string.localizable.psvSaveImportFailed()
+                    }
+                    DispatchQueue.main.async { UIView.makeToast(message: message) }
+                } catch {
+                    DispatchQueue.main.async { UIView.makeToast(message: R.string.localizable.psvSaveImportFailed()) }
+                }
+            }
+        }, in: scene)
+    }
+    
+    private func sharePSVSave(_ game: Game, in scene: UIWindowScene?) {
+        UIView.makeLoading()
+        let titleID = game.psvTitleID
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let url = try PSVEmulatorBridge.exportSave(titleID: titleID)
+                DispatchQueue.main.async {
+                    UIView.hideLoading()
+                    ShareManager.shareFile(fileUrl: url, in: scene)
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    UIView.hideLoading()
+                    UIView.makeToast(message: R.string.localizable.psvNoSave())
+                }
+            }
         }
     }
 
@@ -1288,6 +1383,8 @@ extension GameOption {
             firstGameTimeConsumingValue = (firstGame.getExtraBool(key: ExtraKey.rewind.rawValue) ?? false)
         } else if self == .tvHideSkin {
             firstGameTimeConsumingValue = (firstGame.getExtraBool(key: ExtraKey.tvHideSkin.rawValue) ?? false)
+        } else if self == .psvEnableRearTouch {
+            firstGameTimeConsumingValue = (firstGame.getExtraBool(key: ExtraKey.psvEnableRearTouch.rawValue) ?? false)
         }
         
         if games.count == 1 {
@@ -1334,6 +1431,10 @@ extension GameOption {
                 firstGame.updateExtra(key: ExtraKey.tvHideSkin.rawValue, value: hideSkin)
                 PlayViewController.updateTVHideSkin()
                 hideSheetInGaming()
+            } else if self == .psvEnableRearTouch {
+                let rear = !(firstGameTimeConsumingValue ?? false)
+                firstGame.updateExtra(key: ExtraKey.psvEnableRearTouch.rawValue, value: rear)
+                PlayViewController.updatePSVRearTouch()
             }
         } else {
             var selectedIndex: Int? = nil
@@ -2049,6 +2150,8 @@ extension GameOption {
             tips = R.string.localizable.dcSaveTips()
         } else if games.contains(where: { $0.gameType == .doom }) {
             tips = R.string.localizable.doomSaveTips()
+        } else if games.contains(where: { $0.gameType == .ps2 }) {
+            tips = R.string.localizable.ps2SaveTips()
         }
         if let tips {
             UIView.makeAlert(title: R.string.localizable.focusShortcutsTips(),

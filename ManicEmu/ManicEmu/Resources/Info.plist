@@ -478,6 +478,18 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>PS Vita Game</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.aoshuang.game.psv</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>PS2 Game</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
@@ -1741,6 +1753,29 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
+			<string>PS Vita Game</string>
+			<key>UTTypeIconFiles</key>
+			<array>
+				<string>file_icon.png</string>
+			</array>
+			<key>UTTypeIdentifier</key>
+			<string>public.aoshuang.game.psv</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>vpk</string>
+					<string>pkg</string>
+					<string>vci</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
 			<string>PS2 Game</string>
 			<key>UTTypeIconFiles</key>
 			<array>
@@ -1871,6 +1906,7 @@
 					<string>CDTV</string>
 					<string>CD32</string>
 					<string>ext</string>
+					<string>pup</string>
 				</array>
 			</dict>
 		</dict>

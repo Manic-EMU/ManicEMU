@@ -92,6 +92,18 @@ class PlatformSelectionView: BaseView {
                     }
                 }
                 
+                if gameType == .psv {
+#if !SIMULATOR
+                    FilesImporter.installSelectedPSV(games: games)
+#else
+                    Game.change { _ in
+                        for game in games {
+                            game.gameType = .unknown
+                        }
+                    }
+#endif
+                }
+                
                 NotificationCenter.default.post(name: R.NotificationName.PlatformSelectionChange, object: nil)
                 for game in games {
                     game.matchCover(force: true)

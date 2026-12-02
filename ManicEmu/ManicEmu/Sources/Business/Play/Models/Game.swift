@@ -135,7 +135,7 @@ class Game: Object, ObjectUpdatable {
     
     /// ROM file exists locally. URL games have no ROM file but still count as present.
     var isRomExtsts: Bool {
-        if isUrlGame || isAzaharArticBase || gameType == .symbian {
+        if isUrlGame || isAzaharArticBase || gameType == .symbian || gameType == .psv {
             return true
         }
         return FileManager.default.fileExists(atPath: romUrl.path)
@@ -397,6 +397,10 @@ class Game: Object, ObjectUpdatable {
 #if SIMULATOR
         return false
 #endif
+        if gameType == .psv {
+            // Only the system firmware blocks launch. Font packages stay optional.
+            return !PSVEmulatorBridge.firmwareInstalled
+        }
         let requireBIOS: [BIOSItem]
         if gameType == .mcd {
             if defaultCore == 2 {
@@ -814,7 +818,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportRetroAchievements: Bool {
-        if gameType == ._3ds || gameType == .doom || gameType == .a5200 || gameType == .dos || gameType == .symbian {
+        if gameType == ._3ds || gameType == .doom || gameType == .a5200 || gameType == .dos || gameType == .symbian || gameType == .psv {
             return false
         }
         if gameType == .arcade, defaultCore == 0 {
@@ -996,7 +1000,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var isLibretroType: Bool {
-        if isCitra3DS || isJGenesisCore || isJ2MECore || isRuffleCore || isPCSX2Core {
+        if isCitra3DS || isJGenesisCore || isJ2MECore || isRuffleCore || isPCSX2Core || isPSVCore {
             return false
         }
         return true
@@ -1012,7 +1016,8 @@ class Game: Object, ObjectUpdatable {
     
     var isAzahar3DS: Bool {
 #if os(tvOS)
-        return true
+        // tvOS only ships Azahar for 3DS. Other platforms must not take this path.
+        return gameType == ._3ds
 #else
         return gameType == ._3ds && defaultCore == 1
 #endif
@@ -1036,6 +1041,18 @@ class Game: Object, ObjectUpdatable {
     
     var isExternalPS2: Bool {
         isPCSX2Core && (getExtraBool(key: ExtraKey.isExternalPS2.rawValue) ?? false)
+    }
+    
+    var isPSVCore: Bool {
+        return gameType == .psv
+    }
+    
+    /// Installed Vita title. Direct imports use this as the primary key; zip imports store it beside the original id.
+    var psvTitleID: String {
+        if let stored = getExtraString(key: ExtraKey.psvTitleID.rawValue), !stored.isEmpty {
+            return stored
+        }
+        return id
     }
     
     var coreNameForMultiSupport: String {
@@ -1358,18 +1375,15 @@ class Game: Object, ObjectUpdatable {
             isSegaArcade ||
             gameType == .dos ||
             gameType == .symbian ||
-            isDolphinCore {
+            isDolphinCore ||
+            gameType == .psv {
             return true
         }
         return false
     }
     
     var supportCoreSettings: Bool {
-#if os(tvOS)
-        return isLibretroType || isJ2MECore || isCitra3DS
-#else
-        return isLibretroType || isJ2MECore || isCitra3DS || isPCSX2Core
-#endif
+        return isLibretroType || isJ2MECore || isCitra3DS || isPCSX2Core || isPSVCore
     }
     
     func getCoverImage(completion: ((UIImage?) -> Void)? = nil) {
@@ -1396,7 +1410,8 @@ class Game: Object, ObjectUpdatable {
     
     var supportFastForward: Bool {
         if (gameType == .j2me && defaultCore != 0) ||
-            gameType == .symbian {
+            gameType == .symbian ||
+            gameType == .psv {
             return false
         }
         return true
@@ -1412,7 +1427,8 @@ class Game: Object, ObjectUpdatable {
             gameType.externalType ||
             isUrlGame ||
             gameType == .symbian ||
-            gameType == .ps2 {
+            gameType == .ps2 ||
+            gameType == .psv {
             return false
         }
         return true
@@ -1502,7 +1518,8 @@ class Game: Object, ObjectUpdatable {
         if (gameType == .mcd && defaultCore != 0) ||
             (gameType == ._32x && defaultCore != 0) ||
             gameType == .flash ||
-            isPCSX2Core {
+            isPCSX2Core ||
+            isPSVCore {
             return false
         }
         return true
@@ -1519,7 +1536,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportSaveState: Bool {
-        if gameType == .jaguar || gameType == .j2me || gameType == .flash || gameType == .symbian {
+        if gameType == .jaguar || gameType == .j2me || gameType == .flash || gameType == .symbian || gameType == .psv {
             return false
         }
         return true
@@ -1527,9 +1544,9 @@ class Game: Object, ObjectUpdatable {
     
     var supportSave: Bool {
         // PCSX2 keeps saves on shared memory cards, not in a per-game save file.
+        // PSV saves live in ux0 and use their own import and export path.
         if isDOSHomeMenuGame ||
-            gameType == .sg1000 ||
-            isPCSX2Core {
+            gameType == .sg1000 {
             return false
         }
         return true

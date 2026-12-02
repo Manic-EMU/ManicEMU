@@ -644,6 +644,10 @@ class OnlineCoverManager {
                         game.hasCoverMatch = true
                         if let onlineCoverUrl = urls.first {
                             game.onlineCoverUrl = onlineCoverUrl.absoluteString
+                        } else {
+                            if game.gameType == .psv {
+                                game.gameCover = game.icon
+                            }
                         }
                     }
                 }
@@ -670,6 +674,14 @@ class OnlineCoverManager {
                                      isCallBackMain: isCallBackMain,
                                      completion: completion)
                 return
+            case .psv:
+                translateGameName(coverMatch.gameName, gameID: persistentedTranslation ? coverMatch.gameID : nil) { gameName in
+                    AnotherCoverKit.lookup(gameType: coverMatch.gameType, name: gameName) { lookup in
+                        let result = coverResult(from: lookup)
+                        deliver(urls: result.urls, retry: result.retry, onMain: isCallBackMain, completion: completion)
+                    }
+                }
+                return
             default:
                 break
             }
@@ -692,14 +704,37 @@ class OnlineCoverManager {
                         onlineCoverUrls.append(url)
                     }
                 }
-                // An empty index is not a transient outage, so do not ask to match again next launch.
-                if isCallBackMain {
-                    DispatchQueue.main.async {
-                        completion?(onlineCoverUrls, false)
-                    }
-                } else {
-                    completion?(onlineCoverUrls, false)
+                // No Libretro filename matched. Ask cover-match once before giving up.
+                guard onlineCoverUrls.isEmpty else {
+                    deliver(urls: onlineCoverUrls, retry: false, onMain: isCallBackMain, completion: completion)
+                    return
                 }
+                AnotherCoverKit.lookup(gameType: coverMatch.gameType, name: gameName) { lookup in
+                    let result = coverResult(from: lookup)
+                    deliver(urls: result.urls, retry: result.retry, onMain: isCallBackMain, completion: completion)
+                }
+            }
+        }
+        
+        private static func coverResult(from lookup: AnotherCoverKit.Lookup) -> (urls: [URL], retry: Bool) {
+            switch lookup {
+            case .matched(let url):
+                return ([url], false)
+            case .unavailable:
+                return ([], false)
+            case .retryLater:
+                return ([], true)
+            }
+        }
+        
+        private static func deliver(urls: [URL], retry: Bool, onMain: Bool, completion: (([URL], Bool) -> Void)?) {
+            guard let completion else { return }
+            if onMain {
+                DispatchQueue.main.async {
+                    completion(urls, retry)
+                }
+            } else {
+                completion(urls, retry)
             }
         }
 

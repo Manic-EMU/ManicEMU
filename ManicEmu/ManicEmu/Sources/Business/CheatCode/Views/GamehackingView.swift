@@ -208,12 +208,14 @@ class GamehackingView: BaseView {
     private let game: Game
     /// Built-in PCSX2 imports a downloaded .pnach. Other platforms keep the copy button.
     private var isPS2Game: Bool { game.isPCSX2Core && !game.isExternalPS2 }
+    /// PS2 saves a .pnach and PSV saves a .psv. Both need the site's real download instead of the copy button.
+    private var capturesDownloadedCheatFile: Bool { isPS2Game || game.isPSVCore }
     private var ps2DownloadDestination: URL?
     private var ps2DownloadFilename: String?
     
     private var isOnGameDetailPage = false {
         didSet {
-            guard !isPS2Game else { return }
+            guard !capturesDownloadedCheatFile else { return }
             saveButton.isHidden = !isOnGameDetailPage
             if !isOnGameDetailPage {
                 updateSaveButtonTitle(selectedCount: 0)
@@ -277,7 +279,7 @@ class GamehackingView: BaseView {
         view.allowsBackForwardNavigationGestures = false
         view.isOpaque = false
         view.backgroundColor = R.Color.BackgroundPrimary
-        let buttonInset = isPS2Game ? 0 : R.Size.ButtonExtraLarge + R.Size.ContentSpaceLarge
+        let buttonInset = capturesDownloadedCheatFile ? 0 : R.Size.ButtonExtraLarge + R.Size.ContentSpaceLarge
         view.scrollView.contentInset = .insets(bottom: R.Size.ContentInsetBottom(window: hostingWindow) + buttonInset)
         
         return view
@@ -313,7 +315,7 @@ class GamehackingView: BaseView {
             make.top.equalTo(navigationView.snp.bottom)
             make.leading.bottom.trailing.equalToSuperview()
         }
-        if !isPS2Game {
+        if !capturesDownloadedCheatFile {
             addSubview(saveButton)
             saveButton.snp.makeConstraints { make in
                 if UIDevice.isPad || UIDevice.isTV || (UIDevice.isPhone && proHUDLayoutStyle() == .landscape) {
@@ -406,7 +408,7 @@ class GamehackingView: BaseView {
     
     private func injectGameDetailPageHookIfNeeded() {
         // The hook replaces the site's download submit. PS2 needs that submit so the file can be captured.
-        guard isOnGameDetailPage, !isPS2Game else { return }
+        guard isOnGameDetailPage, !capturesDownloadedCheatFile else { return }
         webView.evaluateJavaScript(GamehackingScript.hookScript)
     }
     
@@ -493,7 +495,7 @@ extension GamehackingView: WKNavigationDelegate {
         if Self.isGameDetailPageURL(webView.url),
            url.path.contains("sub.exportCodes.php") {
             // Other platforms open this export in Safari. PS2 lets it finish so the response can be saved.
-            decisionHandler(isPS2Game ? .allow : .cancel)
+            decisionHandler(capturesDownloadedCheatFile ? .allow : .cancel)
             return
         }
         
@@ -501,7 +503,7 @@ extension GamehackingView: WKNavigationDelegate {
     }
     
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void) {
-        guard isPS2Game, Self.shouldCapturePS2Download(navigationResponse) else {
+        guard capturesDownloadedCheatFile, Self.shouldCapturePS2Download(navigationResponse) else {
             decisionHandler(.allow)
             return
         }
@@ -509,12 +511,12 @@ extension GamehackingView: WKNavigationDelegate {
     }
     
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
-        guard isPS2Game else { return }
+        guard capturesDownloadedCheatFile else { return }
         download.delegate = self
     }
     
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        guard isPS2Game else { return }
+        guard capturesDownloadedCheatFile else { return }
         download.delegate = self
     }
     
@@ -540,7 +542,7 @@ extension GamehackingView: WKNavigationDelegate {
 
 extension GamehackingView: WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if isPS2Game,
+        if capturesDownloadedCheatFile,
            let url = navigationAction.request.url,
            url.path.contains("sub.exportCodes.php") {
             webView.load(navigationAction.request)
@@ -575,7 +577,7 @@ extension GamehackingView: WKDownloadDelegate {
         let filename = ps2DownloadFilename ?? destination.lastPathComponent
         ps2DownloadDestination = nil
         ps2DownloadFilename = nil
-        importDownloadedPS2Cheat(at: destination, filename: filename)
+        importDownloadedCheat(at: destination, filename: filename)
     }
     
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
@@ -644,8 +646,22 @@ extension GamehackingView: WKDownloadDelegate {
         return (name?.isEmpty == false) ? name : nil
     }
     
-    private func importDownloadedPS2Cheat(at url: URL, filename: String) {
+    private func importDownloadedCheat(at url: URL, filename: String) {
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        if game.isPSVCore {
+            guard (filename as NSString).pathExtension.lowercased() == "psv" else {
+                UIView.makeToast(message: R.string.localizable.psvCheatDownloadNotPSV())
+                return
+            }
+            do {
+                _ = try PSVEmulatorBridge.importCheatFile(titleID: game.psvTitleID, from: url)
+                UIView.makeToast(message: R.string.localizable.psvCheatImported())
+                hide()
+            } catch {
+                UIView.makeToast(message: R.string.localizable.cheatImportFailed())
+            }
+            return
+        }
         guard (filename as NSString).pathExtension.lowercased() == "pnach" else {
             UIView.makeToast(message: R.string.localizable.ps2CheatDownloadNotPnach())
             return

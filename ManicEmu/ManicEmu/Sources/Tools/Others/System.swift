@@ -11,6 +11,7 @@
 
 enum System: CaseIterable
 {
+    case psv
     case wiiu
     case flash
     case wsc
@@ -64,7 +65,9 @@ enum System: CaseIterable
 #if os(tvOS)
     /// Platforms enabled on Apple TV. This is the only switch for the TV platform list.
     static let tvEnabled: [System] = [
+        .psv,
         .wsc,
+        .ps2,
         .amiga,
         .c64,
         .ngp,
@@ -152,7 +155,8 @@ enum System: CaseIterable
                 Amiga.core,
                 WSC.core,
                 FLASH.core,
-                PS2.core
+                PS2.core,
+                PSV.core
         ]
     }
     
@@ -235,6 +239,7 @@ extension System {
         case .wsc: return .wsc
         case .flash: return .flash
         case .wiiu: return .wiiu
+        case .psv: return .psv
         }
     }
 }

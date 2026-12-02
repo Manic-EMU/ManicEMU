@@ -1,0 +1,6 @@
+framework module vita3K {
+  umbrella header "vita3K.h"
+  export *
+
+  module * { export * }
+}

@@ -7,7 +7,7 @@
 //
 
 import AVFoundation
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
 import PCSX2
 #endif
 
@@ -122,13 +122,15 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: PS2EmulatorBridge.portCount)
     private var rightThumbstickPositions = [CGPoint](repeating: .zero, count: PS2EmulatorBridge.portCount)
     
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
     private let core = PCSX2Core.shared
 #endif
+    /// The core applies pause on its CPU thread a frame later. UI reads this flag, which updates in the same call.
+    private var paused = false
     
     /// Render target for PCSX2. PlayViewController pins it to the skin's game view.
     func makeGameView() -> UIView {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         return PCSX2MetalView(frame: .zero)
 #else
         return UIView()
@@ -145,12 +147,13 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
                jit: Bool,
                onStarted: @escaping () -> Void,
                onError: @escaping (String) -> Void) -> Bool {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         guard let metalView = view as? PCSX2MetalView else {
             onError(R.string.localizable.ps2ViewNotReady())
             return false
         }
         self.gameURL = gameURL
+        paused = false
         resetInputs()
         core.dataDirectory = R.Path.PCSX2
         core.biosDirectory = R.Path.System
@@ -186,7 +189,8 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     }
     
     override func stop() {
-#if !SIMULATOR && !os(tvOS)
+        paused = false
+#if !SIMULATOR
         core.errorHandler = nil
         core.stateHandler = nil
         core.achievementEventHandler = nil
@@ -197,7 +201,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     /// Writes the signed-in RetroAchievements account into PCSX2 before the next start.
     /// The token stays in the core's memory secrets layer. Manic EMU remains the account store.
     func applyRetroAchievements(enabled: Bool, hardcore: Bool, username: String, token: String) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.setSettingValue(enabled ? "true" : "false", section: "Achievements", key: "Enabled")
         core.setSettingValue(hardcore ? "true" : "false", section: "Achievements", key: "ChallengeMode")
         core.setSettingValue("false", section: "Achievements", key: "Notifications")
@@ -215,39 +219,37 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
 
     /// Live hardcore switch. PCSX2 applies `ChallengeMode` on the CPU thread and can disable it without a reset.
     func setRetroAchievementsHardcore(_ enabled: Bool) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.setSettingValue(enabled ? "true" : "false", section: "Achievements", key: "ChallengeMode")
 #endif
     }
     
     override func pause() {
-#if !SIMULATOR && !os(tvOS)
+        paused = true
+#if !SIMULATOR
         core.pause()
 #endif
     }
     
     override func resume() {
-#if !SIMULATOR && !os(tvOS)
+        paused = false
+#if !SIMULATOR
         core.resume()
 #endif
     }
     
     var isPaused: Bool {
-#if !SIMULATOR && !os(tvOS)
-        return core.isPaused
-#else
-        return false
-#endif
+        return paused
     }
     
     func reset() {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.reset()
 #endif
     }
     
     func updateAnalogMode() {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.setButton(.analog, pressed: true, port: 0)
         DispatchQueue.main.asyncAfter(delay: 0.1, execute: {
             self.core.setButton(.analog, pressed: false, port: 0)
@@ -257,7 +259,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     
     /// Writes a save state off the main thread; PCSX2 blocks until the file is on disk. `completion` runs on the main queue.
     func saveState(to url: URL, completion: @escaping (Bool) -> Void) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         let core = self.core
         DispatchQueue.global(qos: .userInitiated).async {
             let success = core.saveState(toPath: url.path)
@@ -270,7 +272,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     
     /// Restores a save state off the main thread. `completion` runs on the main queue.
     func loadState(from url: URL, completion: @escaping (Bool) -> Void) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         let core = self.core
         DispatchQueue.global(qos: .userInitiated).async {
             let success = core.loadState(fromPath: url.path)
@@ -282,13 +284,13 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     }
     
     func setMute(_ mute: Bool) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.isMuted = mute
 #endif
     }
     
     func setSpeed(_ speed: Float) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.speedMultiplier = speed
 #endif
     }
@@ -297,7 +299,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
         for port in 0..<Self.portCount {
             leftThumbstickPositions[port] = .zero
             rightThumbstickPositions[port] = .zero
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
             core.setLeftStickX(0, y: 0, port: port)
             core.setRightStickX(0, y: 0, port: port)
             for button in PS2GameInput.allCases.compactMap({ gameInputToCoreInput(gameInput: $0) }) {
@@ -323,7 +325,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
             rightThumbstickPositions[playerIndex].x = input == PS2GameInput.rightThumbstickRight ? value : -value
             updateRightStick(port: playerIndex)
         } else {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
             if let gameInput = PS2GameInput(rawValue: input),
                let button = gameInputToCoreInput(gameInput: gameInput) {
 #if DEBUG
@@ -350,7 +352,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
             rightThumbstickPositions[playerIndex].x = 0
             updateRightStick(port: playerIndex)
         } else {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
             if let gameInput = PS2GameInput(rawValue: input),
                let button = gameInputToCoreInput(gameInput: gameInput) {
                 core.setButton(button, pressed: false, port: playerIndex)
@@ -360,20 +362,20 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     }
     
     private func updateLeftStick(port: Int) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         let position = leftThumbstickPositions[port]
         core.setLeftStickX(Float(position.x), y: Float(position.y), port: port)
 #endif
     }
     
     private func updateRightStick(port: Int) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         let position = rightThumbstickPositions[port]
         core.setRightStickX(Float(position.x), y: Float(position.y), port: port)
 #endif
     }
     
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
     /// Skin buttons follow the libretro RetroPad layout: A = Circle, B = Cross, X = Triangle, Y = Square.
     func gameInputToCoreInput(gameInput: PS2GameInput) -> PCSX2Button? {
         switch gameInput {

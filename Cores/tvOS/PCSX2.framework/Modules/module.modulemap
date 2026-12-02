@@ -1,0 +1,6 @@
+framework module PCSX2 {
+  umbrella header "PCSX2.h"
+  export *
+
+  module * { export * }
+}

@@ -33,7 +33,7 @@ extension GameType {
         case "ccd":
             return [.ps1, .ss, .pce, .amiga]
         case "zip":
-            return [.arcade, .dos, .c64, .amiga]
+            return [.arcade, .dos, .c64, .amiga, .psv]
         case "7z":
             return [.amiga]
         case "elf":
@@ -138,6 +138,8 @@ extension GameType {
             self = .wsc
         } else if ["swf"].contains(ext) {
             self = .flash
+        } else if ["vpk", "pkg", "vci"].contains(ext) {
+            self = .psv
         } else if ["bin", "iso", "mdf", "chd", "cso", "zso", "gz"].contains(ext) {
             self = .ps2
         } else {
@@ -246,6 +248,8 @@ extension GameType {
             self = .flash
         } else if shortName.uppercased() == "WiiU".uppercased() {
             self = .wiiu
+        } else if shortName.uppercased() == "PSV" {
+            self = .psv
         } else {
             return nil
         }
@@ -306,6 +310,7 @@ extension GameType {
         case .ws: return "WonderSwan"
         case .flash: return "Adobe Flash"
         case .wiiu: return "Nintendo WiiU"
+        case .psv: return "PlayStation Vita"
         default: return ""
         }
     }
@@ -365,6 +370,7 @@ extension GameType {
         case .ws: return  NSLocalizedString("WS", comment: "")
         case .flash: return  NSLocalizedString("Flash", comment: "")
         case .wiiu: return  NSLocalizedString("WiiU", comment: "")
+        case .psv: return NSLocalizedString("PSV", comment: "")
         case .unknown: return R.string.localizable.unknownPlatform()
         default: return ""
         }
@@ -425,6 +431,7 @@ extension GameType {
         case .ws: return 1999
         case .flash: return 1996
         case .wiiu: return 2012
+        case .psv: return 2011
         default: return 0
         }
     }
@@ -472,6 +479,7 @@ extension GameType {
         case .wsc: return WSC.core
         case .flash: return FLASH.core
         case .ps2: return PS2.core
+        case .psv: return PSV.core
         default: return nil
         }
     }
@@ -548,6 +556,7 @@ extension GameType {
         case .turbografx_cd: return "pcd"
         case .supergrafx: return "pce"
         case .ps2: return "ps2"
+        case .psv: return "psv"
         default: return localizedShortName.lowercased()
         }
     }
@@ -682,7 +691,7 @@ extension GameType {
         switch self {
         case ._3ds, .ds, .gb, .gba, .gbc, .nes, .fds, .snes, .vb, .pm, .n64, .ns, .ngc, .wii, .wiiu:
             return .nintendo
-        case .ps1, .ps2, .psp:
+        case .ps1, .ps2, .psp, .psv:
             return .sony
         case .md, .mcd, ._32x, .sg1000, .gg, .ms, .ss, .dc:
             return .sega
@@ -715,7 +724,7 @@ extension GameType {
     
     var supportAnalogInput: Bool {
         switch self {
-        case .psp, ._3ds, .arcade, .dc, .ps1, .ps2, .n64, .dos, .ngc, .wii, .c64, .amiga:
+        case .psp, ._3ds, .arcade, .dc, .ps1, .ps2, .psv, .n64, .dos, .ngc, .wii, .c64, .amiga:
             return true
         default: return false
         }
@@ -879,7 +888,8 @@ extension GameType {
         if self == .j2me ||
             self == .flash ||
             externalType ||
-            self == .ps2 {
+            self == .ps2 ||
+            self == .psv {
             return false
         }
         return true
@@ -940,6 +950,11 @@ extension GameType {
                              required: false)]
         } else if self == .ps2 {
             return R.BIOS.PS2Bios
+        } else if self == .psv {
+            return [
+                BIOSItem(fileName: "PSVUPDAT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc1(), required: true),
+                BIOSItem(fileName: "PSP2UPDAT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc2(), required: false)
+            ]
         } else if self == .wii {
             return R.BIOS.WiiBios
         }

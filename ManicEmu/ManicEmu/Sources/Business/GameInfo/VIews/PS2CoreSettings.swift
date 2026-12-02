@@ -7,7 +7,7 @@
 //
 
 import Foundation
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
 import PCSX2
 #endif
 
@@ -307,13 +307,13 @@ enum PS2CoreSettings {
     }
 
     static func apply(_ values: [String: String]) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         PCSX2Core.shared.setSettingValues(values)
 #endif
     }
 
     static func applyResolution(_ resolution: GameOption.Resolution) {
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         let scale = multiplier(for: resolution)
         let core = PCSX2Core.shared
         core.upscaleMultiplier = scale

@@ -102,6 +102,16 @@ class PlayViewController: GameViewController {
         return nil
     }
     private var didStartPCSX2 = false
+    /// Built-in Vita3K core; `gameMetalView` holds its render view.
+    private var psvCore: PSVEmulatorBridge? {
+        if manicGame.isPSVCore {
+            return PSVEmulatorBridge.shared
+        }
+        return nil
+    }
+    private var didStartPSV = false
+    /// Start failures the current play session has already shown. The core can report the same text many times.
+    private var psvShownErrors: Set<String> = []
     //监听静音键变化
     private lazy var muteSwitchMonitor = DLTAMuteSwitchMonitor()
     //kvo监听
@@ -1616,6 +1626,8 @@ extension PlayViewController {
             return ruffleCore.isPaused
         } else if let pcsx2Core {
             return pcsx2Core.isPaused
+        } else if let psvCore {
+            return psvCore.isPaused
         }
         return false
     }
@@ -1645,6 +1657,9 @@ extension PlayViewController {
         } else if let pcsx2Core {
             pcsx2Core.pause()
             didPause = true
+        } else if let psvCore {
+            psvCore.pause()
+            didPause = true
         }
         if didPause {
             releaseHeldExternalCoreInputs()
@@ -1671,6 +1686,9 @@ extension PlayViewController {
             updateAudio()
         } else if let pcsx2Core {
             pcsx2Core.resume()
+            updateAudio()
+        } else if let psvCore {
+            psvCore.resume()
             updateAudio()
         }
         PlayViewController.refreshExternalInputSink()
@@ -1758,6 +1776,12 @@ extension PlayViewController {
                 pcsx2Core.setMute(true)
             } else {
                 pcsx2Core.setMute(!manicGame.volume)
+            }
+        } else if let psvCore {
+            if Settings.defalut.respectSilentMode, muteSwitchMonitor.isMonitoring, muteSwitchMonitor.isMuted {
+                psvCore.setMute(true)
+            } else {
+                psvCore.setMute(!manicGame.volume)
             }
         }
     }
@@ -2699,6 +2723,7 @@ extension PlayViewController {
         updateRuffleView()
         updatePCSX2View()
         
+        updatePSVView()
         if controllerView.isIncludeSwitch {
             controllerView.updateSwitchState(skinSwitchBindDatas)
         }
@@ -2893,6 +2918,7 @@ extension PlayViewController {
                 updateCitra3DSViews()
                 updatePCSX2View()
                 updateNDSCursor()
+                updatePSVView()
             }
         }
 #endif
@@ -3399,6 +3425,54 @@ extension PlayViewController {
         didStartPCSX2 = started
     }
     
+    /// Pins the Vita picture to the skin game view and lets touches fall through empty skin.
+    private func updatePSVView() {
+        guard let psvCore else { return }
+        controllerView.allowTapThroughIfButtonNotHit = true
+        psvCore.rearTouchEnabled = manicGame.getExtraBool(key: ExtraKey.psvEnableRearTouch.rawValue) ?? false
+        if let gameMetalView {
+            if gameMetalView.superview == view {
+                gameMetalView.snp.remakeConstraints { make in
+                    self.pinGamePicture(make) {
+                        make.edges.equalTo(self.gameView)
+                    }
+                }
+            }
+        } else {
+            let psvView = psvCore.makeGameView()
+            gameMetalView = psvView
+            view.insertSubview(psvView, belowSubview: controllerView)
+            psvView.snp.makeConstraints { make in
+                self.pinGamePicture(make) {
+                    make.edges.equalTo(self.gameView)
+                }
+            }
+        }
+        startPSVIfNeeded()
+    }
+    
+    /// Vita3K boots into a laid-out view inside a window, so the first boot waits until the play view is on screen.
+    private func startPSVIfNeeded() {
+        guard !didStartPSV, let psvCore, let gameMetalView, gameMetalView.window != nil else { return }
+        view.layoutIfNeeded()
+        let jit = manicGame.supportJit && manicGame.jit && LibretroCore.jitAvailable() && !manicGame.safeMode
+        let started = psvCore.start(titleID: manicGame.psvTitleID,
+                                    view: gameMetalView,
+                                    mute: !manicGame.volume,
+                                    jit: jit,
+                                    onStarted: { [weak self] in
+            self?.updateAudio()
+        },                                     onError: { [weak self] message in
+            guard let self else { return }
+            self.didStartPSV = false
+            guard self.psvShownErrors.insert(message).inserted else { return }
+            UIView.makeAlert(detail: R.string.localizable.psvStartFailed(message),
+                             detailAlignment: .left,
+                             cancelTitle: R.string.localizable.confirmTitle())
+        })
+        didStartPSV = started
+    }
+    
     /// Skinless tvOS picture is centered and sized here. Otherwise `skin` keeps the skin-driven frame.
     private func pinGamePicture(_ make: ConstraintMaker, skin: () -> Void) {
 #if os(tvOS)
@@ -3762,6 +3836,14 @@ extension PlayViewController {
             DispatchQueue.main.asyncAfter(delay: 0.5) {
                 self.dismiss(animated: true)
             }
+        } else if let psvCore {
+            psvCore.stop()
+            gameMetalView = nil
+            didStartPSV = false
+            psvShownErrors.removeAll()
+            DispatchQueue.main.asyncAfter(delay: 0.5) {
+                self.dismiss(animated: true)
+            }
         }
     }
     
@@ -3972,7 +4054,7 @@ extension PlayViewController {
             } else {
                 completion?(nil)
             }
-        } else if manicGame.isPCSX2Core {
+        } else if manicGame.isPCSX2Core || manicGame.isPSVCore {
             if let image = gameMetalView?.asImage() {
                 completion?([image])
             } else {
@@ -5066,6 +5148,18 @@ extension PlayViewController {
         if let currentPlayViewController {
             currentPlayViewController.updateFastforward(speed: speed)
         }
+    }
+    
+    /// Applies the in-game rear-touch switch to the running Vita view.
+    static func updatePSVRearTouch() {
+        guard let currentPlayViewController, currentPlayViewController.manicGame.isPSVCore else { return }
+        let enabled = currentPlayViewController.manicGame.getExtraBool(key: ExtraKey.psvEnableRearTouch.rawValue) ?? false
+        if enabled {
+            UIView.makeToast(message: R.string.localizable.psvRearTouch())
+        } else {
+            UIView.makeToast(message: R.string.localizable.psvScreenTouch())
+        }
+        currentPlayViewController.psvCore?.rearTouchEnabled = enabled
     }
     
     static func saveSnapShot() {

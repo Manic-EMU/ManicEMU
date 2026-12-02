@@ -107,6 +107,7 @@ extension _R {
                 case .amiga: return 0.7052
                 case .flash: return 1.375
                 case .wiiu: return 0.714
+                case .psv: return 0.7818
                 default: return 1.0
                 }
             case .style2:
@@ -570,6 +571,8 @@ extension _R {
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
         /// PCSX2 data root: memory cards, save states, caches and settings.
         static let PCSX2 = Document.appendingPathComponent(EmulationCore.PCSX2.name)
+        /// Vita3K data root. The emulated memory card lives in `<Vita3K>/vita`.
+        static let Vita3K = Document.appendingPathComponent(EmulationCore.Vita3K.name)
         #if os(tvOS)
         static let Libretro = TVStorage.sharedRootPath.appendingPathComponent("Libretro")
         #else
@@ -1300,6 +1303,8 @@ extension _R {
 #endif
         static let ManicHome = URL(string: ManicEMU)!
         static let CoverTranslate = URL(string: "https://cover.manicemu.site/v1/cover-translate")!
+        static let CoverMatch = URL(string: "https://cover.manicemu.site/v1/cover-match")!
+        static let CoverBoxart = URL(string: "https://cover.manicemu.site/v1/boxart")!
         static let AppReview = URL(string: "itms-apps://itunes.apple.com/app/id6743335790?action=write-review")!
         static let AppStoreUrl = URL(string: "https://apps.apple.com/app/id6743335790")!
         static let TermsOfUse = URL(string: ManicEMU + "terms-of-use")!

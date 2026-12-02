@@ -77,6 +77,8 @@ class ShortcutButtonContainerView: UIView {
                 return 24
             case .ps2:
                 return dimensionValue(isLandscape ? 40 : 30, isLandscape ? 50 : 30, 30)
+            case .psv:
+                return 34
             default:
                 return 30
             }
@@ -101,7 +103,8 @@ class ShortcutButtonContainerView: UIView {
                 (gameType == .pce && !isLandscape) ||
                 gameType.usesDOSSkinLayout ||
                 gameType == .wsc ||
-                gameType == .snes {
+                gameType == .snes ||
+                gameType == .psv {
                 return .black.withAlphaComponent(0.25)
             } else if gameType == ._3ds && (UIDevice.isPad || UIDevice.isPhoneDuo) || gameType == .ps2 {
                 return UIColor(hexString: "#222222")!

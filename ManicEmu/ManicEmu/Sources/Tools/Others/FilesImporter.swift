@@ -492,6 +492,12 @@ extension FilesImporter {
                 importSymbianGame(url: url, completion: completion)
                 return
             }
+#if !SIMULATOR
+            if isPSVPackageURL(url) {
+                importPSVGame(url: url, completion: completion)
+                return
+            }
+#endif
             let realm = Database.realm
             var ciaTitleUrl: URL? = nil
             let originalUrl = url
@@ -1907,6 +1913,459 @@ extension FilesImporter {
             completion?(nil, nil, .writeDatabase(fileName: originalName))
         }
     }
+    
+#if !SIMULATOR
+    private static func isPSVPackageURL(_ url: URL) -> Bool {
+        ["vpk", "pkg", "vci"].contains(url.pathExtension.lowercased())
+    }
+    
+    private enum PSVLicenseAnswer {
+        case zrif(String)
+        case installed
+        case cancelled
+        case failed(String)
+    }
+    
+    /// Reference so the prompt closures stay Sendable. `DispatchQueue.async` rejects a captured `var`.
+    private final class PSVLicenseBox {
+        var answer = PSVLicenseAnswer.cancelled
+    }
+    
+    private static func psvNeedsLicense(_ message: String) -> Bool {
+        let lower = message.lowercased()
+        return lower.contains("needs its license") || lower.contains("zrif") || lower.contains("work.bin")
+    }
+    
+    /// Asks on the main thread. Call from a background queue.
+    private static func askPSVLicense(sourceName: String) -> PSVLicenseAnswer {
+        let semaphore = DispatchSemaphore(value: 0)
+        let box = PSVLicenseBox()
+        DispatchQueue.main.async {
+            UIView.hideLoading()
+            ChevronSheetView.show(icon: .symbolImage(R.image.key_iconSymbols()),
+                                  title: R.string.localizable.psvEncryptionTitle(),
+                                  detail: R.string.localizable.psvEncryptionDesc(sourceName),
+                                  stringOptions: [
+                                    R.string.localizable.psvEnterZRIF(),
+                                    R.string.localizable.psvUploadLicense()
+                                  ]) { index in
+                guard let index else {
+                    semaphore.signal()
+                    return
+                }
+                if index == 0 {
+                    LimitedTextInputView.show(icon: .symbolImage(R.image.key_iconSymbols()),
+                                              title: "zRIF",
+                                              detail: R.string.localizable.psvzrifDetail(),
+                                              limitedType: .normal(maxTextSize: 512),
+                                              confirmAction: { result in
+                        if let text = result as? String, !text.trimmed.isEmpty {
+                            box.answer = .zrif(text.trimmed)
+                        }
+                        semaphore.signal()
+                    }, cancelAction: {
+                        semaphore.signal()
+                    })
+                } else {
+                    if let rif = UTType(filenameExtension: "rif"), let bin = UTType(filenameExtension: "bin") {
+                        FilesImporter.shared.presentImportController(supportedTypes: [rif, bin],
+                                                                     allowsMultipleSelection: false,
+                                                                     manualHandle: { urls in
+                            guard let url = urls.first else {
+                                semaphore.signal()
+                                return
+                            }
+                            DispatchQueue.global(qos: .userInitiated).async {
+                                do {
+                                    try PSVEmulatorBridge.installLicense(at: url)
+                                    box.answer = .installed
+                                } catch {
+                                    box.answer = .failed(error.localizedDescription)
+                                }
+                                semaphore.signal()
+                            }
+                        }, cancelHandle: {
+                            semaphore.signal()
+                        }, in: nil)
+                    } else {
+                        semaphore.signal()
+                    }
+                }
+            }
+        }
+        semaphore.wait()
+        return box.answer
+    }
+    
+    private static func installPSVFile(at url: URL, zrif: String?) -> Result<[PSVInstalledApp], Error> {
+        do {
+            return .success(try PSVEmulatorBridge.installFile(at: url, zrif: zrif))
+        } catch {
+            return .failure(error)
+        }
+    }
+    
+    private static func showImportLoading() {
+        DispatchQueue.main.async {
+            UIView.makeLoading()
+        }
+    }
+    
+    private static func importPSVGame(url: URL, completion: ((_ gameId: String?, _ gameName: String?, _ error: ImportError?) -> Void)?) {
+        let outcome = importPSVContents(url: url,
+                                        sourceName: url.deletingPathExtension().lastPathComponent,
+                                        fileExtension: url.pathExtension,
+                                        replaceGameID: nil,
+                                        removePackage: false)
+        completion?(outcome.id, outcome.name, outcome.error)
+    }
+    
+    /// Installs a package that was copied in as a zip, then records the Vita title on that library row.
+    static func installSelectedPSV(games: [Game]) {
+        let items = games.map { (id: $0.id, path: $0.romUrl.path, name: $0.name, ext: $0.fileExtension) }
+        UIView.makeLoading()
+        DispatchQueue.global(qos: .userInitiated).async {
+            var errors: [ImportError] = []
+            for item in items {
+                let outcome = importPSVContents(url: URL(fileURLWithPath: item.path),
+                                                sourceName: item.name,
+                                                fileExtension: item.ext,
+                                                replaceGameID: item.id,
+                                                removePackage: true)
+                if let error = outcome.error {
+                    errors.append(error)
+                }
+            }
+            let message = errors.isEmpty ? nil : String.errorMessage(from: errors)
+            DispatchQueue.main.async {
+                UIView.hideLoading()
+                if let message {
+                    UIView.makeToast(message: message)
+                }
+                NotificationCenter.default.post(name: R.NotificationName.PlatformSelectionChange, object: nil)
+            }
+        }
+    }
+    
+    private static func importPSVContents(url: URL,
+                                          sourceName: String,
+                                          fileExtension: String,
+                                          replaceGameID: String?,
+                                          removePackage: Bool) -> (id: String?, name: String?, error: ImportError?) {
+#if !SIMULATOR
+        var zrif: String? = nil
+        if url.pathExtension.lowercased() == "pkg", !PSVEmulatorBridge.packageHasLicense(at: url) {
+            switch askPSVLicense(sourceName: sourceName) {
+            case .cancelled:
+                if replaceGameID != nil { revertPSVPlaceholder(replaceGameID) }
+                return (nil, nil, nil)
+            case .failed(let message):
+                if replaceGameID != nil { revertPSVPlaceholder(replaceGameID) }
+                return (nil, nil, .badFile(fileName: message))
+            case .zrif(let key):
+                zrif = key
+                showImportLoading()
+            case .installed:
+                showImportLoading()
+            }
+        }
+        var installed = installPSVFile(at: url, zrif: zrif)
+        if case .failure(let error) = installed, zrif == nil, psvNeedsLicense(error.localizedDescription) {
+            switch askPSVLicense(sourceName: sourceName) {
+            case .cancelled:
+                if replaceGameID != nil { revertPSVPlaceholder(replaceGameID) }
+                return (nil, nil, nil)
+            case .failed(let message):
+                if replaceGameID != nil { revertPSVPlaceholder(replaceGameID) }
+                return (nil, nil, .badFile(fileName: message))
+            case .zrif(let key):
+                showImportLoading()
+                installed = installPSVFile(at: url, zrif: key)
+            case .installed:
+                showImportLoading()
+                installed = installPSVFile(at: url, zrif: nil)
+            }
+        }
+        switch installed {
+        case .failure(let error):
+            if replaceGameID != nil { revertPSVPlaceholder(replaceGameID) }
+            return (nil, nil, .badFile(fileName: error.localizedDescription))
+        case .success(let apps):
+            let playable = apps.filter { !$0.titleID.isEmpty }
+            guard !playable.isEmpty else {
+                // A patch or add-on installs into ux0 and does not create a library game.
+                if let supplement = psvSupplementKind(at: url) {
+                    discardPSVPlaceholder(replaceGameID)
+                    if removePackage {
+                        try? FileManager.safeRemoveItem(at: url)
+                    }
+                    let message = supplement == .update
+                        ? R.string.localizable.psvUpdateInstallSuccess()
+                        : R.string.localizable.psvdlcInstallSuccess()
+                    let toastID = supplement == .update ? "psvUpdateInstallSuccess" : "psvDLCInstallSuccess"
+                    DispatchQueue.main.async {
+                        UIView.makeToast(message: message, identifier: toastID)
+                    }
+                    return (nil, nil, nil)
+                }
+                if replaceGameID != nil { revertPSVPlaceholder(replaceGameID) }
+                return (nil, nil, .badFile(fileName: sourceName))
+            }
+            let stored = storePSVApps(playable,
+                                      sourceName: sourceName,
+                                      fileExtension: fileExtension,
+                                      replaceGameID: replaceGameID)
+            let alreadyInstalled: Bool
+            if case .fileExist = stored.error {
+                alreadyInstalled = true
+            } else {
+                alreadyInstalled = false
+            }
+            if removePackage, stored.error == nil || alreadyInstalled {
+                try? FileManager.safeRemoveItem(at: url)
+            }
+            return stored
+        }
+#else
+        return (nil, nil, ImportError.noPermission(fileUrl: url))
+#endif
+    }
+    
+    /// Update (`gp` / content type 0x15) or DLC (content type 0x16 / addcont). Nil when this file is a game.
+    private enum PSVSupplement {
+        case update
+        case dlc
+    }
+
+    private static func psvSupplementKind(at url: URL) -> PSVSupplement? {
+        switch url.pathExtension.lowercased() {
+        case "pkg":
+            return psvPkgSupplementKind(at: url)
+        case "zip", "vpk", "vci":
+            return psvArchiveSupplementKind(at: url)
+        default:
+            return nil
+        }
+    }
+
+    /// PKG info table is big-endian. Content type 0x16 is DLC; 0x15 with CATEGORY `gp` is an update.
+    private static func psvPkgSupplementKind(at url: URL) -> PSVSupplement? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        func bigEndian32(_ data: Data, _ offset: Int) -> UInt32? {
+            guard offset >= 0, data.count >= offset + 4 else { return nil }
+            return data.subdata(in: offset..<(offset + 4)).withUnsafeBytes { UInt32(bigEndian: $0.load(as: UInt32.self)) }
+        }
+        guard let header = try? handle.read(upToCount: 16),
+              bigEndian32(header, 0) == 0x7F504B47,
+              let infoOffset = bigEndian32(header, 8),
+              let infoCount = bigEndian32(header, 12) else { return nil }
+        var cursor = Int(infoOffset)
+        var contentType: UInt32 = 0
+        var sfoOffset = 0
+        var sfoSize = 0
+        for _ in 0..<min(Int(infoCount), 64) {
+            try? handle.seek(toOffset: UInt64(cursor))
+            guard let block = try? handle.read(upToCount: 16),
+                  let type = bigEndian32(block, 0),
+                  let size = bigEndian32(block, 4) else { break }
+            if type == 2, let value = bigEndian32(block, 8) {
+                contentType = value
+            } else if type == 14, let offset = bigEndian32(block, 8), let length = bigEndian32(block, 12) {
+                sfoOffset = Int(offset)
+                sfoSize = Int(length)
+            }
+            cursor += 8 + Int(size)
+        }
+        if contentType == 0x16 {
+            return .dlc
+        }
+        guard contentType == 0x15, sfoSize > 0, sfoSize < 1_048_576 else { return nil }
+        try? handle.seek(toOffset: UInt64(sfoOffset))
+        guard let sfo = try? handle.read(upToCount: sfoSize), psvSfoCategory(sfo)?.hasPrefix("gp") == true else { return nil }
+        return .update
+    }
+
+    /// Archive entry names are not compressed. `addcont` is DLC; a `gp` param.sfo is an update.
+    private static func psvArchiveSupplementKind(at url: URL) -> PSVSupplement? {
+        guard let archive = ZIPFoundation.Archive(url: url, accessMode: .read) else { return nil }
+        var sawAddcont = false
+        var paramSFO: ZIPFoundation.Entry?
+        for entry in archive {
+            let path = entry.path.lowercased()
+            if path.contains("addcont/") {
+                sawAddcont = true
+            }
+            if path.hasSuffix("param.sfo"), entry.uncompressedSize < 1_048_576 {
+                paramSFO = entry
+            }
+        }
+        if sawAddcont {
+            return .dlc
+        }
+        guard let paramSFO else { return nil }
+        var data = Data()
+        do {
+            _ = try archive.extract(paramSFO) { data.append($0) }
+        } catch {
+            return nil
+        }
+        return psvSfoCategory(data)?.hasPrefix("gp") == true ? .update : nil
+    }
+
+    /// CATEGORY from a param.sfo buffer, or nil when the buffer is not an SFO.
+    private static func psvSfoCategory(_ data: Data) -> String? {
+        guard data.count >= 20 else { return nil }
+        func le32(_ offset: Int) -> UInt32? {
+            guard data.count >= offset + 4 else { return nil }
+            return data.subdata(in: offset..<(offset + 4)).withUnsafeBytes { UInt32(littleEndian: $0.load(as: UInt32.self)) }
+        }
+        func le16(_ offset: Int) -> UInt16? {
+            guard data.count >= offset + 2 else { return nil }
+            return data.subdata(in: offset..<(offset + 2)).withUnsafeBytes { UInt16(littleEndian: $0.load(as: UInt16.self)) }
+        }
+        guard le32(0) == 0x46535000,
+              let keyTable = le32(8).map(Int.init),
+              let dataTable = le32(12).map(Int.init),
+              let count = le32(16).map(Int.init) else { return nil }
+        let index = 20
+        for entry in 0..<count {
+            let base = index + entry * 16
+            guard let keyOffset = le16(base).map(Int.init),
+                  let length = le32(base + 4).map(Int.init),
+                  let valueOffset = le32(base + 12).map(Int.init) else { return nil }
+            let keyStart = keyTable + keyOffset
+            guard keyStart < data.count else { return nil }
+            let keyEnd = data[keyStart...].firstIndex(of: 0) ?? data.endIndex
+            let key = String(data: data[keyStart..<keyEnd], encoding: .utf8)
+            guard key == "CATEGORY" else { continue }
+            let valueStart = dataTable + valueOffset
+            let valueEnd = min(valueStart + length, data.count)
+            guard valueStart < valueEnd else { return nil }
+            let raw = String(data: data[valueStart..<valueEnd], encoding: .utf8) ?? ""
+            return raw.trimmingCharacters(in: CharacterSet(charactersIn: "\0").union(.whitespacesAndNewlines))
+        }
+        return nil
+    }
+
+    /// The imported file was only a patch or add-on, so the placeholder row is not a game.
+    private static func discardPSVPlaceholder(_ gameID: String?) {
+        guard let gameID, let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameID) else { return }
+        Game.change { _ in
+            game.isDeleted = true
+        }
+    }
+
+    private static func revertPSVPlaceholder(_ gameID: String?) {
+        guard let gameID, let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameID) else { return }
+        Game.change { _ in
+            game.gameType = .unknown
+        }
+    }
+    
+    private static func storePSVApps(_ apps: [PSVInstalledApp],
+                                     sourceName: String,
+                                     fileExtension: String,
+                                     replaceGameID: String?) -> (id: String?, name: String?, error: ImportError?) {
+        let realm = Database.realm
+        var firstID: String?
+        var firstName: String?
+        var duplicate: ImportError?
+        for (index, app) in apps.enumerated() {
+            let usePlaceholder = index == 0 ? replaceGameID : nil
+            if let existing = realm.object(ofType: Game.self, forPrimaryKey: app.titleID), existing.id != usePlaceholder {
+                let icon = psvCover(objectID: existing.id, iconPath: app.iconPath)
+                if existing.isDeleted {
+                    do {
+                        try realm.write {
+                            existing.isDeleted = false
+                            existing.extras = psvExtras(existing: existing.extras, titleID: app.titleID)
+                            if let icon { existing.icon = icon }
+                        }
+                        if firstID == nil {
+                            firstID = existing.id
+                            firstName = existing.displayName
+                        }
+                    } catch {
+                        return (nil, nil, .writeDatabase(fileName: sourceName))
+                    }
+                } else if firstID == nil {
+                    duplicate = .fileExist(fileName: existing.displayName)
+                }
+                if let usePlaceholder, let placeholder = realm.object(ofType: Game.self, forPrimaryKey: usePlaceholder), placeholder.id != existing.id {
+                    try? realm.write {
+                        placeholder.isDeleted = true
+                        placeholder.gameType = .psv
+                        placeholder.extras = psvExtras(existing: placeholder.extras, titleID: app.titleID)
+                    }
+                }
+                continue
+            }
+            let title = app.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let name = title.isEmpty ? sourceName : title
+            let icon = psvCover(objectID: usePlaceholder ?? app.titleID, iconPath: app.iconPath)
+            if let usePlaceholder, let placeholder = realm.object(ofType: Game.self, forPrimaryKey: usePlaceholder) {
+                do {
+                    try realm.write {
+                        placeholder.name = name
+                        placeholder.fileExtension = fileExtension
+                        placeholder.gameType = .psv
+                        placeholder.extras = psvExtras(existing: placeholder.extras, titleID: app.titleID)
+                        if let icon { placeholder.icon = icon }
+                    }
+                } catch {
+                    return (nil, nil, .writeDatabase(fileName: sourceName))
+                }
+                if firstID == nil {
+                    firstID = placeholder.id
+                    firstName = placeholder.displayName
+                }
+                continue
+            }
+            guard tryBeginProcessing(app.titleID) else {
+                if firstID == nil { duplicate = .fileExist(fileName: sourceName) }
+                continue
+            }
+            let game = Game()
+            game.id = app.titleID
+            game.importDate = Date()
+            game.name = name
+            game.fileExtension = fileExtension
+            game.gameType = .psv
+            game.extras = psvExtras(existing: nil, titleID: app.titleID)
+            game.icon = psvCover(objectID: app.titleID, iconPath: app.iconPath)
+            do {
+                try realm.write { realm.add(game) }
+            } catch {
+                return (nil, nil, .writeDatabase(fileName: sourceName))
+            }
+            OnlineCoverManager.shared.addCoverMatch(OnlineCoverManager.CoverMatch(game: game))
+            if firstID == nil {
+                firstID = game.id
+                firstName = game.displayName
+            }
+        }
+        if firstID == nil {
+            return (nil, nil, duplicate ?? .badFile(fileName: sourceName))
+        }
+        return (firstID, firstName, nil)
+    }
+    
+    private static func psvExtras(existing: Data?, titleID: String) -> Data? {
+        if let existing, let data = Game.updateExtra(extras: existing, key: ExtraKey.psvTitleID.rawValue, value: titleID) {
+            return data
+        }
+        return [ExtraKey.psvTitleID.rawValue: titleID].jsonData()
+    }
+    
+    private static func psvCover(objectID: String, iconPath: String?) -> CreamAsset? {
+        guard let iconPath,
+              let data = try? Data(contentsOf: URL(fileURLWithPath: iconPath)),
+              let image = UIImage(data: data),
+              let jpeg = image.jpegData(compressionQuality: 0.7) else { return nil }
+        return CreamAsset.create(objectID: objectID, propName: "gameCover", data: jpeg)
+    }
+#endif
 }
 
 struct MultiFileRom {

@@ -26,11 +26,15 @@ struct LimitedTextInputView {
                      limitedType: LimitedType,
                      keyboadType: UIKeyboardType = .default,
                      confirmAction: ((_ result: Any)->Void)? = nil,
-                     cancelAction: (()->Void)? = nil) {
+                     cancelAction: (()->Void)? = nil,
+                     externalDismiss: ((@escaping () -> Void) -> Void)? = nil) {
         
         Alert { alert in
             alert.config.cardCornerRadius = 0
             alert.contentMaskView.alpha = 0
+            externalDismiss? { [weak alert] in
+                alert?.pop()
+            }
 
             let containerView = UIView()
             
@@ -47,7 +51,7 @@ struct LimitedTextInputView {
                 make.edges.equalToSuperview()
             }
             
-            //标题
+            // Title
             var navigation = ASListPage.Navigation.defaultNavigation(title: title,
                                                                      titleIcon: icon)
             navigation.enableClose = false

@@ -124,7 +124,8 @@ class LibretroCoverSearchView: BaseView {
                     guard let self = self else { return }
                     let games = urls.map {
                         let game = Game()
-                        game.name = $0.lastPathComponent.deletingPathExtension
+                        //When psv uses AnotherCoverKit, the returned filename is meaningless
+                        game.name = gameType == .psv ? "" : $0.lastPathComponent.deletingPathExtension
                         game.gameType = gameType
                         game.fileExtension = fileExtension
                         game.onlineCoverUrl = $0.absoluteString

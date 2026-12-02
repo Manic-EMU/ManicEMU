@@ -15,7 +15,9 @@
 PRODUCT_MODULE_NAME = ManicEmu
 SWIFT_OBJC_BRIDGING_HEADER = $(SRCROOT)/ManicEmu/Sources/Base/Bridging-Header.h
 CODE_SIGN_ENTITLEMENTS = ManicEmuTV/Resources/ManicEmuTV.entitlements
-FRAMEWORK_SEARCH_PATHS = $(inherited) $(PROJECT_DIR)/../Cores/tvOS
+// Device cores in Cores/tvOS (PCSX2, vita3K) share names with the iOS copies.
+// Search tvOS first so the linker does not pick the iOS binary.
+FRAMEWORK_SEARCH_PATHS = $(PROJECT_DIR)/../Cores/tvOS $(inherited)
 
 // Scene / external display / Duo / JIT
 TV_EXCLUDED_BASE = ApplicationSceneDelegate.swift ExternalSceneDelegate.swift AirPlayViewController.swift DuoTabletopControlController.swift DuoTabletopControlWindow.swift DuoTabletopKit.swift TabletopSizeTransitionCoordinator.swift DuoHingeKit.swift DuoTabletopControlView.swift EntitlementChecker.swift JITEnablerRequestHandler.swift main.m StikJITExtensionLauncher.swift StikJITHostCoordinator.swift StikJITManager.swift StikJITXPC.swift JITSettingView.swift

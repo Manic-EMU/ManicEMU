@@ -1,0 +1,39 @@
+# Software Information
+display_name = "Nintendo - Game Boy Advance (PokeDaisy)"
+authors = "Lidor Itzhari"
+supported_extensions = "gba|bin"
+corename = "PokeDaisy GBA"
+license = "GPLv3"
+permissions = ""
+display_version = "0.3"
+categories = "Emulator"
+
+# Hardware Information
+manufacturer = "Nintendo"
+systemname = "Game Boy Advance"
+systemid = "game_boy_advance"
+
+# Libretro Features
+supports_no_game = "false"
+database = "Nintendo - Game Boy Advance"
+savestate = "true"
+savestate_features = "serialized"
+cheats = "true"
+input_descriptors = "true"
+memory_descriptors = "true"
+libretro_saves = "true"
+core_options = "true"
+load_subsystem = "false"
+hw_render = "false"
+needs_fullpath = "false"
+disk_control = "false"
+is_experimental = "false"
+
+# Firmware / BIOS
+firmware_count = 1
+firmware0_desc = "gba_bios.bin (Game Boy Advance BIOS)"
+firmware0_path = "gba_bios.bin"
+firmware0_opt = "true"
+notes = "(!) gba_bios.bin (md5): a860e8c0b6d573d191e4ec7db1b1e4f6|An open-source BIOS built into armGBA is used when gba_bios.bin is absent."
+
+description = "PokeDaisy's Game Boy Advance libretro core. armGBA runs the game and PokeDaisy draws the companion, HUD and quick menu. This iOS build uses armGBA's interpreter: the recompiler needs a writable-and-executable mapping, which iOS does not allow. Game Boy and Game Boy Color are not in this core. Based on PokeDaisy by Lidor Itzhari - https://github.com/lidor30/pokedaisy"

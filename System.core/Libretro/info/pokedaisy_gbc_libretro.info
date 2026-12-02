@@ -1,0 +1,48 @@
+# Software Information
+display_name = "Nintendo - Game Boy / Color (PokeDaisy)"
+authors = "Lidor Itzhari"
+supported_extensions = "gb|gbc|gba|sgb"
+corename = "PokeDaisy GB"
+license = "GPLv3"
+permissions = ""
+display_version = "0.3"
+categories = "Emulator"
+
+# Hardware Information
+manufacturer = "Nintendo"
+systemname = "Game Boy/Game Boy Color"
+systemid = "game_boy"
+
+# Libretro Features
+supports_no_game = "false"
+database = "Nintendo - Game Boy|Nintendo - Game Boy Color"
+savestate = "true"
+savestate_features = "serialized"
+cheats = "true"
+input_descriptors = "true"
+memory_descriptors = "true"
+libretro_saves = "true"
+core_options = "true"
+load_subsystem = "false"
+hw_render = "false"
+needs_fullpath = "false"
+disk_control = "false"
+is_experimental = "false"
+
+# Firmware / BIOS
+firmware_count = 4
+firmware0_desc = "gba_bios.bin (Game Boy Advance BIOS)"
+firmware0_path = "gba_bios.bin"
+firmware0_opt = "true"
+firmware1_desc = "gb_bios.bin (Game Boy BIOS)"
+firmware1_path = "gb_bios.bin"
+firmware1_opt = "true"
+firmware2_desc = "gbc_bios.bin (Game Boy Color BIOS)"
+firmware2_path = "gbc_bios.bin"
+firmware2_opt = "true"
+firmware3_desc = "sgb_bios.bin (Super Game Boy BIOS)"
+firmware3_path = "sgb_bios.bin"
+firmware3_opt = "true"
+notes = "(!) gba_bios.bin (md5): a860e8c0b6d573d191e4ec7db1b1e4f6|(!) gb_bios.bin (md5): 32fbbd84168d3482956eb3c5051637f5|(!) gbc_bios.bin (md5): dbfce9db9deaa2567f6a84fde55f9680"
+
+description = "PokeDaisy's Game Boy and Game Boy Color libretro core. mGBA runs the game and PokeDaisy draws the companion, HUD and quick menu. The core also accepts GBA and SGB ROMs because it is mGBA underneath; the dedicated GBA core is pokedaisy_gba. Based on PokeDaisy by Lidor Itzhari - https://github.com/lidor30/pokedaisy"

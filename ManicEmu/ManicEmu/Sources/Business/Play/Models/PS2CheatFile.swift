@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Foundation
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
 import PCSX2
 #endif
 
@@ -58,7 +58,7 @@ enum PS2CheatFile {
         let enabled = game.gameCheats.filter { !$0.isDeleted && $0.activate }
         let names = Array(enabled.map(\.name))
         let body = enabled.map(\.code).joined(separator: "\n")
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         let core = PCSX2Core.shared
         let crc = core.gameCRC(forPath: game.romUrl.path)
         // A zero CRC while a VM is running means this is not the booted game, or the ELF is not loaded yet.
@@ -78,7 +78,7 @@ enum PS2CheatFile {
                 Log.error("[PS2CheatFile] failed to write \(fileURL.lastPathComponent): \(error)")
             }
         }
-#if !SIMULATOR && !os(tvOS)
+#if !SIMULATOR
         core.applyCheatsEnabled(!names.isEmpty, names: names)
 #endif
     }

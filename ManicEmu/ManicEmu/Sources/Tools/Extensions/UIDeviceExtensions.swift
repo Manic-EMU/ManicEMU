@@ -323,7 +323,7 @@ extension UIDevice {
     
     /// `uname` / simulator model id, e.g. `iPhone18,2`.
     private static var machineIdentifier: String {
-        #if targetEnvironment(simulator)
+        #if SIMULATOR
         if let id = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] {
             return id
         }

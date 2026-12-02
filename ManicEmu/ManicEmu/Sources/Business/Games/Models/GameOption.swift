@@ -7,6 +7,7 @@
 //
 
 import RealmSwift
+import UIKit
 
 enum GameOption: Int, CaseIterable {
     case rename,
@@ -92,7 +93,11 @@ enum GameOption: Int, CaseIterable {
          tvHideSkin,
          tvScaling,
          tvLayout,
-         playOnWatch
+         playOnWatch,
+         psvEnableRearTouch,
+         psvUpdate,
+         psvPatch,
+         psvMod
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -288,6 +293,14 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.bitbop_iconSymbols(), colors: [R.Color.Main])
         case .playOnWatch:
                 .symbol(.applewatch)
+        case .psvEnableRearTouch:
+                .symbol(.handDrawFill)
+        case .psvUpdate:
+                .symbolImage(UIImage(systemName: "arrow.down.circle"))
+        case .psvPatch:
+                .symbolImage(UIImage(systemName: "puzzlepiece.extension"))
+        case .psvMod:
+                .symbolImage(UIImage(systemName: "shippingbox"))
         }
     }
     
@@ -457,6 +470,14 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.tvLayout()
         case .playOnWatch:
             R.string.localizable.playOnWatch()
+        case .psvEnableRearTouch:
+            R.string.localizable.psvEnableRearTouch()
+        case .psvUpdate:
+            R.string.localizable.psvUpdatePatches()
+        case .psvPatch:
+            R.string.localizable.psvPatches()
+        case .psvMod:
+            R.string.localizable.psvManageMods()
         }
     }
     
@@ -512,6 +533,8 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.playOnWatchDetail()
         case .language:
             return R.string.localizable.consoleLanguageDesc()
+        case .psvEnableRearTouch:
+            return R.string.localizable.psvEnableRearTouchDetail()
         default:
             return nil
         }
@@ -540,9 +563,12 @@ enum GameOption: Int, CaseIterable {
         .simBlowing,
         .swapDisk,
         .insertDisc,
-        .ndsLidToggle
+        .ndsLidToggle,
+        .psvEnableRearTouch,
+        .psvUpdate,
+        .psvPatch,
+        .psvMod
     ]
-    
     static let defaultGroupAndSort: [[Self]] = [
         [
             .bitbop
@@ -598,6 +624,10 @@ enum GameOption: Int, CaseIterable {
             .wswanRotation,
             .ndsLidToggle,
             .skinButtonBinding,
+            .psvEnableRearTouch,
+            .psvUpdate,
+            .psvPatch,
+            .psvMod,
             .coreSettings,
         ],
         [
@@ -1104,6 +1134,17 @@ enum GameOption: Int, CaseIterable {
                 return .chevron(firstGameValue ? R.string.localizable.on() : R.string.localizable.off())
             }
             
+        case .psvEnableRearTouch:
+            let extraKey = ExtraKey.psvEnableRearTouch.rawValue
+            let firstGameValue = firstGame.getExtraBool(key: extraKey) ?? false
+            if games.count == 1 {
+                return .switch(firstGameValue ? .on : .off)
+            } else if games.allSatisfy({
+                ($0.getExtraBool(key: extraKey) ?? false) == firstGameValue
+            }) {
+                return .chevron(firstGameValue ? R.string.localizable.on() : R.string.localizable.off())
+            }
+            
         case .rename,
                 .cover,
                 .editLink,
@@ -1135,7 +1176,10 @@ enum GameOption: Int, CaseIterable {
                 .ndsLidToggle,
                 .pspJitType,
                 .skinButtonBinding,
-                .bitbop:
+                .bitbop,
+                .psvUpdate,
+                .psvPatch,
+                .psvMod:
             break
         }
         return .chevron(nil)
@@ -1157,6 +1201,7 @@ enum GameOption: Int, CaseIterable {
                 .quit,
                 .ndsLidToggle,
                 .pspJitType,
+                .psvEnableRearTouch,
             ]
         case .gameInfo:
             return disableOptionsForScene(.common) + [.rename, .genHomeMenu, .coverScraping]
@@ -1195,7 +1240,10 @@ enum GameOption: Int, CaseIterable {
                 .coverScraping,
                 .dolphinCpuCore,
                 .bitbop,
-                .playOnWatch
+                .playOnWatch,
+                .psvUpdate,
+                .psvPatch,
+                .psvMod
             ]
         }
     }
@@ -1488,6 +1536,16 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.skinButtonBinding)
         }
         
+        if game.gameType == .psv {
+            if scene == .gaming {
+                allOptions.subtract([.cheatCode, .coreSettings])
+            }
+            allOptions.subtract([.shareRom, .reload])
+        } else {
+            allOptions.remove(.psvEnableRearTouch)
+            allOptions.subtract([.psvUpdate, .psvPatch, .psvMod])
+        }
+        
         if !game.gameType.supportBitBop {
             allOptions.remove(.bitbop)
         }
@@ -1616,6 +1674,10 @@ enum GameOption: Int, CaseIterable {
             } else {
                 result.append(.screenShot)
             }
+        }
+        if game.gameType == .psv {
+            result.removeAll(where: { $0 == .reload })
+            result.append(.psvEnableRearTouch)
         }
         return result
     }

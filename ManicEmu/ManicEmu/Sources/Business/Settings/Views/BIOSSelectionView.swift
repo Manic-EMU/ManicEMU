@@ -15,7 +15,7 @@ import ZipArchive
 class BIOSSelectionView: BaseView {
     
     private enum SectionIndex: Int, CaseIterable {
-        case _3ds, ngc, wii, arcade, ds, ps1, ps2, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
+        case _3ds, ngc, wii, arcade, ds, ps1, ps2, psv, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
         
         var title: String {
             switch self {
@@ -44,6 +44,7 @@ class BIOSSelectionView: BaseView {
             case .pce: GameType.pce.localizedName
             case .c64: GameType.c64.localizedName
             case .amiga: GameType.amiga.localizedName
+            case .psv: GameType.psv.localizedName
             }
         }
         
@@ -74,6 +75,7 @@ class BIOSSelectionView: BaseView {
             case .pce: return .pce
             case .c64: return .c64
             case .amiga: return .amiga
+            case .psv: return .psv
             }
         }
     }
@@ -243,6 +245,15 @@ class BIOSSelectionView: BaseView {
         let fileManager = FileManager.default
         guard var biosItems = self.biosItemMaps[gameType] else { return }
         for (index, bios) in biosItems.enumerated() {
+            if gameType == .psv {
+                // PSVUPDAT.PUP is the system firmware. PSP2UPDAT.PUP is the font package.
+                if bios.fileName.lowercased() == "psp2updat.pup" {
+                    biosItems[index].imported = PSVEmulatorBridge.fontPackageInstalled
+                } else {
+                    biosItems[index].imported = PSVEmulatorBridge.firmwareInstalled
+                }
+                continue
+            }
             if bios.fileName.lowercased() == "aes_keys.txt" {
                 biosItems[index].imported = fileManager.fileExists(atPath: R.Path.ThreeDSSystemData.appendingPathComponent("aes_keys.txt"))
                 continue
@@ -399,6 +410,32 @@ class BIOSSelectionView: BaseView {
 
     private func importBios(gameType: GameType) {
         func importFromFiles() {
+            if gameType == .psv {
+                let pupType = UTType(filenameExtension: "pup")
+                let types = pupType == nil ? UTType.binTypes : UTType.binTypes + [pupType!]
+                FilesImporter.shared.presentImportController(supportedTypes: types, allowsMultipleSelection: true, manualHandle: { [weak self] urls in
+                    let pups = urls.filter { $0.pathExtension.lowercased() == "pup" }
+                    guard !pups.isEmpty else {
+                        UIView.makeToast(message: R.string.localizable.biosImportFailed())
+                        return
+                    }
+                    UIView.makeLoading()
+                    DispatchQueue.global().async { [weak self] in
+                        let errors = PSVEmulatorBridge.installFirmware(at: pups)
+                        DispatchQueue.main.async {
+                            UIView.hideLoading()
+                            if errors.isEmpty {
+                                UIView.makeToast(message: R.string.localizable.biosImportSuccess(pups.map(\.lastPathComponent).joined(separator: "\n")))
+                            } else {
+                                UIView.makeToast(message: errors.joined(separator: "\n"))
+                            }
+                            self?.reloadImportState(gameType: .psv, updateViews: true)
+                            self?.onBIOSImported?()
+                        }
+                    }
+                }, in: hostingWindowScene)
+                return
+            }
             FilesImporter.shared.presentImportController(supportedTypes: UTType.binTypes, allowsMultipleSelection: true, manualHandle: { [weak self] urls in
                 guard let self else { return }
                 UIView.makeLoading()

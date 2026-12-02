@@ -2739,9 +2739,40 @@
 		E5600A3D30BB168E00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A5830BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
+		E5600A5930BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
+		E5600A5A30BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
+		E5600A5B30BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
+		E5600A5C30BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
+		E5600A6330BBBE3B00DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A6430BBBE4300DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A6530BBBE4B00DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5600A6630BBBE5400DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB33080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
+		E5BDFBC530BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
+		E5BDFBC630BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
+		E5BDFBC730BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
+		E5BDFBC830BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
+		E5BDFBC930BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
+		E5BDFBD130BD53C0001D9A50 /* PSVModView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */; };
+		E5BDFBD230BD53C0001D9A50 /* PSVModView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */; };
+		E5BDFBD330BD53C0001D9A50 /* PSVModView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */; };
+		E5BDFBD430BD53C0001D9A50 /* PSVModView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */; };
+		E5BDFBD530BD53C0001D9A50 /* PSVModView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */; };
+		E5BDFBDD30BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */; };
+		E5BDFBDE30BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */; };
+		E5BDFBDF30BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */; };
+		E5BDFBE030BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */; };
+		E5BDFBE130BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */; };
+		E5BDFC1830BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
+		E5BDFC1930BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
+		E5BDFC1A30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
+		E5BDFC1B30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
+		E5BDFC1C30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
+		E5BDFC4B30BECD7F001D9A50 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4930BECD64001D9A50 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC4C30BECD88001D9A50 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4A30BECD64001D9A50 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5D10A010000000000000011 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000012 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000013 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
@@ -2930,6 +2961,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5600A6430BBBE4300DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3D30BB168E00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				00000000000051A100000204 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
 				00000000000051A100000205 /* mesen-s.libretro.framework in Embed Frameworks */,
@@ -2995,6 +3027,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5600A6630BBBE5400DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614930543815007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -3062,6 +3095,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5600A6330BBBE3B00DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A2C30BB08FB00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E230B43598002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614730543805007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -3116,6 +3150,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5600A6530BBBE4B00DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C61483054380D007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -3222,6 +3257,8 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5BDFC4C30BECD88001D9A50 /* vita3K.framework in Embed Frameworks */,
+				E5BDFC4B30BECD7F001D9A50 /* PCSX2.framework in Embed Frameworks */,
 				E54088E530B435D8002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				E540A95830A67F5C00FC884D /* atari800.libretro.framework in Embed Frameworks */,
 				E540A95930A67F5C00FC884D /* azahar.libretro.framework in Embed Frameworks */,
@@ -8330,7 +8367,15 @@
 		E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CoreSettings.swift; sourceTree = "<group>"; };
 		E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CheatFile.swift; sourceTree = "<group>"; };
 		E5600A2B30BB08F300DAA419 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/PCSX2.framework; sourceTree = SOURCE_ROOT; };
+		E5600A5030BBBD9300DAA419 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/vita3K.framework; sourceTree = SOURCE_ROOT; };
+		E5600A5730BBBDA000DAA419 /* PSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSV.swift; sourceTree = "<group>"; };
 		E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProHUDExtensions.swift; sourceTree = "<group>"; };
+		E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVPatchView.swift; sourceTree = "<group>"; };
+		E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVModView.swift; sourceTree = "<group>"; };
+		E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVCoreConfigsView.swift; sourceTree = "<group>"; };
+		E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnotherCoverKit.swift; sourceTree = "<group>"; };
+		E5BDFC4930BECD64001D9A50 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/tvOS/PCSX2.framework; sourceTree = SOURCE_ROOT; };
+		E5BDFC4A30BECD64001D9A50 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/tvOS/vita3K.framework; sourceTree = SOURCE_ROOT; };
 		E5D10A010000000000000001 /* DuoLayoutKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoLayoutKit.swift; sourceTree = "<group>"; };
 		E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		E5TS000130B5600100936201 /* TopShelfSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelfSnapshot.swift; sourceTree = "<group>"; };
@@ -9108,6 +9153,9 @@
 		57913B432D5ED727004D51AA /* VIews */ = {
 			isa = PBXGroup;
 			children = (
+				E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */,
+				E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */,
+				E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */,
 				5760A3693028CAF8002CCF6B /* LibretroCoreConfigsView.swift */,
 				E560098A30B9C25000DAA419 /* PS2CoreConfigsView.swift */,
 				E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */,
@@ -9137,6 +9185,7 @@
 			children = (
 				57B592152FD068B8003C4235 /* Sources */,
 				57B592172FD068C0003C4235 /* Resources */,
+				E5BDFC4830BECD50001D9A50 /* Frameworks */,
 			);
 			path = ManicEmuTV;
 			sourceTree = "<group>";
@@ -14650,6 +14699,7 @@
 		57F0D8402DE2CD7500760F57 /* Cores */ = {
 			isa = PBXGroup;
 			children = (
+				E5600A5730BBBDA000DAA419 /* PSV.swift */,
 				E560092B30B9554900DAA419 /* PS2.swift */,
 				E524FBC7308F2B38009885DA /* WiiU.swift */,
 				6809D2DE31034EF5B9135498 /* FLASH.swift */,
@@ -14996,6 +15046,7 @@
 				573DE1A52F6AF6AA0091CE59 /* ZipHandlerView.swift */,
 				57DCE7DA2E0D385E0079E3AA /* INIFile.swift */,
 				575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */,
+				E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */,
 				57E0CC522D8EACBF0027FB8C /* ResourcesKit.swift */,
 				57E38E9A2D8C74F9001616D3 /* PermissionKit.swift */,
 				57EC6AC72D8119D8002920F0 /* SyncManager.swift */,
@@ -15162,6 +15213,7 @@
 				57C75B4D2FD592860093A2B3 /* MoltenVK.xcframework */,
 				57C75AB02FD5575D0093A2B3 /* Citra.framework */,
 				E5600A2B30BB08F300DAA419 /* PCSX2.framework */,
+				E5600A5030BBBD9300DAA419 /* vita3K.framework */,
 				5720CF1A2DB7756E0090C0F6 /* GLKit.framework */,
 				5720CF182DB775680090C0F6 /* OpenGLES.framework */,
 				571748382DA26F1E007CCE25 /* CoreBluetooth.framework */,
@@ -15215,6 +15267,15 @@
 				E55FB20630B5A00100E2EEE8 /* Localizable.strings */,
 			);
 			path = "ManicEmu Watch App";
+			sourceTree = "<group>";
+		};
+		E5BDFC4830BECD50001D9A50 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E5BDFC4930BECD64001D9A50 /* PCSX2.framework */,
+				E5BDFC4A30BECD64001D9A50 /* vita3K.framework */,
+			);
+			path = Frameworks;
 			sourceTree = "<group>";
 		};
 		E5TS000A30B5600100936201 /* TopShelf */ = {
@@ -15891,6 +15952,7 @@
 				00000000000051A100000021 /* FocusSystem.swift in Sources */,
 				00000000000051A100000022 /* FocusSystem+UIViewController.swift in Sources */,
 				00000000000051A100000023 /* CheersView.swift in Sources */,
+				E5BDFBC530BD4ECE001D9A50 /* PSVPatchView.swift in Sources */,
 				00000000000051A100000024 /* ImportServiceListView.swift in Sources */,
 				00000000000051A100000025 /* SNES.swift in Sources */,
 				00000000000051A100000026 /* GameOptionsView.swift in Sources */,
@@ -15945,6 +16007,7 @@
 				00000000000051A100000054 /* ARMaxDecrypt.swift in Sources */,
 				00000000000051A100000055 /* DolphinGameID.swift in Sources */,
 				00000000000051A100000056 /* DolphinCheatINI.swift in Sources */,
+				E5BDFBD230BD53C0001D9A50 /* PSVModView.swift in Sources */,
 				00000000000051A100000057 /* ImportNavigationView.swift in Sources */,
 				00000000000051A100000058 /* ASSegmentView.swift in Sources */,
 				00000000000051A100000059 /* ASWebView.swift in Sources */,
@@ -16133,6 +16196,7 @@
 				00000000000051A10000010A /* LocalWebServer.swift in Sources */,
 				00000000000051A10000010B /* GamehackingView.swift in Sources */,
 				00000000000051A10000010C /* DataExtension.swift in Sources */,
+				E5600A5930BBBDA200DAA419 /* PSV.swift in Sources */,
 				00000000000051A10000010D /* Application.swift in Sources */,
 				00000000000051A10000010E /* AddSkinCollectionViewCell.swift in Sources */,
 				00000000000051A10000010F /* SymbolButton.swift in Sources */,
@@ -16249,6 +16313,7 @@
 				00000000000051A10000017B /* MS.swift in Sources */,
 				00000000000051A10000017C /* AppDelegate.swift in Sources */,
 				00000000000051A10000017D /* OnlineCoverManager.swift in Sources */,
+				E5BDFC1B30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */,
 				00000000000051A10000017E /* MappingInputPopupView.swift in Sources */,
 				00000000000051A10000017F /* GamesToolView.swift in Sources */,
 				00000000000051A100000180 /* J2MESettingView.swift in Sources */,
@@ -16270,6 +16335,7 @@
 				00000000000051A10000018F /* PurchaseView.swift in Sources */,
 				57F2A8052F8E100100C62FF6 /* PurchaseBackgroundView.swift in Sources */,
 				00000000000051A100000190 /* PlayHistoryBlankSlateView.swift in Sources */,
+				E5BDFBDF30BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */,
 				00000000000051A100000191 /* AddTriggerActionHoldView.swift in Sources */,
 				00000000000051A100000192 /* PSPNetworkingView.swift in Sources */,
 				00000000000051A100000193 /* AddTriggerMappingListView.swift in Sources */,
@@ -16348,6 +16414,7 @@
 				57909392303C7D9100A53656 /* FocusSystem.swift in Sources */,
 				57909393303C7D9100A53656 /* FocusSystem+UIViewController.swift in Sources */,
 				57909394303C7D9100A53656 /* CheersView.swift in Sources */,
+				E5BDFBC930BD4ECE001D9A50 /* PSVPatchView.swift in Sources */,
 				57909395303C7D9100A53656 /* ImportServiceListView.swift in Sources */,
 				57909396303C7D9100A53656 /* SNES.swift in Sources */,
 				57909397303C7D9100A53656 /* GameOptionsView.swift in Sources */,
@@ -16402,6 +16469,7 @@
 				579093C0303C7D9100A53656 /* ARMaxDecrypt.swift in Sources */,
 				579093C1303C7D9100A53656 /* DolphinGameID.swift in Sources */,
 				579093C2303C7D9100A53656 /* DolphinCheatINI.swift in Sources */,
+				E5BDFBD130BD53C0001D9A50 /* PSVModView.swift in Sources */,
 				579093C3303C7D9100A53656 /* ImportNavigationView.swift in Sources */,
 				579093C4303C7D9100A53656 /* ASSegmentView.swift in Sources */,
 				579093C5303C7D9100A53656 /* ASWebView.swift in Sources */,
@@ -16590,6 +16658,7 @@
 				57909473303C7D9100A53656 /* LocalWebServer.swift in Sources */,
 				57909474303C7D9100A53656 /* GamehackingView.swift in Sources */,
 				57909475303C7D9100A53656 /* DataExtension.swift in Sources */,
+				E5600A5830BBBDA200DAA419 /* PSV.swift in Sources */,
 				57909476303C7D9100A53656 /* Application.swift in Sources */,
 				57909477303C7D9100A53656 /* AddSkinCollectionViewCell.swift in Sources */,
 				57909478303C7D9100A53656 /* SymbolButton.swift in Sources */,
@@ -16706,6 +16775,7 @@
 				579094DD303C7D9100A53656 /* MS.swift in Sources */,
 				579094DE303C7D9100A53656 /* AppDelegate.swift in Sources */,
 				579094DF303C7D9100A53656 /* OnlineCoverManager.swift in Sources */,
+				E5BDFC1930BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */,
 				579094E0303C7D9100A53656 /* MappingInputPopupView.swift in Sources */,
 				579094E1303C7D9100A53656 /* GamesToolView.swift in Sources */,
 				579094E2303C7D9100A53656 /* J2MESettingView.swift in Sources */,
@@ -16727,6 +16797,7 @@
 				579094F1303C7D9100A53656 /* PurchaseView.swift in Sources */,
 				57F2A8032F8E100100C62FF6 /* PurchaseBackgroundView.swift in Sources */,
 				579094F2303C7D9100A53656 /* PlayHistoryBlankSlateView.swift in Sources */,
+				E5BDFBDD30BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */,
 				579094F3303C7D9100A53656 /* AddTriggerActionHoldView.swift in Sources */,
 				579094F4303C7D9100A53656 /* PSPNetworkingView.swift in Sources */,
 				579094F5303C7D9100A53656 /* AddTriggerMappingListView.swift in Sources */,
@@ -16865,6 +16936,7 @@
 				3380E5694EDAE75C4095541E /* CreamAssetExtensions.swift in Sources */,
 				9C0EEF21DF5CFAECED8FC5D5 /* RetroAchievementsProfileView.swift in Sources */,
 				81FD75967B143FE30EF4E424 /* SettingsViewController.swift in Sources */,
+				E5BDFC1C30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */,
 				DC5FE7AB6EAA5B0A29E29592 /* ASListSupplementaryView.swift in Sources */,
 				63E4CEE14E822097316CF1E7 /* UniversalScript.swift in Sources */,
 				89D5DD5C8D8F9D484FB21AB4 /* HomeTabBar.swift in Sources */,
@@ -16913,6 +16985,7 @@
 				7AD9EB44C638448C07B6BBB4 /* ASInput.swift in Sources */,
 				99325C28E26490468AB2104F /* SymbianDeviceView.swift in Sources */,
 				A887434F1CFFBAB8EAC48E65 /* SaveStateListView.swift in Sources */,
+				E5BDFBC630BD4ECE001D9A50 /* PSVPatchView.swift in Sources */,
 				80354609AC1CF27895A28B54 /* ASBorderStyle.swift in Sources */,
 				BAEB960747D3261F5A046C31 /* GameCheat.swift in Sources */,
 				EED9B20022921759274175DD /* GBA.swift in Sources */,
@@ -17110,6 +17183,7 @@
 				D6816C74C31103A2CBDCB3A3 /* GameMetadataView.swift in Sources */,
 				FBB0F204DAC205CF4927B67C /* MCD.swift in Sources */,
 				529326EC48CF1FED9E717079 /* ProHUDExtentions.swift in Sources */,
+				E5BDFBDE30BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */,
 				B80711640F37523FD62634EC /* EmulationCore.swift in Sources */,
 				935B3CCE3B6B5F70AA3326E7 /* GameListView.swift in Sources */,
 				AAB17549F706D3985BB18760 /* UniversalScript.c in Sources */,
@@ -17154,6 +17228,7 @@
 				0F618ABC3700F2333CEEA100 /* PurchaseBackgroundView.swift in Sources */,
 				0AA0875341C79388B14C594E /* PlayHistoryBlankSlateView.swift in Sources */,
 				A3B332604ABF450DE7A4AA50 /* PSPNetworkingView.swift in Sources */,
+				E5600A5A30BBBDA200DAA419 /* PSV.swift in Sources */,
 				0E839C256753F2524A1B0DBC /* JGenesisView.swift in Sources */,
 				211372F6C20F8A8BB4CCED74 /* GradientView.swift in Sources */,
 				3D262AE3F11821E351CA7E6A /* SyncManager.swift in Sources */,
@@ -17199,6 +17274,7 @@
 				E36324259ACD8D0F30F61DE0 /* PlayViewController+tvOS.swift in Sources */,
 				8099185D383B98D00FD7819D /* TVStorage.swift in Sources */,
 				18145DF77471AED0CA28C74F /* TVFilesImporter.swift in Sources */,
+				E5BDFBD330BD53C0001D9A50 /* PSVModView.swift in Sources */,
 				B7E4A91C2FD0A11E00C00001 /* TVAssetImageScaler.swift in Sources */,
 				F003BC633F3409092E332041 /* TVWebUploader.swift in Sources */,
 				A029AF737F6BE7842BE90844 /* TVTransferClient.swift in Sources */,
@@ -17260,6 +17336,7 @@
 				F0C500000000000000000207 /* FocusSystem.swift in Sources */,
 				F0C500000000000000000208 /* FocusSystem+UIViewController.swift in Sources */,
 				57CDCD8C2FD5CBD3005BA4C8 /* CheersView.swift in Sources */,
+				E5BDFBC830BD4ECE001D9A50 /* PSVPatchView.swift in Sources */,
 				57CDCD8E2FD5CBD3005BA4C8 /* ImportServiceListView.swift in Sources */,
 				57CDCD8F2FD5CBD3005BA4C8 /* SNES.swift in Sources */,
 				57F1D4A92FF630D000FC5B2A /* GameOptionsView.swift in Sources */,
@@ -17314,6 +17391,7 @@
 				57B6ECD22D7984A0002E619C /* ARMaxDecrypt.swift in Sources */,
 				57B6ECD52D7984B0002E619C /* DolphinGameID.swift in Sources */,
 				57B6ECD82D7984B0002E619C /* DolphinCheatINI.swift in Sources */,
+				E5BDFBD430BD53C0001D9A50 /* PSVModView.swift in Sources */,
 				57ABFAF32FEA56EA001C1425 /* ImportNavigationView.swift in Sources */,
 				57BF5FA32FDEF16B0073D318 /* ASSegmentView.swift in Sources */,
 				57FD135C300F6195007F211A /* ASWebView.swift in Sources */,
@@ -17502,6 +17580,7 @@
 				57CDCE582FD5CBD3005BA4C8 /* LocalWebServer.swift in Sources */,
 				57FD1342300F277E007F211A /* GamehackingView.swift in Sources */,
 				57CDCE5C2FD5CBD3005BA4C8 /* DataExtension.swift in Sources */,
+				E5600A5B30BBBDA200DAA419 /* PSV.swift in Sources */,
 				57CDCE5D2FD5CBD3005BA4C8 /* Application.swift in Sources */,
 				57CDCE5F2FD5CBD3005BA4C8 /* AddSkinCollectionViewCell.swift in Sources */,
 				57CDCE602FD5CBD3005BA4C8 /* SymbolButton.swift in Sources */,
@@ -17618,6 +17697,7 @@
 				57CDCEC82FD5CBD3005BA4C8 /* MS.swift in Sources */,
 				57CDCEC92FD5CBD3005BA4C8 /* AppDelegate.swift in Sources */,
 				57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */,
+				E5BDFC1830BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */,
 				57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */,
 				57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */,
 				57CDCECE2FD5CBD3005BA4C8 /* J2MESettingView.swift in Sources */,
@@ -17639,6 +17719,7 @@
 				57CDCED92FD5CBD3005BA4C8 /* PurchaseView.swift in Sources */,
 				57F2A8042F8E100100C62FF6 /* PurchaseBackgroundView.swift in Sources */,
 				57CDCEDA2FD5CBD3005BA4C8 /* PlayHistoryBlankSlateView.swift in Sources */,
+				E5BDFBE030BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */,
 				57D48421302311D00030A771 /* AddTriggerActionHoldView.swift in Sources */,
 				57CDCEDB2FD5CBD3005BA4C8 /* PSPNetworkingView.swift in Sources */,
 				57D483CE3021D6D30030A771 /* AddTriggerMappingListView.swift in Sources */,
@@ -17747,6 +17828,7 @@
 				57913B532D5EF725004D51AA /* DateExtension.swift in Sources */,
 				576F0E122D8816F700D2A1BA /* GradientLabelView.swift in Sources */,
 				57D4834B301DF1590030A771 /* MappingOption.swift in Sources */,
+				E5BDFBD530BD53C0001D9A50 /* PSVModView.swift in Sources */,
 				57F1D4102FF21B7600FC5B2A /* ChevronSheetView.swift in Sources */,
 				57ABFA812FE8054D001C1425 /* PageBackgroundMaskView.swift in Sources */,
 				57DF84E92D64249D00AA0AAB /* ShareManager.swift in Sources */,
@@ -17791,6 +17873,7 @@
 				570F59102DC5BB03007BFD92 /* ThemeColorCollectionViewCell.swift in Sources */,
 				57B6ECCD2D798425002E619C /* CheatTypeExtensions.swift in Sources */,
 				57B6ECD12D7984A0002E619C /* ARMaxDecrypt.swift in Sources */,
+				E5600A5C30BBBDA200DAA419 /* PSV.swift in Sources */,
 				57B6ECD42D7984B0002E619C /* DolphinGameID.swift in Sources */,
 				57B6ECD72D7984B0002E619C /* DolphinCheatINI.swift in Sources */,
 				57ABFAF22FEA56EA001C1425 /* ImportNavigationView.swift in Sources */,
@@ -17934,6 +18017,7 @@
 				5726FED82D71B63E00041AD5 /* CacheManager.swift in Sources */,
 				577005B52D3E6F3000762E8F /* AddImportServiceView.swift in Sources */,
 				57D7CF362EA5DBA800F41540 /* Trigger.swift in Sources */,
+				E5BDFBE130BD584A001D9A50 /* PSVCoreConfigsView.swift in Sources */,
 				57EC6AA62D801F56002920F0 /* GamesListBlankSlateView.swift in Sources */,
 				57F6327C2D6EA8D3007270E8 /* DropGlowEffectView.swift in Sources */,
 				5771C1AA2E62077A0062EDE0 /* MobyGamesKit.swift in Sources */,
@@ -18001,6 +18085,7 @@
 				57D7CF622EA792FB00F41540 /* AddTriggerButtonView.swift in Sources */,
 				57D48379301F57C20030A771 /* GameShortCutView.swift in Sources */,
 				57B5E3362ECDF75F00DE17E9 /* MAMEBiosView.swift in Sources */,
+				E5BDFBC730BD4ECE001D9A50 /* PSVPatchView.swift in Sources */,
 				578F28EC2F3A056600D2D998 /* CollectionFooterReusableView.swift in Sources */,
 				57744ADE2FD91C8600DECBC7 /* ASButtonView.swift in Sources */,
 				57F1A9252D7D36D200D0CC93 /* GameViewExtensions.swift in Sources */,
@@ -18114,6 +18199,7 @@
 				57ABFBDE2FED227B001C1425 /* SettingsBottomView.swift in Sources */,
 				57F1D4D22FFE10D300FC5B2A /* GameInfoDetailView.swift in Sources */,
 				5770059E2D3E2EE300762E8F /* FileManagerExtensions.swift in Sources */,
+				E5BDFC1A30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */,
 				5721F1A73027177100CAC638 /* GameMetadataKit.swift in Sources */,
 				57D029192E6C9C5200BF1F9D /* CheevosProgressView.swift in Sources */,
 				57047A0A2D85217C00C62FF6 /* PurchaseView.swift in Sources */,
