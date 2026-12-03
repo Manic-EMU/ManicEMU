@@ -33,7 +33,7 @@ final class TVCursorView: BaseView {
     /// A click that is still held and has not slid becomes a press. A faster slide cancels it.
     private let commitDelay: TimeInterval = 0.07
     /// A tap shorter than one frame is invisible to the core. Keep the press down at least this long.
-    private let minimumPress: TimeInterval = 0.12
+    static let minimumCorePress: TimeInterval = 0.12
     /// Touch-surface click is physically down.
     private var clickHeld = false
     /// Click is down, but not sent yet. A slide in this window cancels it.
@@ -44,6 +44,8 @@ final class TVCursorView: BaseView {
     private var padContact = false
     /// `sendTouchEventX` is in effect until `releaseTouchEvent`.
     private var touchDown = false
+    /// Gamepad stick or d-pad is driving a DOS/Wii touch. Centering is the lift.
+    private var controllerSliding = false
     /// Press was requested. Retried from layout if the picture had no size yet.
     private var wantsTouch = false
     private var touchDownAt: CFTimeInterval = 0
@@ -243,9 +245,11 @@ final class TVCursorView: BaseView {
     private func endClick() {
         clickHeld = false
         if !allowsCursor {
-            if !padContact {
-                finishPress()
+            // The stick is still down. Centering releases; a face-only tap keeps the minimum press.
+            if controllerSliding || padContact {
+                return
             }
+            finishPress()
             return
         }
         if pendingPress {
@@ -339,7 +343,7 @@ final class TVCursorView: BaseView {
             return
         }
         let elapsed = CACurrentMediaTime() - touchDownAt
-        let wait = max(0, minimumPress - elapsed)
+        let wait = max(0, TVCursorView.minimumCorePress - elapsed)
         guard wait == 0 else {
             let work = DispatchWorkItem { [weak self] in
                 self?.finishPress()
@@ -365,6 +369,7 @@ final class TVCursorView: BaseView {
         pendingPress = false
         clickHeld = false
         padContact = false
+        controllerSliding = false
         wantsTouch = false
         touchDown = false
         if wasDown {
@@ -391,6 +396,55 @@ final class TVCursorView: BaseView {
             cursorView.icon = .symbol(tap ? .handTapFill : .handPointUpLeftFill, colors: [R.Color.LabelPrimary.forceStyle(.dark)])
         }
         cursorView.isHidden = false
+    }
+    
+    /// Gamepad stick or d-pad step. Same scale as a Remote sample: 1 is half the picture, positive Y is up.
+    func moveController(dx: Float, dy: Float) {
+        guard !retiring, window != nil, dx != 0 || dy != 0 else { return }
+        placeIfNeeded()
+        nudge(dx: dx, dy: dy)
+        if !allowsCursor {
+            controllerSliding = true
+            releaseWork?.cancel()
+            releaseWork = nil
+            sendTouch()
+        } else if touchDown {
+            // Face button already lifted, but the minimum press is still down. Follow the pointer.
+            sendTouch()
+        } else {
+            sendHover()
+        }
+        presentCursor()
+        scheduleHide()
+    }
+    
+    /// Stick and d-pad are centered. Same as the Remote pad lifting: release unless a face button or the Remote finger is still down.
+    func controllerAxesIdle() {
+        guard controllerSliding, !clickHeld else { return }
+        controllerSliding = false
+        guard !allowsCursor, !padContact else { return }
+        releaseTouchNow()
+    }
+    
+    /// Face button. Commits immediately so stick travel cannot cancel it the way a Remote slide can.
+    /// Returns false when the picture is not on screen yet, so the caller can retry.
+    @discardableResult
+    func setControllerPressed(_ down: Bool) -> Bool {
+        guard !retiring, window != nil else {
+            if !down { finishTouch(keepVisible: false) }
+            return !down
+        }
+        if down {
+            beginClick()
+            if pendingPress {
+                commitWork?.cancel()
+                commitWork = nil
+                commitPress()
+            }
+        } else {
+            endClick()
+        }
+        return true
     }
     
     private func scheduleHide() {

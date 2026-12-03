@@ -165,7 +165,9 @@ class PlayViewController: GameViewController {
     private var tvPictureContainerSize: CGSize = .zero
     private var isRelayoutTVPicture = false
     /// Remote-app pointer over the game picture. Only touch-capable platforms get one.
-    private var tvCursorView: TVCursorView?
+    var tvCursorView: TVCursorView?
+    /// Long-press Select drives `tvCursorView` instead of the core.
+    let tvCursorMode = TVCursorMode()
 #endif
     /// iOS 27 external-display registration. Held as Any because the type is iOS 27 only.
     private var airPlaySceneRegistration: Any?
@@ -1106,6 +1108,8 @@ class PlayViewController: GameViewController {
         #if os(tvOS)
         // Remote and controllers belong to the system keyboard until editing ends.
         if TVTextEntry.isActive { return }
+        // Already queued when the pointer gate closed. Skip mapped app actions.
+        if tvCursorMode.owns(gameController) { return }
         #endif
         if gameController.inputType == .mfi || gameController.inputType == .keyboard {
             guard ExternalInputDispatch.sink == .gameplay else { return }
@@ -1135,6 +1139,9 @@ class PlayViewController: GameViewController {
             }
             return
         }
+        #if os(tvOS)
+        if tvCursorMode.owns(gameController) { return }
+        #endif
         if let directKeyboardInput = input as? AnyInput,
            directKeyboardInput.type == .controller(GameControllerInputType("directKeyboard")) {
             if manicGame.isRuffleCore,
@@ -1717,6 +1724,9 @@ extension PlayViewController {
         guard ExternalInputDispatch.sink == .gameplay else { return }
         guard let emulatorCore else { return }
         for controller in ExternalGameControllerManager.shared.connectedControllers {
+            #if os(tvOS)
+            if tvCursorMode.owns(controller) { continue }
+            #endif
             for (physicalInput, value) in controller.activatedInputs {
                 guard physicalInput.isContinuous else { continue }
                 if let mapped = controller.mappedInput(for: physicalInput, receiver: emulatorCore) {
@@ -3612,6 +3622,7 @@ extension PlayViewController {
                 manicGame.gameType == ._3ds ||
                 manicGame.gameType == .ds ||
                 manicGame.isPokeDaisyCore else {
+            tvCursorMode.setCaptureEnabled(false)
             return
         }
         guard let gameMetalView, gameMetalView.superview === view else { return }
@@ -3623,6 +3634,7 @@ extension PlayViewController {
         }
         let showHand = manicGame.gameType == .symbian || manicGame.gameType == ._3ds || manicGame.gameType == .ds || manicGame.isPokeDaisyCore
         cursor.setCursorVisible(showHand)
+        tvCursorMode.setCaptureEnabled(true)
     }
 #endif
     private func updateDualScreenViews() {
@@ -4984,6 +4996,9 @@ extension PlayViewController {
         }
         // Capture owns the controller. The mapping page itself stays on FocusKit so it can be dismissed.
         if ControllerMappingViewController.isCapturingInput {
+#if os(tvOS)
+            currentPlayViewController?.tvCursorMode.suspendForInactiveSink()
+#endif
             ExternalInputDispatch.sink = .mapping
             FocusSystem.shared.isEnabled = false
 #if os(tvOS)
@@ -4992,6 +5007,9 @@ extension PlayViewController {
             return
         }
         if ControllerMappingViewController.isShowing {
+#if os(tvOS)
+            currentPlayViewController?.tvCursorMode.suspendForInactiveSink()
+#endif
             ExternalInputDispatch.sink = .focusKit
             FocusSystem.shared.isEnabled = true
 #if os(tvOS)
@@ -5003,7 +5021,13 @@ extension PlayViewController {
             ExternalInputDispatch.sink = .gameplay
             FocusSystem.shared.isEnabled = false
             FocusSystem.shared.userDidTouchScreen()
+#if os(tvOS)
+            currentPlayViewController?.tvCursorMode.resumeAfterActiveSink()
+#endif
         } else {
+#if os(tvOS)
+            currentPlayViewController?.tvCursorMode.suspendForInactiveSink()
+#endif
             ExternalInputDispatch.sink = .focusKit
             FocusSystem.shared.isEnabled = true
         }
