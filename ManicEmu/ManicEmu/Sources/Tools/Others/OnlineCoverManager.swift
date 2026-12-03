@@ -488,9 +488,9 @@ fileprivate enum BoxartIndex {
     }
 }
 
-/// token_set_ratio (0...100). Words shared by both names are the match.
-/// Extra scene words on the query (CHS, DVD5, group tags) do not lower the score.
-/// Extra words on the box art (II, a subtitle, a long language list) still do.
+/// 0...100. Extra scene words on the query do not lower the score.
+/// Extra words on the box art do. A box art that is only part of the query
+/// (Mario Bros. inside Super Mario Bros.) is scaled down by the missing words.
 fileprivate enum CoverNameMatch {
     static let minimumScore = 70.0
     private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
@@ -552,9 +552,16 @@ fileprivate enum CoverNameMatch {
         let sharedTokens = query.intersection(candidate)
         guard !sharedTokens.isEmpty else { return 0 }
         let shared = sortedText(sharedTokens)
-        let querySide = joining(shared, sortedText(query.subtracting(candidate)))
-        let candidateSide = joining(shared, sortedText(candidate.subtracting(query)))
-        return max(ratio(shared, querySide), ratio(shared, candidateSide), ratio(querySide, candidateSide))
+        let candidateOnly = candidate.subtracting(query)
+        let coverage = ratio(shared, joining(shared, sortedText(candidateOnly)))
+        guard candidateOnly.isEmpty else { return coverage }
+        let queryCharacters = query.reduce(0) { $0 + $1.count }
+        guard queryCharacters > 0 else { return coverage }
+        let sharedCharacters = sharedTokens.reduce(0) { $0 + $1.count }
+        let missingFraction = 1 - Double(sharedCharacters) / Double(queryCharacters)
+        // Half of the missing query mass. A short leftover such as "(En)" stays above a
+        // revision tag, while a missing title word such as "Super" falls behind the full name.
+        return coverage * (1 - 0.5 * missingFraction)
     }
     
     private static func joining(_ base: String, _ extra: String) -> String {
