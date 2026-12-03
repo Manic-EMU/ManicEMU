@@ -659,7 +659,8 @@ class PlayViewController: GameViewController {
                         }
                     }
                 } else {
-                    //获得成就
+                    // A single achievement unlocked.
+                    AchievementSoundEffects.shared.play(.unlock)
                     self.showRetroAchievements(badgeUrl: achievement.unlockedBadgeUrl,
                                                title: R.string.localizable.achievementUnlocked(),
                                                message: achievement.title) { [weak self] in
@@ -682,7 +683,8 @@ class PlayViewController: GameViewController {
                 }
                 
             } else if let summary = notification.object as? CheevosSummary {
-                //启动RetroAchievements
+                // RetroAchievements recognized this game.
+                AchievementSoundEffects.shared.play(.info)
                 self.showRetroAchievements(badgeUrl: summary.badgeUrl,
                                            title: summary.title ?? R.string.localizable.achievementsGo() + " (\(self.isHardcoreMode ? R.string.localizable.hardcore() : R.string.localizable.softcore()))",
                                            message: R.string.localizable.achievementsSummary(summary.unlockedAchievementsNum, summary.coreAchievementsNum),
@@ -717,6 +719,7 @@ class PlayViewController: GameViewController {
                                                    hideIcon: true)
                     }
                 } else if phase == "submitted" {
+                    AchievementSoundEffects.shared.play(.submit)
                     if let title = leaderboard.title {
                         let message = leaderboard.trackerValue.flatMap { value -> String? in
                             value.isEmpty ? nil : R.string.localizable.leaderboardSubmittedValue(value)

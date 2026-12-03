@@ -73,6 +73,12 @@ enum ExtraKey: String {
     case landscapeShaderToy
     case landscapeBackgroundMusic
     case landscapeSoundEffects
+    /// Sound pack for the RetroAchievements game-summary cue. Empty string turns it off.
+    case achievementsInfoSound
+    /// Sound pack for a single achievement unlock. Empty string turns it off.
+    case achievementsUnlockSound
+    /// Sound pack for a leaderboard submission. Empty string turns it off.
+    case achievementsSubmitSound
     case gameMetadata
     case hasQueryMetadata
     case hideGameRating

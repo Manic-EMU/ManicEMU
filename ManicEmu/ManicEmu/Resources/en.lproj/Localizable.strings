@@ -1465,3 +1465,13 @@ Press the controller button to complete mapping...";
 "PSVTextInputDetail" = "This game is asking you to enter text.";
 "ToggleCompanion" = "Game Companion";
 "ToggleCompanionDetail" = "Show or hide the companion on the bottom screen.";
+
+"AchievementsInfoSound" = "Info Sound";
+"AchievementsUnlockSound" = "Unlock Sound";
+"AchievementsSubmitSound" = "Submit Sound";
+
+"AddSoundEffect" = "Add Sound Effect";
+
+"AchievementsInfoSoundDetail" = "Plays when RetroAchievements recognizes the game.";
+"AchievementsUnlockSoundDetail" = "Plays when an achievement is unlocked.";
+"AchievementsSubmitSoundDetail" = "Plays when a leaderboard score is submitted.";

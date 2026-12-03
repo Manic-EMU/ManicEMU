@@ -863,6 +863,12 @@
 		576C4BDE3041749100DB526E /* BackgroundMusicKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BD83041748700DB526E /* BackgroundMusicKit.swift */; };
 		576C4BDF3041749100DB526E /* BackgroundMusicKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BD83041748700DB526E /* BackgroundMusicKit.swift */; };
 		576C4BE7304174AA00DB526E /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
+		E5AC501130C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501230C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501330C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501430C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501530C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501630C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
 		576C4BE8304174AA00DB526E /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
 		576C4BE9304174AA00DB526E /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
 		576C4C093041979700DB526E /* GameCoverScrapingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4C043041978C00DB526E /* GameCoverScrapingView.swift */; };
@@ -4102,6 +4108,7 @@
 		576C46342E16DA0D0008D087 /* MultiDiscItemCollectionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiDiscItemCollectionCell.swift; sourceTree = "<group>"; };
 		576C4BD83041748700DB526E /* BackgroundMusicKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundMusicKit.swift; sourceTree = "<group>"; };
 		576C4BE13041749900DB526E /* FocusSoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSoundEffects.swift; sourceTree = "<group>"; };
+		E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementSoundEffects.swift; sourceTree = "<group>"; };
 		576C4C043041978C00DB526E /* GameCoverScrapingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCoverScrapingView.swift; sourceTree = "<group>"; };
 		576C8C853032C95B00AEB08F /* GameOptionTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOptionTypes.swift; sourceTree = "<group>"; };
 		576C8D6A30332B2F00AEB08F /* ShaderToyScripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderToyScripts.swift; sourceTree = "<group>"; };
@@ -16015,6 +16022,7 @@
 			isa = PBXGroup;
 			children = (
 				576C4BE13041749900DB526E /* FocusSoundEffects.swift */,
+				E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */,
 				57F1D4FB2FFF58B400FC5B2A /* FocusKeyObserver.swift */,
 				F0C500000000000000000101 /* FocusTypes.swift */,
 				F0C500000000000000000102 /* Focusable.swift */,
@@ -16830,6 +16838,7 @@
 				E5600A0330B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
 				E5600A1330B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				00000000000051A100000044 /* FocusSoundEffects.swift in Sources */,
+				E5AC501130C2000100DAA419 /* AchievementSoundEffects.swift in Sources */,
 				00000000000051A100000045 /* GlobalCoreSwitch.swift in Sources */,
 				00000000000051A100000046 /* ASListCustomCollectionCell.swift in Sources */,
 				00000000000051A100000047 /* ASSheetView.swift in Sources */,
@@ -17292,6 +17301,7 @@
 				E5600A0430B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
 				E5600A1430B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				576C4BE9304174AA00DB526E /* FocusSoundEffects.swift in Sources */,
+				E5AC501230C2000100DAA419 /* AchievementSoundEffects.swift in Sources */,
 				579093B4303C7D9100A53656 /* GlobalCoreSwitch.swift in Sources */,
 				579093B5303C7D9100A53656 /* ASListCustomCollectionCell.swift in Sources */,
 				579093B6303C7D9100A53656 /* ASSheetView.swift in Sources */,
@@ -17749,6 +17759,7 @@
 				AED256764FD54048C6549E8E /* CheevosPopupView.swift in Sources */,
 				E7CFBCA304B94F8FAD9B1795 /* ProHUDExtensions.swift in Sources */,
 				611C2675E0B6106159D5CC2C /* FocusSoundEffects.swift in Sources */,
+				E5AC501330C2000100DAA419 /* AchievementSoundEffects.swift in Sources */,
 				E560099030B9C25900DAA419 /* PS2CoreConfigsView.swift in Sources */,
 				E5600A0230B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
 				E5600A1230B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
@@ -18214,6 +18225,7 @@
 				E5600A0530B9C27000DAA419 /* PS2CoreSettings.swift in Sources */,
 				E5600A1530B9C27000DAA419 /* PS2CheatFile.swift in Sources */,
 				576C4BE8304174AA00DB526E /* FocusSoundEffects.swift in Sources */,
+				E5AC501430C2000100DAA419 /* AchievementSoundEffects.swift in Sources */,
 				57CDCDA62FD5CBD3005BA4C8 /* GlobalCoreSwitch.swift in Sources */,
 				57D482B23019D3330030A771 /* ASListCustomCollectionCell.swift in Sources */,
 				57C79DE12FE3EC49003C737F /* ASSheetView.swift in Sources */,
@@ -18696,6 +18708,7 @@
 				57DFBE8C2E71BC7A008C2161 /* CheevosPopupView.swift in Sources */,
 				E5A00BB33080B2CC00E99223 /* ProHUDExtensions.swift in Sources */,
 				576C4BE7304174AA00DB526E /* FocusSoundEffects.swift in Sources */,
+				E5AC501530C2000100DAA419 /* AchievementSoundEffects.swift in Sources */,
 				578E4B592F8A2F480027E6D0 /* GlobalCoreSwitch.swift in Sources */,
 				57D482B33019D3330030A771 /* ASListCustomCollectionCell.swift in Sources */,
 				57C79DE22FE3EC49003C737F /* ASSheetView.swift in Sources */,
@@ -19170,6 +19183,7 @@
 				E5BDFD7E30C14304001D9A50 /* CheevosPopupView.swift in Sources */,
 				E5BDFD7F30C14304001D9A50 /* ProHUDExtensions.swift in Sources */,
 				E5BDFD8030C14304001D9A50 /* FocusSoundEffects.swift in Sources */,
+				E5AC501630C2000100DAA419 /* AchievementSoundEffects.swift in Sources */,
 				E5BDFD8130C14304001D9A50 /* PS2CoreConfigsView.swift in Sources */,
 				E5BDFD8230C14304001D9A50 /* PS2CoreSettings.swift in Sources */,
 				E5BDFD8330C14304001D9A50 /* PS2CheatFile.swift in Sources */,
