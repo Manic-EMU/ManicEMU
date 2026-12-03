@@ -151,7 +151,7 @@ class PSVCoreConfigsView: BaseView {
                 ASListPage.Cell.iconTitleDetailChevronCell(title: option.title, chevronTitle: currentTitle(option))
             }
             if group.includesClearShaders {
-                cells.append(.iconTitleChevronCell(icon: .symbolImage(UIImage(systemName: "trash"), colors: [R.Color.Red]),
+                cells.append(.iconTitleChevronCell(icon: .symbol(.trash, colors: [R.Color.Red]),
                                                    title: R.string.localizable.psvClearShaderCache(),
                                                    titleColor: R.Color.Red))
             }

@@ -6,15 +6,15 @@
 	<dict>
 		<key>Headers/Vita3KCore.h</key>
 		<data>
-		l7BjTngJx0B+rQLjEr1aCi9cKX4=
+		U3OCjCIA5oO3HNRsUTYtYbATnow=
 		</data>
 		<key>Headers/vita3K.h</key>
 		<data>
-		VOj80XIQs7xb2JIrAangphmuoo0=
+		h7Gg0Ytb/+OQh38iW7FVW3ZFcE8=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		epJDIMXv2NlV9oYK+LDSdEpO370=
+		vYdfL5hHJI8j7AQdybEv5bFVHJQ=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -127,14 +127,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			QBAX/mWhu0PcO/UcvYS7idB5bu3dC9gPwv8MPcXfCjE=
+			aZT6R2Jq+ojqBzWsiHFTYM0bG2OefKGByyYMQdpupkM=
 			</data>
 		</dict>
 		<key>Headers/vita3K.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			hW7cSOR4eraZjxa2eZPtA0beXOcXvXpLGo0b5G8CV7Q=
+			348hQlEyY/LbjMBrLVnIPgo1WCObHD2g51KC7h7pwXQ=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

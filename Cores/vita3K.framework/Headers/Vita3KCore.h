@@ -1,5 +1,5 @@
 // Vita3K emulator project
-// Copyright (C) 2026 Vita3K team
+// Copyright (C) 2026 Manic EMU team
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -96,6 +96,37 @@ VITA3K_EXPORT
 @property (nonatomic, readonly, copy, nullable) NSString *iconPath;
 @end
 
+/// One trophy in a game's set.
+VITA3K_EXPORT
+@interface Vita3KTrophy : NSObject
+@property (nonatomic, readonly) NSInteger trophyID;
+@property (nonatomic, readonly, copy) NSString *name;
+@property (nonatomic, readonly, copy) NSString *detail;
+@property (nonatomic, readonly) Vita3KTrophyGrade grade;
+/// YES after the game has unlocked it.
+@property (nonatomic, readonly, getter=isUnlocked) BOOL unlocked;
+/// The trophy's PNG, or nil when the icon file is missing.
+@property (nonatomic, readonly, copy, nullable) NSData *icon;
+@end
+
+/// One trophy set (an NP communication id). A game can have several: the base set and add-on sets.
+VITA3K_EXPORT
+@interface Vita3KTrophyCollection : NSObject
+/// NP communication id, e.g. `NPWR01234_00`.
+@property (nonatomic, readonly, copy) NSString *communicationID;
+@property (nonatomic, readonly, copy) NSString *titleID;
+/// Name stored in the trophy set. It can differ from the installed app's title.
+@property (nonatomic, readonly, copy) NSString *title;
+@property (nonatomic, readonly) NSInteger totalCount;
+@property (nonatomic, readonly) NSInteger unlockedCount;
+/// How many unlocked trophies are of each grade. Hidden trophies count once they are unlocked.
+@property (nonatomic, readonly) NSInteger platinumUnlockedCount;
+@property (nonatomic, readonly) NSInteger goldUnlockedCount;
+@property (nonatomic, readonly) NSInteger silverUnlockedCount;
+@property (nonatomic, readonly) NSInteger bronzeUnlockedCount;
+@property (nonatomic, readonly, copy) NSArray<Vita3KTrophy *> *trophies;
+@end
+
 FOUNDATION_EXPORT NSErrorDomain const Vita3KErrorDomain;
 
 VITA3K_EXPORT
@@ -173,6 +204,9 @@ VITA3K_EXPORT
 /// Rescans ux0:app, e.g. after copying games into the Vita file system by hand.
 - (void)refreshInstalledApps;
 - (BOOL)deleteAppWithTitleID:(NSString *)titleID;
+/// Trophy sets for an installed game. `titleID` is its title ID or `appPath`.
+/// Empty until that game has been started once: the set is written the first time the game opens trophies.
+- (NSArray<Vita3KTrophyCollection *> *)trophyCollectionsForTitleID:(NSString *)titleID;
 
 // MARK: - State
 

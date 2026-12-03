@@ -115,6 +115,14 @@ class ImportServiceListView: BaseView {
         return services
     }()
     
+    private var stopGameNotification: Any? = nil
+    
+    deinit {
+        if let stopGameNotification {
+            NotificationCenter.default.removeObserver(stopGameNotification)
+        }
+    }
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         //访问数据库
@@ -141,6 +149,16 @@ class ImportServiceListView: BaseView {
         
         addSubview(importNavigationView)
         updateNavigationViewConstraints()
+        
+        stopGameNotification = NotificationCenter.default.addObserver(forName: R.NotificationName.StopPlayGame, object: nil, queue: .main) { [weak self] _ in
+            DispatchQueue.main.asyncAfter(delay: 0.35, execute: { [weak self] in
+                guard let self else { return }
+                if let cell = self.collectionView.cellForItem(at: IndexPath(row: 0, section: 0)) as? ImportMottoCollectionViewCell {
+                    cell.updateViews(isLandscape: isLandscapeLayout)
+                }
+                self.collectionView.reloadData()
+            })
+        }
     }
     
     private func updateNavigationViewConstraints() {

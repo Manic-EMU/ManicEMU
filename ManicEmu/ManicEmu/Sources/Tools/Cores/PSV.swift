@@ -181,6 +181,28 @@ final class PSVMetalView: Vita3KMetalView {
 }
 #endif
 
+/// One game's trophies, summed across its trophy sets. Host code stays off the Vita core types.
+struct PSVTrophyList {
+    struct Trophy {
+        /// 1 platinum, 2 gold, 3 silver, 4 bronze.
+        let grade: Int
+        let name: String
+        let detail: String
+        let unlocked: Bool
+        let icon: UIImage?
+    }
+    
+    let total: Int
+    let unlocked: Int
+    let platinum: Int
+    let gold: Int
+    let silver: Int
+    let bronze: Int
+    let trophies: [Trophy]
+    
+    static let empty = PSVTrophyList(total: 0, unlocked: 0, platinum: 0, gold: 0, silver: 0, bronze: 0, trophies: [])
+}
+
 /// A title reported after a package install. Host code stays off the Vita core types.
 struct PSVInstalledApp {
     let titleID: String
@@ -247,6 +269,34 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
         return errors
 #else
         return []
+#endif
+    }
+    
+    /// Trophy sets written for this game. Empty until the game has been started once.
+    static func trophies(for titleID: String) -> PSVTrophyList {
+#if !SIMULATOR
+        prepare()
+        let sets = Vita3KCore.shared.trophyCollections(forTitleID: titleID)
+        var trophies = [PSVTrophyList.Trophy]()
+        trophies.reserveCapacity(sets.reduce(0) { $0 + $1.trophies.count })
+        for set in sets {
+            for trophy in set.trophies {
+                trophies.append(PSVTrophyList.Trophy(grade: trophy.grade.rawValue,
+                                                     name: trophy.name,
+                                                     detail: trophy.detail,
+                                                     unlocked: trophy.isUnlocked,
+                                                     icon: trophy.icon.flatMap { UIImage(data: $0) }))
+            }
+        }
+        return PSVTrophyList(total: sets.reduce(0) { $0 + $1.totalCount },
+                             unlocked: sets.reduce(0) { $0 + $1.unlockedCount },
+                             platinum: sets.reduce(0) { $0 + $1.platinumUnlockedCount },
+                             gold: sets.reduce(0) { $0 + $1.goldUnlockedCount },
+                             silver: sets.reduce(0) { $0 + $1.silverUnlockedCount },
+                             bronze: sets.reduce(0) { $0 + $1.bronzeUnlockedCount },
+                             trophies: trophies)
+#else
+        return .empty
 #endif
     }
     

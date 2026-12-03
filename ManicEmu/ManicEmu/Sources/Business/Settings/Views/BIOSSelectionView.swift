@@ -247,10 +247,10 @@ class BIOSSelectionView: BaseView {
         for (index, bios) in biosItems.enumerated() {
             if gameType == .psv {
                 // PSVUPDAT.PUP is the system firmware. PSP2UPDAT.PUP is the font package.
-                if bios.fileName.lowercased() == "psp2updat.pup" {
-                    biosItems[index].imported = PSVEmulatorBridge.fontPackageInstalled
-                } else {
+                if bios.fileName.uppercased() == "PSVUPDAT.PUP" {
                     biosItems[index].imported = PSVEmulatorBridge.firmwareInstalled
+                } else {
+                    biosItems[index].imported = PSVEmulatorBridge.fontPackageInstalled
                 }
                 continue
             }

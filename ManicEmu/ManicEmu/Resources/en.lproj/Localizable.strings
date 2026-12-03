@@ -1466,12 +1466,15 @@ Press the controller button to complete mapping...";
 "ToggleCompanion" = "Game Companion";
 "ToggleCompanionDetail" = "Show or hide the companion on the bottom screen.";
 
-"AchievementsInfoSound" = "Info Sound";
-"AchievementsUnlockSound" = "Unlock Sound";
-"AchievementsSubmitSound" = "Submit Sound";
+"AchievementsInfoSound" = "Game Recognized";
+"AchievementsUnlockSound" = "Achievement Unlocked";
+"AchievementsSubmitSound" = "Leaderboard Submitted";
 
 "AddSoundEffect" = "Add Sound Effect";
 
 "AchievementsInfoSoundDetail" = "Plays when RetroAchievements recognizes the game.";
 "AchievementsUnlockSoundDetail" = "Plays when an achievement is unlocked.";
 "AchievementsSubmitSoundDetail" = "Plays when a leaderboard score is submitted.";
+
+"PSVTrophies" = "Trophies";
+"PSVTrophiesUnlocked" = "Unlocked %d/%d";

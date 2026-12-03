@@ -869,8 +869,10 @@ extension GameType {
                 image = R.image.flash_group_brand()
             } else if self == .ps2 {
                 image = R.image.ps2_group_brand()
-            } else if self == .wiiu{
+            } else if self == .wiiu {
                 image = R.image.wiiu_group_brand()
+            } else if self == .psv {
+                image = R.image.psv_group_brand()
             }
             Self.brandImageCaches[key] = image
             return image
@@ -956,7 +958,8 @@ extension GameType {
         } else if self == .psv {
             return [
                 BIOSItem(fileName: "PSVUPDAT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc1(), required: true),
-                BIOSItem(fileName: "PSP2UPDAT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc2(), required: false)
+                BIOSItem(fileName: "PSP2UPDAT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc2(), required: false),
+                BIOSItem(fileName: "FONT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc3(), required: false)
             ]
         } else if self == .wii {
             return R.BIOS.WiiBios

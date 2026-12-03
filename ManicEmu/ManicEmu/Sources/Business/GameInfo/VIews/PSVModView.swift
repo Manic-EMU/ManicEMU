@@ -40,14 +40,14 @@ class PSVModView: BaseView {
     
     private func getListPage() -> ASListPage {
         var navigation = ASListPage.Navigation.defaultNavigation(title: R.string.localizable.psvManageMods(),
-                                                                 titleIcon: .symbolImage(UIImage(systemName: "shippingbox")))
+                                                                 titleIcon: .symbol(.shippingbox))
         navigation.enableClose = true
         var cells: [ASListPage.Cell] = [
-            .iconTitleChevronCell(icon: .symbolImage(UIImage(systemName: "square.and.arrow.up")),
+            .iconTitleChevronCell(icon: .symbol(.squareAndArrowUp),
                                  title: R.string.localizable.psvInstallMod())
         ]
         if PSVEmulatorBridge.modInstalled(titleID: titleID) {
-            cells.append(.iconTitleChevronCell(icon: .symbolImage(UIImage(systemName: "trash"), colors: [R.Color.Red]),
+            cells.append(.iconTitleChevronCell(icon: .symbol(.trash, colors: [R.Color.Red]),
                                                title: R.string.localizable.psvDeleteMods(),
                                                titleColor: R.Color.Red))
         }

@@ -98,7 +98,8 @@ enum GameOption: Int, CaseIterable {
          psvUpdate,
          psvPatch,
          psvMod,
-         toggleCompanion
+         toggleCompanion,
+         psvTrophy
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -297,13 +298,15 @@ enum GameOption: Int, CaseIterable {
         case .psvEnableRearTouch:
                 .symbol(.handDrawFill)
         case .psvUpdate:
-                .symbolImage(UIImage(systemName: "arrow.down.circle"))
+                .symbol(.arrowDownCircle)
         case .psvPatch:
-                .symbolImage(UIImage(systemName: "puzzlepiece.extension"))
+                .symbol(.puzzlepieceExtension)
         case .psvMod:
-                .symbolImage(UIImage(systemName: "shippingbox"))
+                .symbol(.shippingbox)
         case .toggleCompanion:
-                .symbolImage(UIImage(systemName: "square.bottomhalf.filled"))
+                .symbol(.squareBottomhalfFilled)
+        case .psvTrophy:
+                .symbolImage(R.image.customTrophy())
         }
     }
     
@@ -483,6 +486,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.psvManageMods()
         case .toggleCompanion:
             R.string.localizable.toggleCompanion()
+        case .psvTrophy:
+            R.string.localizable.psvTrophies()
         }
     }
     
@@ -575,7 +580,8 @@ enum GameOption: Int, CaseIterable {
         .psvEnableRearTouch,
         .psvUpdate,
         .psvPatch,
-        .psvMod
+        .psvMod,
+        .psvTrophy
     ]
     static let defaultGroupAndSort: [[Self]] = [
         [
@@ -637,6 +643,7 @@ enum GameOption: Int, CaseIterable {
             .psvUpdate,
             .psvPatch,
             .psvMod,
+            .psvTrophy,
             .coreSettings,
         ],
         [
@@ -1199,7 +1206,8 @@ enum GameOption: Int, CaseIterable {
                 .bitbop,
                 .psvUpdate,
                 .psvPatch,
-                .psvMod:
+                .psvMod,
+                .psvTrophy:
             break
         }
         return .chevron(nil)
@@ -1574,7 +1582,7 @@ enum GameOption: Int, CaseIterable {
             allOptions.subtract([.shareRom, .reload])
         } else {
             allOptions.remove(.psvEnableRearTouch)
-            allOptions.subtract([.psvUpdate, .psvPatch, .psvMod])
+            allOptions.subtract([.psvUpdate, .psvPatch, .psvMod, .psvTrophy])
         }
         
         if !game.gameType.supportBitBop {

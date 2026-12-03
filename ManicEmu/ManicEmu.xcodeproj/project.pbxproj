@@ -863,12 +863,6 @@
 		576C4BDE3041749100DB526E /* BackgroundMusicKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BD83041748700DB526E /* BackgroundMusicKit.swift */; };
 		576C4BDF3041749100DB526E /* BackgroundMusicKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BD83041748700DB526E /* BackgroundMusicKit.swift */; };
 		576C4BE7304174AA00DB526E /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
-		E5AC501130C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
-		E5AC501230C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
-		E5AC501330C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
-		E5AC501430C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
-		E5AC501530C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
-		E5AC501630C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
 		576C4BE8304174AA00DB526E /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
 		576C4BE9304174AA00DB526E /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
 		576C4C093041979700DB526E /* GameCoverScrapingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4C043041978C00DB526E /* GameCoverScrapingView.swift */; };
@@ -2755,6 +2749,18 @@
 		E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB33080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
+		E5AC501130C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501230C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501330C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501430C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501530C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5AC501630C2000100DAA419 /* AchievementSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */; };
+		E5BD001130C17919001D9A50 /* PSVTrophyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BD001030C17914001D9A50 /* PSVTrophyView.swift */; };
+		E5BD001230C17919001D9A50 /* PSVTrophyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BD001030C17914001D9A50 /* PSVTrophyView.swift */; };
+		E5BD001330C17919001D9A50 /* PSVTrophyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BD001030C17914001D9A50 /* PSVTrophyView.swift */; };
+		E5BD001430C17919001D9A50 /* PSVTrophyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BD001030C17914001D9A50 /* PSVTrophyView.swift */; };
+		E5BD001530C17919001D9A50 /* PSVTrophyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BD001030C17914001D9A50 /* PSVTrophyView.swift */; };
+		E5BD001630C17919001D9A50 /* PSVTrophyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BD001030C17914001D9A50 /* PSVTrophyView.swift */; };
 		E5BDFBC530BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
 		E5BDFBC630BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
 		E5BDFBC730BD4ECE001D9A50 /* PSVPatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */; };
@@ -4108,7 +4114,6 @@
 		576C46342E16DA0D0008D087 /* MultiDiscItemCollectionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiDiscItemCollectionCell.swift; sourceTree = "<group>"; };
 		576C4BD83041748700DB526E /* BackgroundMusicKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundMusicKit.swift; sourceTree = "<group>"; };
 		576C4BE13041749900DB526E /* FocusSoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSoundEffects.swift; sourceTree = "<group>"; };
-		E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementSoundEffects.swift; sourceTree = "<group>"; };
 		576C4C043041978C00DB526E /* GameCoverScrapingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCoverScrapingView.swift; sourceTree = "<group>"; };
 		576C8C853032C95B00AEB08F /* GameOptionTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOptionTypes.swift; sourceTree = "<group>"; };
 		576C8D6A30332B2F00AEB08F /* ShaderToyScripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderToyScripts.swift; sourceTree = "<group>"; };
@@ -9022,6 +9027,8 @@
 		E5600A5030BBBD9300DAA419 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/vita3K.framework; sourceTree = SOURCE_ROOT; };
 		E5600A5730BBBDA000DAA419 /* PSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSV.swift; sourceTree = "<group>"; };
 		E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProHUDExtensions.swift; sourceTree = "<group>"; };
+		E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementSoundEffects.swift; sourceTree = "<group>"; };
+		E5BD001030C17914001D9A50 /* PSVTrophyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVTrophyView.swift; sourceTree = "<group>"; };
 		E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVPatchView.swift; sourceTree = "<group>"; };
 		E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVModView.swift; sourceTree = "<group>"; };
 		E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVCoreConfigsView.swift; sourceTree = "<group>"; };
@@ -9866,6 +9873,7 @@
 		57913B432D5ED727004D51AA /* VIews */ = {
 			isa = PBXGroup;
 			children = (
+				E5BD001030C17914001D9A50 /* PSVTrophyView.swift */,
 				E5BDFBDC30BD5843001D9A50 /* PSVCoreConfigsView.swift */,
 				E5BDFBD030BD53BB001D9A50 /* PSVModView.swift */,
 				E5BDFBC430BD4EC7001D9A50 /* PSVPatchView.swift */,
@@ -16966,6 +16974,7 @@
 				00000000000051A1000000BB /* SectionIndexViewItem.swift in Sources */,
 				00000000000051A1000000BC /* AirPlayViewController.swift in Sources */,
 				00000000000051A1000000BD /* N64.swift in Sources */,
+				E5BD001130C17919001D9A50 /* PSVTrophyView.swift in Sources */,
 				00000000000051A1000000BE /* PlayHistoryFavouriteCollectionCell.swift in Sources */,
 				00000000000051A1000000BF /* SettingsMembershipGiftView.swift in Sources */,
 				00000000000051A1000000C0 /* 32X.swift in Sources */,
@@ -17429,6 +17438,7 @@
 				57909424303C7D9100A53656 /* SectionIndexViewItem.swift in Sources */,
 				57909425303C7D9100A53656 /* AirPlayViewController.swift in Sources */,
 				57909426303C7D9100A53656 /* N64.swift in Sources */,
+				E5BD001630C17919001D9A50 /* PSVTrophyView.swift in Sources */,
 				57909427303C7D9100A53656 /* PlayHistoryFavouriteCollectionCell.swift in Sources */,
 				57909428303C7D9100A53656 /* SettingsMembershipGiftView.swift in Sources */,
 				57909429303C7D9100A53656 /* 32X.swift in Sources */,
@@ -17991,6 +18001,7 @@
 				884B7C85A49AE29A6D679238 /* PM.swift in Sources */,
 				61562CE04F328418292A644A /* NES.swift in Sources */,
 				CEE2AB08AEEFE6BC6D25C3FF /* UIimageExtensions.swift in Sources */,
+				E5BD001230C17919001D9A50 /* PSVTrophyView.swift in Sources */,
 				BBC625FC738259E4A19396AD /* CollectionHeaderReusableView.swift in Sources */,
 				93A7D089F9D6F4AFF392231E /* FilesSyncManager.swift in Sources */,
 				4D7E18B4B89FDF4065A48175 /* FilesSyncPolicy.swift in Sources */,
@@ -18353,6 +18364,7 @@
 				57CDCE0A2FD5CBD3005BA4C8 /* SectionIndexViewItem.swift in Sources */,
 				57CDCE0B2FD5CBD3005BA4C8 /* AirPlayViewController.swift in Sources */,
 				57CDCE0C2FD5CBD3005BA4C8 /* N64.swift in Sources */,
+				E5BD001530C17919001D9A50 /* PSVTrophyView.swift in Sources */,
 				57CDCE0E2FD5CBD3005BA4C8 /* PlayHistoryFavouriteCollectionCell.swift in Sources */,
 				57CDCE0F2FD5CBD3005BA4C8 /* SettingsMembershipGiftView.swift in Sources */,
 				57CDCE102FD5CBD3005BA4C8 /* 32X.swift in Sources */,
@@ -19002,6 +19014,7 @@
 				5708351C2D3216980079D410 /* Log.swift in Sources */,
 				57047A142D856DBD00C62FF6 /* PriceView.swift in Sources */,
 				A392D5B32E9796B900F920E7 /* ServiceIconView.swift in Sources */,
+				E5BD001430C17919001D9A50 /* PSVTrophyView.swift in Sources */,
 				576C8C863032C96100AEB08F /* GameOptionTypes.swift in Sources */,
 				573CEE812F2338BC00EA24F1 /* A2600.swift in Sources */,
 				5771610B300A1C830088345B /* ASCardView.swift in Sources */,
@@ -19415,6 +19428,7 @@
 				E5BDFE6530C14304001D9A50 /* PM.swift in Sources */,
 				E5BDFE6630C14304001D9A50 /* NES.swift in Sources */,
 				E5BDFE6730C14304001D9A50 /* UIimageExtensions.swift in Sources */,
+				E5BD001330C17919001D9A50 /* PSVTrophyView.swift in Sources */,
 				E5BDFE6830C14304001D9A50 /* CollectionHeaderReusableView.swift in Sources */,
 				E5BDFE6930C14304001D9A50 /* FilesSyncManager.swift in Sources */,
 				E5BDFE6A30C14304001D9A50 /* FilesSyncPolicy.swift in Sources */,

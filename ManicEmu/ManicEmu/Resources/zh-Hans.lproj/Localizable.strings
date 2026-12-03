@@ -1463,3 +1463,13 @@
 "PSVTextInputDetail" = "此游戏需要你输入文字。";
 "ToggleCompanion" = "游戏助手";
 "ToggleCompanionDetail" = "在下屏显示或隐藏游戏助手。";
+
+"AchievementsInfoSound" = "游戏已识别";
+"AchievementsUnlockSound" = "成就已解锁";
+"AchievementsSubmitSound" = "排行榜已提交";
+"AchievementsInfoSoundDetail" = "RetroAchievements 识别到该游戏时播放。";
+"AchievementsUnlockSoundDetail" = "解锁成就时播放。";
+"AchievementsSubmitSoundDetail" = "提交排行榜成绩时播放。";
+"AddSoundEffect" = "添加音效";
+"PSVTrophies" = "奖杯";
+"PSVTrophiesUnlocked" = "已解锁 %d/%d";

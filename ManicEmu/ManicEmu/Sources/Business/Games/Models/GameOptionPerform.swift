@@ -1220,6 +1220,8 @@ extension GameOption {
             PSVPatchView.show(game: firstGame)
         case .psvMod:
             PSVModView.show(game: firstGame)
+        case .psvTrophy:
+            PSVTrophyView.show(game: firstGame)
         case .toggleCompanion:
             guard firstGame.gameType == .ds, firstGame.defaultCore == 2, PlayViewController.isGaming else { return }
             let key = SpecialCoreOption.pokedaisy_companion_view.rawValue

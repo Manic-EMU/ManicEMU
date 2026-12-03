@@ -40,11 +40,11 @@ class PSVPatchView: BaseView {
     
     private func getListPage() -> ASListPage {
         var navigation = ASListPage.Navigation.defaultNavigation(title: R.string.localizable.psvPatches(),
-                                                                 titleIcon: .symbolImage(UIImage(systemName: "puzzlepiece.extension")))
+                                                                 titleIcon: .symbol(.puzzlepieceExtension))
         navigation.enableClose = true
         let patches = PSVEmulatorBridge.patches(for: titleID)
         let downloaded = PSVEmulatorBridge.patchesDownloaded()
-        var list = ASListPage.Section(cells: [
+        let list = ASListPage.Section(cells: [
             .iconTitleChevronCell(title: R.string.localizable.psvUpdatePatches())
         ])
         var patchSection = ASListPage.Section(cells: patches.map { patch in
@@ -52,7 +52,7 @@ class PSVPatchView: BaseView {
                 ? R.string.localizable.psvPatchAnyVersion()
                 : R.string.localizable.psvPatchForVersion(patch.appVersion)
             let detail = patch.versionMatches ? version : R.string.localizable.psvPatchVersionMismatch(PSVEmulatorBridge.appVersion(titleID: titleID))
-            return .iconTitleDetailSwitchCell(icon: .symbolImage(UIImage(systemName: "puzzlepiece.extension")),
+            return .iconTitleDetailSwitchCell(icon: .symbol(.puzzlepieceExtension),
                                               title: patch.name,
                                               detail: detail,
                                               detailColor: patch.versionMatches ? R.Color.LabelSecondary : .systemOrange,
