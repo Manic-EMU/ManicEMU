@@ -7,11 +7,11 @@ SRC_DIR="$PROJECT_ROOT/System.core"
 OUT_FILE="$PROJECT_ROOT/ManicEmu/ManicEmu/Resources/System.core"
 VER_FILE="$SCRIPT_DIR/System.core.ver"
 
-# ManicEmuTV copies a trimmed tree straight into the app bundle. Read-only Libretro
-# assets (info/shaders) are used from the bundle; system/config/autoconfig are seeded
-# into Caches/Shared by ResourcesKit when missing or the app version changes.
+# ManicEmuTV and ManicEmuTVSideload copy a trimmed tree straight into the app bundle.
+# Read-only Libretro assets (info/shaders) are used from the bundle; system/config/autoconfig
+# are seeded into Caches/Shared by ResourcesKit when missing or the app version changes.
 is_tv_target() {
-    [[ "${TARGET_NAME:-}" == "ManicEmuTV" || "${1:-}" == "--tv" ]]
+    [[ "${TARGET_NAME:-}" == "ManicEmuTV" || "${TARGET_NAME:-}" == "ManicEmuTVSideload" || "${1:-}" == "--tv" ]]
 }
 
 # Mirrors GameType.reuseGameType() for platforms that ship a skininfo instead of a TV skin.

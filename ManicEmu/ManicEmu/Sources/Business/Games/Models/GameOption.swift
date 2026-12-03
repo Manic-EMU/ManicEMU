@@ -1299,8 +1299,12 @@ enum GameOption: Int, CaseIterable {
     
     private static func tvFiltered(_ options: [Self]) -> [Self] {
         let isTransfer = TVStorage.shared.currentMode?.isTransfer == true
+        var unavailableOptions = tvUnavailableOptions
+#if SIDE_LOAD
+        unavailableOptions.remove(.jit)
+#endif
         return options.filter { option in
-            !tvUnavailableOptions.contains(option) && !(isTransfer && tvTransferUnavailableOptions.contains(option))
+            !unavailableOptions.contains(option) && !(isTransfer && tvTransferUnavailableOptions.contains(option))
         }
     }
     #endif

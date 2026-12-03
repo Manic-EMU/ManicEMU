@@ -4,7 +4,8 @@
 ManicEmuTV's Info.plist must accept the same files as iOS, except the J2ME and
 Flash platforms, which tvOS does not ship. iOS stays the source of truth:
 CFBundleDocumentTypes and UTExportedTypeDeclarations are filtered and written
-onto the tvOS plist during the ManicEmuTV "Sync tvOS Document Types" build phase.
+onto the tvOS plist during the ManicEmuTV and ManicEmuTVSideload
+"Sync tvOS Document Types" build phase.
 
 The ".flash" filename extension on game saves is not the Flash platform and is
 kept. Only the platform UTIs public.aoshuang.game.j2me and public.aoshuang.game.flash
@@ -202,7 +203,9 @@ def built_plist_candidates():
     # Manual runs have no build directory. During an Xcode build, also patch the
     # already-processed plist so this build picks up the sync even when the
     # script runs after Process Info.plist.
-    if os.environ.get("TARGET_NAME") != "ManicEmuTV":
+    # Both tvOS apps share ManicEmuTV/Resources/Info.plist. Patch the built copy
+    # for whichever of them is currently building.
+    if os.environ.get("TARGET_NAME") not in {"ManicEmuTV", "ManicEmuTVSideload"}:
         return []
     candidates = []
     build_dir = os.environ.get("TARGET_BUILD_DIR")

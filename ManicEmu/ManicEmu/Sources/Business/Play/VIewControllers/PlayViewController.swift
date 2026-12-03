@@ -866,7 +866,7 @@ class PlayViewController: GameViewController {
         updateExternalGameController()
         // Load default core config after JIT is ready (sideload waits for CS_DEBUGGED first).
         LibretroCore.sharedInstance().forbitJIT = manicGame.safeMode
-#if SIDE_LOAD
+#if SIDE_LOAD && !os(tvOS)
         StikJITHostCoordinator.shared.acquireIfNeeded(game: manicGame) { [weak self] in
             guard let self else { return }
             self.loadConfig()
@@ -1002,7 +1002,7 @@ class PlayViewController: GameViewController {
         }
         //Libretro已经停止，不要在这里进行注销事项，应该在stop()函数中完成
         
-#if SIDE_LOAD
+#if SIDE_LOAD && !os(tvOS)
         if LibretroCore.jitAvailable(), manicGame.supportJit, manicGame.jit, !manicGame.safeMode {
             if StikJITManager.shared.jitLaunchMode == .builtInDebugger, ProcessInfo.processInfo.hasTXM {
                 StikJITHostCoordinator.shared.reacquireAfterDetach()
