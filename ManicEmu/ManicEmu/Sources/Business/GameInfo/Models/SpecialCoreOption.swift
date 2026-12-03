@@ -219,6 +219,12 @@ enum SpecialCoreOption: String {
     case wswan_rotate_keymap
     case wswan_mono_palette
     
+    //pokedaisy
+    case pokedaisy_aspect
+    case pokedaisy_screen
+    case pokedaisy_custom_layout
+    case pokedaisy_companion_view
+    
     
     
     func isOptimizationCoreConfig(key: String,
@@ -302,14 +308,26 @@ enum SpecialCoreOption: String {
                     .desmume_hybrid_showboth_screens,
                     .desmume_hybrid_cursor_always_smallscreen,
                 ]
+            } else if game.defaultCore == 2 {
+                return [.pokedaisy_aspect,
+                        .pokedaisy_custom_layout,
+                        .pokedaisy_companion_view]
             }
         } else if game.gameType == .gba {
             if game.defaultCore == 1 {
                 return [.vbam_gbHardware]
+            } else if game.defaultCore == 3 {
+                return [.pokedaisy_aspect,
+                        .pokedaisy_screen,
+                        .pokedaisy_custom_layout]
             }
         } else if game.gameType == .gbc {
             if game.defaultCore == 2 {
                 return [.vbam_gbHardware]
+            } else if game.defaultCore == 4 {
+                return [.pokedaisy_aspect,
+                        .pokedaisy_screen,
+                        .pokedaisy_custom_layout]
             }
         } else if game.gameType == .gb {
             if game.defaultCore == 0 {
@@ -324,6 +342,10 @@ enum SpecialCoreOption: String {
                     .vbam_gbHardware,
                     .vbam_palettes
                 ]
+            } else if game.defaultCore == 4 {
+                return [.pokedaisy_aspect,
+                        .pokedaisy_screen,
+                        .pokedaisy_custom_layout]
             }
             
         } else if game.gameType == .n64 {

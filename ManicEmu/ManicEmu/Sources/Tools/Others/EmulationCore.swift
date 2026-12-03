@@ -56,7 +56,10 @@ enum EmulationCore: CaseIterable {
          Ruffle,
          BlastEm,
          PCSX2,
-         Vita3K
+         Vita3K,
+         PokeDaisyGB,
+         PokeDaisyGBA,
+         PokeDaisyDS
     
     var name: String {
         switch self {
@@ -158,6 +161,12 @@ enum EmulationCore: CaseIterable {
             "PCSX2"
         case .Vita3K:
             "Vita3K"
+        case .PokeDaisyGB:
+            "PokeDaisy GB"
+        case .PokeDaisyGBA:
+            "PokeDaisy GBA"
+        case .PokeDaisyDS:
+            "PokeDaisy DS"
         }
     }
     
@@ -253,6 +262,12 @@ enum EmulationCore: CaseIterable {
             return [.ps2]
         case .Vita3K:
             return [.psv]
+        case .PokeDaisyGB:
+            return [.gb, .gbc]
+        case .PokeDaisyGBA:
+            return [.gba]
+        case .PokeDaisyDS:
+            return [.ds]
         }
     }
     

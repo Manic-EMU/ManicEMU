@@ -561,6 +561,7 @@ extension GameType {
         }
     }
     
+    ///Reuse skin resources—for platforms that haven't designed a skin, a copy of manicskin will be automatically duplicated when the new version launches.
     func reuseGameType() -> GameType {
         if self == .mcd || self == ._32x {
             return .md
@@ -576,7 +577,7 @@ extension GameType {
         if self == .ss {
             return [EmulationCore.BeetleSaturn.name, EmulationCore.Yabause.name]
         } else if self == .gba {
-            return [EmulationCore.mGBA.name, EmulationCore.VBAM.name, EmulationCore.gpSP.name]
+            return [EmulationCore.mGBA.name, EmulationCore.VBAM.name, EmulationCore.gpSP.name, EmulationCore.PokeDaisyGBA.name]
         } else if self == .md {
 #if SIDE_LOAD
             return [EmulationCore.ClownMDEmu.name, EmulationCore.PicoDrive.name, EmulationCore.BlastEm.name]
@@ -590,7 +591,7 @@ extension GameType {
             return [EmulationCore.Gearsystem.name, "", EmulationCore.BlastEm.name]
 #endif
         } else if self == .gb || self == .gbc {
-            return [EmulationCore.Gambatte.name, EmulationCore.mGBA.name, EmulationCore.VBAM.name, EmulationCore.MesenS.name]
+            return [EmulationCore.Gambatte.name, EmulationCore.mGBA.name, EmulationCore.VBAM.name, EmulationCore.MesenS.name, EmulationCore.PokeDaisyGB.name]
         } else if self == .arcade {
 #if SIDE_LOAD
             return [EmulationCore.MAME.name, EmulationCore.FinalBurnNeo.name]
@@ -620,7 +621,7 @@ extension GameType {
 #endif
 #endif
         } else if self == .ds {
-            return [EmulationCore.melonDSDS.name, EmulationCore.DeSmuME.name]
+            return [EmulationCore.melonDSDS.name, EmulationCore.DeSmuME.name, EmulationCore.PokeDaisyDS.name]
         } else if self == .j2me {
             return [EmulationCore.J2meJS.name, EmulationCore.freej2me.name]
         } else if self == .ps1 {
@@ -637,7 +638,7 @@ extension GameType {
     
     var reuseSkinGameType: [GameType] {
         if self == .gb || self == .gbc {
-            return [.gb, .gbc]
+            return [.gb, .gbc, .ds]
         } else if self == .md || self == .mcd || self == ._32x {
             return [.md, .mcd, ._32x]
         } else if self == .ms || self == .gg || self == .sg1000 {
@@ -646,6 +647,8 @@ extension GameType {
             return [.nes, .fds]
         } else if self == .dos || self == .doom || self == .c64 || self == .amiga {
             return [.dos, .doom, .c64, .amiga]
+        } else if self == .gba {
+            return [.gba, .ds]
         }
         return [self]
     }

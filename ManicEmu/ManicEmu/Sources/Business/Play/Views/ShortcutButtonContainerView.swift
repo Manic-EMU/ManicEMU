@@ -158,9 +158,13 @@ class ShortcutButtonContainerView: UIView {
             return
         }
         
-        if let skin = Database.realm.objects(Skin.self).first(where: { $0.identifier == controllerSkin.identifier }),
-            !skin.supportShortcut {
-            return
+        var isPokeDaisySkin = false
+        
+        if let skin = Database.realm.objects(Skin.self).first(where: { $0.identifier == controllerSkin.identifier }) {
+            if !skin.supportShortcut {
+                return
+            }
+            isPokeDaisySkin = skin.isPokeDaisySkin
         }
         
         guard let hostingWindow else { return }
@@ -170,8 +174,8 @@ class ShortcutButtonContainerView: UIView {
         let traits = ControllerSkin.Traits.defaults(for: hostingWindow)
         let skinAspectRatio = controllerSkin.aspectRatio(for: traits) ?? hostingWindow.bounds.size
         let scaleRatio = CGSize(width: skinFrame.width/skinAspectRatio.width, height: skinFrame.height/skinAspectRatio.height)
-        let interfaceStyle = InterfaceStyle(gameType: game.gameType, isLandscape: traits.orientation == .landscape)
-        let isSpecialConstraintsForDualScreen = (game.gameType == .ds || game.gameType == ._3ds) && (UIDevice.isStandardPhone || UIDevice.isEdgeToEdgePhone)
+        let interfaceStyle = InterfaceStyle(gameType: isPokeDaisySkin ? .ds : game.gameType, isLandscape: traits.orientation == .landscape)
+        let isSpecialConstraintsForDualScreen = (game.gameType == .ds || game.gameType == ._3ds || isPokeDaisySkin) && (UIDevice.isStandardPhone || UIDevice.isEdgeToEdgePhone)
         let commonWidth = gameViewFrame.width - interfaceStyle.offsetX*scaleRatio.width*2
         self.snp.remakeConstraints { make in
             if isSpecialConstraintsForDualScreen {
@@ -241,7 +245,7 @@ class ShortcutButtonContainerView: UIView {
             addSubview(buttonContainerView)
             buttonContainerView.snp.makeConstraints { make in
                 if isSpecialConstraintsForDualScreen {
-                    let width = game.gameType == .ds ? 35 : 32
+                    let width = (game.gameType == .ds || isPokeDaisySkin) ? 35 : 32
                     make.width.equalTo(width)
                     make.height.equalToSuperview().dividedBy(2)
                     if index == 0 {

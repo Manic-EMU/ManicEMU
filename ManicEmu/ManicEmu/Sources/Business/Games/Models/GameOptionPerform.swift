@@ -1220,6 +1220,13 @@ extension GameOption {
             PSVPatchView.show(game: firstGame)
         case .psvMod:
             PSVModView.show(game: firstGame)
+        case .toggleCompanion:
+            guard firstGame.gameType == .ds, firstGame.defaultCore == 2, PlayViewController.isGaming else { return }
+            let key = SpecialCoreOption.pokedaisy_companion_view.rawValue
+            LibretroCore.sharedInstance().updateRunningCoreConfigs([
+                key: GameOption.pokeDaisyCompanionEnabled ? "disabled" : "enabled"
+            ], flush: true)
+            accessoryChange?()
         }
     }
     
@@ -1660,8 +1667,8 @@ extension GameOption {
                     //Gambatte
                     options = GameOption.Palette.allCases.map({ $0.optionForGambatte })
                     
-                } else if firstGame.defaultCore == 1 {
-                    //mGBA
+                } else if firstGame.defaultCore == 1 || firstGame.defaultCore == 4 {
+                    //mGBA. The core essence of pokedaisy is also the use of mGBA.
                     options = GameOption.Palette.allCases.map({ $0.optionForMGBA })
                     
                 } else if firstGame.defaultCore == 2 {
@@ -1829,7 +1836,7 @@ extension GameOption {
                                             SpecialCoreOption.gambatte_gb_colorization.rawValue: palette == .None ? "disabled" : "internal",
                                             SpecialCoreOption.gambatte_gb_internal_palette.rawValue: palette.optionForGambatte
                                         ], flush: false)
-                                    } else if firstGame.defaultCore == 1 {
+                                    } else if firstGame.defaultCore == 1 || firstGame.defaultCore == 4 {
                                         //mGBA
                                         LibretroCore.sharedInstance().updateRunningCoreConfigs([
                                             SpecialCoreOption.mgba_gb_colors.rawValue: palette.optionForMGBA

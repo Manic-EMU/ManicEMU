@@ -118,6 +118,49 @@ struct ResourcesKit {
                     }
                 }
                 
+                // Provide dual-screen support for GB, GBC, and GBA by reusing the DS default skin.
+                // Patch info.json in a memory archive so the whole skin is not copied to a temp zip first.
+                func handlePokeDaisySkin(sourceData: Data, destinationPath: String, gameType: GameType) throws {
+                    let destinationURL = URL(fileURLWithPath: destinationPath)
+                    let archive = try Archive(data: sourceData, accessMode: .update)
+                    guard let oldInfoJson = archive["info.json"] else {
+                        try sourceData.write(to: destinationURL, options: .atomic)
+                        return
+                    }
+                    var infoData = Data()
+                    infoData.reserveCapacity(Int(oldInfoJson.uncompressedSize))
+                    _ = try archive.extract(oldInfoJson) { infoData.append($0) }
+                    guard let jsonString = infoData.string(encoding: .utf8) else {
+                        Log.debug("gen \(gameType.localizedShortName) PokeDaisy Skin error")
+                        try FileManager.safeRemoveItem(at: destinationURL)
+                        return
+                    }
+                    // Replace the full identifier first. Replacing only the game type would leave ".standard" and collide with the default skin.
+                    let newInfoJson = jsonString
+                        .replacingOccurrences(of: "\(GameType.ds.rawValue).standard", with: "\(gameType.rawValue).pokedaisy")
+                        .replacingOccurrences(of: GameType.ds.rawValue, with: gameType.rawValue)
+                        .replacingOccurrences(of: "ManicEmu DS Skin Standard", with: "ManicEmu \(gameType.localizedShortName) PokeDaisy Skin")
+                    let newInfoData = Data(newInfoJson.utf8)
+                    try archive.remove(oldInfoJson)
+                    try archive.addEntry(with: "info.json", type: .file, uncompressedSize: Int64(newInfoData.count)) { position, size in
+                        newInfoData.subdata(in: Data.Index(position)..<Int(position) + size)
+                    }
+                    guard let updated = archive.data else {
+                        Log.debug("gen \(gameType.localizedShortName) PokeDaisy Skin error")
+                        try FileManager.safeRemoveItem(at: destinationURL)
+                        return
+                    }
+                    try updated.write(to: destinationURL, options: .atomic)
+                }
+                do {
+                    let sourceData = try Data(contentsOf: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("DS.manicskin")))
+                    try handlePokeDaisySkin(sourceData: sourceData, destinationPath: R.Path.Resource.appendingPathComponent("GB_PokeDaisy.manicskin"), gameType: .gb)
+                    try handlePokeDaisySkin(sourceData: sourceData, destinationPath: R.Path.Resource.appendingPathComponent("GBC_PokeDaisy.manicskin"), gameType: .gbc)
+                    try handlePokeDaisySkin(sourceData: sourceData, destinationPath: R.Path.Resource.appendingPathComponent("GBA_PokeDaisy.manicskin"), gameType: .gba)
+                } catch {
+                    Log.debug("handle PokeDaisy Skin error:\(error)")
+                }
+                
                 Log.debug("资源解压结束:\(Date.now.timeIntervalSince1970ms)")
                 completion?(isSuccess)
                 if isSuccess {

@@ -1462,4 +1462,6 @@ Press the controller button to complete mapping...";
 "PSVScreenTouch" = "Switched to screen touch. Touches on the game picture control the front screen.";
 "PSVRearTouch" = "Switched to rear touch. Touches on the game picture control the rear touchpad.";
 "PSVTextInputTitle" = "Enter text";
-"PSVTextInputDetail" = "This game is asking for text.";
+"PSVTextInputDetail" = "This game is asking you to enter text.";
+"ToggleCompanion" = "Game Companion";
+"ToggleCompanionDetail" = "Show or hide the companion on the bottom screen.";

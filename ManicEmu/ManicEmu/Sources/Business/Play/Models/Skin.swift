@@ -106,7 +106,16 @@ class Skin: Object, ObjectUpdatable {
     }
     
     var supportShortcut: Bool {
-        skinType == .default || isKeyboardSkin || identifier == R.Strings.WiimoteSkinIdentifier 
+        skinType == .default ||
+        isKeyboardSkin ||
+        identifier == R.Strings.WiimoteSkinIdentifier ||
+        isPokeDaisySkin
+    }
+    
+    var isPokeDaisySkin: Bool {
+        identifier == R.Strings.PokeDaisyGBSkinIdentifier ||
+        identifier == R.Strings.PokeDaisyGBCSkinIdentifier ||
+        identifier == R.Strings.PokeDaisyGBASkinIdentifier
     }
     
     var previewPortraitTraits: ControllerSkin.Traits? = nil

@@ -132,6 +132,20 @@
 			<key>type</key>
 			<string>public.aoshuang.game.gba</string>
 		</dict>
+		<key>l3</key>
+		<dict>
+			<key>identifier</key>
+			<string>l3</string>
+			<key>type</key>
+			<string>public.aoshuang.game.gba</string>
+		</dict>
+		<key>r3</key>
+		<dict>
+			<key>identifier</key>
+			<string>r3</string>
+			<key>type</key>
+			<string>public.aoshuang.game.gba</string>
+		</dict>
 	</dict>
 	<key>name</key>
 	<string>Default GBA</string>

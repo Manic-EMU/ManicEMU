@@ -1254,7 +1254,7 @@ extension PlayViewController {
             LibretroCore.sharedInstance().snapshot { [weak self] snapshot in
                 guard let self else { return }
                 var image = snapshot
-                if (self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS), let i = image {
+                if (self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS || self.manicGame.isPokeDaisyCore), let i = image {
                     image = self.snapShotForDualScreen(topOnly: true, source: i)?.first
                 }
                 LibretroCore.sharedInstance().saveState { [weak self] statePath in
@@ -1917,7 +1917,10 @@ extension PlayViewController {
     }
     
     private func updateFilter() {
-        guard !manicGame.safeMode else { return }
+        guard !manicGame.safeMode else {
+            updateDualScreenViews()
+            return
+        }
         guard manicGame.supportGlslShaders || manicGame.supportSlangShaders else { return }
         guard manicGame.isLibretroType else { return }
         
@@ -2054,7 +2057,7 @@ extension PlayViewController {
                     ], safeMode: true)
                     //wfc
                     LibretroCore.sharedInstance().setNDSWFCDNS( WFC.currentDNS());
-                } else {
+                } else if manicGame.defaultCore == 1 {
                     //DeSmuME
                     updateLibretroCoreConfigs(core: .DeSmuME, configs: [
                         .desmume_internal_resolution: "256x192",
@@ -2073,6 +2076,10 @@ extension PlayViewController {
                     updateLibretroCoreConfigs(core: .VBAM, configs: [
                         .vbam_gbHardware: "gbc"
                     ], safeMode: true)
+                } else if manicGame.defaultCore == 4 {
+                    updateLibretroCoreConfigs(core: .PokeDaisyGB, configs: [
+                        .mgba_gb_colors: GameOption.Palette.None.optionForMGBA
+                    ], safeMode: true)
                 }
             } else if manicGame.gameType == .gb {
                 if manicGame.defaultCore == 0 {
@@ -2088,6 +2095,10 @@ extension PlayViewController {
                     updateLibretroCoreConfigs(core: .VBAM, configs: [
                         .vbam_gbHardware: "gb",
                         .vbam_palettes: "black and white"
+                    ], safeMode: true)
+                } else if manicGame.defaultCore == 4 {
+                    updateLibretroCoreConfigs(core: .PokeDaisyGB, configs: [
+                        .mgba_gb_colors: "Grayscale"
                     ], safeMode: true)
                 }
             } else if manicGame.gameType == .n64 {
@@ -2315,7 +2326,7 @@ extension PlayViewController {
                     ])
                     //wfc
                     LibretroCore.sharedInstance().setNDSWFCDNS( WFC.currentDNS());
-                } else {
+                } else if manicGame.defaultCore == 1 {
                     //DeSmuME
                     let languageOptions = R.Strings.DSConsoleLanguage
                     var languageOption = languageOptions.first!
@@ -2340,6 +2351,10 @@ extension PlayViewController {
                     updateLibretroCoreConfigs(core: .Gambatte, configs: [:])
                 } else if manicGame.defaultCore == 2 {
                     updateLibretroCoreConfigs(core: .VBAM, configs: [:])
+                } else if manicGame.defaultCore == 4 {
+                    updateLibretroCoreConfigs(core: .PokeDaisyGB, configs: [
+                        .mgba_gb_colors: GameOption.Palette.None.optionForMGBA
+                    ])
                 }
             } else if manicGame.gameType == .gb {
                 if manicGame.defaultCore == 0 {
@@ -2354,6 +2369,10 @@ extension PlayViewController {
                 } else if manicGame.defaultCore == 2 {
                     updateLibretroCoreConfigs(core: .VBAM, configs: [
                         .vbam_palettes: manicGame.pallete.optionForVBAM
+                    ])
+                } else if manicGame.defaultCore == 4 {
+                    updateLibretroCoreConfigs(core: .PokeDaisyGB, configs: [
+                        .mgba_gb_colors: manicGame.pallete.optionForMGBA
                     ])
                 }
             } else if manicGame.gameType == .n64 {
@@ -2658,9 +2677,24 @@ extension PlayViewController {
                    controllerType.usesWiimoteSkin,
                    let wiimoteSkin = Database.realm.objects(Skin.self).where({
                        $0.identifier == R.Strings.WiimoteSkinIdentifier }).first,
-                   let wiimoteControllerSkin = ControllerSkin(fileURL: wiimoteSkin.fileURL) {
+                   let wiimoteControllerSkin = wiimoteSkin.controllerSkin {
                     //If the user has set up a Wiimote controller and hasn't specifically picked a preferred skin, then assign the Wiimote skin to them.
                     controllerView.controllerSkin = wiimoteControllerSkin
+                } else if manicGame.isPokeDaisyCore && manicGame.gameType != .ds {
+                    if let pokeDaisySkin = Database.realm.objects(Skin.self).where({
+                        if manicGame.gameType == .gb {
+                            return $0.identifier == R.Strings.PokeDaisyGBSkinIdentifier
+                        } else if manicGame.gameType == .gbc {
+                            return $0.identifier == R.Strings.PokeDaisyGBCSkinIdentifier
+                        } else {
+                            return $0.identifier == R.Strings.PokeDaisyGBASkinIdentifier
+                        }
+                    }).first,
+                       let pokeDaisyControllerSkin = pokeDaisySkin.controllerSkin {
+                        controllerView.controllerSkin = pokeDaisyControllerSkin
+                    } else {
+                        controllerView.controllerSkin = controllerSkin
+                    }
                 } else {
                     controllerView.controllerSkin = controllerSkin
                 }
@@ -2900,7 +2934,7 @@ extension PlayViewController {
             if let airPlayViewController = ExternalSceneDelegate.airPlayViewController, let gameMetalView {
                 gameMetalView.removeFromSuperview()
                 var dimensions = emulatorCore?.deltaCore.videoFormat.dimensions ?? CGSize(width: 480, height: 360)
-                if manicGame.gameType == .ds || manicGame.gameType == ._3ds {
+                if manicGame.gameType == .ds || manicGame.gameType == ._3ds || manicGame.isPokeDaisyCore {
                     dimensions.height = dimensions.height/2
                 }
                 if manicGame.isCitra3DS, let hostingWindow {
@@ -3038,13 +3072,16 @@ extension PlayViewController {
         } else if manicGame.gameType == .wii {
             // Empty overlay falls through to CocoaView POINTER (Wii IR).
             controllerView.allowTapThroughIfButtonNotHit = true
+        } else if manicGame.isPokeDaisyCore {
+            controllerView.allowTapThroughIfButtonNotHit = true
+            controllerView.allowTouchScreen = false
         }
         
         if let gameMetalView {
             if gameMetalView.superview == view {
                 gameMetalView.snp.remakeConstraints { make in
                     self.pinGamePicture(make) {
-                        if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS {
+                        if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS || self.manicGame.isPokeDaisyCore {
                             if let dualScreenViewFrame = self.getDualScreenViewFrame() {
                                 make.left.equalTo(dualScreenViewFrame.minX)
                                 make.top.equalTo(dualScreenViewFrame.minY)
@@ -3095,7 +3132,7 @@ extension PlayViewController {
                 self.view.insertSubview(gameMetalView, belowSubview: controllerView)
                 gameMetalView.snp.makeConstraints { make in
                     self.pinGamePicture(make) {
-                        if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS {
+                        if self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS || self.manicGame.isPokeDaisyCore {
                             if let dualScreenViewFrame = self.getDualScreenViewFrame() {
                                 make.left.equalTo(dualScreenViewFrame.minX)
                                 make.top.equalTo(dualScreenViewFrame.minY)
@@ -3501,7 +3538,7 @@ extension PlayViewController {
     private func corePictureDimensions() -> CGSize {
         var dimensions = emulatorCore?.deltaCore.videoFormat.dimensions ?? CGSize(width: 480, height: 360)
         if dimensions.width > 0, dimensions.height > 0 {
-            if manicGame.gameType == .ds || manicGame.gameType == ._3ds {
+            if manicGame.gameType == .ds || manicGame.gameType == ._3ds || manicGame.isPokeDaisyCore {
                 dimensions.height = dimensions.height/2
             }
             return dimensions
@@ -3569,10 +3606,12 @@ extension PlayViewController {
     
     /// Remote-app pointer, same size as the picture. DOS, and Wii keep their own cursor.
     private func updateTVCursor() {
-        switch manicGame.gameType {
-        case .symbian, .dos, .wii, ._3ds, .ds:
-            break
-        default:
+        guard manicGame.gameType == .symbian ||
+                manicGame.gameType == .dos ||
+                manicGame.gameType == .wii ||
+                manicGame.gameType == ._3ds ||
+                manicGame.gameType == .ds ||
+                manicGame.isPokeDaisyCore else {
             return
         }
         guard let gameMetalView, gameMetalView.superview === view else { return }
@@ -3582,12 +3621,12 @@ extension PlayViewController {
         cursor.snp.remakeConstraints { make in
             make.edges.equalTo(gameMetalView)
         }
-        let showHand = manicGame.gameType == .symbian || manicGame.gameType == ._3ds || manicGame.gameType == .ds
+        let showHand = manicGame.gameType == .symbian || manicGame.gameType == ._3ds || manicGame.gameType == .ds || manicGame.isPokeDaisyCore
         cursor.setCursorVisible(showHand)
     }
 #endif
     private func updateDualScreenViews() {
-        guard manicGame.gameType == .ds || manicGame.gameType == ._3ds else { return }
+        guard manicGame.gameType == .ds || manicGame.gameType == ._3ds || manicGame.isPokeDaisyCore else { return }
         let usingShaderPath = Prefference.defalut.getPrefference(kind: .shader,
                                                                  storeKey: .shaderKey(gameId: manicGame.id,
                                                                                       isGlsl: manicGame.supportGlslShaders),
@@ -3621,7 +3660,7 @@ extension PlayViewController {
                 dimensions = CGSize(width: pointSize.width * scale, height: pointSize.height * scale)
                 // DeSmuME paints both screens on the CPU into this whole buffer and uploads it every frame.
                 // Cap the long side so repeated layout changes do not keep a full-TV software frame.
-                if manicGame.gameType == .ds, manicGame.defaultCore != 0 {
+                if manicGame.gameType == .ds, manicGame.defaultCore == 1 {
                     let maxSide: CGFloat = 1024
                     let longSide = max(dimensions.width, dimensions.height)
                     if longSide > maxSide {
@@ -3688,7 +3727,15 @@ extension PlayViewController {
                 layout = "\(topX.rounded1()),\(topY.rounded1()),\(topWidth.rounded1()),\(topHeight.rounded1()),\(bottomOrigin.x.rounded1()),\(bottomOrigin.y.rounded1()),\(bottomWidth.rounded1()),\(bottomHeight.rounded1()),\(bufferSize)"
             case .singleScreen:
                 layout = "\(0),\(0),\(dimensions.width.rounded1()),\(dimensions.height.rounded1()),\(0),\(0),\(0),\(0),\(bufferSize)"
-                
+            }
+
+            if manicGame.isPokeDaisyCore && manicGame.gameType != .ds {
+                switch layoutType {
+                case .singleScreen:
+                    LibretroCore.sharedInstance().updateRunningCoreConfigs([SpecialCoreOption.pokedaisy_screen.rawValue: "single"], flush: true)
+                default:
+                    LibretroCore.sharedInstance().updateRunningCoreConfigs([SpecialCoreOption.pokedaisy_screen.rawValue: "dual"], flush: true)
+                }
             }
             
             if manicGame.swapScreen {
@@ -3702,7 +3749,7 @@ extension PlayViewController {
             }
             
             Log.debug(">>>>>传入核心的Layout:\(layout)")
-            if manicGame.gameType == .ds {
+            if manicGame.gameType == .ds && !manicGame.isPokeDaisyCore {
                 LibretroCore.sharedInstance().setNDSCustomLayout(layout)
             } else if manicGame.isAzahar3DS {
                 LibretroCore.sharedInstance().set3DSCustomLayout(layout)
@@ -3714,10 +3761,12 @@ extension PlayViewController {
                     citraCore?.updateViews(topRect: topRect,
                                            bottomRect: bottomRect, isAirPlay: true)
                 }
+            } else if manicGame.isPokeDaisyCore {
+                LibretroCore.sharedInstance().setPokeDaisyCustomLayout(layout)
             }
             let params = (manicGame.swapScreen ? (layout.components(separatedBy: ",")[0...3]) : (layout.components(separatedBy: ",")[4...7])).compactMap({ $0.cgFloat() })
             if params.count == 4 {
-                if manicGame.gameType == .ds {
+                if manicGame.gameType == .ds && !manicGame.isPokeDaisyCore {
                     DSEmulatorBridge.shared.touchInputFrame = CGRect(x: params[0], y: params[1], width: params[2], height: params[3]).applying(CGAffineTransform(scaleX: 1/scale, y: 1/scale))
                 } else if manicGame.isAzahar3DS {
                     AzaharEmulatorBridge.shared.touchInputFrame = CGRect(x: params[0], y: params[1], width: params[2], height: params[3]).applying(CGAffineTransform(scaleX: 1/scale, y: 1/scale))
@@ -3746,7 +3795,7 @@ extension PlayViewController {
             var layout = ""
             let absX = abs(skinframe.minX - libretroViewFrame.minX)
             let absY = abs(skinframe.minY - libretroViewFrame.minY)
-            let scale = isOriginalShader ? hostingWindow.screen.scale : 1.25
+            var scale = manicGame.isPokeDaisyCore ? 1 : (isOriginalShader ? hostingWindow.screen.scale : 1.25)
             let scaleTransform = CGAffineTransform(scaleX: scale, y: scale)
             var touchGameViewFrame = CGRect.zero
             if var bottomFrame = frames.touchGameViewFrame {
@@ -3767,6 +3816,9 @@ extension PlayViewController {
                     layout = "\(scaleTopFrame.minX.rounded1()),\(scaleTopFrame.minY.rounded1()),\(scaleTopFrame.width.rounded1()),\(scaleTopFrame.height.rounded1()),\(scaleBottomFrame.minX.rounded1()),\(scaleBottomFrame.minY.rounded1()),\(scaleBottomFrame.width.rounded1()),\(scaleBottomFrame.height.rounded1()),\(bufferframe.width.rounded1()),\(bufferframe.height.rounded1())"
                 }
                 Log.debug("[updateDualScreenViews]\n skinframes: \(frames)\n libretroViewFrame: \(libretroViewFrame)\n topFrame: \(topFrame)\n bottomFrame: \(bottomFrame)\n absX: \(absX)\n absY: \(absY)\n scale: \(scale)\n scaleTopFrame: \(scaleTopFrame)\n scaleBottomFrame: \(scaleBottomFrame)\n layout:  \(layout)")
+                if manicGame.isPokeDaisyCore && manicGame.gameType != .ds {
+                    LibretroCore.sharedInstance().updateRunningCoreConfigs([SpecialCoreOption.pokedaisy_screen.rawValue: "dual"], flush: true)
+                }
             } else {
                 // Main screen stays the full buffer. Only the next four values place or hide the secondary screen.
                 let bufferframe = libretroViewFrame.applying(scaleTransform)
@@ -3780,14 +3832,19 @@ extension PlayViewController {
                 layout = "\(layoutRect(screens.top)),\(layoutRect(screens.bottom)),\(bufferWidth),\(bufferHeight)"
                 touchGameViewFrame = screens.bottom.applying(CGAffineTransform(scaleX: 1 / scale, y: 1 / scale))
                 Log.debug("[updateDualScreenViews]\n skinframes: \(frames)\n libretroViewFrame: \(libretroViewFrame)\n scale: \(scale)\n bufferframe: \(bufferframe)\n layout: \(layout)")
+                if manicGame.isPokeDaisyCore && manicGame.gameType != .ds {
+                    LibretroCore.sharedInstance().updateRunningCoreConfigs([SpecialCoreOption.pokedaisy_screen.rawValue: "single"], flush: true)
+                }
             }
             
-            if manicGame.gameType == .ds {
+            if manicGame.gameType == .ds && !manicGame.isPokeDaisyCore {
                 LibretroCore.sharedInstance().setNDSCustomLayout(layout)
                 DSEmulatorBridge.shared.touchInputFrame = touchGameViewFrame
             } else if manicGame.isAzahar3DS {
                 LibretroCore.sharedInstance().set3DSCustomLayout(layout)
                 AzaharEmulatorBridge.shared.touchInputFrame = touchGameViewFrame
+            } else if manicGame.isPokeDaisyCore {
+                LibretroCore.sharedInstance().setPokeDaisyCustomLayout(layout)
             }
         }
     }
@@ -4028,7 +4085,9 @@ extension PlayViewController {
                         completion?(nil)
                         return
                     }
-                    if (self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS),
+                    if (self.manicGame.gameType == .ds ||
+                        self.manicGame.isAzahar3DS ||
+                        self.manicGame.isPokeDaisyCore),
                        let images = self.snapShotForDualScreen(source: image) {
                         completion?(images)
                     } else {
@@ -4771,7 +4830,9 @@ extension PlayViewController {
             guard let self else { return }
             LibretroCore.sharedInstance().snapshot { [weak self] image in
                 guard let self else { return }
-                if (self.manicGame.gameType == .ds || self.manicGame.isAzahar3DS),
+                if (self.manicGame.gameType == .ds ||
+                    self.manicGame.isAzahar3DS ||
+                    self.manicGame.isPokeDaisyCore),
                    let i = image,
                    let resultImage = self.snapShotForDualScreen(topOnly: true, source: i)?.first {
                     completion?(resultImage)

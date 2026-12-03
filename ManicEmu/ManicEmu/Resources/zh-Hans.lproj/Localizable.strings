@@ -1458,3 +1458,8 @@
 
 "PSVScreenTouch" = "已切换到屏幕触控。触摸游戏画面即可操作正面屏幕。";
 "PSVRearTouch" = "已切换到背面触控。触摸游戏画面即可操作背面触控板。";
+
+"PSVTextInputTitle" = "请输入文字";
+"PSVTextInputDetail" = "此游戏需要你输入文字。";
+"ToggleCompanion" = "游戏助手";
+"ToggleCompanionDetail" = "在下屏显示或隐藏游戏助手。";

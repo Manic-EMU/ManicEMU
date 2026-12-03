@@ -2773,6 +2773,21 @@
 		E5BDFC1C30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
 		E5BDFC4B30BECD7F001D9A50 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4930BECD64001D9A50 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFC4C30BECD88001D9A50 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4A30BECD64001D9A50 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7830BFC07A001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7930BFC07A001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7130BFC05A001D9A50 /* pokedaisy.gba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7A30BFC07A001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7B30BFC086001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7C30BFC086001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7130BFC05A001D9A50 /* pokedaisy.gba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7D30BFC086001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7E30BFC08F001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC7F30BFC08F001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7130BFC05A001D9A50 /* pokedaisy.gba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC8030BFC08F001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC8130BFC09B001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC8230BFC09B001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7130BFC05A001D9A50 /* pokedaisy.gba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFC8330BFC09B001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFCD530C11E0E001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFCCD30C11DF6001D9A50 /* pokedaisy.ds.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFCD630C11E0E001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFCCE30C11DF6001D9A50 /* pokedaisy.gba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5BDFCD730C11E0E001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFCCF30C11DF6001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5D10A010000000000000011 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000012 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
 		E5D10A010000000000000013 /* DuoLayoutKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D10A010000000000000001 /* DuoLayoutKit.swift */; };
@@ -2961,6 +2976,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5BDFC7B30BFC086001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
+				E5BDFC7C30BFC086001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
+				E5BDFC7D30BFC086001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6430BBBE4300DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3D30BB168E00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				00000000000051A100000204 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -3027,6 +3045,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5BDFC8130BFC09B001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
+				E5BDFC8230BFC09B001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
+				E5BDFC8330BFC09B001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6630BBBE5400DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */,
@@ -3095,6 +3116,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5BDFC7830BFC07A001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
+				E5BDFC7930BFC07A001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
+				E5BDFC7A30BFC07A001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6330BBBE3B00DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A2C30BB08FB00DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E230B43598002FE698 /* blastem.libretro.framework in Embed Frameworks */,
@@ -3150,6 +3174,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5BDFC7E30BFC08F001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
+				E5BDFC7F30BFC08F001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
+				E5BDFC8030BFC08F001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6530BBBE4B00DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */,
 				E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */,
@@ -3257,6 +3284,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5BDFCD530C11E0E001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
+				E5BDFCD630C11E0E001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
+				E5BDFCD730C11E0E001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5BDFC4C30BECD88001D9A50 /* vita3K.framework in Embed Frameworks */,
 				E5BDFC4B30BECD7F001D9A50 /* PCSX2.framework in Embed Frameworks */,
 				E54088E530B435D8002FE698 /* blastem.libretro.framework in Embed Frameworks */,
@@ -8376,6 +8406,12 @@
 		E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnotherCoverKit.swift; sourceTree = "<group>"; };
 		E5BDFC4930BECD64001D9A50 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/tvOS/PCSX2.framework; sourceTree = SOURCE_ROOT; };
 		E5BDFC4A30BECD64001D9A50 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/tvOS/vita3K.framework; sourceTree = SOURCE_ROOT; };
+		E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = pokedaisy.ds.libretro.framework; sourceTree = "<group>"; };
+		E5BDFC7130BFC05A001D9A50 /* pokedaisy.gba.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = pokedaisy.gba.libretro.framework; sourceTree = "<group>"; };
+		E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = pokedaisy.gbc.libretro.framework; sourceTree = "<group>"; };
+		E5BDFCCD30C11DF6001D9A50 /* pokedaisy.ds.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = pokedaisy.ds.libretro.framework; path = tvOS/pokedaisy.ds.libretro.framework; sourceTree = "<group>"; };
+		E5BDFCCE30C11DF6001D9A50 /* pokedaisy.gba.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = pokedaisy.gba.libretro.framework; path = tvOS/pokedaisy.gba.libretro.framework; sourceTree = "<group>"; };
+		E5BDFCCF30C11DF6001D9A50 /* pokedaisy.gbc.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = pokedaisy.gbc.libretro.framework; path = tvOS/pokedaisy.gbc.libretro.framework; sourceTree = "<group>"; };
 		E5D10A010000000000000001 /* DuoLayoutKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoLayoutKit.swift; sourceTree = "<group>"; };
 		E5E9CE1730AAC0C800A95805 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		E5TS000130B5600100936201 /* TopShelfSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopShelfSnapshot.swift; sourceTree = "<group>"; };
@@ -14448,6 +14484,9 @@
 		57C75AD42FD572260093A2B3 /* Cores */ = {
 			isa = PBXGroup;
 			children = (
+				E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */,
+				E5BDFC7130BFC05A001D9A50 /* pokedaisy.gba.libretro.framework */,
+				E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */,
 				E54088D530B4353D002FE698 /* blastem.libretro.framework */,
 				570C6146305437FE007E0C53 /* mednafen.wswan.libretro.framework */,
 				57909689303EF38000A53656 /* mesen-s.libretro.framework */,
@@ -15161,6 +15200,9 @@
 		B860547B398E0DF4BD7DC1B6 /* tvOS */ = {
 			isa = PBXGroup;
 			children = (
+				E5BDFCCD30C11DF6001D9A50 /* pokedaisy.ds.libretro.framework */,
+				E5BDFCCE30C11DF6001D9A50 /* pokedaisy.gba.libretro.framework */,
+				E5BDFCCF30C11DF6001D9A50 /* pokedaisy.gbc.libretro.framework */,
 				E54088D630B4354C002FE698 /* blastem.libretro.framework */,
 				210E4A913671029BD4449B51 /* nestopia.libretro.framework */,
 				E540A90830A67F1B00FC884D /* atari800.libretro.framework */,

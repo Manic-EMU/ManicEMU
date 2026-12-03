@@ -97,7 +97,8 @@ enum GameOption: Int, CaseIterable {
          psvEnableRearTouch,
          psvUpdate,
          psvPatch,
-         psvMod
+         psvMod,
+         toggleCompanion
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -301,6 +302,8 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(UIImage(systemName: "puzzlepiece.extension"))
         case .psvMod:
                 .symbolImage(UIImage(systemName: "shippingbox"))
+        case .toggleCompanion:
+                .symbolImage(UIImage(systemName: "square.bottomhalf.filled"))
         }
     }
     
@@ -478,6 +481,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.psvPatches()
         case .psvMod:
             R.string.localizable.psvManageMods()
+        case .toggleCompanion:
+            R.string.localizable.toggleCompanion()
         }
     }
     
@@ -531,6 +536,8 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.tvLayoutDetail()
         case .playOnWatch:
             return R.string.localizable.playOnWatchDetail()
+        case .toggleCompanion:
+            return R.string.localizable.toggleCompanionDetail()
         case .language:
             return R.string.localizable.consoleLanguageDesc()
         case .psvEnableRearTouch:
@@ -564,6 +571,7 @@ enum GameOption: Int, CaseIterable {
         .swapDisk,
         .insertDisc,
         .ndsLidToggle,
+        .toggleCompanion,
         .psvEnableRearTouch,
         .psvUpdate,
         .psvPatch,
@@ -623,6 +631,7 @@ enum GameOption: Int, CaseIterable {
             .dolphinCpuCore,
             .wswanRotation,
             .ndsLidToggle,
+            .toggleCompanion,
             .skinButtonBinding,
             .psvEnableRearTouch,
             .psvUpdate,
@@ -679,6 +688,14 @@ enum GameOption: Int, CaseIterable {
         ]
     ]
     
+    /// Running PokeDaisy DS core option. Absent means the core default, which is hidden.
+    static var pokeDaisyCompanionEnabled: Bool {
+        LibretroCore.sharedInstance().coreConfigValue(
+            EmulationCore.PokeDaisyDS.name,
+            key: SpecialCoreOption.pokedaisy_companion_view.rawValue
+        ) == "enabled"
+    }
+
     func accessory(for games: [Game]) -> Accessory {
         guard let firstGame = games.first else { return .chevron(nil) }
         
@@ -923,7 +940,7 @@ enum GameOption: Int, CaseIterable {
                         //Gambatte
                         return .chevron(firstGame.pallete.optionForGambatte)
                         
-                    } else if firstGame.defaultCore == 1 {
+                    } else if firstGame.defaultCore == 1 || firstGame.defaultCore == 4 {
                         //mGBA
                         return .chevron(firstGame.pallete.optionForMGBA)
                         
@@ -1144,6 +1161,9 @@ enum GameOption: Int, CaseIterable {
             }) {
                 return .chevron(firstGameValue ? R.string.localizable.on() : R.string.localizable.off())
             }
+
+        case .toggleCompanion:
+            return .switch(Self.pokeDaisyCompanionEnabled ? .on : .off)
             
         case .rename,
                 .cover,
@@ -1200,6 +1220,7 @@ enum GameOption: Int, CaseIterable {
                 .reload,
                 .quit,
                 .ndsLidToggle,
+                .toggleCompanion,
                 .pspJitType,
                 .psvEnableRearTouch,
             ]
@@ -1443,7 +1464,7 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.swapScreen)
         }
 
-        if game.gameType != .ds && game.gameType != ._3ds {
+        if (game.gameType != .ds && game.gameType != ._3ds) {
             allOptions.remove(.dualScreenPosition)
         }
         
@@ -1530,6 +1551,12 @@ enum GameOption: Int, CaseIterable {
         
         if game.gameType != .ds {
             allOptions.remove(.ndsLidToggle)
+        }
+        // PokeDaisy DS only, and only while playing. Other scenes drop it in disableOptionsForScene.
+        if game.gameType == .ds, game.isPokeDaisyCore {
+            allOptions.subtract([.ndsMicrophone, .ndsGbaSlot, .ndsLidToggle, .ndsSystemType])
+        } else {
+            allOptions.remove(.toggleCompanion)
         }
         
         if game.gameType != .flash {

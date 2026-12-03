@@ -764,6 +764,9 @@ extension _R {
         static let SymbianSkinIdentifier = "public.aoshuang.game.symbian.standard"
         static let SymbianFlexSkinIdentifier = "public.aoshuang.game.symbian.flex"
         static let WiimoteSkinIdentifier = "public.aoshuang.game.wiimote"
+        static let PokeDaisyGBSkinIdentifier = "public.aoshuang.game.gb.pokedaisy"
+        static let PokeDaisyGBCSkinIdentifier = "public.aoshuang.game.gbc.pokedaisy"
+        static let PokeDaisyGBASkinIdentifier = "public.aoshuang.game.gba.pokedaisy"
         static let DolphinCPUs = [
             "Manic Interpreter (experimental)",
             "Cached Interpreter (slower)"

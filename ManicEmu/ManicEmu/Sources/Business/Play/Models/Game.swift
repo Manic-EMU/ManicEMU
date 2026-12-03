@@ -528,6 +528,10 @@ class Game: Object, ObjectUpdatable {
                 return .mGBA
             } else if defaultCore == 2 {
                 return .VBAM
+            } else if defaultCore == 3 {
+                return .MesenS
+            } else if defaultCore == 4 {
+                return .PokeDaisyGB
             }
         } else if gameType == .gba {
             if defaultCore == 0 {
@@ -536,14 +540,18 @@ class Game: Object, ObjectUpdatable {
                 return .VBAM
             } else if defaultCore == 2 {
                 return .gpSP
+            } else if defaultCore == 3 {
+                return .PokeDaisyGBA
             }
         } else if gameType == .dc {
             return .Flycast
         } else if gameType == .ds {
             if defaultCore == 0 {
                 return .melonDSDS
-            } else {
+            } else if defaultCore == 1 {
                 return .DeSmuME
+            } else if defaultCore == 2 {
+                return .PokeDaisyDS
             }
         } else if gameType == .doom {
             return .PrBoom
@@ -646,6 +654,8 @@ class Game: Object, ObjectUpdatable {
                 return Bundle.main.path(forResource: "vbam.libretro", ofType: "framework", inDirectory: "Frameworks")
             } else if defaultCore == 3 {
                 return Bundle.main.path(forResource: "mesen-s.libretro", ofType: "framework", inDirectory: "Frameworks")
+            } else if defaultCore == 4 {
+                return Bundle.main.path(forResource: "pokedaisy.gbc.libretro", ofType: "framework", inDirectory: "Frameworks")
             }
         } else if gameType == .gba {
             if defaultCore == 0 {
@@ -654,6 +664,8 @@ class Game: Object, ObjectUpdatable {
                 return Bundle.main.path(forResource: "vbam.libretro", ofType: "framework", inDirectory: "Frameworks")
             } else if defaultCore == 2 {
                 return Bundle.main.path(forResource: "gpsp.libretro", ofType: "framework", inDirectory: "Frameworks")
+            } else if defaultCore == 3 {
+                return Bundle.main.path(forResource: "pokedaisy.gba.libretro", ofType: "framework", inDirectory: "Frameworks")
             }
         } else if gameType == .dc || isSegaArcade {
             if LibretroCore.jitAvailable(), jit {
@@ -664,8 +676,10 @@ class Game: Object, ObjectUpdatable {
         } else if gameType == .ds {
             if defaultCore == 0 {
                 return Bundle.main.path(forResource: "melondsds.libretro", ofType: "framework", inDirectory: "Frameworks")
-            } else {
+            } else if defaultCore == 1 {
                 return Bundle.main.path(forResource: "desmume.libretro", ofType: "framework", inDirectory: "Frameworks")
+            } else if defaultCore == 2 {
+                return Bundle.main.path(forResource: "pokedaisy.ds.libretro", ofType: "framework", inDirectory: "Frameworks")
             }
         } else if gameType == .doom {
             return Bundle.main.path(forResource: "prboom.libretro", ofType: "framework", inDirectory: "Frameworks")
@@ -840,6 +854,10 @@ class Game: Object, ObjectUpdatable {
         // BlastEm only exposes SYSTEM_RAM for Mega Drive and Master System.
         // 32X and Sega CD need extra RAM and publish no memory map, so achievements cannot run.
         if isBlastEmCore, gameType == ._32x || gameType == .mcd {
+            return false
+        }
+        
+        if gameType == .ds && isPokeDaisyCore {
             return false
         }
         return true
@@ -1335,7 +1353,7 @@ class Game: Object, ObjectUpdatable {
         if gameType == ._3ds ||
             gameType == .psp ||
             (gameType == .ss && defaultCore == 0) ||
-            gameType == .ds ||
+            gameType == .ds && !isPokeDaisyCore ||
             gameType == .dc ||
             isDolphinCore ||
             gameType == .wsc{
@@ -1460,7 +1478,7 @@ class Game: Object, ObjectUpdatable {
     
     var supportResolution: Bool {
         if gameType == ._3ds ||
-            (gameType == .ds && defaultCore != 0) ||
+            (gameType == .ds && defaultCore == 1) ||
             gameType == .psp ||
             gameType == .n64 ||
             (gameType == .ps1 && defaultCore == 0) ||
@@ -1488,7 +1506,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportSimBlowing: Bool {
-        if gameType == ._3ds || gameType == .ds {
+        if gameType == ._3ds || (gameType == .ds && !isPokeDaisyCore) {
             return true
         }
         return false
@@ -1850,6 +1868,15 @@ class Game: Object, ObjectUpdatable {
     
     var isSegaArcade: Bool {
         isNaomiGame || isAtomiswaveGame || isSegaSPGame
+    }
+    
+    var isPokeDaisyCore: Bool {
+        if ((gameType == .gb || gameType == .gbc) && defaultCore == 4) ||
+            (gameType == .gba && defaultCore == 3) ||
+            (gameType == .ds && defaultCore == 2) {
+            return true
+        }
+        return false
     }
 }
 
