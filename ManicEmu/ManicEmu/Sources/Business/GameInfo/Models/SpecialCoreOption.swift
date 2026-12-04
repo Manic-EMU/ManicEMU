@@ -442,7 +442,8 @@ enum SpecialCoreOption: String {
         var result: [Self: String] = [:]
         if game.gameType == .psp {
             result = [.ppsspp_cheats: "enabled"]
-        } else if game.gameType == .nes || game.gameType == .fds {
+        } else if game.libretroCore == .Nestopia {
+            // Aspect correction is a Nestopia option. Bismuth keeps its own defaults.
             result = [.nestopia_aspect: "uncorrected"]
         } else if game.isPicodriveCore {
             result = [

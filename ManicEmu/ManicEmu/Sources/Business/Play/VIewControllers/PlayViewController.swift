@@ -2026,6 +2026,8 @@ extension PlayViewController {
                 updateLibretroCoreConfigs(core: .Nestopia, configs: [
                     .nestopia_palette: "cxa2025as"
                 ], safeMode: true)
+            } else if manicGame.libretroCore == .Bismuth {
+                updateLibretroCoreConfigs(core: .Bismuth, configs: [:], safeMode: true)
             } else if manicGame.gameType == .snes {
                 if manicGame.defaultCore == 0 {
                     updateLibretroCoreConfigs(core: .bsnes, configs: [
@@ -2272,6 +2274,8 @@ extension PlayViewController {
             } else if manicGame.libretroCore == .Nestopia {
                 updateNESPalette(manicGame.currentNesPalette, firstInit: true)
                 updateLibretroCoreConfigs(core: .Nestopia, configs: [:])
+            } else if manicGame.libretroCore == .Bismuth {
+                updateLibretroCoreConfigs(core: .Bismuth, configs: [:])
             } else if manicGame.gameType == .snes {
                 let snesVRAM = manicGame.getExtraBool(key: ExtraKey.snesVRAM.rawValue) ?? false
                 if manicGame.defaultCore == 0 {

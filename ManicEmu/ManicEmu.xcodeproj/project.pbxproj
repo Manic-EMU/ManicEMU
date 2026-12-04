@@ -582,6 +582,7 @@
 		1186ADAD578A4FAC9E5337EA /* NGP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78D4867970474EB9B27D4D8D /* NGP.swift */; };
 		11B764BB4C8CCA2B643970B3 /* TitleInputCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E01071300CB3C8009AA38C /* TitleInputCollectionViewCell.swift */; };
 		11F62F5030F10CFA3C44A996 /* Shader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5781F46D2EED6DBC00916D8B /* Shader.swift */; };
+		13B251074C1F088EF2194299 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		14028FA4D209168C25085B34 /* SmartCodable in Frameworks */ = {isa = PBXBuildFile; productRef = 12A2A23F6FB7C0263C0414B6 /* SmartCodable */; };
 		14B86E5BAB036EF9C7AA8BF1 /* GameMetadataKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5721F1A23027176800CAC638 /* GameMetadataKit.swift */; };
 		153946ED276C90E6605E0E29 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5708351B2D3216930079D410 /* Log.swift */; };
@@ -1476,7 +1477,6 @@
 		57909583303C7D9100A53656 /* mednafen.saturn.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57DCE79D2E0C43310079E3AA /* mednafen.saturn.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909584303C7D9100A53656 /* picodrive.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57655C1E2DF6B94C003E4A6E /* picodrive.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909585303C7D9100A53656 /* nestopia.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57F0D83C2DE2C59900760F57 /* nestopia.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		7149EB8F0CB5A3BAFC59BE26 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909586303C7D9100A53656 /* ppsspp.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57BFBE712DD3360A00AABF98 /* ppsspp.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909605303D793A00A53656 /* gpsp.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57909600303D792500A53656 /* gpsp.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909608303D794200A53656 /* gpsp.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57909600303D792500A53656 /* gpsp.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -2004,7 +2004,6 @@
 		57CDCF702FD5CBD3005BA4C8 /* yabause.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57DCE8522E0F97780079E3AA /* yabause.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF712FD5CBD3005BA4C8 /* mednafen.saturn.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57DCE79D2E0C43310079E3AA /* mednafen.saturn.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF732FD5CBD3005BA4C8 /* nestopia.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57F0D83C2DE2C59900760F57 /* nestopia.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		13B251074C1F088EF2194299 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF742FD5CBD3005BA4C8 /* ppsspp.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57BFBE712DD3360A00AABF98 /* ppsspp.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF852FD5CC08005BA4C8 /* FLEX in Frameworks */ = {isa = PBXBuildFile; productRef = 57CDCF842FD5CC08005BA4C8 /* FLEX */; };
 		57CDCF872FD5CC10005BA4C8 /* ShowTouches in Frameworks */ = {isa = PBXBuildFile; productRef = 57CDCF862FD5CC10005BA4C8 /* ShowTouches */; };
@@ -2174,7 +2173,6 @@
 		57EED0772ECB817C003971BD /* IconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EED0752ECB8172003971BD /* IconView.swift */; };
 		57F0D81A2DE1C2D700760F57 /* GameListStyleCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F0D8192DE1C2C200760F57 /* GameListStyleCollectionViewCell.swift */; };
 		57F0D83E2DE2C5AE00760F57 /* nestopia.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57F0D83C2DE2C59900760F57 /* nestopia.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		8BFA000CD1023267F3868FD1 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57F0D8422DE2CD8D00760F57 /* NES.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F0D8412DE2CD8B00760F57 /* NES.swift */; };
 		57F1A9182D7D25B900D0CC93 /* GameInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F1A9172D7D25B600D0CC93 /* GameInfoView.swift */; };
 		57F1A9252D7D36D200D0CC93 /* GameViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F1A9242D7D36CD00D0CC93 /* GameViewExtensions.swift */; };
@@ -2281,6 +2279,7 @@
 		6FF570B0C7B3C2D284468BEA /* Jaguar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573CEE902F23396200EA24F1 /* Jaguar.swift */; };
 		702637BE7D0FCEBCAB4BB480 /* GamesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577006822D438E2A00762E8F /* GamesViewController.swift */; };
 		70F909599CF9CF39E7232EB0 /* BonjourKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F28C02F39A9CA00D2D998 /* BonjourKit.swift */; };
+		7149EB8F0CB5A3BAFC59BE26 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		718FDCD3FE63ECF7573A1D0B /* SkinCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57CCB3A82D66CE610036476B /* SkinCollectionViewCell.swift */; };
 		71ABA13BC5694ED39346ED6C /* SwifterSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 578E246A2FD4017E00A2749A /* SwifterSwift */; };
 		7210107CD85ACF93D725ABDA /* SymbianFirmwareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BA2D8F30357F0E0039E284 /* SymbianFirmwareView.swift */; };
@@ -2345,6 +2344,7 @@
 		8B3783D8DEB63D758DA794BF /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 576F0DB52D86796100D2A1BA /* StoreKit.framework */; };
 		8B4A567A714641A89C989853 /* VisualEffectView in Frameworks */ = {isa = PBXBuildFile; productRef = 578E26DD2FD41E4D00A2749A /* VisualEffectView */; };
 		8BC3D45F41FAE289D62218EF /* listPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD68E04E9381B0692DC60DB9 /* listPage.swift */; };
+		8BFA000CD1023267F3868FD1 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		8C1CC8DDEF80D7B72FCB164F /* Schedule in Frameworks */ = {isa = PBXBuildFile; productRef = 0F6864DD63C4678F339694AB /* Schedule */; };
 		8C87D4430EA88380CD9BF274 /* ControllerMappingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1BD2DB9D39E0090C0F6 /* ControllerMappingView.swift */; };
 		8CFD19E8FFCB46D79A392284 /* Amiga.swift in Sources */ = {isa = PBXBuildFile; fileRef = B93489E15EFD47F2AE825436 /* Amiga.swift */; };
@@ -2439,6 +2439,7 @@
 		AF2886E19A6FEE7EBC87F82B /* PSXSBIImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57399AC42E40ACCF00AB73DD /* PSXSBIImportView.swift */; };
 		AFF798FC2FE8F62AD317C853 /* DeadZoneControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57399B182E42EDE800AB73DD /* DeadZoneControl.swift */; };
 		B00982CE1449837AEE155F19 /* SpecialCoreOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D942AE302EE81D00C06208 /* SpecialCoreOption.swift */; };
+		B15A000051A100000022B15A /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		B183C339F93F23140EAFBF80 /* MappingOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D942D6302F448900C06208 /* MappingOptionsView.swift */; };
 		B18A86B7FD3DC8BD0E4C7F4F /* TransferRecordCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1CA39A628BB2947AFD3FF9 /* TransferRecordCodec.swift */; };
 		B2383F512A2733DF000563E6 /* UIFontExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2383F502A2733DF000563E6 /* UIFontExtensions.swift */; };
@@ -2749,6 +2750,8 @@
 		E5600A6430BBBE4300DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A6530BBBE4B00DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A6630BBBE5400DAA419 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5690FA930C265AC00B58659 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5690FA830C265A400B58659 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5690FAA30C265B900B58659 /* bismuth.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5690FA830C265A400B58659 /* bismuth.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB33080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
@@ -3585,6 +3588,7 @@
 				00000000000051A10000022C /* mednafen.saturn.libretro.framework in Embed Frameworks */,
 				00000000000051A10000022D /* picodrive.libretro.framework in Embed Frameworks */,
 				00000000000051A10000022E /* nestopia.libretro.framework in Embed Frameworks */,
+				B15A000051A100000022B15A /* bismuth.libretro.framework in Embed Frameworks */,
 				00000000000051A10000022F /* ppsspp.libretro.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
@@ -3849,6 +3853,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5690FAA30C265B900B58659 /* bismuth.libretro.framework in Embed Frameworks */,
 				E5BDFF3430C14304001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
 				E5BDFF3530C14304001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
 				E5BDFF3630C14304001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
@@ -3919,6 +3924,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				E5690FA930C265AC00B58659 /* bismuth.libretro.framework in Embed Frameworks */,
 				E5BDFCD530C11E0E001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */,
 				E5BDFCD630C11E0E001D9A50 /* pokedaisy.gba.libretro.framework in Embed Frameworks */,
 				E5BDFCD730C11E0E001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
@@ -8826,7 +8832,6 @@
 		57EED0752ECB8172003971BD /* IconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconView.swift; sourceTree = "<group>"; };
 		57F0D8192DE1C2C200760F57 /* GameListStyleCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameListStyleCollectionViewCell.swift; sourceTree = "<group>"; };
 		57F0D83C2DE2C59900760F57 /* nestopia.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = nestopia.libretro.framework; path = ../Cores/nestopia.libretro.framework; sourceTree = SOURCE_ROOT; };
-		F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = bismuth.libretro.framework; path = ../Cores/bismuth.libretro.framework; sourceTree = SOURCE_ROOT; };
 		57F0D8412DE2CD8B00760F57 /* NES.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NES.swift; sourceTree = "<group>"; };
 		57F1A9172D7D25B600D0CC93 /* GameInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameInfoView.swift; sourceTree = "<group>"; };
 		57F1A9242D7D36CD00D0CC93 /* GameViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewExtensions.swift; sourceTree = "<group>"; };
@@ -9033,6 +9038,7 @@
 		E5600A2B30BB08F300DAA419 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/PCSX2.framework; sourceTree = SOURCE_ROOT; };
 		E5600A5030BBBD9300DAA419 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/vita3K.framework; sourceTree = SOURCE_ROOT; };
 		E5600A5730BBBDA000DAA419 /* PSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSV.swift; sourceTree = "<group>"; };
+		E5690FA830C265A400B58659 /* bismuth.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = bismuth.libretro.framework; path = tvOS/bismuth.libretro.framework; sourceTree = "<group>"; };
 		E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProHUDExtensions.swift; sourceTree = "<group>"; };
 		E5AC500130C2000100DAA419 /* AchievementSoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementSoundEffects.swift; sourceTree = "<group>"; };
 		E5BD001030C17914001D9A50 /* PSVTrophyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSVTrophyView.swift; sourceTree = "<group>"; };
@@ -9065,6 +9071,7 @@
 		F0C500000000000000000107 /* FocusSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSystem.swift; sourceTree = "<group>"; };
 		F0C500000000000000000108 /* FocusSystem+UIViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FocusSystem+UIViewController.swift"; sourceTree = "<group>"; };
 		F1B654FDB8CB07AE0F8AFED6 /* TVStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStorage.swift; sourceTree = "<group>"; };
+		F8D13DE6F7E2A39CBD821171 /* bismuth.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = bismuth.libretro.framework; path = ../Cores/bismuth.libretro.framework; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -15894,6 +15901,7 @@
 		B860547B398E0DF4BD7DC1B6 /* tvOS */ = {
 			isa = PBXGroup;
 			children = (
+				E5690FA830C265A400B58659 /* bismuth.libretro.framework */,
 				E5BDFCCD30C11DF6001D9A50 /* pokedaisy.ds.libretro.framework */,
 				E5BDFCCE30C11DF6001D9A50 /* pokedaisy.gba.libretro.framework */,
 				E5BDFCCF30C11DF6001D9A50 /* pokedaisy.gbc.libretro.framework */,
