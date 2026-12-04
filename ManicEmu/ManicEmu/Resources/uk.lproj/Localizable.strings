@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Підтримка";
 "OthersSettingTitle" = "Інше";
 "iCloudDisableTitle" = "iCloud тимчасово недоступний";
-"iCloudSyncConfilictTitle" = "Конфлікт синхронізації iCloud";
-"iCloudSyncConfilictSaveiCloud" = "Зберегти iCloud";
-"iCloudSyncConfilictSaveLocal" = "Зберегти локально";
 "SettingsNonMemberDesc" = "Ви — головний герой цієї історії";
 "ThanksSupportDesc" = "Дякуємо за підтримку";
 "ThanksCommingDesc" = "Дякуємо, що обрали";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Продовжити";
 
 //Play
-"LoadingTitle" = "Завантаження";
-"LoadRomSuccess" = "%@ завантажено. Починайте гру!";
 "GameSettingSaveState" = "Зберегти";
 "GameSettingQuickLoadState" = "Швидке завантаження";
 "GameSettingVolume" = "Гучність";
@@ -697,8 +692,6 @@
 "iCloudSynced"="iCloud синхронізовано";
 "JITNotAllow"="JIT недоступний";
 "JITAllow"="JIT доступний";
-"iCloudUsage"="Використання iCloud";
-"Usage"="Використання";
 "iCloudDesc"="Увімкнення синхронізації та резервного копіювання iCloud зберігає ваші ігри, скіни та збереження синхронізованими між пристроями. Навіть якщо ви видалите та перевстановите додаток, ваші дані будуть негайно відновлені.";
 "Device"="Пристрій";
 "InstallSource"="Джерело встановлення";
@@ -994,7 +987,6 @@ PlayCase спеціалізується на високоякісних чохл
 "FocusShortcutsTips" = "Поради";
 "SymbianOSFirmware" = "Прошивка Symbian OS";
 "SymbianOSFirmwareDesc" = "Для запуску Symbian OS і встановлення програм потрібна прошивка.";
-"SymbianOSFirmwareRecommend" = "Рекомендована прошивка: %@";
 "NoFirmware" = "Немає прошивки";
 "AddFirmware" = "Додати прошивку";
 "InstallFirmware" = "Встановити прошивку";
@@ -1074,7 +1066,6 @@ PlayCase спеціалізується на високоякісних чохл
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "Виявлено TXM";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Невідомо";
 "JitPath" = "Шлях JIT";
 "JitPathLegacy" = "Класичний JIT";
 "JitPathPPL" = "PPL";
@@ -1143,7 +1134,6 @@ PlayCase спеціалізується на високоякісних чохл
 "RommTransferSuccess" = "Завершено. Оновлено ігор: %d.";
 "RommTransferPartial" = "Завершено. Успішно: %d, з помилкою: %d.";
 "RommTransferFailed" = "Передачу не виконано. Перевірте підключення до сервера.";
-"RommLanAddressOnly" = "RomM наразі приймає лише LAN IP-адреси (наприклад, 192.168.x.x, 10.x.x.x або 169.254.x.x). Імена хостів і публічні IP поки не підтримуються.";
 "LandServiceEditServerNamePlaceholder" = "Мій сервер";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus горизонтально";
 "WiimoteDesc" = "У типовому скіні відповідності Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Струс」\n「Правий стік」 -> 「Нахил」\nІгри, яким потрібен MotionPlus (наприклад, Skyward Sword), потребують типу контролера Wiimote+MotionPlus.";

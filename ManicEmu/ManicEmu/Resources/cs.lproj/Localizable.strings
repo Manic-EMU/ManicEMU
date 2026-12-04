@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Podpora";
 "OthersSettingTitle" = "Další";
 "iCloudDisableTitle" = "iCloud není dostupný";
-"iCloudSyncConfilictTitle" = "Konflikt synchronizace";
-"iCloudSyncConfilictSaveiCloud" = "Ponechat cloud";
-"iCloudSyncConfilictSaveLocal" = "Ponechat lokální";
 "SettingsNonMemberDesc" = "Staňte se hlavním hrdinou příběhu";
 "ThanksSupportDesc" = "Děkujeme za podporu";
 "ThanksCommingDesc" = "Děkujeme, že hrajete v";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Pokračovat";
 
 //Play
-"LoadingTitle" = "Načítání";
-"LoadRomSuccess" = "%@ připraveno – začněte hrát!";
 "GameSettingSaveState" = "Uložit stav";
 "GameSettingQuickLoadState" = "Rychlé načtení";
 "GameSettingVolume" = "Hlasitost";
@@ -691,8 +686,6 @@ Stiskněte tlačítko ovladače...";
 "iCloudSynced"="iCloud synchronizováno";
 "JITNotAllow"="JIT není k dispozici";
 "JITAllow"="JIT k dispozici";
-"iCloudUsage"="Využití iCloud";
-"Usage"="Využití";
 "iCloudDesc"="Povolení synchronizace a zálohování iCloud udržuje vaše hry, vzhledy a uložené pozice synchronizované napříč zařízeními. I když aplikaci odstraníte a znovu nainstalujete, vaše data budou okamžitě obnovena.";
 "Device"="Zařízení";
 "InstallSource"="Zdroj instalace";
@@ -988,7 +981,6 @@ Pokud chcete vylepšit své nastavení, PlayCase je perfektním doplňkem tohoto
 "FocusShortcutsTips" = "Tipy";
 "SymbianOSFirmware" = "Firmware Symbian OS";
 "SymbianOSFirmwareDesc" = "Ke spuštění Symbian OS a instalaci aplikací je potřeba firmware.";
-"SymbianOSFirmwareRecommend" = "Doporučený firmware: %@";
 "NoFirmware" = "Žádný firmware";
 "AddFirmware" = "Přidat firmware";
 "InstallFirmware" = "Nainstalovat firmware";
@@ -1068,7 +1060,6 @@ Pokud chcete vylepšit své nastavení, PlayCase je perfektním doplňkem tohoto
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM detekován";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Neznámé";
 "JitPath" = "Cesta JIT";
 "JitPathLegacy" = "Klasický JIT";
 "JitPathPPL" = "PPL";
@@ -1137,7 +1128,6 @@ Pokud chcete vylepšit své nastavení, PlayCase je perfektním doplňkem tohoto
 "RommTransferSuccess" = "Hotovo. Aktualizováno her: %d.";
 "RommTransferPartial" = "Hotovo. Úspěšných %d, neúspěšných %d.";
 "RommTransferFailed" = "Přenos selhal. Zkontrolujte připojení k serveru.";
-"RommLanAddressOnly" = "RomM momentálně přijímá pouze LAN IP adresy (například 192.168.x.x, 10.x.x.x nebo 169.254.x.x). Názvy hostitelů a veřejné IP zatím nejsou podporovány.";
 "LandServiceEditServerNamePlaceholder" = "Můj server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus vodorovně";
 "WiimoteDesc" = "Ve výchozím skinu mapování Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Zatřesení」\n「Pravá analogová páčka」 -> 「Naklonění」\nHry, které vyžadují MotionPlus (například Skyward Sword), potřebují typ ovladače Wiimote+MotionPlus.";

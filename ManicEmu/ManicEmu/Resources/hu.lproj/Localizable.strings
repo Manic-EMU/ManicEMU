@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Kapcsolatfelvétel";
 "OthersSettingTitle" = "Egyéb";
 "iCloudDisableTitle" = "Az iCloud jelenleg nem elérhető";
-"iCloudSyncConfilictTitle" = "iCloud szinkronizálási ütközés";
-"iCloudSyncConfilictSaveiCloud" = "Felhőbeli mentés";
-"iCloudSyncConfilictSaveLocal" = "Helyi mentés";
 "SettingsNonMemberDesc" = "Ön lesz a történet főszereplője";
 "ThanksSupportDesc" = "Köszönjük a támogatást";
 "ThanksCommingDesc" = "Köszönjük, hogy eljöttél a";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Folytatás és bekapcsolás";
 
 //Play
-"LoadingTitle" = "Betöltés";
-"LoadRomSuccess" = "%@ letöltése befejeződött, kezdje el a játékot!";
 "GameSettingSaveState" = "Mentés";
 "GameSettingQuickLoadState" = "Gyors betöltés";
 "GameSettingVolume" = "Hangerő";
@@ -697,8 +692,6 @@ Nyomja meg a kontroller gombját...";
 "iCloudSynced"="iCloud szinkronizálva";
 "JITNotAllow"="JIT nem elérhető";
 "JITAllow"="JIT elérhető";
-"iCloudUsage"="iCloud használat";
-"Usage"="Használat";
 "iCloudDesc"="Az iCloud szinkronizálás és biztonsági mentés engedélyezése megtartja játékait, skinjeit és mentéseit szinkronizálva az eszközök között. Még ha törli és újratelepíti az alkalmazást is, adatai azonnal visszaállnak.";
 "Device"="Eszköz";
 "InstallSource"="Telepítés forrása";
@@ -994,7 +987,6 @@ Ha fejleszteni szeretnéd a beállításod, a PlayCase tökéletes kiegészítő
 "FocusShortcutsTips" = "Tippek";
 "SymbianOSFirmware" = "Symbian OS firmware";
 "SymbianOSFirmwareDesc" = "A Symbian OS futtatásához és az alkalmazások telepítéséhez firmware szükséges.";
-"SymbianOSFirmwareRecommend" = "Ajánlott firmware: %@";
 "NoFirmware" = "Nincs firmware";
 "AddFirmware" = "Firmware hozzáadása";
 "InstallFirmware" = "Firmware telepítése";
@@ -1074,7 +1066,6 @@ Ha fejleszteni szeretnéd a beállításod, a PlayCase tökéletes kiegészítő
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM jelen van";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Ismeretlen";
 "JitPath" = "JIT-útvonal";
 "JitPathLegacy" = "Régi JIT";
 "JitPathPPL" = "PPL";
@@ -1143,7 +1134,6 @@ Ha fejleszteni szeretnéd a beállításod, a PlayCase tökéletes kiegészítő
 "RommTransferSuccess" = "Kész. %d játék frissítve.";
 "RommTransferPartial" = "Kész. %d sikeres, %d sikertelen.";
 "RommTransferFailed" = "Az átvitel sikertelen. Ellenőrizze a szerverkapcsolatot.";
-"RommLanAddressOnly" = "A RomM jelenleg csak LAN IP-címeket fogad el (például 192.168.x.x, 10.x.x.x vagy 169.254.x.x). A gazdanevek és a nyilvános IP-k még nem támogatottak.";
 "LandServiceEditServerNamePlaceholder" = "Saját szerver";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus fektetve";
 "WiimoteDesc" = "Az alapértelmezett skinben a Wiimote-leképezések:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Rázás」\n「Jobb hüvelykkar」 -> 「Döntés」\nA MotionPlus-t igénylő játékokhoz (például Skyward Sword) Wiimote+MotionPlus vezérlőtípust kell választani.";

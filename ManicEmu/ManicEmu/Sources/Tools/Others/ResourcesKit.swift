@@ -166,8 +166,10 @@ struct ResourcesKit {
                 if isSuccess {
                     try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("seeddb.bin")), to: URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("seeddb.bin")), shouldReplace: true)
                     try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("shared_font.bin")), to: URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("shared_font.bin")), shouldReplace: true)
+                    try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("shared_font_tw.bin")), to: URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("shared_font_tw.bin")), shouldReplace: true)
+                    try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("shared_font_kr.bin")), to: URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent("shared_font_kr.bin")), shouldReplace: true)
                     
-                    //Libretro的资源复制到对应位置
+                    // Copy Libretro resources into their runtime locations.
                     try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/info")), to: URL(fileURLWithPath: R.Path.Libretro.appendingPathComponent("info")), shouldReplace: true)
                     try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/autoconfig")), to: URL(fileURLWithPath: R.Path.Libretro.appendingPathComponent("autoconfig")), shouldReplace: true)
                     try? FileManager.safeCopyItem(at: URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/shaders/default")), to: URL(fileURLWithPath: R.Path.ShaderDefault), shouldReplace: true)

@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Brukerstøtte";
 "OthersSettingTitle" = "Annet";
 "iCloudDisableTitle" = "iCloud utilgjengelig";
-"iCloudSyncConfilictTitle" = "Synkroniseringskonflikt";
-"iCloudSyncConfilictSaveiCloud" = "Behold iCloud";
-"iCloudSyncConfilictSaveLocal" = "Behold lokal";
 "SettingsNonMemberDesc" = "Du er hovedpersonen i dette eventyret";
 "ThanksSupportDesc" = "Takk for støtten";
 "ThanksCommingDesc" = "Takk for at du bruker";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Fortsett";
 
 //Play
-"LoadingTitle" = "Laster ned";
-"LoadRomSuccess" = "%@ er klar – start spillet!";
 "GameSettingSaveState" = "Lagring";
 "GameSettingQuickLoadState" = "Hurtiglasting";
 "GameSettingVolume" = "Lyd";
@@ -687,8 +682,6 @@ Trykk på kontrollerknappen...";
 "iCloudSynced"="iCloud synkronisert";
 "JITNotAllow"="JIT ikke tilgjengelig";
 "JITAllow"="JIT tilgjengelig";
-"iCloudUsage"="iCloud-bruk";
-"Usage"="Bruk";
 "iCloudDesc"="Aktivering av iCloud-synkronisering og sikkerhetskopiering holder spillene, skin-ene og lagringene dine synkronisert på tvers av enheter. Selv om du sletter og reinstallerer appen, vil dataene dine bli gjenopprettet umiddelbart.";
 "Device"="Enhet";
 "InstallSource"="Installasjonskilde";
@@ -985,7 +978,6 @@ Hvis du vil forbedre oppsettet ditt, er PlayCase et perfekt tilbehør til dette 
 "FocusShortcutsTips" = "Tips";
 "SymbianOSFirmware" = "Symbian OS-fastvare";
 "SymbianOSFirmwareDesc" = "Fastvare kreves for å kjøre Symbian OS og installere apper.";
-"SymbianOSFirmwareRecommend" = "Anbefalt fastvare: %@";
 "NoFirmware" = "Ingen fastvare";
 "AddFirmware" = "Legg til fastvare";
 "InstallFirmware" = "Installer fastvare";
@@ -1065,7 +1057,6 @@ Hvis du vil forbedre oppsettet ditt, er PlayCase et perfekt tilbehør til dette 
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM til stede";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Ukjent";
 "JitPath" = "JIT-sti";
 "JitPathLegacy" = "Legacy-JIT";
 "JitPathPPL" = "PPL";
@@ -1134,7 +1125,6 @@ Hvis du vil forbedre oppsettet ditt, er PlayCase et perfekt tilbehør til dette 
 "RommTransferSuccess" = "Ferdig. %d spill oppdatert.";
 "RommTransferPartial" = "Ferdig. %d lyktes, %d mislyktes.";
 "RommTransferFailed" = "Overføring mislyktes. Sjekk servertilkoblingen.";
-"RommLanAddressOnly" = "RomM godtar for øyeblikket bare LAN-IP-adresser (for eksempel 192.168.x.x, 10.x.x.x eller 169.254.x.x). Vertsnavn og offentlige IP-er støttes ikke ennå.";
 "LandServiceEditServerNamePlaceholder" = "Min server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus på tvers";
 "WiimoteDesc" = "I standard-skinnet gjelder disse Wiimote-tilordningene:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Rist」\n「Høyre thumbstick」 -> 「Vipp」\nSpill som krever MotionPlus (for eksempel Skyward Sword) trenger kontrollertypen Wiimote+MotionPlus.";

@@ -112,6 +112,13 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                     let bundledfontURL = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("shared_font.bin"))
                     try? FileManager.safeCopyItem(at: bundledfontURL, to: fontURL, shouldReplace: true)
                 }
+                for fontName in ["shared_font_tw.bin", "shared_font_kr.bin"] {
+                    let destination = URL(fileURLWithPath: R.Path.ThreeDSSystemData.appendingPathComponent(fontName))
+                    if !fm.fileExists(atPath: destination.path) {
+                        let bundled = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent(fontName))
+                        try? FileManager.safeCopyItem(at: bundled, to: destination, shouldReplace: true)
+                    }
+                }
                 if Settings.iCloudSyncEnableValue {
                     SyncManager.shared.startSync()
                 }

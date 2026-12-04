@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "ติดต่อสนับสนุน";
 "OthersSettingTitle" = "อื่นๆ";
 "iCloudDisableTitle" = "iCloud ใช้งานไม่ได้ชั่วคราว";
-"iCloudSyncConfilictTitle" = "ข้อขัดแย้งการซิงค์ iCloud";
-"iCloudSyncConfilictSaveiCloud" = "เก็บข้อมูลคลาวด์";
-"iCloudSyncConfilictSaveLocal" = "เก็บข้อมูลท้องถิ่น";
 "SettingsNonMemberDesc" = "คุณจะเป็นตัวละครหลักของเรื่องนี้";
 "ThanksSupportDesc" = "ขอบคุณสำหรับการสนับสนุน";
 "ThanksCommingDesc" = "ขอบคุณที่มาร่วมเล่นเกมกับ";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "ดำเนินการต่อ";
 
 //Play
-"LoadingTitle" = "กำลังดาวน์โหลด";
-"LoadRomSuccess" = "%@ ดาวน์โหลดเสร็จสิ้น เริ่มเล่นได้เลย!";
 "GameSettingSaveState" = "เซฟ";
 "GameSettingQuickLoadState" = "โหลดเซฟเร็ว";
 "GameSettingVolume" = "เสียง";
@@ -685,8 +680,6 @@
 "iCloudSynced"="ซิงค์ iCloud แล้ว";
 "JITNotAllow"="JIT ไม่พร้อมใช้งาน";
 "JITAllow"="JIT พร้อมใช้งาน";
-"iCloudUsage"="การใช้งาน iCloud";
-"Usage"="การใช้งาน";
 "iCloudDesc"="การเปิดใช้งานการซิงโครไนซ์และสำรองข้อมูล iCloud จะทำให้เกม สกิน และข้อมูลเซฟของคุณคงสภาพระหว่างอุปกรณ์ แม้ว่าคุณจะลบและติดตั้งแอปใหม่ ข้อมูลของคุณจะถูกกู้คืนทันที";
 "Device"="อุปกรณ์";
 "InstallSource"="แหล่งที่ติดตั้ง";
@@ -983,7 +976,6 @@ PlayCase มุ่งเน้นที่เคส iPhone คุณภาพส
 "FocusShortcutsTips" = "เคล็ดลับ";
 "SymbianOSFirmware" = "เฟิร์มแวร์ Symbian OS";
 "SymbianOSFirmwareDesc" = "ต้องมีเฟิร์มแวร์เพื่อรัน Symbian OS และติดตั้งแอป";
-"SymbianOSFirmwareRecommend" = "เฟิร์มแวร์ที่แนะนำ: %@";
 "NoFirmware" = "ไม่มีเฟิร์มแวร์";
 "AddFirmware" = "เพิ่มเฟิร์มแวร์";
 "InstallFirmware" = "ติดตั้งเฟิร์มแวร์";
@@ -1063,7 +1055,6 @@ PlayCase มุ่งเน้นที่เคส iPhone คุณภาพส
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "มี TXM";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "ไม่ทราบ";
 "JitPath" = "เส้นทาง JIT";
 "JitPathLegacy" = "JIT แบบเดิม";
 "JitPathPPL" = "PPL";
@@ -1132,7 +1123,6 @@ PlayCase มุ่งเน้นที่เคส iPhone คุณภาพส
 "RommTransferSuccess" = "เสร็จแล้ว อัปเดต %d เกม";
 "RommTransferPartial" = "เสร็จแล้ว สำเร็จ %d ล้มเหลว %d";
 "RommTransferFailed" = "ถ่ายโอนล้มเหลว ตรวจการเชื่อมต่อเซิร์ฟเวอร์";
-"RommLanAddressOnly" = "ขณะนี้ RomM รับเฉพาะที่อยู่ IP ใน LAN (เช่น 192.168.x.x, 10.x.x.x หรือ 169.254.x.x) ยังไม่รองรับชื่อโฮสต์และ IP สาธารณะ";
 "LandServiceEditServerNamePlaceholder" = "เซิร์ฟเวอร์ของฉัน";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus แนวนอน";
 "WiimoteDesc" = "ในสกินเริ่มต้น การแมป Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「เขย่า」\n「อนาล็อกขวา」 -> 「เอียง」\nเกมที่ต้องใช้ MotionPlus (เช่น Skyward Sword) ต้องเลือกชนิดคอนโทรลเลอร์ Wiimote+MotionPlus";

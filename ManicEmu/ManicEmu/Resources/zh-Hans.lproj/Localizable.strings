@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "联系支持";
 "OthersSettingTitle" = "其他";
 "iCloudDisableTitle" = "iCloud暂不可用";
-"iCloudSyncConfilictTitle" = "iCloud同步文件冲突";
-"iCloudSyncConfilictSaveiCloud" = "保留iCloud";
-"iCloudSyncConfilictSaveLocal" = "保留本地";
 "SettingsNonMemberDesc" = "您将成为这个故事的主角";
 "ThanksSupportDesc" = "感谢支持";
 "ThanksCommingDesc" = "谢谢你来";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "继续开启";
 
 //Play
-"LoadingTitle" = "下载中";
-"LoadRomSuccess" = "%@下载完成，快开始游戏吧";
 "GameSettingSaveState" = "存档";
 "GameSettingQuickLoadState" = "快速读档";
 "GameSettingVolume" = "声音";
@@ -706,8 +701,6 @@
 "iCloudSynced" = "iCloud 已同步";
 "JITNotAllow" = "JIT 不可用";
 "JITAllow" = "JIT 可用";
-"iCloudUsage" = "iCloud 用量";
-"Usage" = "用量";
 "iCloudDesc" = "启用 iCloud 同步与备份后，您的游戏、皮肤与存档将在多设备间保持一致。即使删除并重新安装应用，也会立即恢复当前数据。";
 "Device" = "设备";
 "InstallSource" = "安装来源";
@@ -1006,7 +999,6 @@
 
 "SymbianOSFirmware" = "Symbian OS 固件";
 "SymbianOSFirmwareDesc" = "运行 Symbian OS 以及安装应用需要固件。";
-"SymbianOSFirmwareRecommend" = "推荐固件：%@";
 "NoFirmware" = "暂无固件";
 "AddFirmware" = "添加固件";
 "InstallFirmware" = "安装固件";
@@ -1093,7 +1085,6 @@
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "已检测到 TXM";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "未知";
 "JitPath" = "JIT 路径";
 "JitPathLegacy" = "传统 JIT";
 "JitPathPPL" = "PPL";
@@ -1169,7 +1160,6 @@
 "RommTransferSuccess" = "完成，已更新 %d 个游戏。";
 "RommTransferPartial" = "完成，成功 %d 个，失败 %d 个。";
 "RommTransferFailed" = "同步失败，请检查服务器连接。";
-"RommLanAddressOnly" = "RomM 目前仅支持局域网 IP 地址（如 192.168.x.x、10.x.x.x 或 169.254.x.x），暂不支持主机名和公网 IP。";
 "LandServiceEditServerNamePlaceholder" = "我的服务器";
 
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 横握";

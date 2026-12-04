@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "सपोर्ट";
 "OthersSettingTitle" = "अन्य";
 "iCloudDisableTitle" = "iCloud अस्थायी रूप से अनुपलब्ध";
-"iCloudSyncConfilictTitle" = "iCloud सिंक कॉन्फ्लिक्ट";
-"iCloudSyncConfilictSaveiCloud" = "iCloud रखें";
-"iCloudSyncConfilictSaveLocal" = "लोकल रखें";
 "SettingsNonMemberDesc" = "आप इस कहानी के मुख्य किरदार बनने वाले हैं";
 "ThanksSupportDesc" = "आपके सपोर्ट के लिए धन्यवाद";
 "ThanksCommingDesc" = "";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "चालू करें";
 
 //Play
-"LoadingTitle" = "डाउनलोडिंग";
-"LoadRomSuccess" = "%@ डाउनलोड पूरा, अभी गेम शुरू करें!";
 "GameSettingSaveState" = "सेव";
 "GameSettingQuickLoadState" = "क्विक लोड";
 "GameSettingVolume" = "वॉल्यूम";
@@ -697,8 +692,6 @@
 "iCloudSynced"="iCloud सिंक हो गया";
 "JITNotAllow"="JIT उपलब्ध नहीं";
 "JITAllow"="JIT उपलब्ध";
-"iCloudUsage"="iCloud उपयोग";
-"Usage"="उपयोग";
 "iCloudDesc"="iCloud सिंक्रनाइज़ेशन और बैकअप सक्षम करने से आपके गेम, स्किन और सेव डेटा डिवाइसों के बीच सिंक रहते हैं। यदि आप ऐप को हटाकर पुनः इंस्टॉल भी करते हैं, तो आपका डेटा तुरंत पुनर्स्थापित हो जाएगा।";
 "Device"="डिवाइस";
 "InstallSource"="इंस्टॉल स्रोत";
@@ -995,7 +988,6 @@ PlayCase हाई-क्वालिटी iPhone केसों पर के
 "FocusShortcutsTips" = "सुझाव";
 "SymbianOSFirmware" = "Symbian OS फर्मवेयर";
 "SymbianOSFirmwareDesc" = "Symbian OS चलाने और ऐप इंस्टॉल करने के लिए फर्मवेयर आवश्यक है।";
-"SymbianOSFirmwareRecommend" = "अनुशंसित फर्मवेयर: %@";
 "NoFirmware" = "कोई फर्मवेयर नहीं";
 "AddFirmware" = "फर्मवेयर जोड़ें";
 "InstallFirmware" = "फर्मवेयर इंस्टॉल करें";
@@ -1075,7 +1067,6 @@ PlayCase हाई-क्वालिटी iPhone केसों पर के
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM मौजूद";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "अज्ञात";
 "JitPath" = "JIT पाथ";
 "JitPathLegacy" = "लेगेसी JIT";
 "JitPathPPL" = "PPL";
@@ -1144,7 +1135,6 @@ PlayCase हाई-क्वालिटी iPhone केसों पर के
 "RommTransferSuccess" = "पूरा। %d गेम अपडेट हुए।";
 "RommTransferPartial" = "पूरा। %d सफल, %d विफल।";
 "RommTransferFailed" = "ट्रांसफर विफल। सर्वर कनेक्शन जांचें।";
-"RommLanAddressOnly" = "RomM अभी केवल LAN IP पते स्वीकार करता है (जैसे 192.168.x.x, 10.x.x.x, या 169.254.x.x)। होस्टनेम और पब्लिक IP अभी समर्थित नहीं हैं।";
 "LandServiceEditServerNamePlaceholder" = "मेरा सर्वर";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus साइडवेज़";
 "WiimoteDesc" = "डिफ़ॉल्ट स्किन में Wiimote मैपिंग:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「शेक」\n「राइट थंबस्टिक」 -> 「टिल्ट」\nजिन गेम्स को MotionPlus चाहिए (जैसे Skyward Sword) उनके लिए Wiimote+MotionPlus कंट्रोलर टाइप चुनें।";

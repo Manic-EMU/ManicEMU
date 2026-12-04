@@ -193,9 +193,6 @@
 "SupportSettingTitle" = "サポート";
 "OthersSettingTitle" = "その他";
 "iCloudDisableTitle" = "iCloudが無効";
-"iCloudSyncConfilictTitle" = "iCloud同期コンフリクト";
-"iCloudSyncConfilictSaveiCloud" = "クラウドを保持";
-"iCloudSyncConfilictSaveLocal" = "ローカルを保持";
 "SettingsNonMemberDesc" = "あなたが物語の主人公です";
 "ThanksSupportDesc" = "サポートありがとう";
 "ThanksCommingDesc" = "";
@@ -208,8 +205,6 @@
 "iCloudConfirm" = "続行";
 
 // Play
-"LoadingTitle" = "ダウンロード中";
-"LoadRomSuccess" = "%@のダウンロード完了。プレイ開始！";
 "GameSettingSaveState" = "セーブ";
 "GameSettingQuickLoadState" = "クイックロード";
 "GameSettingVolume" = "音量";
@@ -692,8 +687,6 @@
 "iCloudSynced"="iCloud同期済み";
 "JITNotAllow"="JIT利用不可";
 "JITAllow"="JIT利用可能";
-"iCloudUsage"="iCloud使用量";
-"Usage"="使用量";
 "iCloudDesc"="iCloud同期とバックアップを有効にすると、ゲーム、スキン、セーブデータが複数デバイス間で同期されます。アプリを削除して再インストールしても、データは即時に復元されます。";
 "Device"="デバイス";
 "InstallSource"="インストール元";
@@ -989,7 +982,6 @@ PlayCaseは、アクセサリーやスキンとの互換性を考慮して作ら
 "FocusShortcutsTips" = "ヒント";
 "SymbianOSFirmware" = "Symbian OSファームウェア";
 "SymbianOSFirmwareDesc" = "Symbian OS の実行とアプリのインストールにはファームウェアが必要です。";
-"SymbianOSFirmwareRecommend" = "推奨ファームウェア：%@";
 "NoFirmware" = "ファームウェアなし";
 "AddFirmware" = "ファームウェアを追加";
 "InstallFirmware" = "ファームウェアをインストール";
@@ -1069,7 +1061,6 @@ PlayCaseは、アクセサリーやスキンとの互換性を考慮して作ら
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM を検出";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "不明";
 "JitPath" = "JITパス";
 "JitPathLegacy" = "レガシー JIT";
 "JitPathPPL" = "PPL";
@@ -1138,7 +1129,6 @@ PlayCaseは、アクセサリーやスキンとの互換性を考慮して作ら
 "RommTransferSuccess" = "完了しました。%d 件のゲームを更新しました。";
 "RommTransferPartial" = "完了しました。成功 %d 件、失敗 %d 件。";
 "RommTransferFailed" = "転送に失敗しました。サーバー接続を確認してください。";
-"RommLanAddressOnly" = "RomM は現在 LAN IP アドレスのみ受け付けます（192.168.x.x、10.x.x.x、169.254.x.x など）。ホスト名とパブリック IP はまだサポートされていません。";
 "LandServiceEditServerNamePlaceholder" = "マイサーバー";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 横持ち";
 "WiimoteDesc" = "デフォルトスキンでの Wiimote 割り当て：\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「シェイク」\n「右スティック」 -> 「傾き」\nMotionPlus が必要なゲーム（『スカイウォードソード』など）では、Wiimote+MotionPlus のコントローラータイプを選んでください。";

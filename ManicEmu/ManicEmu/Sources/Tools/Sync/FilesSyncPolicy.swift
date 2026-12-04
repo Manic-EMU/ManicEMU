@@ -81,6 +81,8 @@ enum FilesSyncPolicy {
         // Copied from the app bundle on every update; each device restores its own copy.
         .exact("3DS/sysdata/seeddb.bin"),
         .exact("3DS/sysdata/shared_font.bin"),
+        .exact("3DS/sysdata/shared_font_tw.bin"),
+        .exact("3DS/sysdata/shared_font_kr.bin"),
         .exact("PPSSPP/PSP/NAND/flash0/font/jpn0.pgf"),
         // Shipped with the EKA2L1 core.
         .prefix("EKA2L1/compat"),

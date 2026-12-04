@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "Soporte";
 "OthersSettingTitle" = "Otros";
 "iCloudDisableTitle" = "iCloud no disponible";
-"iCloudSyncConfilictTitle" = "Conflicto de sincronización";
-"iCloudSyncConfilictSaveiCloud" = "Conservar nube";
-"iCloudSyncConfilictSaveLocal" = "Conservar local";
 "SettingsNonMemberDesc" = "Tú eres el protagonista";
 "ThanksSupportDesc" = "Gracias por tu apoyo";
 "ThanksCommingDesc" = "Gracias por jugar en";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "Continuar";
 
 //MARK: - Juego
-"LoadingTitle" = "Cargando";
-"LoadRomSuccess" = "%@ listo";
 "GameSettingSaveState" = "Guardar";
 "GameSettingQuickLoadState" = "Carga rápida";
 "GameSettingVolume" = "Volumen";
@@ -670,8 +665,6 @@ Presiona el botón del control para completar...";
 "iCloudSynced"="iCloud sincronizado";
 "JITNotAllow"="JIT no disponible";
 "JITAllow"="JIT disponible";
-"iCloudUsage"="Uso de iCloud";
-"Usage"="Uso";
 "iCloudDesc"="Al activar la sincronización y copia de seguridad de iCloud, tus juegos, skins y guardados se mantendrán sincronizados entre dispositivos. Incluso si eliminas y reinstalas la app, tus datos se restaurarán instantáneamente.";
 "Device"="Dispositivo";
 "InstallSource"="Origen de instalación";
@@ -968,7 +961,6 @@ Si quieres mejorar tu configuración, PlayCase es el complemento perfecto para e
 "FocusShortcutsTips" = "Consejos";
 "SymbianOSFirmware" = "Firmware de Symbian OS";
 "SymbianOSFirmwareDesc" = "Se necesita firmware para ejecutar Symbian OS e instalar aplicaciones.";
-"SymbianOSFirmwareRecommend" = "Firmware recomendado: %@";
 "NoFirmware" = "Sin firmware";
 "AddFirmware" = "Añadir firmware";
 "InstallFirmware" = "Instalar firmware";
@@ -1048,7 +1040,6 @@ Si quieres mejorar tu configuración, PlayCase es el complemento perfecto para e
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM presente";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Desconocido";
 "JitPath" = "Ruta JIT";
 "JitPathLegacy" = "JIT heredado";
 "JitPathPPL" = "PPL";
@@ -1117,7 +1108,6 @@ Si quieres mejorar tu configuración, PlayCase es el complemento perfecto para e
 "RommTransferSuccess" = "Terminado. %d juegos actualizados.";
 "RommTransferPartial" = "Terminado. %d correctos, %d fallidos.";
 "RommTransferFailed" = "Error de transferencia. Comprueba la conexión del servidor.";
-"RommLanAddressOnly" = "RomM ahora mismo solo acepta direcciones IP de LAN (como 192.168.x.x, 10.x.x.x o 169.254.x.x). Los nombres de host y las IP públicas aún no son compatibles.";
 "LandServiceEditServerNamePlaceholder" = "Mi servidor";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus horizontal";
 "WiimoteDesc" = "En la skin predeterminada, asignaciones del Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Agitar」\n「Stick derecho」 -> 「Inclinar」\nLos juegos que requieren MotionPlus (como Skyward Sword) necesitan un tipo de mando Wiimote+MotionPlus.";

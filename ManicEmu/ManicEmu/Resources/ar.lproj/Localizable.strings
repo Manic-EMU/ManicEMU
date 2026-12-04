@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "الدعم";
 "OthersSettingTitle" = "أخرى";
 "iCloudDisableTitle" = "iCloud غير متاح";
-"iCloudSyncConfilictTitle" = "تعارض في المزامنة";
-"iCloudSyncConfilictSaveiCloud" = "احتفظ بالسحابي";
-"iCloudSyncConfilictSaveLocal" = "احتفظ بالمحلي";
 "SettingsNonMemberDesc" = "ستكون بطل هذه القصة";
 "ThanksSupportDesc" = "شكرًا لدعمك";
 "ThanksCommingDesc" = "شكرًا لاستخدامك ";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "متابعة";
 
 //Play
-"LoadingTitle" = "جاري التحميل";
-"LoadRomSuccess" = "تم تحميل %@، ابدأ اللعب الآن!";
 "GameSettingSaveState" = "حفظ الحالة";
 "GameSettingQuickLoadState" = "تحميل سريع";
 "GameSettingVolume" = "الصوت";
@@ -670,8 +665,6 @@
 "iCloudSynced"="تمت مزامنة iCloud";
 "JITNotAllow"="JIT غير متاح";
 "JITAllow"="JIT متاح";
-"iCloudUsage"="استخدام iCloud";
-"Usage"="الاستخدام";
 "iCloudDesc"="تفعيل المزامنة والنسخ الاحتياطي عبر iCloud يحافظ على ألعابك وسماتك وحفظاتك متزامنة بين الأجهزة. حتى إذا قمت بحذف التطبيق وإعادة تثبيته، سيتم استعادة بياناتك على الفور.";
 "Device"="الجهاز";
 "InstallSource"="مصدر التثبيت";
@@ -966,7 +959,6 @@
 "FocusShortcutsTips" = "تلميحات";
 "SymbianOSFirmware" = "برنامج Symbian OS الثابت";
 "SymbianOSFirmwareDesc" = "يلزم البرنامج الثابت لتشغيل Symbian OS وتثبيت التطبيقات.";
-"SymbianOSFirmwareRecommend" = "البرنامج الثابت الموصى به: %@";
 "NoFirmware" = "لا يوجد برنامج ثابت";
 "AddFirmware" = "إضافة برنامج ثابت";
 "InstallFirmware" = "تثبيت البرنامج الثابت";
@@ -1046,7 +1038,6 @@
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM موجود";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "غير معروف";
 "JitPath" = "مسار JIT";
 "JitPathLegacy" = "JIT التقليدي";
 "JitPathPPL" = "PPL";
@@ -1115,7 +1106,6 @@
 "RommTransferSuccess" = "اكتمل. تم تحديث %d ألعاب.";
 "RommTransferPartial" = "اكتمل. نجح %d، وفشل %d.";
 "RommTransferFailed" = "فشل النقل. تحقق من اتصال الخادم.";
-"RommLanAddressOnly" = "يقبل RomM حاليًا عناوين IP على LAN فقط (مثل 192.168.x.x أو 10.x.x.x أو 169.254.x.x). أسماء المضيفين وعناوين IP العامة غير مدعومة بعد.";
 "LandServiceEditServerNamePlaceholder" = "خادمي";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus أفقي";
 "WiimoteDesc" = "في السكين الافتراضي، تعيينات Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「هز」\n「العصا اليمنى」 -> 「إمالة」\nالألعاب التي تتطلب MotionPlus (مثل Skyward Sword) تحتاج إلى نوع وحدة تحكم Wiimote+MotionPlus.";

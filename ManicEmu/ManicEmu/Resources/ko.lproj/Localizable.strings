@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "지원 문의";
 "OthersSettingTitle" = "기타";
 "iCloudDisableTitle" = "iCloud 사용 불가";
-"iCloudSyncConfilictTitle" = "iCloud 동기화 파일 충돌";
-"iCloudSyncConfilictSaveiCloud" = "iCloud 파일 유지";
-"iCloudSyncConfilictSaveLocal" = "로컬 파일 유지";
 "SettingsNonMemberDesc" = "여러분이 이 이야기의 주인공이 될 것입니다";
 "ThanksSupportDesc" = "지원해 주셔서 감사합니다";
 "ThanksCommingDesc" = "";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "계속 활성화";
 
 //Play
-"LoadingTitle" = "다운로드 중";
-"LoadRomSuccess" = "%@ 다운로드 완료. 지금 바로 게임을 시작하세요!";
 "GameSettingSaveState" = "수동 세이브";
 "GameSettingQuickLoadState" = "빠른 불러오기";
 "GameSettingVolume" = "볼륨";
@@ -699,8 +694,6 @@
 "iCloudSynced"="iCloud 동기화 완료";
 "JITNotAllow"="JIT 사용 불가";
 "JITAllow"="JIT 사용 가능";
-"iCloudUsage"="iCloud 사용량";
-"Usage"="사용량";
 "iCloudDesc"="iCloud 동기화 및 백업을 활성화하면 게임, 스킨, 저장 데이터가 여러 기기에서 동기화됩니다. 앱을 삭제하고 재설치해도 데이터가 즉시 복원됩니다.";
 "Device"="기기";
 "InstallSource"="설치 출처";
@@ -997,7 +990,6 @@ PlayCase는 액세서리 및 스킨 호환성을 고려하여 제작된 고품�
 "FocusShortcutsTips" = "팁";
 "SymbianOSFirmware" = "Symbian OS 펌웨어";
 "SymbianOSFirmwareDesc" = "Symbian OS를 실행하고 앱을 설치하려면 펌웨어가 필요해요.";
-"SymbianOSFirmwareRecommend" = "권장 펌웨어: %@";
 "NoFirmware" = "펌웨어 없음";
 "AddFirmware" = "펌웨어 추가";
 "InstallFirmware" = "펌웨어 설치";
@@ -1077,7 +1069,6 @@ PlayCase는 액세서리 및 스킨 호환성을 고려하여 제작된 고품�
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM 감지됨";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "알 수 없음";
 "JitPath" = "JIT 경로";
 "JitPathLegacy" = "레거시 JIT";
 "JitPathPPL" = "PPL";
@@ -1146,7 +1137,6 @@ PlayCase는 액세서리 및 스킨 호환성을 고려하여 제작된 고품�
 "RommTransferSuccess" = "완료되었습니다. %d개 게임을 업데이트했습니다.";
 "RommTransferPartial" = "완료되었습니다. 성공 %d개, 실패 %d개.";
 "RommTransferFailed" = "전송에 실패했습니다. 서버 연결을 확인하세요.";
-"RommLanAddressOnly" = "RomM은 현재 LAN IP 주소만 허용합니다(예: 192.168.x.x, 10.x.x.x, 169.254.x.x). 호스트 이름과 공인 IP는 아직 지원되지 않습니다.";
 "LandServiceEditServerNamePlaceholder" = "내 서버";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 가로 잡기";
 "WiimoteDesc" = "기본 스킨에서 Wiimote 매핑:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「흔들기」\n「오른쪽 스틱」 -> 「기울이기」\nMotionPlus가 필요한 게임(예: 스카이워드 소드)은 Wiimote+MotionPlus 컨트롤러 유형이 필요합니다.";

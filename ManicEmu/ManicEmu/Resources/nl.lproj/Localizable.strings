@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Ondersteuning";
 "OthersSettingTitle" = "Overig";
 "iCloudDisableTitle" = "iCloud niet beschikbaar";
-"iCloudSyncConfilictTitle" = "iCloud-conflict";
-"iCloudSyncConfilictSaveiCloud" = "Cloud behouden";
-"iCloudSyncConfilictSaveLocal" = "Lokaal behouden";
 "SettingsNonMemberDesc" = "Jij bent de hoofdpersoon";
 "ThanksSupportDesc" = "Bedankt voor je steun";
 "ThanksCommingDesc" = "Bedankt dat je";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Doorgaan";
 
 // Play
-"LoadingTitle" = "Downloaden";
-"LoadRomSuccess" = "%@ gedownload. Start het spel!";
 "GameSettingSaveState" = "Opslaan";
 "GameSettingQuickLoadState" = "Snel laden";
 "GameSettingVolume" = "Volume";
@@ -696,8 +691,6 @@ Druk op de controllerknop...";
 "iCloudSynced"="iCloud gesynchroniseerd";
 "JITNotAllow"="JIT niet beschikbaar";
 "JITAllow"="JIT beschikbaar";
-"iCloudUsage"="iCloud-gebruik";
-"Usage"="Gebruik";
 "iCloudDesc"="Door iCloud-synchronisatie en back-up in te schakelen, blijven uw games, skins en opslagen gesynchroniseerd tussen apparaten. Zelfs als u de app verwijdert en opnieuw installeert, worden uw gegevens direct hersteld.";
 "Device"="Apparaat";
 "InstallSource"="Installatiebron";
@@ -994,7 +987,6 @@ Als je je setup naar een hoger niveau wilt tillen, is PlayCase de perfecte match
 "FocusShortcutsTips" = "Tips";
 "SymbianOSFirmware" = "Symbian OS-firmware";
 "SymbianOSFirmwareDesc" = "Firmware is vereist om Symbian OS te draaien en apps te installeren.";
-"SymbianOSFirmwareRecommend" = "Aanbevolen firmware: %@";
 "NoFirmware" = "Geen firmware";
 "AddFirmware" = "Firmware toevoegen";
 "InstallFirmware" = "Firmware installeren";
@@ -1074,7 +1066,6 @@ Als je je setup naar een hoger niveau wilt tillen, is PlayCase de perfecte match
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM aanwezig";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Onbekend";
 "JitPath" = "JIT-pad";
 "JitPathLegacy" = "Legacy-JIT";
 "JitPathPPL" = "PPL";
@@ -1143,7 +1134,6 @@ Als je je setup naar een hoger niveau wilt tillen, is PlayCase de perfecte match
 "RommTransferSuccess" = "Voltooid. %d games bijgewerkt.";
 "RommTransferPartial" = "Voltooid. %d geslaagd, %d mislukt.";
 "RommTransferFailed" = "Overdracht mislukt. Controleer de serververbinding.";
-"RommLanAddressOnly" = "RomM accepteert momenteel alleen LAN-IP-adressen (zoals 192.168.x.x, 10.x.x.x of 169.254.x.x). Hostnamen en openbare IP's worden nog niet ondersteund.";
 "LandServiceEditServerNamePlaceholder" = "Mijn server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus dwars";
 "WiimoteDesc" = "In de standaardskin gelden deze Wiimote-toewijzingen:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Schudden」\n「Rechter thumbstick」 -> 「Kantelen」\nGames die MotionPlus vereisen (zoals Skyward Sword) hebben het controllertype Wiimote+MotionPlus nodig.";

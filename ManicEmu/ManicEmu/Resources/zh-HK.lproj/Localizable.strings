@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "聯繫支援";
 "OthersSettingTitle" = "其他";
 "iCloudDisableTitle" = "iCloud暫不可用";
-"iCloudSyncConfilictTitle" = "iCloud同步檔案衝突";
-"iCloudSyncConfilictSaveiCloud" = "保留iCloud";
-"iCloudSyncConfilictSaveLocal" = "保留本地";
 "SettingsNonMemberDesc" = "你將成為這個故事的主角";
 "ThanksSupportDesc" = "感謝支持";
 "ThanksCommingDesc" = "謝謝你來";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "繼續開啟";
 
 //遊玩
-"LoadingTitle" = "下載中";
-"LoadRomSuccess" = "%@下載完成，快開始遊戲吧";
 "GameSettingSaveState" = "存檔";
 "GameSettingQuickLoadState" = "快速讀檔";
 "GameSettingVolume" = "聲音";
@@ -701,8 +696,6 @@
 "iCloudSynced"="iCloud 已同步";
 "JITNotAllow"="JIT 不可用";
 "JITAllow"="JIT 可用";
-"iCloudUsage"="iCloud 用量";
-"Usage"="用量";
 "iCloudDesc"="啟用 iCloud 同步與備份後，您的遊戲、皮膚與存檔將在多裝置間保持一致。即使刪除並重新安裝應用程式，也會立即恢復當前數據。";
 "Device"="裝置";
 "InstallSource"="安裝來源";
@@ -999,7 +992,6 @@ PlayCase 專注於製造高品質 iPhone 手機殼，設計時已充分考慮配
 "FocusShortcutsTips" = "提示";
 "SymbianOSFirmware" = "Symbian OS 韌體";
 "SymbianOSFirmwareDesc" = "運行 Symbian OS 以及安裝應用需要韌體。";
-"SymbianOSFirmwareRecommend" = "推薦韌體：%@";
 "NoFirmware" = "暫無韌體";
 "AddFirmware" = "添加韌體";
 "InstallFirmware" = "安裝韌體";
@@ -1079,7 +1071,6 @@ PlayCase 專注於製造高品質 iPhone 手機殼，設計時已充分考慮配
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "已檢測到 TXM";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "未知";
 "JitPath" = "JIT 路徑";
 "JitPathLegacy" = "傳統 JIT";
 "JitPathPPL" = "PPL";
@@ -1148,7 +1139,6 @@ PlayCase 專注於製造高品質 iPhone 手機殼，設計時已充分考慮配
 "RommTransferSuccess" = "完成，已更新 %d 個遊戲。";
 "RommTransferPartial" = "完成，成功 %d 個，失敗 %d 個。";
 "RommTransferFailed" = "同步失敗，請檢查伺服器連接。";
-"RommLanAddressOnly" = "RomM 目前僅支援局域網 IP 地址（如 192.168.x.x、10.x.x.x 或 169.254.x.x），暫不支援主機名和公網 IP。";
 "LandServiceEditServerNamePlaceholder" = "我的伺服器";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 橫握";
 "WiimoteDesc" = "預設皮膚中，Wiimote 映射關係：\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「搖晃」\n「右搖桿」 -> 「傾斜」\n需要 MotionPlus 的遊戲（如《天空之劍》）請選擇 Wiimote+MotionPlus 控制器類型。";

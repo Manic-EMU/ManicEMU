@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Suport";
 "OthersSettingTitle" = "Altele";
 "iCloudDisableTitle" = "iCloud indisponibil";
-"iCloudSyncConfilictTitle" = "Conflict sincronizare iCloud";
-"iCloudSyncConfilictSaveiCloud" = "Păstrează iCloud";
-"iCloudSyncConfilictSaveLocal" = "Păstrează local";
 "SettingsNonMemberDesc" = "Vei fi protagonistul acestei povești";
 "ThanksSupportDesc" = "Mulțumim pentru sprijin";
 "ThanksCommingDesc" = "Mulțumim că ai venit să joci";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Continuă activarea";
 
 //Play
-"LoadingTitle" = "Se încarcă";
-"LoadRomSuccess" = "%@ încărcat, începe jocul acum";
 "GameSettingSaveState" = "Salvare";
 "GameSettingQuickLoadState" = "Încărcare rapidă";
 "GameSettingVolume" = "Volum";
@@ -697,8 +692,6 @@ Apasă butonul controlerului...";
 "iCloudSynced"="iCloud sincronizat";
 "JITNotAllow"="JIT indisponibil";
 "JITAllow"="JIT disponibil";
-"iCloudUsage"="Utilizare iCloud";
-"Usage"="Utilizare";
 "iCloudDesc"="Activarea sincronizării și backup-ului iCloud păstrează jocurile, skin-urile și salvările sincronizate între dispozitive. Chiar dacă ștergeți și reinstalați aplicația, datele dvs. vor fi restaurate instantaneu.";
 "Device"="Dispozitiv";
 "InstallSource"="Sursă instalare";
@@ -994,7 +987,6 @@ Dacă vrei să îți îmbunătățești setup-ul, PlayCase este potrivirea perfe
 "FocusShortcutsTips" = "Sfaturi";
 "SymbianOSFirmware" = "Firmware Symbian OS";
 "SymbianOSFirmwareDesc" = "Firmware-ul este necesar pentru a rula Symbian OS și a instala aplicații.";
-"SymbianOSFirmwareRecommend" = "Firmware recomandat: %@";
 "NoFirmware" = "Niciun firmware";
 "AddFirmware" = "Adaugă firmware";
 "InstallFirmware" = "Instalează firmware";
@@ -1074,7 +1066,6 @@ Dacă vrei să îți îmbunătățești setup-ul, PlayCase este potrivirea perfe
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM prezent";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Necunoscut";
 "JitPath" = "Cale JIT";
 "JitPathLegacy" = "JIT clasic";
 "JitPathPPL" = "PPL";
@@ -1143,7 +1134,6 @@ Dacă vrei să îți îmbunătățești setup-ul, PlayCase este potrivirea perfe
 "RommTransferSuccess" = "Finalizat. %d jocuri actualizate.";
 "RommTransferPartial" = "Finalizat. %d reușite, %d eșuate.";
 "RommTransferFailed" = "Transferul a eșuat. Verificați conexiunea la server.";
-"RommLanAddressOnly" = "RomM acceptă momentan doar adrese IP LAN (cum ar fi 192.168.x.x, 10.x.x.x sau 169.254.x.x). Numele de gazdă și IP-urile publice nu sunt încă acceptate.";
 "LandServiceEditServerNamePlaceholder" = "Serverul meu";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus orizontal";
 "WiimoteDesc" = "În skinul implicit, mapările Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Scuturare」\n「Stick dreapta」 -> 「Înclinare」\nJocurile care necesită MotionPlus (precum Skyward Sword) au nevoie de un tip de controller Wiimote+MotionPlus.";

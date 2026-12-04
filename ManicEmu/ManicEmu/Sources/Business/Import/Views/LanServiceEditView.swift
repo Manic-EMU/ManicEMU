@@ -26,6 +26,11 @@ class LanServiceEditView: BaseView {
             var input = ASInput.large(placeholder: $0.placeholderString)
             input.keyboardType = $0.keyboardType
             input.returnKeyType = $0.returnKeyType
+            if $0.type != .title {
+                // Addresses and credentials must not be rewritten by autocapitalize or autocorrect.
+                input.autocapitalizationType = .none
+                input.autocorrectionType = .no
+            }
             return ASListPage.Section(cells: [.input(input)],
                                       header: .defaultHeader(title: $0.title),
                                       decoration: .init(style: .primary))
@@ -46,7 +51,10 @@ class LanServiceEditView: BaseView {
                 switch inputValue.action {
                 case .textChange(let text):
                     self.validateInput(item: item, string: text ?? "")
-                    
+
+                case .tapClear:
+                    self.validateInput(item: item, string: "")
+
                 case .tapReturn(_):
 #if os(tvOS)
                     if let cell = self.listPageView.collectionView.cellForItem(at: IndexPath(row: 0, section: index)) as? ASListInputCollectionCell {
@@ -54,24 +62,29 @@ class LanServiceEditView: BaseView {
                     }
 #else
                     let isLast = (index == editItems.count - 1)
-                    let handleIndex = isLast ? index : index + 1
-                    if let cell = self.listPageView.collectionView.cellForItem(at: IndexPath(row: 0, section: handleIndex)) as? ASListInputCollectionCell {
-                        if isLast {
-                            cell.resignFirstResponder()
-                        } else {
-                            cell.becomeFirstResponder()
+                    if isLast {
+                        self.listPageView.collectionView.endEditing(true)
+                    } else {
+                        // The next field may be offscreen once the keyboard is up.
+                        let nextIndexPath = IndexPath(row: 0, section: index + 1)
+                        let collectionView = self.listPageView.collectionView
+                        collectionView.scrollToItem(at: nextIndexPath, at: .centeredVertically, animated: false)
+                        collectionView.layoutIfNeeded()
+                        if collectionView.cellForItem(at: nextIndexPath)?.becomeFirstResponder() != true {
+                            DispatchQueue.main.async { [weak self] in
+                                self?.listPageView.collectionView.cellForItem(at: nextIndexPath)?.becomeFirstResponder()
+                            }
                         }
                     }
 #endif
-                default:
-                    break
                 }
             } else if action.isBottom {
                 // Connect after the form validates.
                 self.listPageView.collectionView.endEditing(true)
                 UIView.makeLoading()
                 func handleServiceDetail() {
-                    if self.service.detail == nil {
+                    // A cleared name is "", not nil. Treat that as missing and keep host:port/path.
+                    if self.service.detail?.isEmpty ?? true {
                         var deltaiString = ""
                         if let host = self.service.host {
                             deltaiString += host
@@ -230,8 +243,23 @@ class LanServiceEditView: BaseView {
         
         addSubview(listPageView)
         listPageView.snp.makeConstraints { make in
+#if os(tvOS)
             make.edges.equalToSuperview()
+#else
+            // Pin the form, including Connect, to the top of the keyboard.
+            make.top.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(keyboardLayoutGuide.snp.top)
+#endif
         }
+#if !os(tvOS)
+        listPageView.collectionView.keyboardDismissMode = .interactive
+        if #available(iOS 17.0, *) {
+            // The keyboard guide already rests on the safe area while the keyboard is hidden.
+            // The list's own bottom inset would pad Connect a second time.
+            keyboardLayoutGuide.usesBottomSafeArea = true
+            listPageView.enableSafeAreaBottomInsets = false
+        }
+#endif
     }
     
     @MainActor required init?(coder: NSCoder) {
@@ -259,7 +287,11 @@ class LanServiceEditView: BaseView {
                         break
                     }
                 case .url:
-                    if let components = inputUrl?.validateAndExtractURLComponents {
+                    if var components = inputUrl?.validateAndExtractURLComponents {
+                        if service.type == .webdav || service.type == .romm, components.scheme == nil {
+                            // A bare host:port is http, same as typing it into a browser.
+                            components.scheme = "http"
+                        }
                         if service.type == .samba {
                             if let scheme = components.scheme, scheme.lowercased() != "smb" {
                                 // Reject a non-smb scheme when one is provided.
@@ -268,15 +300,10 @@ class LanServiceEditView: BaseView {
                             }
                         } else if service.type == .webdav || service.type == .romm {
                             guard let scheme = components.scheme else {
-                                // WebDAV and RomM require http or https.
                                 isValid = false
                                 break
                             }
                             if scheme.lowercased() != "http" && scheme.lowercased() != "https" {
-                                isValid = false
-                                break
-                            }
-                            if service.type == .romm, !Self.isLanIPv4Host(components.host) {
                                 isValid = false
                                 break
                             }
@@ -316,22 +343,6 @@ class LanServiceEditView: BaseView {
         button.allAttributes[.disabled] = disableAttributes
         button.state = isValid ? .normal : .disabled
         return button
-    }
-
-    /// Temporary add-form gate: private IPv4 only. Hostnames and public IPs are rejected.
-    private static func isLanIPv4Host(_ host: String) -> Bool {
-        let folded = host.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if folded == "localhost" { return true }
-        let parts = folded.split(separator: ".", omittingEmptySubsequences: false)
-        guard parts.count == 4,
-              let b1 = UInt8(parts[0]), let b2 = UInt8(parts[1]),
-              UInt8(parts[2]) != nil, UInt8(parts[3]) != nil else { return false }
-        if b1 == 10 { return true }
-        if b1 == 127 { return true }
-        if b1 == 169 && b2 == 254 { return true }
-        if b1 == 192 && b2 == 168 { return true }
-        if b1 == 172 && (16...31).contains(b2) { return true }
-        return false
     }
 }
 

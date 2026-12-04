@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Kontakt podrške";
 "OthersSettingTitle" = "Ostalo";
 "iCloudDisableTitle" = "iCloud trenutno nedostupan";
-"iCloudSyncConfilictTitle" = "Sukob iCloud sinkronizacije";
-"iCloudSyncConfilictSaveiCloud" = "Zadrži iCloud";
-"iCloudSyncConfilictSaveLocal" = "Zadrži lokalno";
 "SettingsNonMemberDesc" = "Vi ćete biti glavni junak ove priče";
 "ThanksSupportDesc" = "Hvala na podršci";
 "ThanksCommingDesc" = "Hvala što ste došli igrati";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Nastavi s uključivanjem";
 
 //Play
-"LoadingTitle" = "Preuzimanje";
-"LoadRomSuccess" = "%@ preuzimanje završeno, možete početi igrati";
 "GameSettingSaveState" = "Save";
 "GameSettingQuickLoadState" = "Brzo učitavanje";
 "GameSettingVolume" = "Zvuk";
@@ -695,8 +690,6 @@
 "iCloudSynced"="iCloud sinkroniziran";
 "JITNotAllow"="JIT nije dostupan";
 "JITAllow"="JIT dostupan";
-"iCloudUsage"="Korištenje iClouda";
-"Usage"="Korištenje";
 "iCloudDesc"="Omogućavanje iCloud sinkronizacije i sigurnosne kopije održava vaše igre, skinove i spremanja sinkroniziranima između uređaja. Čak i ako izbrišete i ponovno instalirate aplikaciju, vaši podaci će se odmah vratiti.";
 "Device"="Uređaj";
 "InstallSource"="Izvor instalacije";
@@ -993,7 +986,6 @@ Ako želite unaprijediti svoju postavu, PlayCase je savršen dodatak ovom skinu.
 "FocusShortcutsTips" = "Savjeti";
 "SymbianOSFirmware" = "Firmware Symbian OS";
 "SymbianOSFirmwareDesc" = "Za pokretanje Symbian OS-a i instalaciju aplikacija potreban je firmware.";
-"SymbianOSFirmwareRecommend" = "Preporučeni firmware: %@";
 "NoFirmware" = "Nema firmwarea";
 "AddFirmware" = "Dodaj firmware";
 "InstallFirmware" = "Instaliraj firmware";
@@ -1073,7 +1065,6 @@ Ako želite unaprijediti svoju postavu, PlayCase je savršen dodatak ovom skinu.
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM je prisutan";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Nepoznato";
 "JitPath" = "Put JIT";
 "JitPathLegacy" = "Klasični JIT";
 "JitPathPPL" = "PPL";
@@ -1142,7 +1133,6 @@ Ako želite unaprijediti svoju postavu, PlayCase je savršen dodatak ovom skinu.
 "RommTransferSuccess" = "Završeno. Ažurirano igara: %d.";
 "RommTransferPartial" = "Završeno. Uspjelo %d, nije uspjelo %d.";
 "RommTransferFailed" = "Prijenos nije uspio. Provjerite vezu sa poslužiteljem.";
-"RommLanAddressOnly" = "RomM trenutačno prihvaća samo LAN IP adrese (npr. 192.168.x.x, 10.x.x.x ili 169.254.x.x). Nazivi hostova i javne IP adrese još nisu podržani.";
 "LandServiceEditServerNamePlaceholder" = "Moj poslužitelj";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus vodoravno";
 "WiimoteDesc" = "U zadanom skinu, Wiimote mapiranja:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Protresanje」\n「Desni analogni stick」 -> 「Nagib」\nIgre koje zahtijevaju MotionPlus (npr. Skyward Sword) trebaju vrstu kontrolera Wiimote+MotionPlus.";

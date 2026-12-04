@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Tuki";
 "OthersSettingTitle" = "Muut";
 "iCloudDisableTitle" = "iCloud ei käytettävissä";
-"iCloudSyncConfilictTitle" = "iCloud-synkronoinnin ristiriita";
-"iCloudSyncConfilictSaveiCloud" = "Säilytä iCloud";
-"iCloudSyncConfilictSaveLocal" = "Säilytä paikallinen";
 "SettingsNonMemberDesc" = "Sinusta tulee tämän tarinan päähenkilö";
 "ThanksSupportDesc" = "Kiitos tuestasi";
 "ThanksCommingDesc" = "Kiitos että tulit";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Jatka käyttöönottoa";
 
 //Play
-"LoadingTitle" = "Ladataan";
-"LoadRomSuccess" = "%@ lataus valmis, aloita peli!";
 "GameSettingSaveState" = "Tallennus";
 "GameSettingQuickLoadState" = "Pikalataus";
 "GameSettingVolume" = "Ääni";
@@ -698,8 +693,6 @@ Paina ohjaimen nappia...";
 "iCloudSynced"="iCloud synkronoitu";
 "JITNotAllow"="JIT ei käytettävissä";
 "JITAllow"="JIT käytettävissä";
-"iCloudUsage"="iCloud-käyttö";
-"Usage"="Käyttö";
 "iCloudDesc"="iCloud-synkronoinnin ja varmuuskopioinnin käyttöönotto pitää pelisi, teemat ja tallennukset synkronoituina laitteiden välillä. Vaikka poistat ja asennat sovelluksen uudelleen, tietosi palautuvat välittömästi.";
 "Device"="Laite";
 "InstallSource"="Asennuslähde";
@@ -996,7 +989,6 @@ Jos haluat parantaa kokoonpanoasi, PlayCase on täydellinen lisä tälle skinill
 "FocusShortcutsTips" = "Vinkit";
 "SymbianOSFirmware" = "Symbian OS -firmware";
 "SymbianOSFirmwareDesc" = "Firmware tarvitaan Symbian OS:n suorittamiseen ja sovellusten asentamiseen.";
-"SymbianOSFirmwareRecommend" = "Suositeltu firmware: %@";
 "NoFirmware" = "Ei firmwarea";
 "AddFirmware" = "Lisää firmware";
 "InstallFirmware" = "Asenna firmware";
@@ -1076,7 +1068,6 @@ Jos haluat parantaa kokoonpanoasi, PlayCase on täydellinen lisä tälle skinill
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM käytettävissä";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Tuntematon";
 "JitPath" = "JIT-polku";
 "JitPathLegacy" = "Perinteinen JIT";
 "JitPathPPL" = "PPL";
@@ -1145,7 +1136,6 @@ Jos haluat parantaa kokoonpanoasi, PlayCase on täydellinen lisä tälle skinill
 "RommTransferSuccess" = "Valmis. %d peliä päivitetty.";
 "RommTransferPartial" = "Valmis. %d onnistui, %d epäonnistui.";
 "RommTransferFailed" = "Siirto epäonnistui. Tarkista palvelinyhteys.";
-"RommLanAddressOnly" = "RomM hyväksyy toistaiseksi vain LAN-IP-osoitteita (kuten 192.168.x.x, 10.x.x.x tai 169.254.x.x). Isäntänimiä ja julkisia IP-osoitteita ei vielä tueta.";
 "LandServiceEditServerNamePlaceholder" = "Oma palvelin";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus vaakasuunnassa";
 "WiimoteDesc" = "Oletusskinissä Wiimote-määritykset:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Ravistus」\n「Oikea analoginen」 -> 「Kallistus」\nMotionPlusia vaativat pelit (kuten Skyward Sword) tarvitsevat Wiimote+MotionPlus-ohjaintyypin.";

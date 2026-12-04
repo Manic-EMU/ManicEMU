@@ -501,6 +501,14 @@ fileprivate enum CoverNameMatch {
     }
     
     static func candidates(query: String, fileNames: [String]) -> [Candidate] {
+        let first = ranked(query: query, fileNames: fileNames)
+        if !first.isEmpty { return first }
+        let separated = splittingCamelCase(query)
+        guard separated != query else { return [] }
+        return ranked(query: separated, fileNames: fileNames)
+    }
+    
+    private static func ranked(query: String, fileNames: [String]) -> [Candidate] {
         let queryTokens = Set(tokens(in: query))
         guard !queryTokens.isEmpty else { return [] }
         var matches = [Candidate]()
@@ -518,6 +526,28 @@ fileprivate enum CoverNameMatch {
             return lhs.fileName < rhs.fileName
         }
         return matches
+    }
+    
+    private static func splittingCamelCase(_ name: String) -> String {
+        var result = ""
+        let characters = Array(name)
+        for index in characters.indices {
+            let current = characters[index]
+            if index > characters.startIndex {
+                let previous = characters[characters.index(before: index)]
+                let next = characters.index(after: index)
+                let nextIsLowercase = next < characters.endIndex && characters[next].isLowercase
+                let boundary = (previous.isLowercase && current.isUppercase)
+                    || (previous.isLetter && current.isNumber)
+                    || (previous.isNumber && current.isLetter)
+                    || (previous.isUppercase && current.isUppercase && nextIsLowercase)
+                if boundary {
+                    result.append(" ")
+                }
+            }
+            result.append(current)
+        }
+        return result
     }
     
     private static func tokens(in name: String) -> [String] {

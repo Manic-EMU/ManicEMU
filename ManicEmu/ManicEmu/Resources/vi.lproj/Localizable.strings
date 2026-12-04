@@ -195,9 +195,6 @@
 "SupportSettingTitle" = "Hỗ trợ";
 "OthersSettingTitle" = "Khác";
 "iCloudDisableTitle" = "iCloud tạm khóa";
-"iCloudSyncConfilictTitle" = "Xung đột đồng bộ";
-"iCloudSyncConfilictSaveiCloud" = "Giữ bản đám mây";
-"iCloudSyncConfilictSaveLocal" = "Giữ bản cục bộ";
 "SettingsNonMemberDesc" = "Bạn là nhân vật chính của câu chuyện này";
 "ThanksSupportDesc" = "Cảm ơn sự ủng hộ";
 "ThanksCommingDesc" = "Cảm ơn bạn đã đến với";
@@ -210,8 +207,6 @@
 "iCloudConfirm" = "Tiếp tục";
 
 //Play
-"LoadingTitle" = "Đang tải";
-"LoadRomSuccess" = "%@ tải xong, bắt đầu chơi!";
 "GameSettingSaveState" = "Lưu trữ";
 "GameSettingQuickLoadState" = "Tải nhanh";
 "GameSettingVolume" = "Âm lượng";
@@ -689,8 +684,6 @@ Nhấn nút điều khiển...";
 "iCloudSynced"="Đã Đồng bộ iCloud";
 "JITNotAllow"="JIT Không Khả dụng";
 "JITAllow"="JIT Khả dụng";
-"iCloudUsage"="Mức sử dụng iCloud";
-"Usage"="Mức sử dụng";
 "iCloudDesc"="Bật đồng bộ và sao lưu iCloud giữ cho trò chơi, skin và dữ liệu lưu của bạn được đồng bộ giữa các thiết bị. Ngay cả khi bạn xóa và cài đặt lại ứng dụng, dữ liệu của bạn sẽ được khôi phục ngay lập tức.";
 "Device"="Thiết bị";
 "InstallSource"="Nguồn cài đặt";
@@ -987,7 +980,6 @@ Nếu bạn muốn nâng cấp thiết lập của mình, PlayCase là sự kế
 "FocusShortcutsTips" = "Mẹo";
 "SymbianOSFirmware" = "Firmware Symbian OS";
 "SymbianOSFirmwareDesc" = "Cần firmware để chạy Symbian OS và cài ứng dụng.";
-"SymbianOSFirmwareRecommend" = "Firmware đề xuất: %@";
 "NoFirmware" = "Chưa có firmware";
 "AddFirmware" = "Thêm firmware";
 "InstallFirmware" = "Cài firmware";
@@ -1067,7 +1059,6 @@ Nếu bạn muốn nâng cấp thiết lập của mình, PlayCase là sự kế
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "Có TXM";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Không rõ";
 "JitPath" = "Đường dẫn JIT";
 "JitPathLegacy" = "JIT cũ";
 "JitPathPPL" = "PPL";
@@ -1136,7 +1127,6 @@ Nếu bạn muốn nâng cấp thiết lập của mình, PlayCase là sự kế
 "RommTransferSuccess" = "Xong. Đã cập nhật %d trò chơi.";
 "RommTransferPartial" = "Xong. Thành công %d, thất bại %d.";
 "RommTransferFailed" = "Chuyển thất bại. Kiểm tra kết nối máy chủ.";
-"RommLanAddressOnly" = "Hiện RomM chỉ nhận địa chỉ IP LAN (như 192.168.x.x, 10.x.x.x hoặc 169.254.x.x). Chưa hỗ trợ tên máy chủ và IP công cộng.";
 "LandServiceEditServerNamePlaceholder" = "Máy chủ của tôi";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus ngang";
 "WiimoteDesc" = "Trong skin mặc định, ánh xạ Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Lắc」\n「Analog phải」 -> 「Nghiêng」\nTrò chơi cần MotionPlus (như Skyward Sword) phải dùng loại tay cầm Wiimote+MotionPlus.";

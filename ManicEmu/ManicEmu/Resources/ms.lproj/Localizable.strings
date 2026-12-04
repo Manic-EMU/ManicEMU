@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Sokongan";
 "OthersSettingTitle" = "Lain-lain";
 "iCloudDisableTitle" = "iCloud Tidak Tersedia";
-"iCloudSyncConfilictTitle" = "Konflik Sync iCloud";
-"iCloudSyncConfilictSaveiCloud" = "Simpan iCloud";
-"iCloudSyncConfilictSaveLocal" = "Simpan Tempatan";
 "SettingsNonMemberDesc" = "Anda akan menjadi watak utama dalam cerita ini";
 "ThanksSupportDesc" = "Terima kasih atas sokongan";
 "ThanksCommingDesc" = "Terima kasih kerana bermain di";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Teruskan";
 
 //Play
-"LoadingTitle" = "Sedang Muat Turun";
-"LoadRomSuccess" = "%@ siap dimuat turun, teruskan main!";
 "GameSettingSaveState" = "Simpanan";
 "GameSettingQuickLoadState" = "Muat Segera";
 "GameSettingVolume" = "Volum";
@@ -669,8 +664,6 @@ Tekan butang pengawal...";
 "iCloudSynced"="iCloud Tersegerak";
 "JITNotAllow"="JIT Tidak Tersedia";
 "JITAllow"="JIT Tersedia";
-"iCloudUsage"="Penggunaan iCloud";
-"Usage"="Penggunaan";
 "iCloudDesc"="Mengaktifkan penyegerakan dan sandaran iCloud memastikan permainan, kulit dan simpanan anda disegerakkan merentas peranti. Walaupun anda memadam dan memasang semula apl, data anda akan dipulihkan serta-merta.";
 "Device"="Peranti";
 "InstallSource"="Sumber Pemasangan";
@@ -967,7 +960,6 @@ Jika anda ingin meningkatkan persediaan anda, PlayCase adalah padanan sempurna u
 "FocusShortcutsTips" = "Petua";
 "SymbianOSFirmware" = "Firmware Symbian OS";
 "SymbianOSFirmwareDesc" = "Firmware diperlukan untuk menjalankan Symbian OS dan memasang aplikasi.";
-"SymbianOSFirmwareRecommend" = "Firmware disyorkan: %@";
 "NoFirmware" = "Tiada Firmware";
 "AddFirmware" = "Tambah Firmware";
 "InstallFirmware" = "Pasang Firmware";
@@ -1047,7 +1039,6 @@ Jika anda ingin meningkatkan persediaan anda, PlayCase adalah padanan sempurna u
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM Ada";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Tidak diketahui";
 "JitPath" = "Laluan JIT";
 "JitPathLegacy" = "JIT Lama";
 "JitPathPPL" = "PPL";
@@ -1116,7 +1107,6 @@ Jika anda ingin meningkatkan persediaan anda, PlayCase adalah padanan sempurna u
 "RommTransferSuccess" = "Selesai. %d permainan dikemas kini.";
 "RommTransferPartial" = "Selesai. %d berjaya, %d gagal.";
 "RommTransferFailed" = "Pemindahan gagal. Semak sambungan pelayan.";
-"RommLanAddressOnly" = "RomM buat masa ini hanya menerima alamat IP LAN (seperti 192.168.x.x, 10.x.x.x atau 169.254.x.x). Nama hos dan IP awam belum disokong.";
 "LandServiceEditServerNamePlaceholder" = "Pelayan Saya";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus Melintang";
 "WiimoteDesc" = "Dalam kulit lalai, pemetaan Wiimote:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Goncang」\n「Thumbstick Kanan」 -> 「Condong」\nPermainan yang memerlukan MotionPlus (seperti Skyward Sword) perlukan jenis pengawal Wiimote+MotionPlus.";

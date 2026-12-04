@@ -194,9 +194,6 @@
 "SupportSettingTitle" = "Destek";
 "OthersSettingTitle" = "Diğer";
 "iCloudDisableTitle" = "iCloud Kullanılamıyor";
-"iCloudSyncConfilictTitle" = "iCloud Çakışması";
-"iCloudSyncConfilictSaveiCloud" = "iCloud'u Koru";
-"iCloudSyncConfilictSaveLocal" = "Yereli Koru";
 "SettingsNonMemberDesc" = "Bu hikayenin kahramanı siz olacaksınız";
 "ThanksSupportDesc" = "Desteğiniz için teşekkürler";
 "ThanksCommingDesc" = "";
@@ -209,8 +206,6 @@
 "iCloudConfirm" = "Etkinleştir";
 
 //Play
-"LoadingTitle" = "İndiriliyor";
-"LoadRomSuccess" = "%@ indirildi, hemen oynamaya başla!";
 "GameSettingSaveState" = "Kaydet";
 "GameSettingQuickLoadState" = "Hızlı Yükle";
 "GameSettingVolume" = "Ses";
@@ -695,8 +690,6 @@ Kontrolcü düğmesine basın...";
 "iCloudSynced"="iCloud Senkronize Edildi";
 "JITNotAllow"="JIT Kullanılamıyor";
 "JITAllow"="JIT Kullanılabilir";
-"iCloudUsage"="iCloud Kullanımı";
-"Usage"="Kullanım";
 "iCloudDesc"="iCloud senkronizasyonu ve yedeklemeyi etkinleştirmek, oyunlarınızı, skin'lerinizi ve kayıtlarınızı cihazlar arasında senkronize tutar. Uygulamayı silip yeniden yükleseniz bile verileriniz anında geri yüklenir.";
 "Device"="Cihaz";
 "InstallSource"="Kurulum Kaynağı";
@@ -993,7 +986,6 @@ Kurulumunuzu bir üst seviyeye taşımak istiyorsanız, PlayCase bu kaplama içi
 "FocusShortcutsTips" = "İpuçları";
 "SymbianOSFirmware" = "Symbian OS Donanım Yazılımı";
 "SymbianOSFirmwareDesc" = "Symbian OS çalıştırmak ve uygulama yüklemek için firmware gerekir.";
-"SymbianOSFirmwareRecommend" = "Önerilen firmware: %@";
 "NoFirmware" = "Firmware Yok";
 "AddFirmware" = "Firmware Ekle";
 "InstallFirmware" = "Firmware Yükle";
@@ -1073,7 +1065,6 @@ Kurulumunuzu bir üst seviyeye taşımak istiyorsanız, PlayCase bu kaplama içi
 "JitTxmStatus" = "TXM / SPTM";
 "JitTxmPresent" = "TXM Mevcut";
 "JitTxmNotPresent" = "SPTM / PPL";
-"JitTxmUnknown" = "Bilinmiyor";
 "JitPath" = "JIT Yolu";
 "JitPathLegacy" = "Eski JIT";
 "JitPathPPL" = "PPL";
@@ -1142,7 +1133,6 @@ Kurulumunuzu bir üst seviyeye taşımak istiyorsanız, PlayCase bu kaplama içi
 "RommTransferSuccess" = "Bitti. %d oyun güncellendi.";
 "RommTransferPartial" = "Bitti. %d başarılı, %d başarısız.";
 "RommTransferFailed" = "Aktarım başarısız. Sunucu bağlantısını kontrol edin.";
-"RommLanAddressOnly" = "RomM şu anda yalnızca LAN IP adreslerini kabul eder (örneğin 192.168.x.x, 10.x.x.x veya 169.254.x.x). Ana bilgisayar adları ve genel IP’ler henüz desteklenmez.";
 "LandServiceEditServerNamePlaceholder" = "Sunucum";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus Yatay";
 "WiimoteDesc" = "Varsayılan skinde Wiimote eşlemeleri:\n「X」 -> 「1」\n「Y」 -> 「2」\n「ZL」 -> 「Salla」\n「Sağ Analog」 -> 「Eğ」\nMotionPlus gerektiren oyunlar (örneğin Skyward Sword) Wiimote+MotionPlus kontrolcü türüne ihtiyaç duyar.";
