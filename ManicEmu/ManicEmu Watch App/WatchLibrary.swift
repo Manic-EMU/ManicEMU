@@ -31,8 +31,8 @@ final class WatchLibrary: ObservableObject {
 
     @Published private(set) var games: [WatchStoredGame] = []
     @Published var accentHex = "#FF3B30"
-    /// Shared mixer level, 0...10. Ten is the previous fixed gain of 0.8.
-    @Published var outputLevel = 10
+    /// Shared output level, 0...5. Five is full volume, the previous mixer gain of 0.8.
+    @Published var outputLevel = 5
     @Published var excludedSystems: Set<String> = []
     @Published var crownUpButton = "A"
     @Published var crownDownButton = "A"
@@ -122,8 +122,10 @@ final class WatchLibrary: ObservableObject {
     private struct Settings: Codable {
         var accentHex: String
         var excludedSystems: [String]
-        /// Missing on older settings files. Nil keeps the default of 10.
+        /// Missing on older settings files. Nil keeps full volume.
         var outputLevel: Int?
+        /// 5 means `outputLevel` is already on the five-step scale. Nil is the old 0...10 value.
+        var volumeScale: Int?
         /// Previous single mapping. Kept so an older settings file still decodes.
         var crownButton: String
         var crownUpButton: String?
@@ -135,7 +137,7 @@ final class WatchLibrary: ObservableObject {
         guard let data = try? Data(contentsOf: settingsURL),
               let settings = try? decoder.decode(Settings.self, from: data) else { return }
         accentHex = settings.accentHex.isEmpty ? accentHex : settings.accentHex
-        outputLevel = min(max(settings.outputLevel ?? 10, 0), 10)
+        outputLevel = Self.migratedOutputLevel(settings.outputLevel ?? 10, scale: settings.volumeScale)
         excludedSystems = Set(settings.excludedSystems)
         let legacy = settings.crownButton.isEmpty ? "A" : settings.crownButton
         crownUpButton = settings.crownUpButton ?? legacy
@@ -147,6 +149,7 @@ final class WatchLibrary: ObservableObject {
         let settings = Settings(accentHex: accentHex,
                                 excludedSystems: Array(excludedSystems),
                                 outputLevel: outputLevel,
+                                volumeScale: 5,
                                 crownButton: crownUpButton,
                                 crownUpButton: crownUpButton,
                                 crownDownButton: crownDownButton,
@@ -181,12 +184,19 @@ final class WatchLibrary: ObservableObject {
         saveSettings()
     }
 
-    /// Shared output level, 0...10. Ten is the previous fixed mixer gain.
+    /// Shared output level, 0...5. Five is full volume.
     func setOutputLevel(_ level: Int) {
-        let clamped = min(max(level, 0), 10)
+        let clamped = min(max(level, 0), 5)
         guard clamped != outputLevel else { return }
         outputLevel = clamped
         saveSettings()
+    }
+
+    /// Old files stored 0...10. Fold that onto 0...5 once; a later save records the new scale.
+    private static func migratedOutputLevel(_ stored: Int, scale: Int?) -> Int {
+        if scale == 5 { return min(max(stored, 0), 5) }
+        let legacy = min(max(stored, 0), 10)
+        return Int((Double(legacy) * 5.0 / 10.0).rounded(.toNearestOrAwayFromZero))
     }
 
     // MARK: - Games

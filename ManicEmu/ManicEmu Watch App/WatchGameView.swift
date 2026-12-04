@@ -109,71 +109,29 @@ private struct WatchFaceButton: Identifiable {
     }
 }
 
-/// Corner radius of the watch display, keyed by point size. Outer keys are drawn
-/// up onto this curve; the row's layout height does not change.
-private enum WatchDisplayCorner {
-    private static let known: [(width: CGFloat, height: CGFloat, radius: CGFloat)] = [
-        (162, 197, 28),
-        (176, 215, 38.5),
-        (184, 224, 34),
-        (187, 223, 44),
-        (198, 242, 42.5),
-        (205, 251, 54),
-        (208, 248, 50),
-        (211, 257, 57),
+/// Insets that keep one straight key row inside the display. Side inset is the same on every case.
+private enum WatchControlMargins {
+    static let horizontal: CGFloat = 13
+
+    /// Point size of the case, then the bottom inset for that case.
+    private static let bottoms: [(width: CGFloat, height: CGFloat, bottom: CGFloat)] = [
+        (162, 197, 12), // 40mm
+        (184, 224, 12), // 44mm
+        (187, 223, 16), // 42mm
+        (205, 251, 16), // 49mm
+        (208, 248, 16), // 46mm
+        (211, 257, 16), // 49mm
     ]
 
-    static func radius(fitting size: CGSize) -> CGFloat {
-        var best: (distance: CGFloat, radius: CGFloat, width: CGFloat)?
-        for entry in known {
+    static func bottom(fitting size: CGSize) -> CGFloat {
+        var best: (distance: CGFloat, bottom: CGFloat)?
+        for entry in bottoms {
             let distance = hypot(size.width - entry.width, size.height - entry.height)
             if best == nil || distance < best!.distance {
-                best = (distance, entry.radius, entry.width)
+                best = (distance, entry.bottom)
             }
         }
-        guard let best else { return size.width * 0.24 }
-        if best.distance <= 2 { return best.radius }
-        guard best.width > 0 else { return best.radius }
-        return best.radius * size.width / best.width
-    }
-
-    /// Smallest upward shift that keeps this capsule inside the bottom corners.
-    /// Zero when the key already sits on the flat part of the display.
-    static func lift(
-        buttonLeft: CGFloat,
-        buttonWidth: CGFloat,
-        buttonHeight: CGFloat,
-        screenWidth: CGFloat,
-        radius: CGFloat,
-        bottomInset: CGFloat
-    ) -> CGFloat {
-        guard buttonWidth > 0, buttonHeight > 0, radius > 0 else { return 0 }
-        let cap = min(buttonWidth, buttonHeight) / 2
-        var needed: CGFloat = 0
-        let steps = 8
-        for step in 0...steps {
-            let x = buttonLeft + buttonWidth * CGFloat(step) / CGFloat(steps)
-            let fromEnd = min(x - buttonLeft, buttonLeft + buttonWidth - x)
-            let silhouette: CGFloat
-            if fromEnd >= cap {
-                silhouette = 0
-            } else {
-                let dy = sqrt(max(0, cap * cap - (cap - fromEnd) * (cap - fromEnd)))
-                silhouette = cap - dy
-            }
-            needed = max(needed, rise(at: x, screenWidth: screenWidth, radius: radius) - bottomInset - silhouette)
-        }
-        // One point keeps the antialiased rim off the mask.
-        if needed > 0 { needed += 1 }
-        return max(0, needed/3)
-    }
-
-    /// How far the rounded display sits above the bottom edge at this x.
-    private static func rise(at x: CGFloat, screenWidth: CGFloat, radius: CGFloat) -> CGFloat {
-        let edge = min(x, screenWidth - x)
-        guard edge < radius else { return 0 }
-        let inset = radius - edge
-        return radius - sqrt(max(0, radius * radius - inset * inset))
+        return best?.bottom ?? 12
     }
 }
 
@@ -564,8 +522,8 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
     /// One delayed retry per interruption. A failed activate must not reschedule itself.
     private var audioRetried = false
     private var audioObservers: [NSObjectProtocol] = []
-    /// 10 matches the previous fixed mixer level of 0.8.
-    private var outputLevel = 10
+    /// Five steps. Five matches the previous fixed mixer level of 0.8.
+    private var outputLevel = 5
 
     deinit {
         for token in audioObservers {
@@ -737,9 +695,9 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
         }
     }
 
-    /// Global output level, 0...10. Mute still forces the mixer to zero.
+    /// Global output level, 0...5. Mute still forces the mixer to zero.
     func setOutputLevel(_ level: Int) {
-        outputLevel = min(max(level, 0), 10)
+        outputLevel = min(max(level, 0), 5)
         applyMixerVolume()
     }
 
@@ -755,7 +713,7 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
     }
 
     private func applyMixerVolume() {
-        let gain = outputMuted ? Float(0) : 0.8 * Float(outputLevel) / 10
+        let gain = outputMuted ? Float(0) : 0.8 * Float(outputLevel) / 5
         engine.mainMixerNode.outputVolume = gain
     }
 
@@ -1073,29 +1031,64 @@ struct WatchGameScreen: View {
                     dismiss()
                 })
             }
+            .tint(nil)
         }
     }
 
     private func topControls(scale: CGFloat) -> some View {
-        HStack(spacing: 2 * scale) {
-            holdPlate(width: 40 * scale, height: 18 * scale, shape: Capsule(), mask: WatchPad.select) {
+        // The glass stays 14pt so it clears the status clock. The row is taller so taps land below the plate.
+        let visual: CGFloat = 14
+        let hit: CGFloat = 32
+        return HStack(spacing: 2 * scale) {
+            topPlate(width: 40 * scale, visual: visual, hit: hit, shape: Capsule(), mask: WatchPad.select) {
                 Capsule()
                     .fill(.white)
-                    .frame(width: 9 * scale, height: max(1.5 * scale, 1))
+                    .frame(width: 8, height: 1.5)
             }
-            holdPlate(width: 40 * scale, height: 18 * scale, shape: Capsule()) {
+            topPlate(width: 40 * scale, visual: visual, hit: hit, shape: Capsule()) {
                 Image(systemName: "gearshape.fill")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 11 * scale, height: 11 * scale)
+                    .frame(width: 8, height: 8)
                     .foregroundStyle(.white)
             } onPress: { showSettings = true }
             .accessibilityLabel(String(localized: "WatchMenu"))
-            holdPlate(width: 40 * scale, height: 18 * scale, shape: Capsule(), mask: WatchPad.start) {
+            topPlate(width: 40 * scale, visual: visual, hit: hit, shape: Capsule(), mask: WatchPad.start) {
                 Image(systemName: "plus")
-                    .font(.system(size: 9 * scale, weight: .medium))
+                    .font(.system(size: 8, weight: .medium))
                     .foregroundStyle(.white)
             }
+        }
+    }
+
+    /// Visual plate stays short. Touches in the band underneath belong to the button, so the stick starts lower.
+    @ViewBuilder
+    private func topPlate<S: Shape, Label: View>(
+        width: CGFloat,
+        visual: CGFloat,
+        hit: CGFloat,
+        shape: S,
+        mask: AresButton? = nil,
+        @ViewBuilder label: () -> Label,
+        onPress: (() -> Void)? = nil
+    ) -> some View {
+        let target = Button(action: { onPress?() }) {
+            Color.clear
+                .frame(width: width, height: hit)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        ZStack(alignment: .top) {
+            if let mask {
+                target.simultaneousGesture(holdGesture(mask))
+            } else {
+                target
+            }
+            label()
+                .frame(width: width, height: visual)
+                .modifier(WatchGlassPlate(shape: shape))
+                .allowsHitTesting(false)
         }
     }
 
@@ -1104,26 +1097,14 @@ struct WatchGameScreen: View {
         let spacing = 2 * scale
         let count = CGFloat(buttons.count)
         let gaps = spacing * max(count - 1, 0)
-        let fitted = count > 0 ? (screen.width - gaps) / count : 0
+        let side = WatchControlMargins.horizontal
+        let available = max(0, screen.width - side * 2)
+        let fitted = count > 0 ? (available - gaps) / count : 0
         let buttonWidth = min(48 * scale, max(fitted, 0))
         let buttonHeight = 32 * scale
         let fontSize = min(16 * scale, buttonWidth * 0.45)
-        let total = buttonWidth * count + gaps
-        let origin = (screen.width - total) / 2
-        // Kept below the keys, not inside their layout height, so the stick band does not shrink.
-        let bottomInset = 2 * scale
-        let corner = WatchDisplayCorner.radius(fitting: screen)
         return HStack(spacing: spacing) {
             ForEach(buttons) { button in
-                let left = origin + CGFloat(button.id) * (buttonWidth + spacing)
-                let lift = WatchDisplayCorner.lift(
-                    buttonLeft: left,
-                    buttonWidth: buttonWidth,
-                    buttonHeight: buttonHeight,
-                    screenWidth: screen.width,
-                    radius: corner,
-                    bottomInset: bottomInset
-                )
                 holdPlate(width: buttonWidth, height: buttonHeight, shape: Capsule(), mask: button.mask) {
                     if button.title.isEmpty {
                         Color.clear
@@ -1131,11 +1112,11 @@ struct WatchGameScreen: View {
                         faceLabel(button.title, size: fontSize)
                     }
                 }
-                .offset(y: -lift)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, bottomInset)
+        .padding(.horizontal, side)
+        .padding(.bottom, WatchControlMargins.bottom(fitting: screen))
     }
 
     private func faceLabel(_ title: String, size: CGFloat) -> some View {
@@ -1447,34 +1428,7 @@ private struct WatchGameSettings: View {
                     optionLabel(String(localized: "WatchVolume"), symbol: "speaker.wave.2")
                 }
                 .tint(WatchTint.color(library.accentHex))
-                HStack {
-                    Text(String(localized: "WatchSoundLevel"))
-                        .font(.system(size: 14, weight: .medium))
-                    Spacer(minLength: 4)
-                    Button {
-                        library.setOutputLevel(library.outputLevel - 1)
-                        session.setOutputLevel(library.outputLevel)
-                    } label: {
-                        Text("−")
-                            .font(.system(size: 18, weight: .medium))
-                            .frame(width: 28, height: 28)
-                    }
-                    .buttonStyle(.borderless)
-                    .disabled(library.outputLevel <= 0)
-                    Text("\(library.outputLevel)")
-                        .font(.system(size: 14, weight: .medium))
-                        .frame(minWidth: 18)
-                    Button {
-                        library.setOutputLevel(library.outputLevel + 1)
-                        session.setOutputLevel(library.outputLevel)
-                    } label: {
-                        Text("+")
-                            .font(.system(size: 18, weight: .medium))
-                            .frame(width: 28, height: 28)
-                    }
-                    .buttonStyle(.borderless)
-                    .disabled(library.outputLevel >= 10)
-                }
+                volumeRow
                 if session.diskSides.count > 1 {
                     Button {
                         session.cycleDiskSide()
@@ -1485,13 +1439,7 @@ private struct WatchGameSettings: View {
                                     detail: session.diskSide)
                     }
                 }
-                NavigationLink {
-                    WatchFastForward(gameID: gameID, session: session, finish: finish)
-                } label: {
-                    optionLabel(String(localized: "WatchFastForward"),
-                                symbol: "forward.fill",
-                                detail: forwardTitle(game.fastForward))
-                }
+                speedRow(game.fastForward)
             }
             Button {
                 session.reset()
@@ -1510,22 +1458,67 @@ private struct WatchGameSettings: View {
                 optionLabel(String(localized: "WatchCrownDownMapping"), symbol: "digitalcrown.horizontal.press")
             }
             Button(action: quit) {
-                optionLabel(String(localized: "WatchQuit"), symbol: "power")
+                optionLabel(String(localized: "WatchQuit"), symbol: "power", tint: .red)
             }
         }
         .navigationTitle(String(localized: "WatchMenu"))
+        .tint(nil)
     }
 
-    private func optionLabel(_ title: String, symbol: String, detail: String? = nil) -> some View {
+    /// One list row: system buttons on the sides, tick marks in the middle.
+    private var volumeRow: some View {
+        let level = library.outputLevel
+        return WatchDial(
+            filled: level,
+            steps: 5,
+            canDecrease: level > 0,
+            canIncrease: level < 5,
+            downSymbol: "speaker.fill",
+            upSymbol: "speaker.wave.2.fill"
+        ) {
+            library.setOutputLevel(level - 1)
+            session.setOutputLevel(library.outputLevel)
+        } increase: {
+            library.setOutputLevel(level + 1)
+            session.setOutputLevel(library.outputLevel)
+        }
+    }
+
+    /// Same row. Three ticks are 1×, 2× and 3×.
+    private func speedRow(_ rate: Int) -> some View {
+        let speed = min(max(rate, 1), 3)
+        return WatchDial(
+            filled: speed,
+            steps: 3,
+            canDecrease: speed > 1,
+            canIncrease: speed < 3,
+            downSymbol: "tortoise.fill",
+            upSymbol: "hare.fill"
+        ) {
+            setFastForward(speed - 1)
+        } increase: {
+            setFastForward(speed + 1)
+        }
+    }
+
+    private func setFastForward(_ rate: Int) {
+        let clamped = min(max(rate, 1), 3)
+        library.update(gameID) { $0.fastForward = clamped }
+        session.setFastForward(clamped)
+    }
+
+    private func optionLabel(_ title: String, symbol: String, detail: String? = nil, tint: Color = .white) -> some View {
         HStack(spacing: 4) {
             Image(systemName: symbol)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 22, height: 22)
                 .frame(width: 24, height: 24)
+                .foregroundStyle(tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(tint)
                 if let detail {
                     Text(detail)
                         .font(.system(size: 12))
@@ -1533,10 +1526,6 @@ private struct WatchGameSettings: View {
                 }
             }
         }
-    }
-
-    private func forwardTitle(_ rate: Int) -> String {
-        rate <= 1 ? String(localized: "WatchSpeedNormal") : String(format: String(localized: "WatchSpeedFast"), rate)
     }
 
     private func captureScreenshot() {
@@ -1646,31 +1635,43 @@ private struct WatchCrownMapping: View {
     }
 }
 
-private struct WatchFastForward: View {
-    let gameID: String
-    @ObservedObject var session: WatchPlaySession
-    var finish: () -> Void
-    @ObservedObject private var library = WatchLibrary.shared
-    private let rates = [1, 2, 3]
+/// System list-row buttons with tick marks between them. Not a separate plate per section.
+private struct WatchDial: View {
+    var filled: Int
+    var steps: Int
+    var canDecrease: Bool
+    var canIncrease: Bool
+    var downSymbol: String
+    var upSymbol: String
+    var decrease: () -> Void
+    var increase: () -> Void
 
     var body: some View {
-        let accent = WatchTint.color(library.accentHex)
-        List {
-            ForEach(rates, id: \.self) { rate in
-                Button {
-                    library.update(gameID) { $0.fastForward = rate }
-                    session.setFastForward(rate)
-                    finish()
-                } label: {
-                    HStack {
-                        Text(rate == 1 ? String(localized: "WatchSpeedNormal") : String(format: String(localized: "WatchSpeedFast"), rate))
-                        Spacer()
-                        WatchRadioMark(selected: library.game(gameID)?.fastForward == rate, accent: accent)
-                            .frame(width: 20, height: 20)
-                    }
+        HStack(spacing: 0) {
+            symbolButton(downSymbol, action: decrease)
+                .disabled(!canDecrease)
+            HStack(spacing: 3) {
+                ForEach(1...steps, id: \.self) { step in
+                    Capsule()
+                        .fill(step <= filled ? Color.green : Color.primary.opacity(0.28))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 4)
                 }
             }
+            .padding(.horizontal, 12)
+            symbolButton(upSymbol, action: increase)
+                .disabled(!canIncrease)
         }
-        .navigationTitle(String(localized: "WatchFastForward"))
+    }
+
+    private func symbolButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+        }
+        .buttonStyle(.borderless)
+        .tint(.white)
     }
 }

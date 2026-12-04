@@ -1200,7 +1200,6 @@
 "AesKeysTxtDesc" = "运行加密 3DS ROM 时需要此文件。";
 
 "ControllerMappingGuideTitleTV" = "选择一项开始键位映射";
-"TVFilesPickerUnavailable" = "Apple TV 无法使用「文件」。请改用 Wi-Fi 或网络服务导入。";
 "TVFeatureUnavailable" = "Apple TV 上无法使用此功能。";
 "TVScanToOpen" = "用 iPhone 或 iPad 扫描以打开此页面。";
 "TVModeSelectTitle" = "选择游戏库的存放位置";
@@ -1208,8 +1207,6 @@
 
 "TVModeLocalTitle" = "Apple TV";
 "TVModeLocalDetail" = "将游戏保存在这台 Apple TV 上。在“设置”中打开iCloud同步，即可将此游戏库与你的其他设备同步。当存储空间不足时，tvOS可能会清除本地副本。";
-"TVModeICloudTitle" = "iCloud";
-"TVModeICloudDetail" = "通过 iCloud 同步游戏库和存档。需要会员。";
 "TVModeEnterFailed" = "无法打开此游戏库，请重试。";
 "TVModeSwitchWhilePlaying" = "请先退出游戏，再切换游戏库。";
 "TVModeSwitchConfirm" = "要切换到另一个游戏库吗？你将返回游戏库选择界面。";
@@ -1229,11 +1226,9 @@
 "TVTransferSearching" = "正在搜索…";
 "TVTransferForgetHost" = "忽略";
 "TVTransferForgetConfirm" = "要忽略此设备吗？之后需要用新的配对码重新配对。";
-"TVTransferEnterCode" = "请输入 iPhone 或 iPad 上显示的 6 位配对码。";
 "TVTransferErrorUnreachable" = "无法连接该设备。请确认该设备已打开 Manic EMU，且两者在同一局域网。";
 "TVTransferErrorVersion" = "版本不一致（iPhone 或 iPad %1$@，Apple TV %2$@）。请将两个应用更新到同一版本。";
 "TVTransferErrorWrongCode" = "配对码不正确。请核对 iPhone 或 iPad 上的配对码后重试。";
-"TVTransferErrorUnauthorized" = "这台 Apple TV 已取消配对，请重新配对。";
 "TVTransferErrorServer" = "该设备无法完成请求，请重试。";
 "TVTransferStatusConnecting" = "正在连接…";
 "TVTransferStatusSyncing" = "正在同步…";
@@ -1249,13 +1244,9 @@
 "AppleTVHostGuide" = "请保持此页面打开。在 Apple TV 上选择 iPhone / iPad，并输入下方的配对码。";
 "AppleTVHostPairCode" = "配对码";
 "AppleTVHostNewCode" = "新配对码";
-"AppleTVHostStop" = "停止";
 "AppleTVHostStartFailed" = "无法开始共享。请检查网络连接后重试。";
 "AppleTVHostRunning" = "正在等待 Apple TV…";
 "AppleTVHostStopped" = "共享已停止";
-"AppleTVHostPairedDevices" = "已配对的 Apple TV";
-"AppleTVHostRevoke" = "移除 %@";
-"AppleTVHostRevokeConfirm" = "要移除 %@ 吗？它需要重新配对才能游玩此游戏库。";
 "AppleTVHostActivitySnapshot" = "正在发送游戏库…";
 "AppleTVHostActivityFile" = "正在发送 %@";
 "AppleTVHostActivityRecords" = "已收到 %d 项更改";
@@ -1338,7 +1329,6 @@
 "ICloudRepairSyncDesc" = "对比本地文件与 iCloud，并重试失败或遗漏的上传和下载。进度显示在上方。如果导入后 ROM 没有出现在 iCloud 中，或设备曾经离线，可以使用此功能。";
 "ICloudRepairSyncAlreadyDone" = "本地文件与 iCloud 已经一致。";
 "ICloudROMSizeLimitDesc" = "超过此大小的 ROM 只保留在此设备上，以免单个大型光盘镜像占满 iCloud。游戏存档、即时存档、皮肤和设置始终不受影响。";
-"TVModeICloudUnavailable" = "请在“设置”中登录 iCloud，并为 Manic EMU 打开 iCloud，然后重试。";
 "TopShelfHistoryTitle" = "游玩历史";
 "TopShelfLibraryTitle" = "游戏库";
 

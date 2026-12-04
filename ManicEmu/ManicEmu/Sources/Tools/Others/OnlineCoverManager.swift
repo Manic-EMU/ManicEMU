@@ -8,6 +8,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 
+import Foundation
 import SwiftSoup
 import IceCream
 import SQLite
@@ -488,9 +489,10 @@ fileprivate enum BoxartIndex {
     }
 }
 
-/// 0...100. Extra scene words on the query do not lower the score.
-/// Extra words on the box art do. A box art that is only part of the query
-/// (Mario Bros. inside Super Mario Bros.) is scaled down by the missing words.
+/// 0...100. Words outside `()` and `[]` are the title; words inside are qualifiers
+/// (region, publisher, revision) and only break ties. A short query such as "Super Mario"
+/// still clears 70 against "Super Mario Bros. (World)". Extra title words lower the score,
+/// and a different title falls faster than a longer edition of the same title.
 fileprivate enum CoverNameMatch {
     static let minimumScore = 70.0
     private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
@@ -498,6 +500,13 @@ fileprivate enum CoverNameMatch {
     struct Candidate {
         var fileName: String
         var score: Double
+        /// Shared qualifier tokens such as `(World)`. Used only to order equal scores.
+        var qualifierOverlap: Int = 0
+    }
+    
+    private struct NameParts {
+        var title: Set<String> = []
+        var qualifiers: Set<String> = []
     }
     
     static func candidates(query: String, fileNames: [String]) -> [Candidate] {
@@ -509,19 +518,21 @@ fileprivate enum CoverNameMatch {
     }
     
     private static func ranked(query: String, fileNames: [String]) -> [Candidate] {
-        let queryTokens = Set(tokens(in: query))
-        guard !queryTokens.isEmpty else { return [] }
+        let queryParts = parts(in: query)
+        guard !queryParts.title.isEmpty || !queryParts.qualifiers.isEmpty else { return [] }
         var matches = [Candidate]()
         for fileName in fileNames {
-            let score = tokenSetRatio(queryTokens, Set(tokens(in: fileName)))
+            let fileParts = parts(in: fileName)
+            let score = matchScore(query: queryParts, file: fileParts)
             guard score > minimumScore else { continue }
             #if DEBUG
             Log.debug("[CoverMatch] query: \(query) fileName: \(fileName) score:\(score)")
             #endif
-            matches.append(Candidate(fileName: fileName, score: score))
+            matches.append(Candidate(fileName: fileName, score: score, qualifierOverlap: queryParts.qualifiers.intersection(fileParts.qualifiers).count))
         }
         matches.sort { lhs, rhs in
             if lhs.score != rhs.score { return lhs.score > rhs.score }
+            if lhs.qualifierOverlap != rhs.qualifierOverlap { return lhs.qualifierOverlap > rhs.qualifierOverlap }
             if lhs.fileName.count != rhs.fileName.count { return lhs.fileName.count < rhs.fileName.count }
             return lhs.fileName < rhs.fileName
         }
@@ -550,82 +561,66 @@ fileprivate enum CoverNameMatch {
         return result
     }
     
-    private static func tokens(in name: String) -> [String] {
-        var tokens = [String]()
+    /// Title words sit outside parentheses and brackets. A version like `(2.33)` stays a qualifier,
+    /// and only a real image suffix is removed so that version is not treated as an extension.
+    private static func parts(in name: String) -> NameParts {
+        var result = NameParts()
         var current = ""
+        var depth = 0
+        func flush() {
+            guard !current.isEmpty else { return }
+            if depth == 0 {
+                result.title.insert(current)
+            } else {
+                result.qualifiers.insert(current)
+            }
+            current = ""
+        }
         for character in strippingImageExtension(name).lowercased() {
-            if character.isLetter || character.isNumber {
+            if character == "(" || character == "[" {
+                flush()
+                depth += 1
+            } else if character == ")" || character == "]" {
+                flush()
+                depth = max(0, depth - 1)
+            } else if character.isLetter || character.isNumber {
                 current.append(character)
-            } else if !current.isEmpty {
-                tokens.append(current)
-                current = ""
+            } else {
+                flush()
             }
         }
-        if !current.isEmpty {
-            tokens.append(current)
-        }
-        return tokens
+        flush()
+        return result
     }
     
-    /// Only a real image suffix is removed. A version like `(2.33)` is not an extension.
     private static func strippingImageExtension(_ name: String) -> String {
         let file = name as NSString
         guard imageExtensions.contains(file.pathExtension.lowercased()) else { return name }
         return file.deletingPathExtension
     }
     
-    private static func sortedText<S: Sequence>(_ tokens: S) -> String where S.Element == String {
-        tokens.sorted().joined(separator: " ")
-    }
-    
-    private static func tokenSetRatio(_ query: Set<String>, _ candidate: Set<String>) -> Double {
-        let sharedTokens = query.intersection(candidate)
-        guard !sharedTokens.isEmpty else { return 0 }
-        let shared = sortedText(sharedTokens)
-        let candidateOnly = candidate.subtracting(query)
-        let coverage = ratio(shared, joining(shared, sortedText(candidateOnly)))
-        guard candidateOnly.isEmpty else { return coverage }
-        let queryCharacters = query.reduce(0) { $0 + $1.count }
-        guard queryCharacters > 0 else { return coverage }
-        let sharedCharacters = sharedTokens.reduce(0) { $0 + $1.count }
-        let missingFraction = 1 - Double(sharedCharacters) / Double(queryCharacters)
-        // Half of the missing query mass. A short leftover such as "(En)" stays above a
-        // revision tag, while a missing title word such as "Super" falls behind the full name.
-        return coverage * (1 - 0.5 * missingFraction)
-    }
-    
-    private static func joining(_ base: String, _ extra: String) -> String {
-        guard !extra.isEmpty else { return base }
-        guard !base.isEmpty else { return extra }
-        return base + " " + extra
-    }
-    
-    private static func ratio(_ lhs: String, _ rhs: String) -> Double {
-        if lhs.isEmpty && rhs.isEmpty { return 100 }
-        let total = lhs.count + rhs.count
-        guard total > 0 else { return 0 }
-        return 100 * Double(total - indel(lhs, rhs)) / Double(total)
-    }
-    
-    /// Insert and delete cost 1. A substitution costs 2, matching rapidfuzz's ratio.
-    private static func indel(_ lhs: String, _ rhs: String) -> Int {
-        let a = Array(lhs)
-        let b = Array(rhs)
-        if a.isEmpty { return b.count }
-        if b.isEmpty { return a.count }
-        var previous = Array(0...b.count)
-        for (row, ca) in a.enumerated() {
-            var current = [row + 1]
-            current.reserveCapacity(b.count + 1)
-            for (column, cb) in b.enumerated() {
-                let insert = current[column] + 1
-                let delete = previous[column + 1] + 1
-                let substitute = previous[column] + (ca == cb ? 0 : 2)
-                current.append(min(insert, delete, substitute))
-            }
-            previous = current
+    private static func matchScore(query: NameParts, file: NameParts) -> Double {
+        let queryWords = query.title.union(query.qualifiers)
+        let fileWords = file.title.union(file.qualifiers)
+        guard !queryWords.intersection(fileWords).isEmpty else { return 0 }
+        if query.title == file.title, !query.title.isEmpty {
+            return 100
         }
-        return previous[b.count]
+        // Every query word is already in the box title. One extra word such as "Bros"
+        // stays above 70; a compilation that adds a whole second game does not.
+        if !query.title.isEmpty, query.title.isSubset(of: file.title) {
+            let ratio = Double(query.title.count) / Double(file.title.count)
+            return 100 * pow(ratio, 0.35)
+        }
+        // The box title is contained in a longer or dirtier query. Scene tags on the query
+        // barely move the score; a one-word fragment of a long query stays under 70.
+        if !file.title.isEmpty, file.title.isSubset(of: query.title) {
+            let ratio = Double(file.title.count) / Double(query.title.count)
+            return 100 * pow(ratio, 0.25)
+        }
+        guard !file.title.isEmpty else { return 0 }
+        let covered = Double(file.title.intersection(query.title).count) / Double(file.title.count)
+        return 100 * covered * covered
     }
 }
 

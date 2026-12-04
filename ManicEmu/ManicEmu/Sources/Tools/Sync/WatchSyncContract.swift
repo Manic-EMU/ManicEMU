@@ -128,6 +128,25 @@ enum WatchSyncSystems {
         default: return system
         }
     }
+
+    /// Short library title. The filter list still uses `displayName`.
+    static func abbreviation(for system: String) -> String {
+        switch system {
+        case "gb": return "GB"
+        case "gbc": return "GBC"
+        case "gba": return "GBA"
+        case "snes": return "SNES"
+        case "nes": return "NES"
+        case "fds": return "FDS"
+        case "sg1000": return "SG-1000"
+        case "ms": return "MS"
+        case "md": return "MD"
+        case "gg": return "GG"
+        case "ngp": return "NGP"
+        case "ngpc": return "NGPC"
+        default: return system.uppercased()
+        }
+    }
 }
 
 enum WatchSyncContext {

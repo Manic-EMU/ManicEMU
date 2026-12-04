@@ -26,15 +26,21 @@ struct WatchRootView: View {
             }
         }
         .tint(WatchTint.color(library.accentHex))
-        .overlay(alignment: .bottom) {
-            if let toast = library.toast {
-                Text(toast)
-                    .font(.footnote)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.bottom, 4)
+        .overlay(alignment: .top) {
+            GeometryReader { proxy in
+                let top = max(proxy.safeAreaInsets.top, 32) + 6
+                ZStack(alignment: .top) {
+                    if let toast = library.toast {
+                        WatchToastBanner(message: toast, top: top)
+                            .id(toast)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
             }
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+            .animation(.spring(response: 0.42, dampingFraction: 0.78), value: library.toast)
         }
         .overlay {
             if let loading = library.loading {
@@ -73,6 +79,44 @@ struct WatchRootView: View {
         guard !title.isEmpty else { return template }
         guard template.contains("%@") else { return "「\(title)」\n\(template)" }
         return String(format: template, title)
+    }
+}
+
+/// Drops in from the top edge, the way a system notification does, then slides back out.
+private struct WatchToastBanner: View {
+    var message: String
+    /// Distance from the physical top. Includes the status clock so the capsule sits under the time.
+    var top: CGFloat
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(height: top)
+                .accessibilityHidden(true)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+                .modifier(WatchToastGlass())
+                .padding(.horizontal, 8)
+        }
+    }
+}
+
+/// Notification glass. watchOS 26 draws a real glass capsule; earlier systems use the thin material.
+private struct WatchToastGlass: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(watchOS 26, *) {
+            content
+                .glassEffect(Glass.regular, in: Capsule())
+                .tint(nil)
+        } else {
+            content.background(.ultraThinMaterial, in: Capsule())
+        }
     }
 }
 
@@ -212,7 +256,7 @@ struct WatchHomePage: View {
         if library.excludedSystems.isEmpty || visible.count != 1 {
             return String(localized: "WatchAllGames")
         }
-        return WatchSyncSystems.displayName(for: visible[0])
+        return WatchSyncSystems.abbreviation(for: visible[0])
     }
 
     private func background(for games: [WatchStoredGame], weights: [String: CGFloat]) -> some View {
@@ -228,9 +272,13 @@ struct WatchHomePage: View {
             .accessibilityLabel(String(localized: "WatchFilter"))
             Spacer(minLength: 0)
             Text(scopeTitle)
-                .font(.system(size: 14, weight: .medium))
+                .font(.headline)
                 .foregroundStyle(.white)
                 .lineLimit(1)
+                // The row stays put; only the title drops clear of the status clock.
+                .alignmentGuide(VerticalAlignment.center) { dimensions in
+                    dimensions[VerticalAlignment.center] - 8 * scale
+                }
         }
     }
 
@@ -607,9 +655,13 @@ struct WatchFilterPage: View {
             }
             Spacer(minLength: 0)
             Text(String(localized: "WatchFilter"))
-                .font(.system(size: 14, weight: .medium))
+                .font(.headline)
                 .foregroundStyle(.white)
                 .lineLimit(1)
+                // Same clearance as the library title: below the status clock, button unmoved.
+                .alignmentGuide(VerticalAlignment.center) { dimensions in
+                    dimensions[VerticalAlignment.center] - 8 * scale
+                }
         }
         .padding(.top, 16 * scale)
         .padding(.horizontal, 13 * scale)
