@@ -17,9 +17,8 @@ extension _R {
         static let OneDriveSecrectKey = ""
         static let AliYunAppId = ""
         static let AliYunSecrectKey = ""
-        static let UMAppKey = ""
         static let ManicKey = ""
-        static let DeepSeek = ""
+        static let CoverTranslate = ""
         static let RetroAPI = ""
     }
 }
