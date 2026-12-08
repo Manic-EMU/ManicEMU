@@ -1123,6 +1123,10 @@ Jika anda ingin meningkatkan persediaan anda, PlayCase adalah padanan sempurna u
 "RommTransferSuccess" = "Selesai. %d permainan dikemas kini.";
 "RommTransferPartial" = "Selesai. %d berjaya, %d gagal.";
 "RommTransferFailed" = "Pemindahan gagal. Semak sambungan pelayan.";
+"RommAutoSyncOn" = "Segerak Auto Simpanan: Hidup";
+"RommAutoSyncOff" = "Segerak Auto Simpanan: Mati";
+"RommAutoSyncEnabledToast" = "Simpanan akan disegerakkan dengan RomM apabila permainan bermula dan tamat.";
+"RommAutoSyncDisabledToast" = "Segerak auto dimatikan. Gunakan Tarik dan Tolak untuk menyegerak secara manual.";
 "RommLanAddressOnly" = "RomM buat masa ini hanya menerima alamat IP LAN (seperti 192.168.x.x, 10.x.x.x atau 169.254.x.x). Nama hos dan IP awam belum disokong.";
 "LandServiceEditServerNamePlaceholder" = "Pelayan Saya";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus Melintang";

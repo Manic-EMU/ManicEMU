@@ -1151,6 +1151,10 @@ PlayCase हाई-क्वालिटी iPhone केसों पर के
 "RommTransferSuccess" = "पूरा। %d गेम अपडेट हुए।";
 "RommTransferPartial" = "पूरा। %d सफल, %d विफल।";
 "RommTransferFailed" = "ट्रांसफर विफल। सर्वर कनेक्शन जांचें।";
+"RommAutoSyncOn" = "सेव ऑटो-सिंक: चालू";
+"RommAutoSyncOff" = "सेव ऑटो-सिंक: बंद";
+"RommAutoSyncEnabledToast" = "गेम शुरू और खत्म होने पर सेव RomM के साथ सिंक होंगे।";
+"RommAutoSyncDisabledToast" = "ऑटो सेव सिंक बंद है। मैन्युअल रूप से सिंक करने के लिए पुल और पुश का उपयोग करें।";
 "RommLanAddressOnly" = "RomM अभी केवल LAN IP पते स्वीकार करता है (जैसे 192.168.x.x, 10.x.x.x, या 169.254.x.x)। होस्टनेम और पब्लिक IP अभी समर्थित नहीं हैं।";
 "LandServiceEditServerNamePlaceholder" = "मेरा सर्वर";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus साइडवेज़";

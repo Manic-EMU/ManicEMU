@@ -1150,6 +1150,10 @@ Ha fejleszteni szeretnéd a beállításod, a PlayCase tökéletes kiegészítő
 "RommTransferSuccess" = "Kész. %d játék frissítve.";
 "RommTransferPartial" = "Kész. %d sikeres, %d sikertelen.";
 "RommTransferFailed" = "Az átvitel sikertelen. Ellenőrizze a szerverkapcsolatot.";
+"RommAutoSyncOn" = "Mentések automatikus szinkronizálása: Be";
+"RommAutoSyncOff" = "Mentések automatikus szinkronizálása: Ki";
+"RommAutoSyncEnabledToast" = "A mentések a játék indításakor és befejezésekor szinkronizálódnak a RomM-mal.";
+"RommAutoSyncDisabledToast" = "Az automatikus szinkronizálás ki van kapcsolva. Kézi szinkronizáláshoz használd a Letöltés és Feltöltés lehetőséget.";
 "RommLanAddressOnly" = "A RomM jelenleg csak LAN IP-címeket fogad el (például 192.168.x.x, 10.x.x.x vagy 169.254.x.x). A gazdanevek és a nyilvános IP-k még nem támogatottak.";
 "LandServiceEditServerNamePlaceholder" = "Saját szerver";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus fektetve";
