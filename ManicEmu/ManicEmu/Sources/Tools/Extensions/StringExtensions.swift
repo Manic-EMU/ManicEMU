@@ -119,6 +119,8 @@ extension String {
         // Strict host verification (keeping the original logic)
         let adjustedHost = isIPv6 ? validHost : validHost
         let isDomainValid = NSPredicate(format: "SELF MATCHES %@", #"^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$"#).evaluate(with: adjustedHost)
+            // Single-label LAN hostnames such as "nas" or "romm" (resolved by local DNS / search domains).
+            || NSPredicate(format: "SELF MATCHES %@", #"^[a-zA-Z]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$"#).evaluate(with: adjustedHost)
         let isIPv4Valid = NSPredicate(format: "SELF MATCHES %@", #"^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$"#).evaluate(with: adjustedHost)
         let isIPv6Valid = isIPv6 && NSPredicate(format: "SELF MATCHES %@", #"^[0-9a-fA-F:]+$"#).evaluate(with: adjustedHost)
         
