@@ -1150,6 +1150,10 @@ Dacă vrei să îți îmbunătățești setup-ul, PlayCase este potrivirea perfe
 "RommTransferSuccess" = "Finalizat. %d jocuri actualizate.";
 "RommTransferPartial" = "Finalizat. %d reușite, %d eșuate.";
 "RommTransferFailed" = "Transferul a eșuat. Verificați conexiunea la server.";
+"RommAutoSyncOn" = "Sincronizare automată salvări: Activată";
+"RommAutoSyncOff" = "Sincronizare automată salvări: Dezactivată";
+"RommAutoSyncEnabledToast" = "Salvările se vor sincroniza cu RomM la pornirea și închiderea unui joc.";
+"RommAutoSyncDisabledToast" = "Sincronizarea automată este dezactivată. Folosește Preia și Trimite pentru sincronizare manuală.";
 "RommLanAddressOnly" = "RomM acceptă momentan doar adrese IP LAN (cum ar fi 192.168.x.x, 10.x.x.x sau 169.254.x.x). Numele de gazdă și IP-urile publice nu sunt încă acceptate.";
 "LandServiceEditServerNamePlaceholder" = "Serverul meu";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus orizontal";

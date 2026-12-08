@@ -1139,6 +1139,10 @@ PlayCase มุ่งเน้นที่เคส iPhone คุณภาพส
 "RommTransferSuccess" = "เสร็จแล้ว อัปเดต %d เกม";
 "RommTransferPartial" = "เสร็จแล้ว สำเร็จ %d ล้มเหลว %d";
 "RommTransferFailed" = "ถ่ายโอนล้มเหลว ตรวจการเชื่อมต่อเซิร์ฟเวอร์";
+"RommAutoSyncOn" = "ซิงก์เซฟอัตโนมัติ: เปิด";
+"RommAutoSyncOff" = "ซิงก์เซฟอัตโนมัติ: ปิด";
+"RommAutoSyncEnabledToast" = "เซฟจะซิงก์กับ RomM เมื่อเริ่มและจบเกม";
+"RommAutoSyncDisabledToast" = "ปิดการซิงก์เซฟอัตโนมัติแล้ว ใช้ดึงและพุชเพื่อซิงก์ด้วยตนเอง";
 "RommLanAddressOnly" = "ขณะนี้ RomM รับเฉพาะที่อยู่ IP ใน LAN (เช่น 192.168.x.x, 10.x.x.x หรือ 169.254.x.x) ยังไม่รองรับชื่อโฮสต์และ IP สาธารณะ";
 "LandServiceEditServerNamePlaceholder" = "เซิร์ฟเวอร์ของฉัน";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus แนวนอน";

@@ -1149,6 +1149,10 @@ Ako želite unaprijediti svoju postavu, PlayCase je savršen dodatak ovom skinu.
 "RommTransferSuccess" = "Završeno. Ažurirano igara: %d.";
 "RommTransferPartial" = "Završeno. Uspjelo %d, nije uspjelo %d.";
 "RommTransferFailed" = "Prijenos nije uspio. Provjerite vezu sa poslužiteljem.";
+"RommAutoSyncOn" = "Automatska sinkronizacija spremanja: uključeno";
+"RommAutoSyncOff" = "Automatska sinkronizacija spremanja: isključeno";
+"RommAutoSyncEnabledToast" = "Spremanja će se sinkronizirati s RomM-om kad igra počne i završi.";
+"RommAutoSyncDisabledToast" = "Automatska sinkronizacija je isključena. Za ručnu sinkronizaciju koristite Preuzmi i Pošalji.";
 "RommLanAddressOnly" = "RomM trenutačno prihvaća samo LAN IP adrese (npr. 192.168.x.x, 10.x.x.x ili 169.254.x.x). Nazivi hostova i javne IP adrese još nisu podržani.";
 "LandServiceEditServerNamePlaceholder" = "Moj poslužitelj";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus vodoravno";

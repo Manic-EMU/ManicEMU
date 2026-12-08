@@ -216,6 +216,12 @@ class ImportService: Object, ObjectUpdatable {
         return provider
     }
     
+    /// RomM only: whether saves sync automatically when a game starts and ends (on unless turned off).
+    var rommAutoSyncEnabled: Bool {
+        get { (getExtra(key: ExtraKey.rommAutoSync.rawValue) as? Bool) ?? true }
+        set { updateExtra(key: ExtraKey.rommAutoSync.rawValue, value: newValue) }
+    }
+
     func getExtra(key: String) -> Any? {
         if let extras {
             return Self.getExtra(extras: extras, key: key)

@@ -1150,6 +1150,10 @@ Als je je setup naar een hoger niveau wilt tillen, is PlayCase de perfecte match
 "RommTransferSuccess" = "Voltooid. %d games bijgewerkt.";
 "RommTransferPartial" = "Voltooid. %d geslaagd, %d mislukt.";
 "RommTransferFailed" = "Overdracht mislukt. Controleer de serververbinding.";
+"RommAutoSyncOn" = "Saves automatisch synchroniseren: Aan";
+"RommAutoSyncOff" = "Saves automatisch synchroniseren: Uit";
+"RommAutoSyncEnabledToast" = "Saves worden met RomM gesynchroniseerd wanneer een game start en stopt.";
+"RommAutoSyncDisabledToast" = "Automatisch synchroniseren staat uit. Gebruik Ophalen en Versturen om handmatig te synchroniseren.";
 "RommLanAddressOnly" = "RomM accepteert momenteel alleen LAN-IP-adressen (zoals 192.168.x.x, 10.x.x.x of 169.254.x.x). Hostnamen en openbare IP's worden nog niet ondersteund.";
 "LandServiceEditServerNamePlaceholder" = "Mijn server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus dwars";

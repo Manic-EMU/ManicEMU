@@ -1187,6 +1187,10 @@ Press the controller button to complete mapping...";
 "RommTransferSuccess" = "Finished. %d games updated.";
 "RommTransferPartial" = "Finished. %d succeeded, %d failed.";
 "RommTransferFailed" = "Transfer failed. Check the server connection.";
+"RommAutoSyncOn" = "Auto-Sync Saves: On";
+"RommAutoSyncOff" = "Auto-Sync Saves: Off";
+"RommAutoSyncEnabledToast" = "Saves will sync with RomM when a game starts and ends.";
+"RommAutoSyncDisabledToast" = "Automatic save sync is off. Use Pull and Push to sync manually.";
 "RommLanAddressOnly" = "RomM currently accepts LAN IP addresses only (such as 192.168.x.x, 10.x.x.x, or 169.254.x.x). Hostnames and public IPs are not supported yet.";
 "LandServiceEditServerNamePlaceholder" = "My Server";
 

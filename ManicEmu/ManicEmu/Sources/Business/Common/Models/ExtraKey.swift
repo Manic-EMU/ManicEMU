@@ -109,4 +109,6 @@ enum ExtraKey: String {
     case rommServiceId
     /// Play-time milliseconds already pushed to RomM; only the local delta is sent next time.
     case rommPlayDurationPushed
+    /// ImportService (RomM): sync saves automatically when a game starts and ends. Missing means on.
+    case rommAutoSync
 }
