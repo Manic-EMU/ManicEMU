@@ -106,7 +106,7 @@ class ShortcutButtonContainerView: UIView {
                 gameType == .snes ||
                 gameType == .psv {
                 return .black.withAlphaComponent(0.25)
-            } else if gameType == ._3ds && (UIDevice.isPad || UIDevice.isPhoneDuo) || gameType == .ps2 {
+            } else if gameType == ._3ds && (UIDevice.isPad || UIDevice.isPhoneDuo) {
                 return UIColor(hexString: "#222222")!
             } else {
                 return .white.withAlphaComponent(0.25)

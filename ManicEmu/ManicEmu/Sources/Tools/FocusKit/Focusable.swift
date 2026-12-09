@@ -131,6 +131,10 @@ extension UIView {
     }
 
     func fk_applyFocus(_ focused: Bool) {
+        // Content scrollers take focus without a highlight. Lift or invert would restyle the whole view.
+        if FocusEngine.isContentScrollFocusTarget(self) {
+            return
+        }
         if let focusable = self as? Focusable {
             focused ? focusable.didFocus() : focusable.didUnfocus()
         } else {

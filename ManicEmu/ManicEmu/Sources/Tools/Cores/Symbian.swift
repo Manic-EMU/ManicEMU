@@ -142,13 +142,13 @@ struct Symbian: DeltaCoreProtocol {
 class SymbianEmulatorBridge : EmulatorBridgeBase {
     static let shared = SymbianEmulatorBridge()
     
-    private var leftThumbstickPosition: CGPoint = .zero
-    private var rightThumbstickPosition: CGPoint = .zero
-    
-    private var thumbstickPosition: CGPoint = .zero
+    /// One stick vector per controller player index (0...3).
+    private static let portCount = 4
+    private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: SymbianEmulatorBridge.portCount)
+    private var rightThumbstickPositions = [CGPoint](repeating: .zero, count: SymbianEmulatorBridge.portCount)
     
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-        guard playerIndex >= 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if let gameInput = SymbianGameInput(rawValue: input) {
 #if DEBUG
             Log.debug("🎮 \(objectInfo(self)) pressed:\(gameInput)")
@@ -207,6 +207,7 @@ class SymbianEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if let gameInput = SymbianGameInput(rawValue: input) {
             if let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
                 LibretroCore.sharedInstance().release(libretroButton, playerIndex: UInt32(playerIndex))

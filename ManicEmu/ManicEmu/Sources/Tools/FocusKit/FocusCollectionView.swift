@@ -939,13 +939,49 @@ private final class FocusCollectionCoordinator: NSObject {
             }
         }
 
+        // Orthogonal item frames sit in the nested scroller's content, past the
+        // collection's contentSize. A geometry band then misses the next logo and
+        // the container exits into whatever sits just outside, such as a toolbar button.
+        if case .cell(let indexPath) = current,
+           let axis = orthogonalAxis(containing: current),
+           directionMoves(direction, along: axis) {
+            return adjacentItem(from: indexPath, direction: direction).map { .cell($0) }
+        }
+
         return sequentialItem(from: current, direction: direction)
+    }
+
+    /// The nested scroller compositional layout inserts for an orthogonal section.
+    /// Nil when the cell is a direct row of this collection.
+    private func orthogonalAxis(containing element: FocusedElement) -> NSLayoutConstraint.Axis? {
+        guard let collectionView, let host = hostView(for: element) else { return nil }
+        var view = host.superview
+        while let current = view, current !== collectionView {
+            if let scrollView = current as? UIScrollView {
+                let extraX = scrollView.contentSize.width - scrollView.bounds.width
+                let extraY = scrollView.contentSize.height - scrollView.bounds.height
+                if extraX > 1 || extraY > 1 {
+                    return extraX >= extraY ? .horizontal : .vertical
+                }
+            }
+            view = current.superview
+        }
+        return nil
+    }
+
+    private func directionMoves(_ direction: FocusDirection, along axis: NSLayoutConstraint.Axis) -> Bool {
+        if axis == .horizontal { return direction.isHorizontal }
+        return !direction.isHorizontal
     }
 
     private func adjacentItem(from current: IndexPath, direction: FocusDirection) -> IndexPath? {
         guard let collectionView else { return nil }
         let itemCount = collectionView.numberOfItems(inSection: current.section)
-        let delta = direction == .right ? 1 : -1
+        let delta: Int
+        switch direction {
+        case .right, .down: delta = 1
+        case .left, .up: delta = -1
+        }
         var item = current.item + delta
         if collectionView.focusOrthogonalWraps {
             if item < 0 { item = itemCount - 1 }

@@ -393,7 +393,8 @@ class RetroAchievementsProfileView: BaseView {
     private var retroProfile = AchievementsProfile()
     
     private var detailViewHeight: CGFloat {
-        preferredLandscapeStyle ? 327 : 496.7
+        print(">>>>>>>preferredLandscapeStyle:\(preferredLandscapeStyle ? "横屏" : "竖屏")")
+        return preferredLandscapeStyle ? 327 : 496.7
     }
     
     var logoutSuccess: (()->Void)? = nil
@@ -407,7 +408,7 @@ class RetroAchievementsProfileView: BaseView {
         if showAsSheet {
             return preferredLayoutStyle == .landscape
         } else {
-            return width > 600
+            return UIDevice.isTV || width > 600
         }
     }
     
@@ -427,23 +428,6 @@ class RetroAchievementsProfileView: BaseView {
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-    
-    private func createLayout() -> UICollectionViewLayout {
-        let layout = UICollectionViewCompositionalLayout { sectionIndex, env in
-            //item布局
-            let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
-                                                                                 heightDimension: .fractionalHeight(1)))
-            //group布局
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(755)), subitems: [item])
-            group.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-            //section布局
-            let section = NSCollectionLayoutSection(group: group)
-            section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-            
-            return section
-        }
-        return layout
     }
     
     private func getListPage() -> ASListPage {
@@ -667,7 +651,7 @@ class RetroAchievementsProfileView: BaseView {
 }
 
 extension RetroAchievementsProfileView: ViewTransition {
-    func viewWillTransition() {
+    func viewDidTransition() {
         detailView.updateViewsConstraits()
         listPageView.updateSectionData(.init(cells: [.custom(detailView)],
                                              decoration: .init(enable: false),

@@ -56,9 +56,11 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         // Drain a Top Shelf link only after the scene can use the network and present UI.
         TVTopShelfRouter.sceneDidBecomeActive()
+#if !SIDE_LOAD
         if TVStorage.shared.currentMode == .local, Settings.iCloudSyncEnableValue {
             FilesSyncManager.shared.handleDidBecomeActive()
         }
+#endif
         if TVStorage.shared.currentMode?.isTransfer == true {
             TVTransferClient.shared.resume()
         }
@@ -82,10 +84,12 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Activate `mode`, open its Realm and show the shared home screen.
     /// `then` runs after the home screen is up, so Top Shelf can start a game in the new library.
     static func enter(mode: TVStorageMode, then: (() -> Void)? = nil) {
+#if !SIDE_LOAD
         if case .transfer = mode {
             // The host snapshot must not join CloudKit. Stop before Runtime is renamed.
             SyncManager.shared.stopSync()
         }
+#endif
         let activation: TVStorage.Activation
         do {
             activation = try TVStorage.shared.activate(mode)
@@ -119,9 +123,11 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                         try? FileManager.safeCopyItem(at: bundled, to: destination, shouldReplace: true)
                     }
                 }
+#if !SIDE_LOAD
                 if Settings.iCloudSyncEnableValue {
                     SyncManager.shared.startSync()
                 }
+#endif
                 
             case .transfer(let hostId):
                 TVTransferClient.rememberLastConnectedHost(hostId)
@@ -192,7 +198,9 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         switch TVStorage.shared.currentMode {
         case .local:
             // Stop before Runtime moves so sync is not scanning a directory that is about to be renamed.
+#if !SIDE_LOAD
             SyncManager.shared.stopSync()
+#endif
         case .transfer:
             TVTransferClient.shared.stop()
         default:
@@ -238,6 +246,7 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         case .local:
             // The account status is still nil until the first callback. Treating that as signed-in
             // skipped source recovery and then never came back to it.
+#if !SIDE_LOAD
             guard Settings.iCloudSyncEnableValue else {
                 offerLocalRecovery()
                 return
@@ -249,6 +258,9 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                     offerLocalRecovery()
                 }
             }
+#else
+            offerLocalRecovery()
+#endif
         case .transfer:
             UIView.makeToast(message: R.string.localizable.tvCachePurgedRefetching())
         }

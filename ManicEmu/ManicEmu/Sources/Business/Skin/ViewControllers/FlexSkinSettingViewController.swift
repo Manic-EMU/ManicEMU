@@ -272,6 +272,16 @@ class FlexSkinSettingViewController: BaseViewController {
         navigationView.alpha = toneDown ? 0.2 : 1.0
     }
     
+    /// Limit rect for a released screen or button.
+    /// Other devices keep `UIScreen.main`. On iPhone Duo that screen can be the other display, so use the window this editor was laid out in.
+    private func editorLimitBounds() -> CGRect {
+        guard UIDevice.isPhoneDuo else { return UIScreen.main.bounds }
+        if let hostingWindow {
+            return hostingWindow.bounds
+        }
+        return view.bounds
+    }
+    
     private func resetSettings() {
         if let skinPath = skin.skinData?.filePath {
             do {
@@ -1048,16 +1058,17 @@ extension FlexSkinSettingViewController {
     // MARK: - 优化缩放（限制最大尺寸不超出屏幕）
     private func optimizeScale(for view: UIView) {
         let currentFrame = view.frame
+        let screenBounds = editorLimitBounds()
         
         func fixPosition() {
             let maxWidth = screensContainerView.frame.width
             let maxHeight = screensContainerView.frame.height
             
-            let edgeMinX = UIScreen.main.bounds.minX - screensContainerView.frame.minX
-            let edgeMaxX = UIScreen.main.bounds.width - screensContainerView.frame.maxX
+            let edgeMinX = screenBounds.minX - screensContainerView.frame.minX
+            let edgeMaxX = screenBounds.width - screensContainerView.frame.maxX
             
-            let edgeMinY = UIScreen.main.bounds.minY - screensContainerView.frame.minY
-            let edgeMaxY = UIScreen.main.bounds.height - screensContainerView.frame.maxY
+            let edgeMinY = screenBounds.minY - screensContainerView.frame.minY
+            let edgeMaxY = screenBounds.height - screensContainerView.frame.maxY
             
             // Bake before this frame write. Pinch and the fit animation below both leave the scale in `transform`.
             bakeScreenTransform(into: view)
@@ -1085,8 +1096,8 @@ extension FlexSkinSettingViewController {
             }
         }
         
-        let maxWidth = UIScreen.main.bounds.width
-        let maxHeight = UIScreen.main.bounds.height
+        let maxWidth = screenBounds.width
+        let maxHeight = screenBounds.height
         
         // Shrink to fit the screen, using the smaller axis so neither side overflows.
         if currentFrame.width > maxWidth || currentFrame.height > maxHeight {
@@ -1117,9 +1128,10 @@ extension FlexSkinSettingViewController {
         var finalCenter = view.center
         
         var isFixScreenOutside = false
+        let screenBounds = editorLimitBounds()
         
-        let edgeMinX = UIScreen.main.bounds.minX - screensContainerView.frame.minX
-        let edgeMaxX = UIScreen.main.bounds.width - screensContainerView.frame.maxX
+        let edgeMinX = screenBounds.minX - screensContainerView.frame.minX
+        let edgeMaxX = screenBounds.width - screensContainerView.frame.maxX
         
         // Step 1: 超出屏幕边缘 - 调整回可见区域（最高优先）
         if frame.minX < edgeMinX {
@@ -1130,8 +1142,8 @@ extension FlexSkinSettingViewController {
             isFixScreenOutside = true
         }
         
-        let edgeMinY = UIScreen.main.bounds.minY - screensContainerView.frame.minY
-        let edgeMaxY = UIScreen.main.bounds.height - screensContainerView.frame.maxY
+        let edgeMinY = screenBounds.minY - screensContainerView.frame.minY
+        let edgeMaxY = screenBounds.height - screensContainerView.frame.maxY
         
         if frame.minY < edgeMinY {
             finalCenter.y += (-frame.minY + edgeMinY)
@@ -1367,10 +1379,11 @@ extension FlexSkinSettingViewController {
     }
     
     private func clampItemCenter(_ center: CGPoint, size: CGSize) -> CGPoint {
-        let edgeMinX = UIScreen.main.bounds.minX - buttonsContainerView.frame.minX
-        let edgeMaxX = UIScreen.main.bounds.width - buttonsContainerView.frame.maxX
-        let edgeMinY = UIScreen.main.bounds.minY - buttonsContainerView.frame.minY
-        let edgeMaxY = UIScreen.main.bounds.height - buttonsContainerView.frame.maxY
+        let screenBounds = editorLimitBounds()
+        let edgeMinX = screenBounds.minX - buttonsContainerView.frame.minX
+        let edgeMaxX = screenBounds.width - buttonsContainerView.frame.maxX
+        let edgeMinY = screenBounds.minY - buttonsContainerView.frame.minY
+        let edgeMaxY = screenBounds.height - buttonsContainerView.frame.maxY
         
         let maxWidth = buttonsContainerView.frame.width
         let maxHeight = buttonsContainerView.frame.height
@@ -1491,10 +1504,10 @@ extension FlexSkinSettingViewController {
                 newWidth = newHeight * state.aspectRatio
             }
             
-            let edgeMinX = UIScreen.main.bounds.minX - buttonsContainerView.frame.minX
-            let edgeMaxX = UIScreen.main.bounds.width - buttonsContainerView.frame.maxX
-            //            let edgeMinY = UIScreen.main.bounds.minY - buttonsContainerView.frame.minY
-            let edgeMaxY = UIScreen.main.bounds.height - buttonsContainerView.frame.maxY
+            let screenBounds = editorLimitBounds()
+            let edgeMinX = screenBounds.minX - buttonsContainerView.frame.minX
+            let edgeMaxX = screenBounds.width - buttonsContainerView.frame.maxX
+            let edgeMaxY = screenBounds.height - buttonsContainerView.frame.maxY
             
             let maxWidth = buttonsContainerView.frame.width + edgeMaxX - state.anchor.x
             let maxHeight = buttonsContainerView.frame.height + edgeMaxY - state.anchor.y
@@ -1623,14 +1636,16 @@ extension FlexSkinSettingViewController {
     private func optimizeItemScale(for view: UIView, completion: (() -> Void)? = nil) {
         let currentFrame = view.frame
         
+        let screenBounds = editorLimitBounds()
+        
         func fixPosition() {
             let maxWidth = buttonsContainerView.frame.width
             let maxHeight = buttonsContainerView.frame.height
             
-            let edgeMinX = UIScreen.main.bounds.minX - buttonsContainerView.frame.minX
-            let edgeMaxX = UIScreen.main.bounds.width - buttonsContainerView.frame.maxX
-            let edgeMinY = UIScreen.main.bounds.minY - buttonsContainerView.frame.minY
-            let edgeMaxY = UIScreen.main.bounds.height - buttonsContainerView.frame.maxY
+            let edgeMinX = screenBounds.minX - buttonsContainerView.frame.minX
+            let edgeMaxX = screenBounds.width - buttonsContainerView.frame.maxX
+            let edgeMinY = screenBounds.minY - buttonsContainerView.frame.minY
+            let edgeMaxY = screenBounds.height - buttonsContainerView.frame.maxY
             
             var newFrame = view.frame
             var newOrigin = newFrame.origin
@@ -1662,8 +1677,8 @@ extension FlexSkinSettingViewController {
             return
         }
         
-        let maxWidth = UIScreen.main.bounds.width
-        let maxHeight = UIScreen.main.bounds.height
+        let maxWidth = screenBounds.width
+        let maxHeight = screenBounds.height
         
         if currentFrame.width > maxWidth || currentFrame.height > maxHeight {
             let widthScale = maxWidth / currentFrame.width
@@ -1689,11 +1704,12 @@ extension FlexSkinSettingViewController {
         let frame = view.frame
         var finalCenter = view.center
         var isFixScreenOutside = false
+        let screenBounds = editorLimitBounds()
         
-        let edgeMinX = UIScreen.main.bounds.minX - buttonsContainerView.frame.minX
-        let edgeMaxX = UIScreen.main.bounds.width - buttonsContainerView.frame.maxX
-        let edgeMinY = UIScreen.main.bounds.minY - buttonsContainerView.frame.minY
-        let edgeMaxY = UIScreen.main.bounds.height - buttonsContainerView.frame.maxY
+        let edgeMinX = screenBounds.minX - buttonsContainerView.frame.minX
+        let edgeMaxX = screenBounds.width - buttonsContainerView.frame.maxX
+        let edgeMinY = screenBounds.minY - buttonsContainerView.frame.minY
+        let edgeMaxY = screenBounds.height - buttonsContainerView.frame.maxY
         
         if frame.minX < edgeMinX {
             finalCenter.x += (-frame.minX + edgeMinX)

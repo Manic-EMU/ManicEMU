@@ -570,6 +570,11 @@
 	<dict>
 		<key>NSExceptionDomains</key>
 		<dict>
+			<key>100.64.0.0/10</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
 			<key>baidu.com</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
@@ -592,6 +597,8 @@
 		<string>_manicemu._tcp</string>
 		<string>_ra_netplay._tcp</string>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Manic EMU uses your local network to connect your iPhone, iPad and Apple TV, reach network shares, and find other players for online games.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

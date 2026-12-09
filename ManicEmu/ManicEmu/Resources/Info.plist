@@ -667,6 +667,11 @@
 	<dict>
 		<key>NSExceptionDomains</key>
 		<dict>
+			<key>100.64.0.0/10</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
 			<key>baidu.com</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>

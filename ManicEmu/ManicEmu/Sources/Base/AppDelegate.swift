@@ -121,17 +121,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // In-app purchase setup
         PurchaseManager.setup()
 
-        #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
         WatchSyncService.shared.activate()
-        #endif
+#endif
         
         // Membership changes
         NotificationCenter.default.addObserver(forName: R.NotificationName.MembershipChange, object: nil, queue: .main) { _ in
             // Non-members may only play as player one on external controllers
             ExternalGameControllerManager.shared.forceSetPlayerIndex = PurchaseManager.isMember ? 0 : nil
         }
+#if !SIDE_LOAD
         // Silent pushes drive CloudKit sync
         application.registerForRemoteNotifications()
+#endif
         
         #if !os(tvOS)
         //Enable the imitation keyboard blocking issue
@@ -201,6 +203,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     // APNs callback. Only silent pushes are enabled, for CloudKit sync.
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+#if !SIDE_LOAD
         Log.debug("收到APNS通知:\(userInfo)")
         if let dict = userInfo as? [String: NSObject],
             let notification = CKNotification(fromRemoteNotificationDictionary: dict),
@@ -208,5 +211,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             NotificationCenter.default.post(name: Notifications.cloudKitDataDidChangeRemotely.name, object: nil, userInfo: userInfo)
             completionHandler(.newData)
         }
+#else
+        completionHandler(.noData)
+#endif
     }
 }

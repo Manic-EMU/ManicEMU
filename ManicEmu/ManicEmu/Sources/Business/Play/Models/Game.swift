@@ -864,9 +864,6 @@ class Game: Object, ObjectUpdatable {
             return false
         }
         
-        if gameType == .ds && isPokeDaisyCore {
-            return false
-        }
         return true
     }
     

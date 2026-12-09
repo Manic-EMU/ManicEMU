@@ -978,7 +978,9 @@ extension GameType {
             self == .gb ||
             self == .gbc ||
             self == .gba ||
-            self == .vb {
+            self == .vb ||
+            self == ._32x ||
+            self == .gg {
             return true
         }
         return false

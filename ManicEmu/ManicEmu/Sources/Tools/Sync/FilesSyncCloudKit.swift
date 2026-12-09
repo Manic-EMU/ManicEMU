@@ -444,8 +444,11 @@ enum FilesSyncCloudRecord {
 
 /// Thin async wrapper over CloudKit operations on the private database.
 final class FilesSyncCloudStore {
+#if !SIDE_LOAD
+    // Sideload builds are not entitled for CloudKit. The default container traps on init.
     private let container = CKContainer.default()
     private var database: CKDatabase { container.privateCloudDatabase }
+#endif
     let backoff = FilesSyncBackoff()
     private static let zoneCreatedKey = "FilesSyncCloudZoneCreated"
     private let zoneID = FilesSyncCloudSchema.zoneID
@@ -469,7 +472,11 @@ final class FilesSyncCloudStore {
             operation.modifyRecordZonesResultBlock = { result in
                 continuation.resume(with: result)
             }
+#if !SIDE_LOAD
             database.add(operation)
+#else
+            continuation.resume(throwing: FilesSyncCloudError.cancelled)
+#endif
         }
         UserDefaults.standard.set(true, forKey: Self.zoneCreatedKey)
         Log.debug("[iCloud Sync] CloudKit zone ready \(zoneID.zoneName)")
@@ -530,7 +537,11 @@ final class FilesSyncCloudStore {
                     continuation.resume(throwing: error)
                 }
             }
+#if !SIDE_LOAD
             database.add(operation)
+#else
+            continuation.resume(throwing: FilesSyncCloudError.cancelled)
+#endif
         }
     }
     
@@ -572,7 +583,11 @@ final class FilesSyncCloudStore {
                 continuation.resume(returning: snapshot)
             }
             willStart?(operation)
+#if !SIDE_LOAD
             database.add(operation)
+#else
+            continuation.resume(throwing: FilesSyncCloudError.cancelled)
+#endif
         }
     }
     
@@ -609,7 +624,11 @@ final class FilesSyncCloudStore {
                 }
                 continuation.resume(returning: snapshot)
             }
+#if !SIDE_LOAD
             database.add(operation)
+#else
+            continuation.resume(throwing: FilesSyncCloudError.cancelled)
+#endif
         }
     }
     

@@ -499,13 +499,13 @@ class BIOSSelectionView: BaseView {
                             UIView.makeToast(message: R.string.localizable.biosImportSuccess((matchs+mameMatchs).reduce("") { $0 + $1.fileName + "\n" }))
                             
                             self.reloadImportState(gameType: gameType, updateViews: true)
-                            #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
                             let watchFirmware = ["gb_bios.bin", "gbc_bios.bin", "gba_bios.bin", "disksys.rom", "ngp_bios.bin", "ngpc_bios.bin"]
                             if matchs.contains(where: { watchFirmware.contains($0.fileName.lowercased()) }) {
                                 self.onBIOSImported?()
                                 WatchSyncService.shared.refresh()
                             }
-                            #endif
+#endif
                             
                             if gameType == .ds {
                                 let ndsBiosCompletion = gameType.isNDSBiosComplete()

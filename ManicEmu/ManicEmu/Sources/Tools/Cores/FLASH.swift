@@ -586,8 +586,10 @@ struct FLASH: DeltaCoreProtocol {
 class FLASHEmulatorBridge: EmulatorBridgeBase {
     static let shared = FLASHEmulatorBridge()
 
-    private var leftThumbstickPosition: CGPoint = .zero
-    private var stickDpad = AnalogDpadBits()
+    /// One stick vector per controller player index (0...3).
+    private static let portCount = 4
+    private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: FLASHEmulatorBridge.portCount)
+    private var stickDpads = [AnalogDpadBits](repeating: AnalogDpadBits(), count: FLASHEmulatorBridge.portCount)
     private var buttonDpad = AnalogDpadBits()
     private var sentKeys: Set<FLASHKey> = []
     private var skinToKey: [FLASHSkinButton: FLASHKey] = FLASHSkinButton.mapping(from: nil)
@@ -604,7 +606,7 @@ class FLASHEmulatorBridge: EmulatorBridgeBase {
         guard playerIndex >= 0,
               let gameInput = FLASHGameInput(rawValue: input) else { return }
 
-        if handleAnalog(gameInput, value: value, pressed: true) {
+        if handleAnalog(gameInput, value: value, pressed: true, playerIndex: playerIndex) {
             return
         }
 
@@ -621,7 +623,7 @@ class FLASHEmulatorBridge: EmulatorBridgeBase {
         guard playerIndex >= 0,
               let gameInput = FLASHGameInput(rawValue: input) else { return }
 
-        if handleAnalog(gameInput, value: 0, pressed: false) {
+        if handleAnalog(gameInput, value: 0, pressed: false, playerIndex: playerIndex) {
             return
         }
 
@@ -636,46 +638,56 @@ class FLASHEmulatorBridge: EmulatorBridgeBase {
 
     /// Keep opposite-axis values when only one thumbstick direction deactivates.
     @discardableResult
-    private func handleAnalog(_ input: FLASHGameInput, value: Double, pressed: Bool) -> Bool {
+    private func handleAnalog(_ input: FLASHGameInput, value: Double, pressed: Bool, playerIndex: Int) -> Bool {
+        switch input {
+        case .leftThumbstickUp, .leftThumbstickDown, .leftThumbstickLeft, .leftThumbstickRight:
+            break
+        default:
+            return false
+        }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return true }
+        var position = leftThumbstickPositions[playerIndex]
         switch input {
         case .leftThumbstickUp:
             if pressed {
-                leftThumbstickPosition.y = value
-            } else if leftThumbstickPosition.y > 0 {
-                leftThumbstickPosition.y = 0
+                position.y = value
+            } else if position.y > 0 {
+                position.y = 0
             }
         case .leftThumbstickDown:
             if pressed {
-                leftThumbstickPosition.y = -value
-            } else if leftThumbstickPosition.y < 0 {
-                leftThumbstickPosition.y = 0
+                position.y = -value
+            } else if position.y < 0 {
+                position.y = 0
             }
         case .leftThumbstickRight:
             if pressed {
-                leftThumbstickPosition.x = value
-            } else if leftThumbstickPosition.x > 0 {
-                leftThumbstickPosition.x = 0
+                position.x = value
+            } else if position.x > 0 {
+                position.x = 0
             }
         case .leftThumbstickLeft:
             if pressed {
-                leftThumbstickPosition.x = -value
-            } else if leftThumbstickPosition.x < 0 {
-                leftThumbstickPosition.x = 0
+                position.x = -value
+            } else if position.x < 0 {
+                position.x = 0
             }
         default:
             return false
         }
-        refreshStickDpad()
+        leftThumbstickPositions[playerIndex] = position
+        refreshStickDpad(playerIndex)
         return true
     }
 
-    private func refreshStickDpad() {
-        let x = leftThumbstickPosition.x
-        let y = leftThumbstickPosition.y
-        stickDpad.up.applyHysteresis(sample: y, press: analogPressThreshold, release: analogReleaseThreshold)
-        stickDpad.down.applyHysteresis(sample: -y, press: analogPressThreshold, release: analogReleaseThreshold)
-        stickDpad.right.applyHysteresis(sample: x, press: analogPressThreshold, release: analogReleaseThreshold)
-        stickDpad.left.applyHysteresis(sample: -x, press: analogPressThreshold, release: analogReleaseThreshold)
+    private func refreshStickDpad(_ port: Int) {
+        let position = leftThumbstickPositions[port]
+        var bits = stickDpads[port]
+        bits.up.applyHysteresis(sample: position.y, press: analogPressThreshold, release: analogReleaseThreshold)
+        bits.down.applyHysteresis(sample: -position.y, press: analogPressThreshold, release: analogReleaseThreshold)
+        bits.right.applyHysteresis(sample: position.x, press: analogPressThreshold, release: analogReleaseThreshold)
+        bits.left.applyHysteresis(sample: -position.x, press: analogPressThreshold, release: analogReleaseThreshold)
+        stickDpads[port] = bits
         syncKeys()
     }
 
@@ -692,13 +704,17 @@ class FLASHEmulatorBridge: EmulatorBridgeBase {
         return true
     }
 
-    /// OR analog + digital D-pad, then emit one keydown/keyup per mapped FLASHKey.
+    /// OR every port's stick with the digital D-pad. Ruffle has one keyboard, so a direction stays down while any port holds it.
     private func syncKeys() {
         var wanted: Set<FLASHKey> = []
-        if buttonDpad.up || stickDpad.up, let key = mappedKey(for: .up) { wanted.insert(key) }
-        if buttonDpad.down || stickDpad.down, let key = mappedKey(for: .down) { wanted.insert(key) }
-        if buttonDpad.left || stickDpad.left, let key = mappedKey(for: .left) { wanted.insert(key) }
-        if buttonDpad.right || stickDpad.right, let key = mappedKey(for: .right) { wanted.insert(key) }
+        let stickUp = stickDpads.contains { $0.up }
+        let stickDown = stickDpads.contains { $0.down }
+        let stickLeft = stickDpads.contains { $0.left }
+        let stickRight = stickDpads.contains { $0.right }
+        if buttonDpad.up || stickUp, let key = mappedKey(for: .up) { wanted.insert(key) }
+        if buttonDpad.down || stickDown, let key = mappedKey(for: .down) { wanted.insert(key) }
+        if buttonDpad.left || stickLeft, let key = mappedKey(for: .left) { wanted.insert(key) }
+        if buttonDpad.right || stickRight, let key = mappedKey(for: .right) { wanted.insert(key) }
 
         for key in sentKeys.subtracting(wanted) {
             press(key, pressed: false)

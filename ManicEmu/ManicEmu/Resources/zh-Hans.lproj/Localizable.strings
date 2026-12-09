@@ -1436,8 +1436,8 @@
 "PSVConfirmCross" = "交叉（欧美游戏）";
 "PSVConfirmCircle" = "圆形（日版游戏）";
 
-"PSVScreenTouch" = "已切换到屏幕触控。触摸游戏画面即可操作正面屏幕。";
 "PSVRearTouch" = "已切换到背面触控。触摸游戏画面即可操作背面触控板。";
+"PSVRearTouchTurnedOff" = "已关闭背面触控";
 
 "PSVTextInputTitle" = "请输入文字";
 "PSVTextInputDetail" = "此游戏需要你输入文字。";

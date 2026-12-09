@@ -450,7 +450,10 @@ final class FocusSystem {
     /// Focus `view` manually; only meaningful inside the current context's rootView.
     func focus(_ view: UIView) {
         guard let context = currentContext else { return }
-        if let container = FocusEngine.focusContainer(for: view), view !== container {
+        if FocusEngine.isContentScrollFocusTarget(view) {
+            // Do not enterContainer: that isolates D-pad on cells this scroller does not have.
+            setFocus(view, container: nil, context: context)
+        } else if let container = FocusEngine.focusContainer(for: view), view !== container {
             enterContainer(container, from: nil, preferred: view, context: context)
         } else if let container = view as? (UIView & FocusContainer), view.isFocusable {
             enterContainer(container, from: nil, preferred: nil, context: context)
@@ -583,6 +586,15 @@ final class FocusSystem {
             }
         }
 
+        // No focusable children: consume the key as a scroll step while this axis can still move.
+        // lastHop stays the entry hop, so the opposite direction still returns there once the edge is reached.
+        if exitingContainer == nil,
+           let scrollView = focusedView as? UIScrollView,
+           FocusEngine.isContentScrollFocusTarget(scrollView),
+           FocusEngine.scrollContentFocus(scrollView, direction: direction) {
+            return
+        }
+
         if tryReverseHop(direction, from: originView, in: context, exitingContainer: exitingContainer) {
             return
         }
@@ -634,7 +646,9 @@ final class FocusSystem {
            previous === exiting || previous.isDescendant(of: exiting) {
             return false
         }
-        let stillFocusable = previous.fk_canFocus || FocusEngine.focusContainer(for: previous) != nil
+        let stillFocusable = previous.fk_canFocus
+            || FocusEngine.isContentScrollFocusTarget(previous)
+            || FocusEngine.focusContainer(for: previous) != nil
         guard stillFocusable else { return false }
 
         applyNavigationTarget(previous, direction: direction, context: context)
@@ -649,6 +663,10 @@ final class FocusSystem {
 
     /// After a page-level hit: enter the container if the target lives inside one.
     private func applyNavigationTarget(_ target: UIView, direction: FocusDirection?, context: FocusContext) {
+        if FocusEngine.isContentScrollFocusTarget(target) {
+            setFocus(target, container: nil, context: context, direction: direction)
+            return
+        }
         if let container = FocusEngine.focusContainer(for: target), target !== container {
             enterContainer(container, from: direction, preferred: target, context: context, notifyDirection: direction)
         } else if let container = target as? (UIView & FocusContainer), target.isFocusable {
@@ -665,6 +683,11 @@ final class FocusSystem {
             if container.performPrimaryActionOnFocused() { return }
         }
         if let focusedView, focusedView !== focusedContainer {
+            if FocusEngine.isContentScrollFocusTarget(focusedView) {
+                // UITextView's own tap gestures would start selection or editing.
+                if focusedView.onFocusConfirm?() == true { return }
+                return
+            }
             focusedView.fk_performPrimaryAction()
         }
     }
@@ -770,18 +793,26 @@ final class FocusSystem {
     }
 
     private func establishInitialFocus(in context: FocusContext, direction: FocusDirection? = nil) {
-        // 1. 焦点记忆
+        // 1. Remembered focus.
         if let remembered = context.lastFocusedView, remembered.window != nil, isView(remembered, inside: context) {
+            if FocusEngine.isContentScrollFocusTarget(remembered) {
+                setFocus(remembered, container: nil, context: context, direction: direction)
+                return
+            }
             if let container = remembered as? (UIView & FocusContainer), remembered.isFocusable {
                 enterContainer(container, from: nil, preferred: nil, context: context, notifyDirection: direction)
                 return
             }
-            // 记忆的是容器内部的 cell/子视图：必须重新进入容器（容器自带位置记忆），
-            // 直接 setFocus 会绕过容器导致后续导航脱离容器管理
+            // Remembered cell or subview: re-enter its container so later moves stay under it.
+            // setFocus on the cell would skip the container's own position memory.
             var ancestor = remembered.superview
             while let view = ancestor {
                 if let container = view as? (UIView & FocusContainer), view.isFocusable {
-                    enterContainer(container, from: nil, preferred: nil, context: context, notifyDirection: direction)
+                    if FocusEngine.isContentScrollFocusTarget(view) {
+                        setFocus(view, container: nil, context: context, direction: direction)
+                    } else {
+                        enterContainer(container, from: nil, preferred: nil, context: context, notifyDirection: direction)
+                    }
                     return
                 }
                 ancestor = view.superview
@@ -791,18 +822,18 @@ final class FocusSystem {
                 return
             }
         }
-        // 2. 指定的初始焦点
+        // 2. Preferred initial focus.
         if let preferred = context.preferredFocusView?(), preferred.window != nil {
             focus(preferred)
             return
         }
-        // 3. 左上角最近的候选
+        // 3. Top-leading candidate.
         guard let root = context.rootView else { return }
         guard let initial = FocusEngine.initialCandidate(in: root) else { return }
         applyNavigationTarget(initial, direction: direction, context: context)
     }
 
-    /// 焦点视图可能已被移出视图层级（reload、页面变化），失效则清理状态
+    /// Drop focus when its view has left the hierarchy or can no longer be focused.
     private func validateFocusState(in context: FocusContext) {
         if let container = focusedContainer {
             if container.window == nil || !isView(container, inside: context) {
@@ -811,7 +842,8 @@ final class FocusSystem {
             return
         }
         if let view = focusedView {
-            if view.window == nil || !isView(view, inside: context) || !view.fk_canFocus {
+            let canStay = view.fk_canFocus || FocusEngine.isContentScrollFocusTarget(view)
+            if view.window == nil || !isView(view, inside: context) || !canStay {
                 clearCurrentFocus()
             }
         }

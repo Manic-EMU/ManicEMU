@@ -34,17 +34,21 @@ class SyncManager: NSObject {
     
     private override init() {
         super.init()
+#if !SIDE_LOAD
         updateiCloudAccountstatus()
         iCloudAccountChangedNotification = NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { [weak self] _ in
             self?.updateiCloudAccountstatus()
         }
+#endif
     }
     
     func startSync() {
+#if !SIDE_LOAD
         if realmSyncEngine == nil {
             setupRealmSync()
         }
         FilesSyncManager.shared.start()
+#endif
     }
     
     func stopSync() {
@@ -53,6 +57,7 @@ class SyncManager: NSObject {
     }
     
     private func setupRealmSync() {
+#if !SIDE_LOAD
         guard realmSyncEngine == nil else { return }
         IceCream.shared.logAction = { Log.debug($0) }
         let configuration = Database.realm.configuration
@@ -78,6 +83,7 @@ class SyncManager: NSObject {
                 Log.debug("[iCloud Sync]数据库同步初始化结束")
             }
         }
+#endif
     }
     
     private func updateiCloudAccountstatus() {

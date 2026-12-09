@@ -216,8 +216,10 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
     /// When true, game-picture touches go to the rear touchpad. Default is the front screen.
     var rearTouchEnabled = false
     
-    private var leftThumbstickPosition: CGPoint = .zero
-    private var rightThumbstickPosition: CGPoint = .zero
+    /// One stick vector per controller player index (0...3). Vita3K exposes a single stick pair, so only port 0 is forwarded.
+    private static let portCount = 4
+    private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: PSVEmulatorBridge.portCount)
+    private var rightThumbstickPositions = [CGPoint](repeating: .zero, count: PSVEmulatorBridge.portCount)
     /// Host gain kept while muted. `core.volume` is forced to 0 for that time.
     private var listeningVolume: Float = 1
     private var textInputDismiss: (() -> Void)?
@@ -493,60 +495,66 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-        guard playerIndex == 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == PSVGameInput.leftThumbstickUp.rawValue || input == PSVGameInput.leftThumbstickDown.rawValue {
-            leftThumbstickPosition.y = input == PSVGameInput.leftThumbstickUp.rawValue ? value : -value
-            updateLeftStick()
+            leftThumbstickPositions[playerIndex].y = input == PSVGameInput.leftThumbstickUp.rawValue ? value : -value
+            updateLeftStick(port: playerIndex)
         } else if input == PSVGameInput.leftThumbstickLeft.rawValue || input == PSVGameInput.leftThumbstickRight.rawValue {
-            leftThumbstickPosition.x = input == PSVGameInput.leftThumbstickRight.rawValue ? value : -value
-            updateLeftStick()
+            leftThumbstickPositions[playerIndex].x = input == PSVGameInput.leftThumbstickRight.rawValue ? value : -value
+            updateLeftStick(port: playerIndex)
         } else if input == PSVGameInput.rightThumbstickUp.rawValue || input == PSVGameInput.rightThumbstickDown.rawValue {
-            rightThumbstickPosition.y = input == PSVGameInput.rightThumbstickUp.rawValue ? value : -value
-            updateRightStick()
+            rightThumbstickPositions[playerIndex].y = input == PSVGameInput.rightThumbstickUp.rawValue ? value : -value
+            updateRightStick(port: playerIndex)
         } else if input == PSVGameInput.rightThumbstickLeft.rawValue || input == PSVGameInput.rightThumbstickRight.rawValue {
-            rightThumbstickPosition.x = input == PSVGameInput.rightThumbstickRight.rawValue ? value : -value
-            updateRightStick()
-        } else if let gameInput = PSVGameInput(rawValue: input) {
+            rightThumbstickPositions[playerIndex].x = input == PSVGameInput.rightThumbstickRight.rawValue ? value : -value
+            updateRightStick(port: playerIndex)
+        } else if playerIndex == 0, let gameInput = PSVGameInput(rawValue: input) {
             setCoreButton(gameInput, pressed: true)
         }
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
-        guard playerIndex == 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == PSVGameInput.leftThumbstickUp.rawValue || input == PSVGameInput.leftThumbstickDown.rawValue {
-            leftThumbstickPosition.y = 0
-            updateLeftStick()
+            leftThumbstickPositions[playerIndex].y = 0
+            updateLeftStick(port: playerIndex)
         } else if input == PSVGameInput.leftThumbstickLeft.rawValue || input == PSVGameInput.leftThumbstickRight.rawValue {
-            leftThumbstickPosition.x = 0
-            updateLeftStick()
+            leftThumbstickPositions[playerIndex].x = 0
+            updateLeftStick(port: playerIndex)
         } else if input == PSVGameInput.rightThumbstickUp.rawValue || input == PSVGameInput.rightThumbstickDown.rawValue {
-            rightThumbstickPosition.y = 0
-            updateRightStick()
+            rightThumbstickPositions[playerIndex].y = 0
+            updateRightStick(port: playerIndex)
         } else if input == PSVGameInput.rightThumbstickLeft.rawValue || input == PSVGameInput.rightThumbstickRight.rawValue {
-            rightThumbstickPosition.x = 0
-            updateRightStick()
-        } else if let gameInput = PSVGameInput(rawValue: input) {
+            rightThumbstickPositions[playerIndex].x = 0
+            updateRightStick(port: playerIndex)
+        } else if playerIndex == 0, let gameInput = PSVGameInput(rawValue: input) {
             setCoreButton(gameInput, pressed: false)
         }
     }
     
-    private func updateLeftStick() {
+    private func updateLeftStick(port: Int) {
+        guard port == 0 else { return }
 #if !SIMULATOR
-        core.setLeftStickX(Float(leftThumbstickPosition.x), y: Float(leftThumbstickPosition.y))
+        let position = leftThumbstickPositions[port]
+        core.setLeftStickX(Float(position.x), y: Float(position.y))
 #endif
     }
     
-    private func updateRightStick() {
+    private func updateRightStick(port: Int) {
+        guard port == 0 else { return }
 #if !SIMULATOR
-        core.setRightStickX(Float(rightThumbstickPosition.x), y: Float(rightThumbstickPosition.y))
+        let position = rightThumbstickPositions[port]
+        core.setRightStickX(Float(position.x), y: Float(position.y))
 #endif
     }
     
     override func resetInputs() {
-        leftThumbstickPosition = .zero
-        rightThumbstickPosition = .zero
-        updateLeftStick()
-        updateRightStick()
+        for port in 0..<Self.portCount {
+            leftThumbstickPositions[port] = .zero
+            rightThumbstickPositions[port] = .zero
+        }
+        updateLeftStick(port: 0)
+        updateRightStick(port: 0)
     }
     
     /// Skin buttons follow the libretro RetroPad layout: A = Circle, B = Cross, X = Triangle, Y = Square.
@@ -868,12 +876,17 @@ extension PSVEmulatorBridge {
             let unpacked = staging.appendingPathComponent("unpacked", isDirectory: true)
             try FileManager.default.createDirectory(at: unpacked, withIntermediateDirectories: true)
             guard let archive = ZIPFoundation.Archive(url: url, accessMode: .read) else { throw PSVContentError.invalidPackage }
+            var packed: [(entry: ZIPFoundation.Entry, path: String)] = []
             for entry in archive {
-                let name = entry.path.replacingOccurrences(of: "\\", with: "/")
+                let name = normalizedSaveEntryPath(entry.path)
                 guard entry.type == .file, isSafeRelativePath(name) else { continue }
-                let out = unpacked.appendingPathComponent(name)
+                packed.append((entry, name))
+            }
+            let names = saveEntryPathsStrippingGluedPrivateFolder(packed.map(\.path))
+            for (offset, item) in packed.enumerated() {
+                let out = unpacked.appendingPathComponent(names[offset])
                 try FileManager.default.createDirectory(at: out.deletingLastPathComponent(), withIntermediateDirectories: true)
-                _ = try archive.extract(entry, to: out)
+                _ = try archive.extract(item.entry, to: out)
             }
             source = unpacked
         }
@@ -1233,6 +1246,27 @@ private extension PSVEmulatorBridge {
     
     static func isSafeRelativePath(_ name: String) -> Bool {
         !name.isEmpty && !name.contains("..") && !name.hasPrefix("/")
+    }
+
+    /// Some zips store `/SlotParam_0.bin`. Drop the leading slash so the entry stays inside the staging folder.
+    static func normalizedSaveEntryPath(_ raw: String) -> String {
+        var name = raw.replacingOccurrences(of: "\\", with: "/")
+        while name.hasPrefix("/") {
+            name.removeFirst()
+        }
+        return name
+    }
+
+    /// A `private` folder is sometimes concatenated onto every file (`privateSlotParam_0.bin`). Vita3K reads `SlotParam_0.bin`.
+    static func saveEntryPathsStrippingGluedPrivateFolder(_ paths: [String]) -> [String] {
+        let prefix = "private"
+        let glued = !paths.isEmpty && paths.allSatisfy { path in
+            guard !path.contains("/"), path.hasPrefix(prefix) else { return false }
+            let rest = path.dropFirst(prefix.count)
+            return rest.contains(".") && !rest.hasPrefix(".")
+        }
+        guard glued else { return paths }
+        return paths.map { String($0.dropFirst(prefix.count)) }
     }
     
     static func xmlAttribute(_ value: String) -> String {

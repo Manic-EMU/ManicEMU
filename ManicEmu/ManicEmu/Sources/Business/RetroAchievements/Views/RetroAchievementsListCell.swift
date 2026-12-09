@@ -228,6 +228,10 @@ class RetroAchievementsListCell: UICollectionViewCell {
             cell.setData(achievement: achievement, isHardcoreList: isHardcoreList)
             cell.enablePressEffect = true
             cell.focusEffectStyle = .roundCorner
+            cell.onFocusChange = { [weak self] isFocus in
+                guard let self, isFocus else { return }
+                self.collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: true)
+            }
             return cell
         }
         

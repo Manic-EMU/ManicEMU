@@ -801,10 +801,12 @@ final class TVTransferClient {
         }
         let gameId = game.id
         let coreName = Self.coreDirectoryName(for: game)
-        let romPath = game.romUrl.isFileURL ? game.romUrl.path : nil
-        let savePath = game.gameSaveUrl.isFileURL ? game.gameSaveUrl.path : nil
+        // PSV and Symbian install into the core directory. romUrl is not a file that can be fetched.
+        let installedInCore = Self.installsIntoCoreDirectory(game)
+        let romPath = installedInCore ? nil : (game.romUrl.isFileURL ? game.romUrl.path : nil)
+        let savePath = installedInCore ? nil : (game.gameSaveUrl.isFileURL ? game.gameSaveUrl.path : nil)
         let multiRoot: String? = {
-            guard game.isMultiFileGame, game.romUrl.isFileURL else { return nil }
+            guard !installedInCore, game.isMultiFileGame, game.romUrl.isFileURL else { return nil }
             return ManicTransferProtocol.documentsRelative(forLocalPath: game.romUrl.deletingLastPathComponent().path)
         }()
         let saveWire = savePath.flatMap { ManicTransferProtocol.wirePath(forLocalPath: $0) }
@@ -921,10 +923,11 @@ final class TVTransferClient {
         }
     }
     
-    /// Queue a single-file battery save. Directory saves (PSP, 3DS) are uploaded file-by-file in `pushGameFiles`.
+    /// Queue a single-file battery save. Directory saves (PSP, 3DS) and installed cores (PSV, Symbian) go out with `pushGameFiles`.
     private func enqueueSaveFile(gameId: String) {
         var isDirectory: ObjCBool = false
         guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId),
+              !Self.installsIntoCoreDirectory(game),
               FileManager.default.fileExists(atPath: game.gameSaveUrl.path, isDirectory: &isDirectory),
               !isDirectory.boolValue,
               let wirePath = ManicTransferProtocol.wirePath(forLocalPath: game.gameSaveUrl.path),
@@ -1597,10 +1600,19 @@ extension TVTransferClient {
         try await upload(host: host, fileURL: URL(fileURLWithPath: localPath), wirePath: wire)
     }
     
-    /// `Documents/<core name>`, except 3DS, whose saves and system files always live in `Documents/3DS`.
+    /// PSV and Symbian have no ROM file. The installed title, firmware, and saves live in the core directory.
+    private static func installsIntoCoreDirectory(_ game: Game) -> Bool {
+        game.gameType == .psv || game.gameType == .symbian
+    }
+    
+    /// `Documents/<core name>`. 3DS always uses `Documents/3DS`. PSV is not a libretro core, so it uses Vita3K.
+    /// Symbian's libretro core name is already the EKA2L1 directory.
     private static func coreDirectoryName(for game: Game) -> String? {
         if game.gameType == ._3ds {
             return ManicTransferProtocol.documentsRelative(forLocalPath: R.Path.ThreeDS) ?? "3DS"
+        }
+        if game.gameType == .psv {
+            return ManicTransferProtocol.documentsRelative(forLocalPath: R.Path.Vita3K) ?? EmulationCore.Vita3K.name
         }
         return game.libretroCore?.name
     }
@@ -1608,7 +1620,8 @@ extension TVTransferClient {
     private func pushGameFiles(host: HostRecord, gameId: String) async -> Bool {
         let paths: (core: String?, save: String?)? = await MainActor.run {
             guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId) else { return nil }
-            let save = game.gameSaveUrl.isFileURL ? game.gameSaveUrl.path : nil
+            // Installed titles keep saves inside the core directory pushed below.
+            let save = Self.installsIntoCoreDirectory(game) ? nil : (game.gameSaveUrl.isFileURL ? game.gameSaveUrl.path : nil)
             return (Self.coreDirectoryName(for: game), save)
         }
         guard let paths else { return false }

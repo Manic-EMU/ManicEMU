@@ -254,6 +254,7 @@ final class FilesSyncManager {
     }
     
     func cloudFileExists(localFilePath: String, completion: ((Bool) -> Void)? = nil) {
+#if !SIDE_LOAD
         guard let relative = FilesSyncPolicy.documentsRelativePath(from: localFilePath) else {
             completion?(false)
             return
@@ -264,6 +265,9 @@ final class FilesSyncManager {
                 completion?(exists)
             }
         }
+#else
+        completion?(false)
+#endif
     }
     
     func reconcile() {
@@ -368,17 +372,21 @@ final class FilesSyncManager {
     }
     
     func handleDidBecomeActive() {
+#if !SIDE_LOAD
         Log.debug("[iCloud Sync] Manager.handleDidBecomeActive main=\(Thread.isMainThread)")
         engine.handleDidBecomeActive()
+#endif
     }
     
     func handleAccountChange() {
+#if !SIDE_LOAD
         Log.debug("[iCloud Sync] Manager.handleAccountChange enabled=\(Settings.iCloudSyncEnableValue)")
         engine.resetForAccountChange()
         stop()
         if Settings.iCloudSyncEnableValue {
             start()
         }
+#endif
     }
     
     // MARK: - Legacy iCloud Drive
@@ -389,6 +397,7 @@ final class FilesSyncManager {
     /// Deletes the iCloud Drive `Documents` copy left by versions before 2.1.0 and turns the
     /// read-only bridge off on this device. Completion runs on the main thread.
     func deleteLegacyDrive(completion: @escaping (Error?) -> Void) {
+#if !SIDE_LOAD
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 try FilesSyncLegacyDrive.deleteDocuments()
@@ -405,6 +414,9 @@ final class FilesSyncManager {
                 DispatchQueue.main.async { completion(error) }
             }
         }
+#else
+        DispatchQueue.main.async { completion(nil) }
+#endif
     }
     
     // MARK: - Zone deleted

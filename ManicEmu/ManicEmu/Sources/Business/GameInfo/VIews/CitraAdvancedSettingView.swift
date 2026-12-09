@@ -244,7 +244,8 @@ class CitraAdvancedSettingView: BaseView {
             LimitedTextInputView.show(title: item.key,
                                       detail: item.note,
                                       text: currentString(for: item),
-                                      limitedType: limitedType) { [weak self] result in
+                                      limitedType: limitedType,
+                                      confirmAction: { [weak self] result in
                 guard let self else { return }
                 var writeString: String? = nil
                 if let int = result as? Int {
@@ -257,7 +258,7 @@ class CitraAdvancedSettingView: BaseView {
                 guard let writeString else { return }
                 self.writeValue(item: item, value: writeString)
                 self.listView.updateCellData(self.makeCell(for: item), indexPath: indexPath)
-            }
+            })
         }
     }
     

@@ -162,6 +162,7 @@ class RetroAchievementsDetailView: BaseView {
                 let roundContainer = RoundAndBorderView(roundCorner: .allCorners, borderColor: R.Color.Border, borderWidth: 2)
                 if #available(iOS 26.0, tvOS 26.0, *) {
                     roundContainer.makeGlass()
+                    roundContainer.isFocusable = true
                 } else {
                     roundContainer.backgroundColor = R.Color.BackgroundSecondary
                     roundContainer.enablePressEffect = true

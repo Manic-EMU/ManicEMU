@@ -1439,8 +1439,8 @@ Press the controller button to complete mapping...";
 "PSVMemoryMappingOff" = "Off";
 "PSVConfirmCross" = "Cross (Western games)";
 "PSVConfirmCircle" = "Circle (Japanese games)";
-"PSVScreenTouch" = "Switched to screen touch. Touches on the game picture control the front screen.";
 "PSVRearTouch" = "Switched to rear touch. Touches on the game picture control the rear touchpad.";
+"PSVRearTouchTurnedOff" = "Turned off rear touch";
 "PSVTextInputTitle" = "Enter text";
 "PSVTextInputDetail" = "This game is asking you to enter text.";
 "ToggleCompanion" = "Game Companion";
@@ -1458,3 +1458,10 @@ Press the controller button to complete mapping...";
 
 "PSVTrophies" = "Trophies";
 "PSVTrophiesUnlocked" = "Unlocked %d/%d";
+
+"PlatformDefaultCoreSettings" = "Default %@ Core Settings";
+
+"ShakeAction" = "模拟摇晃";
+"ShakeActionUnsupported" = "只有 %@ 支持模拟摇晃";
+
+"JitEnvironmentExpired" = "JIT environment is no longer valid";

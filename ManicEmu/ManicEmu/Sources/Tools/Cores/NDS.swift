@@ -119,21 +119,23 @@ struct DS: DeltaCoreProtocol {
 class DSEmulatorBridge : EmulatorBridgeBase {
     static let shared = DSEmulatorBridge()
 
-    private var leftThumbstickPosition: CGPoint = .zero
-    private var rightThumbstickPosition: CGPoint = .zero
+    /// One stick vector per controller player index (0...3).
+    private static let portCount = 4
+    private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: DSEmulatorBridge.portCount)
+    private var rightThumbstickPositions = [CGPoint](repeating: .zero, count: DSEmulatorBridge.portCount)
     private var touchPointX: CGFloat? = nil
     private var touchPointY: CGFloat? = nil
     var touchInputFrame: CGRect = .zero
 
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-        guard playerIndex >= 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         
         if input == DSGameInput.rightThumbstickUp || input == DSGameInput.rightThumbstickDown {
-            rightThumbstickPosition.y = input == DSGameInput.rightThumbstickUp ? value : -value
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].y = input == DSGameInput.rightThumbstickUp ? value : -value
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == DSGameInput.rightThumbstickLeft || input == DSGameInput.rightThumbstickRight {
-            rightThumbstickPosition.x = input == DSGameInput.rightThumbstickRight ? value : -value
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].x = input == DSGameInput.rightThumbstickRight ? value : -value
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else {
             if input == DSGameInput.touchScreenX || input == DSGameInput.touchScreenY {
                 if input == DSGameInput.touchScreenX {
@@ -183,12 +185,13 @@ class DSEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == DSGameInput.rightThumbstickUp || input == DSGameInput.rightThumbstickDown {
-            rightThumbstickPosition.y = 0
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].y = 0
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == DSGameInput.rightThumbstickLeft || input == DSGameInput.rightThumbstickRight {
-            rightThumbstickPosition.x = 0
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].x = 0
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else {
             if input == DSGameInput.touchScreenX || input == DSGameInput.touchScreenY {
                 if input == DSGameInput.touchScreenX {

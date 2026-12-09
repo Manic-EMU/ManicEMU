@@ -393,7 +393,7 @@ class LibretroCoreConfigsView: BaseView {
                                 .iconTitleChevronCell(icon: .symbolImage(R.image.controller_iconSymbols()),
                                                       title: R.string.localizable.moreGamesSetting()),
                                 .iconTitleDetailCheckCell(icon: .symbolImage(R.image.category_iconSymbols()),
-                                                          title: R.string.localizable.platformDefaultSkin(gameType.localizedShortName),
+                                                          title: R.string.localizable.platformDefaultCoreSettings(gameType.localizedShortName),
                                                           isSelected: isGameTypeDefaultConfig()),
                                 .iconTitleChevronCell(icon: .symbolImage(R.image.refresh_iconSymbols()),
                                                       title: R.string.localizable.resetGameCoreSettings()),

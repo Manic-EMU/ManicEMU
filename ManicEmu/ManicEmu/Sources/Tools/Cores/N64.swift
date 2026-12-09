@@ -116,17 +116,19 @@ class N64EmulatorBridge : EmulatorBridgeBase {
         case up, down, left, right
     }
     
-    private var thumbstickPosition: CGPoint = .zero
-    private var cStickPressDirection: CStickDirection? = nil
+    /// One stick vector per controller player index (0...3).
+    private static let portCount = 4
+    private var thumbstickPositions = [CGPoint](repeating: .zero, count: N64EmulatorBridge.portCount)
+    private var cStickDirections = [CStickDirection?](repeating: nil, count: N64EmulatorBridge.portCount)
 
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-        guard playerIndex >= 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == N64GameInput.analogStickUp || input == N64GameInput.analogStickDown {
-            thumbstickPosition.y = input == N64GameInput.analogStickUp ? value : -value
-            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPosition.x, y: thumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            thumbstickPositions[playerIndex].y = input == N64GameInput.analogStickUp ? value : -value
+            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPositions[playerIndex].x, y: thumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == N64GameInput.analogStickLeft || input == N64GameInput.analogStickRight {
-            thumbstickPosition.x = input == N64GameInput.analogStickRight ? value : -value
-            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPosition.x, y: thumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            thumbstickPositions[playerIndex].x = input == N64GameInput.analogStickRight ? value : -value
+            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPositions[playerIndex].x, y: thumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if handleCStickInput(input, value: value, playerIndex: playerIndex, press: true) {
 #if DEBUG
 Log.debug("🎮 \(objectInfo(self)) 点击了:cStick")
@@ -161,14 +163,15 @@ Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == N64GameInput.analogStickUp || input == N64GameInput.analogStickDown {
-            thumbstickPosition.y = 0
-            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPosition.x, y: thumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            thumbstickPositions[playerIndex].y = 0
+            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPositions[playerIndex].x, y: thumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == N64GameInput.analogStickLeft || input == N64GameInput.analogStickRight {
-            thumbstickPosition.x = 0
-            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPosition.x, y: thumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            thumbstickPositions[playerIndex].x = 0
+            LibretroCore.sharedInstance().moveStick(true, x: thumbstickPositions[playerIndex].x, y: thumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if handleCStickInput(input, value: 0, playerIndex: playerIndex, press: false) {
-            //释放了cstick
+            // Released this port's C-stick.
         } else {
             if let gameInput = N64GameInput(rawValue: input),
                 let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
@@ -181,24 +184,24 @@ Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
         var position: CGPoint? = nil
         if press {
             if input == N64GameInput.cUp, value > 0.5 {
-                cStickPressDirection = .up
+                cStickDirections[playerIndex] = .up
                 position = CGPoint(x: 0, y: 1)
             } else if  input == N64GameInput.cDown, value > 0.5 {
-                cStickPressDirection = .down
+                cStickDirections[playerIndex] = .down
                 position = CGPoint(x: 0, y: -1)
             } else if input == N64GameInput.cLeft, value > 0.5 {
-                cStickPressDirection = .left
+                cStickDirections[playerIndex] = .left
                 position = CGPoint(x: -1, y: 0)
             } else if input == N64GameInput.cRight, value > 0.5 {
-                cStickPressDirection = .right
+                cStickDirections[playerIndex] = .right
                 position = CGPoint(x: 1, y: 0)
             }
         } else {
-            if (input == N64GameInput.cUp && cStickPressDirection == .up) ||
-                (input == N64GameInput.cDown && cStickPressDirection == .down) ||
-                (input == N64GameInput.cLeft && cStickPressDirection == .left) ||
-                (input == N64GameInput.cRight && cStickPressDirection == .right) {
-                cStickPressDirection = nil
+            if (input == N64GameInput.cUp && cStickDirections[playerIndex] == .up) ||
+                (input == N64GameInput.cDown && cStickDirections[playerIndex] == .down) ||
+                (input == N64GameInput.cLeft && cStickDirections[playerIndex] == .left) ||
+                (input == N64GameInput.cRight && cStickDirections[playerIndex] == .right) {
+                cStickDirections[playerIndex] = nil
                 position = CGPoint(x: 0, y: 0)
             }
         }

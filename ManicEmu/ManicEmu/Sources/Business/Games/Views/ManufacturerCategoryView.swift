@@ -85,6 +85,7 @@ class ManufacturerCategoryView: BaseView {
         view.alwaysBounceVertical = false
         view.allowsSelection = true
         view.allowsMultipleSelection = false
+        view.masksToBounds = false
         return view
     }()
     

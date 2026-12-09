@@ -54,10 +54,14 @@ enum FilesSyncUbiquity {
     /// One request. Repeating it does not make a missing container appear, and sleeping here
     /// stalls every transfer that is waiting on the result.
     private static func probeContainer() -> Bool {
+#if !SIDE_LOAD
         let url = FileManager.default.url(forUbiquityContainerIdentifier: containerIdentifier)
         let token = FileManager.default.ubiquityIdentityToken != nil
         Log.debug("[iCloud Sync] ubiquity container url=\(url?.path ?? "nil") token=\(token)")
         return url != nil
+#else
+        return false
+#endif
     }
 }
 
@@ -74,11 +78,11 @@ enum FilesSyncLegacyDrive {
     /// Whether the read-only bridge may run. The Drive inventory decides whether there is
     /// anything to import.
     static var isActive: Bool {
-        #if os(tvOS)
-        return false
-        #else
+#if !SIDE_LOAD && !os(tvOS)
         return !isRetired
-        #endif
+#else
+        return false
+#endif
     }
     
     static func markRetired() {
@@ -92,8 +96,12 @@ enum FilesSyncLegacyDrive {
     
     /// Blocks on the iCloud daemon; call off the main thread.
     static func documentsURL() -> URL? {
+#if !SIDE_LOAD
         FileManager.default.url(forUbiquityContainerIdentifier: FilesSyncUbiquity.containerIdentifier)?
             .appendingPathComponent("Documents", isDirectory: true)
+#else
+        nil
+#endif
     }
     
     /// Logical bytes under Drive `Documents`, including files not downloaded to this device.
@@ -216,6 +224,7 @@ final class FilesSyncIO {
             }
         }
         if let cached { return cached }
+#if !SIDE_LOAD
         Log.debug("[iCloud Sync] CloudDrive init begin main=\(Thread.isMainThread)")
         let startedAt = Date()
         let drive = try await CloudDrive(ubiquityContainerIdentifier: FilesSyncUbiquity.containerIdentifier,
@@ -227,6 +236,9 @@ final class FilesSyncIO {
             cloudDrive = drive
             return drive
         }
+#else
+        throw FilesSyncIOError.notSignedIn
+#endif
     }
     
     private func withStateLock<T>(_ body: () -> T) -> T {

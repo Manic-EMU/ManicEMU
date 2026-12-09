@@ -58,6 +58,7 @@ enum MappingOption: String, CaseIterable {
     case wswanRotation
     case ndsLidToggle
     case skinButtonBinding
+    case shakeAction
     
     //Both the key and the value need to be unique
     static let GameOptionMappings: BiMap<MappingOption, GameOption> = [
@@ -96,7 +97,8 @@ enum MappingOption: String, CaseIterable {
         .coreSettings: .coreSettings,
         .wswanRotation: .wswanRotation,
         .ndsLidToggle: .ndsLidToggle,
-        .skinButtonBinding: .skinButtonBinding
+        .skinButtonBinding: .skinButtonBinding,
+        .shakeAction: .shakeAction
     ]
     
     static func availableOptions(games: [Game]) -> [Self] {

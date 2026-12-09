@@ -63,6 +63,7 @@ final class FilesSyncWatchers: NSObject {
     }
     
     func start() {
+#if !SIDE_LOAD
         lock.lock()
         if isRunning {
             lock.unlock()
@@ -79,6 +80,7 @@ final class FilesSyncWatchers: NSObject {
                 self?.beginMetadataQuery(generation: generation, ready: ready)
             }
         }
+#endif
     }
 
     private func beginMetadataQuery(generation: Int, ready: Bool) {

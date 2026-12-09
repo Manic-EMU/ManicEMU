@@ -120,27 +120,27 @@ struct Wii: DeltaCoreProtocol {
 class WiiEmulatorBridge : EmulatorBridgeBase {
     static let shared = WiiEmulatorBridge()
 
-    private var leftThumbstickPosition: CGPoint = .zero
-    private var rightThumbstickPosition: CGPoint = .zero
-    
-    private var thumbstickPosition: CGPoint = .zero
+    /// One stick vector per controller player index (0...3).
+    private static let portCount = 4
+    private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: WiiEmulatorBridge.portCount)
+    private var rightThumbstickPositions = [CGPoint](repeating: .zero, count: WiiEmulatorBridge.portCount)
     
     var controllerType: LibretroWiiController = .classicPro
 
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-        guard playerIndex >= 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == WiiGameInput.leftThumbstickUp || input == WiiGameInput.leftThumbstickDown {
-            leftThumbstickPosition.y = input == WiiGameInput.leftThumbstickUp ? value : -value
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].y = input == WiiGameInput.leftThumbstickUp ? value : -value
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == WiiGameInput.leftThumbstickLeft || input == WiiGameInput.leftThumbstickRight {
-            leftThumbstickPosition.x = input == WiiGameInput.leftThumbstickRight ? value : -value
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].x = input == WiiGameInput.leftThumbstickRight ? value : -value
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == WiiGameInput.rightThumbstickUp || input == WiiGameInput.rightThumbstickDown {
-            rightThumbstickPosition.y = input == WiiGameInput.rightThumbstickUp ? value : -value
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].y = input == WiiGameInput.rightThumbstickUp ? value : -value
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == WiiGameInput.rightThumbstickLeft || input == WiiGameInput.rightThumbstickRight {
-            rightThumbstickPosition.x = input == WiiGameInput.rightThumbstickRight ? value : -value
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].x = input == WiiGameInput.rightThumbstickRight ? value : -value
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else {
             if let gameInput = WiiGameInput(rawValue: input),
                 let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
@@ -254,40 +254,42 @@ Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
             else if gameInput == .r3 { return .R3 }
             
         default:
-            if gameInput == .a { return .A }
-            else if gameInput == .b { return .B }
-            else if gameInput == .x { return .X }
-            else if gameInput == .y { return .Y }
-            else if gameInput == .start { return .start }
-            else if gameInput == .select { return .select }
-            else if gameInput == .up { return .up }
-            else if gameInput == .down { return .down }
-            else if gameInput == .left { return .left }
-            else if gameInput == .right { return .right }
-            else if gameInput == .l1 { return .L1 }
-            else if gameInput == .r1 { return .R1 }
-            else if gameInput == .l2 { return .L2 }
-            else if gameInput == .r2 { return .R2 }
-            else if gameInput == .l3 { return .L3 }
-            else if gameInput == .r3 { return .R3 }
+            break
         }
         
-        return nil
+        if gameInput == .a { return .A }
+        else if gameInput == .b { return .B }
+        else if gameInput == .x { return .X }
+        else if gameInput == .y { return .Y }
+        else if gameInput == .start { return .start }
+        else if gameInput == .select { return .select }
+        else if gameInput == .up { return .up }
+        else if gameInput == .down { return .down }
+        else if gameInput == .left { return .left }
+        else if gameInput == .right { return .right }
+        else if gameInput == .l1 { return .L1 }
+        else if gameInput == .r1 { return .R1 }
+        else if gameInput == .l2 { return .L2 }
+        else if gameInput == .r2 { return .R2 }
+        else if gameInput == .l3 { return .L3 }
+        else if gameInput == .r3 { return .R3 }
+        else { return nil }
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == WiiGameInput.leftThumbstickUp || input == WiiGameInput.leftThumbstickDown {
-            leftThumbstickPosition.y = 0
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].y = 0
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == WiiGameInput.leftThumbstickLeft || input == WiiGameInput.leftThumbstickRight {
-            leftThumbstickPosition.x = 0
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].x = 0
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == WiiGameInput.rightThumbstickUp || input == WiiGameInput.rightThumbstickDown {
-            rightThumbstickPosition.y = 0
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].y = 0
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == WiiGameInput.rightThumbstickLeft || input == WiiGameInput.rightThumbstickRight {
-            rightThumbstickPosition.x = 0
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].x = 0
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else {
             if let gameInput = WiiGameInput(rawValue: input),
                 let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
@@ -307,5 +309,10 @@ extension LibretroWiiController {
         default:
             return false
         }
+    }
+
+    /// Dolphin only binds ControllerEmu shake on Wiimote, sideways, and Nunchuk, including MotionPlus.
+    var supportsSimulatedShake: Bool {
+        usesWiimoteSkin
     }
 }

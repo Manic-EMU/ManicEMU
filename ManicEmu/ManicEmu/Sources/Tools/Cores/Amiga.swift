@@ -115,25 +115,25 @@ struct Amiga: DeltaCoreProtocol {
 class AmigaEmulatorBridge : EmulatorBridgeBase {
     static let shared = AmigaEmulatorBridge()
 
-    private var leftThumbstickPosition: CGPoint = .zero
-    private var rightThumbstickPosition: CGPoint = .zero
-    
-    private var thumbstickPosition: CGPoint = .zero
+    /// One stick vector per controller player index (0...3).
+    private static let portCount = 4
+    private var leftThumbstickPositions = [CGPoint](repeating: .zero, count: AmigaEmulatorBridge.portCount)
+    private var rightThumbstickPositions = [CGPoint](repeating: .zero, count: AmigaEmulatorBridge.portCount)
 
     override func activateInput(_ input: Int, value: Double, playerIndex: Int) {
-        guard playerIndex >= 0 else { return }
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == AmigaGameInput.leftThumbstickUp || input == AmigaGameInput.leftThumbstickDown {
-            leftThumbstickPosition.y = input == AmigaGameInput.leftThumbstickUp ? value : -value
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].y = input == AmigaGameInput.leftThumbstickUp ? value : -value
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == AmigaGameInput.leftThumbstickLeft || input == AmigaGameInput.leftThumbstickRight {
-            leftThumbstickPosition.x = input == AmigaGameInput.leftThumbstickRight ? value : -value
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].x = input == AmigaGameInput.leftThumbstickRight ? value : -value
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == AmigaGameInput.rightThumbstickUp || input == AmigaGameInput.rightThumbstickDown {
-            rightThumbstickPosition.y = input == AmigaGameInput.rightThumbstickUp ? value : -value
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].y = input == AmigaGameInput.rightThumbstickUp ? value : -value
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == AmigaGameInput.rightThumbstickLeft || input == AmigaGameInput.rightThumbstickRight {
-            rightThumbstickPosition.x = input == AmigaGameInput.rightThumbstickRight ? value : -value
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].x = input == AmigaGameInput.rightThumbstickRight ? value : -value
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         }  else {
             if let gameInput = AmigaGameInput(rawValue: input),
                 let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
@@ -166,18 +166,19 @@ Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0, playerIndex < Self.portCount else { return }
         if input == AmigaGameInput.leftThumbstickUp || input == AmigaGameInput.leftThumbstickDown {
-            leftThumbstickPosition.y = 0
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].y = 0
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == AmigaGameInput.leftThumbstickLeft || input == AmigaGameInput.leftThumbstickRight {
-            leftThumbstickPosition.x = 0
-            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPosition.x, y: leftThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            leftThumbstickPositions[playerIndex].x = 0
+            LibretroCore.sharedInstance().moveStick(true, x: leftThumbstickPositions[playerIndex].x, y: leftThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == AmigaGameInput.rightThumbstickUp || input == AmigaGameInput.rightThumbstickDown {
-            rightThumbstickPosition.y = 0
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].y = 0
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else if input == AmigaGameInput.rightThumbstickLeft || input == AmigaGameInput.rightThumbstickRight {
-            rightThumbstickPosition.x = 0
-            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPosition.x, y: rightThumbstickPosition.y, playerIndex: UInt32(playerIndex))
+            rightThumbstickPositions[playerIndex].x = 0
+            LibretroCore.sharedInstance().moveStick(false, x: rightThumbstickPositions[playerIndex].x, y: rightThumbstickPositions[playerIndex].y, playerIndex: UInt32(playerIndex))
         } else {
             if let gameInput = AmigaGameInput(rawValue: input),
                 let libretroButton = gameInputToCoreInput(gameInput: gameInput) {

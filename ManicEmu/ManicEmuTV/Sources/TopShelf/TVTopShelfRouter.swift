@@ -280,7 +280,9 @@ enum TVTopShelfRouter {
         UIView.hideAllAlert()
         switch TVStorage.shared.currentMode {
         case .local:
+#if !SIDE_LOAD
             SyncManager.shared.stopSync()
+#endif
         case .transfer:
             TVTransferClient.shared.stop()
         case nil:

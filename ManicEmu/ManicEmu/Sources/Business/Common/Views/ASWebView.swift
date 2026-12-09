@@ -33,7 +33,8 @@ class ASWebView: BaseView {
                                           detail: nil,
                                           text: nil,
                                           limitedType: .normal(maxTextSize: 2083),
-                                          keyboadType: .URL) { [weak self] result in
+                                          keyboadType: .URL,
+                                          confirmAction: { [weak self] result in
                     guard let self else { return }
                     if let result = result as? String {
                         if self.isValidURL(result) {
@@ -48,7 +49,7 @@ class ASWebView: BaseView {
                             self.webView.loadURLString(searchUrl)
                         }
                     }
-                }
+                })
             } else if index == 4 {
                 //download
                 DownloadManageView.show()

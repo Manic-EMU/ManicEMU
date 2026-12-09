@@ -441,12 +441,13 @@ class LibretroNetplayView: BaseView {
                                   detail: item.detail,
                                   text: stringValue(for: item),
                                   placeholder: item.title,
-                                  limitedType: .normal(maxTextSize: 128, emptyEnable: true)) { [weak self] result in
+                                  limitedType: .normal(maxTextSize: 128, emptyEnable: true),
+                                  confirmAction: { [weak self] result in
             guard let self, let password = result as? String else { return }
             self.writeConfig(item.configKey, value: password)
             self.listView.updateCellData(cellData.updateNormalChevron(title: password),
                                          indexPath: indexPath)
-        }
+        })
     }
     
     private func handleRuntimeAction(indexPath: IndexPath,

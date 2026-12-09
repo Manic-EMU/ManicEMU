@@ -490,7 +490,20 @@ extension ASListPageView {
         collectionEqualToTopViewBottom = nil
         
         if collectionView.superview == nil {
-            addSubview(collectionView)
+            // Tool and bottom may already be inserted, for example when safe-area
+            // insets are applied before the page is in a window. addSubview would
+            // place the list above them and take their taps.
+            let chrome = [toolView, bottomButton].compactMap { view -> UIView? in
+                guard let view, view.superview === self else { return nil }
+                return view
+            }
+            if let lowest = chrome.min(by: {
+                (subviews.firstIndex(of: $0) ?? 0) < (subviews.firstIndex(of: $1) ?? 0)
+            }) {
+                insertSubview(collectionView, belowSubview: lowest)
+            } else {
+                addSubview(collectionView)
+            }
         }
         collectionView.snp.remakeConstraints { make in
             make.leading.equalTo(enableSafeAreaLeftInsets ? safeAreaLayoutGuide : self).inset(listPage.pageInsets.left)
@@ -596,7 +609,6 @@ extension ASListPageView {
         let view = ensureBottomButton(with: bottom)
         if view.superview == nil {
             addSubview(view)
-            
         }
         
         view.snp.remakeConstraints { make in
@@ -839,7 +851,8 @@ extension ASListPageView {
     func updateSectionData(_ sectionData: ASListPage.Section, section: Int, reloadView: Bool = true) {
         guard section < listPage.sections.count else { return }
         
-        let oldCellCount = listPage.sections[section].cells.count
+        let oldSection = listPage.sections[section]
+        let oldCellCount = oldSection.cells.count
         listPage.sections[section] = sectionData
         
         guard reloadView else { return }
@@ -852,6 +865,10 @@ extension ASListPageView {
         }
         
         reconfigureVisibleCells(in: section)
+        
+        if oldSection.itemLayout != sectionData.itemLayout {
+            collectionView.collectionViewLayout.invalidateLayout()
+        }
     }
     
     private func reconfigureVisibleCells(in section: Int) {

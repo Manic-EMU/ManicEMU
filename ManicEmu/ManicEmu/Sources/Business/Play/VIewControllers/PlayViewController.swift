@@ -905,11 +905,11 @@ class PlayViewController: GameViewController {
         updateSkin()
         // Update audio
         updateAudio()
-        #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
         if manicGame.getExtraBool(key: ExtraKey.playOnWatch.rawValue) == true {
             WatchSyncService.shared.setPlaying(gameId: manicGame.id)
         }
-        #endif
+#endif
 #if os(tvOS)
         tvGameDidAppear(game: manicGame)
 #else
@@ -932,9 +932,9 @@ class PlayViewController: GameViewController {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
         WatchSyncService.shared.setPlaying(gameId: nil)
-        #endif
+#endif
         resetOrientationConfig()
         if manicGame.safeMode {
             manicGame.safeMode = false
@@ -2501,10 +2501,19 @@ extension PlayViewController {
                 LibretroCore.sharedInstance().setLibretroLogMonitor(true)
             } else if manicGame.isDolphinCore {
                 var enableManicInterpreter = true
-                let enableJIT = LibretroCore.jitAvailable() && manicGame.jit
+                var enableJIT = LibretroCore.jitAvailable() && manicGame.jit
+                var jitTraceLost = false
+#if SIDE_LOAD && !os(tvOS)
+                // TXM arena setup needs a live debugger. CS_DEBUGGED can remain after detach.
+                if enableJIT, ProcessInfo.processInfo.hasTXM, !EntitlementChecker.isCurrentlyTraced {
+                    enableJIT = false
+                    jitTraceLost = true
+                    UIView.makeToast(message: R.string.localizable.jitEnvironmentExpired())
+                }
+#endif
                 if enableJIT {
                     setupUniversalScript(gameType: manicGame.gameType)
-                } else {
+                } else if !jitTraceLost {
                     enableManicInterpreter = manicGame.getExtraBool(key: ExtraKey.dolphinManicInterpreter.rawValue) ?? true
                 }
                 updateLibretroCoreConfigs(core: .Dolphin, configs: [
@@ -4942,6 +4951,43 @@ extension PlayViewController {
         LibretroCore.sharedInstance().setWiiController(controllerType)
         WiiEmulatorBridge.shared.controllerType = controllerType
     }
+
+    /// Holds Dolphin's shake buttons long enough for a few EmulateShake cycles, then releases them.
+    private static var wiiShakeRelease: DispatchWorkItem?
+
+    private func sendShakeAction() {
+        guard manicGame.gameType == .wii else { return }
+        let raw = manicGame.getExtraInt(key: ExtraKey.wiiController.rawValue) ?? 0
+        let controllerType = LibretroWiiController(rawValue: raw) ?? .classicPro
+        guard controllerType.supportsSimulatedShake else {
+            UIView.makeToast(message: R.string.localizable.shakeActionUnsupported(Self.simulatedShakeControllerNames))
+            return
+        }
+        // L2 is the expression Dolphin currently binds. R2 is the published Shake Wiimote descriptor.
+        let buttons: [LibretroButton] = [.L2, .R2]
+        let core = LibretroCore.sharedInstance()
+        buttons.forEach { core.press($0, playerIndex: 0) }
+        Self.wiiShakeRelease?.cancel()
+        let work = DispatchWorkItem {
+            buttons.forEach { core.release($0, playerIndex: 0) }
+        }
+        Self.wiiShakeRelease = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+        UIView.makeToast(message: R.string.localizable.shakeAction())
+    }
+
+    /// Menu names of the controller types whose Dolphin device binds shake.
+    private static var simulatedShakeControllerNames: String {
+        let types: [LibretroWiiController] = [
+            .wiimote, .wiimoteSideways, .wiimoteNunchuk,
+            .wiimoteMotionPlus, .wiimoteMotionPlusSideways, .wiimoteMotionPlusNunchuk
+        ]
+        return types.compactMap { type -> String? in
+            let index = type.rawValue
+            guard R.Strings.WiiControllers.indices.contains(index) else { return nil }
+            return R.Strings.WiiControllers[index]
+        }.joined(separator: "、")
+    }
 }
 
 //MARK: GameViewControllerDelegate代理
@@ -5252,7 +5298,7 @@ extension PlayViewController {
         if enabled {
             UIView.makeToast(message: R.string.localizable.psvRearTouch())
         } else {
-            UIView.makeToast(message: R.string.localizable.psvScreenTouch())
+            UIView.makeToast(message: R.string.localizable.psvRearTouchTurnedOff())
         }
         currentPlayViewController.psvCore?.rearTouchEnabled = enabled
     }
@@ -5296,6 +5342,12 @@ extension PlayViewController {
     static func simBlowing() {
         if let currentPlayViewController {
             currentPlayViewController.simBlowing()
+        }
+    }
+
+    static func shakeAction() {
+        if let currentPlayViewController {
+            currentPlayViewController.sendShakeAction()
         }
     }
     

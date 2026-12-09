@@ -98,7 +98,7 @@ class SkinCollectionViewCell: UICollectionViewCell {
                                                          right: R.Size.ContentSpaceSmall),
                                 titlePosition: .right,
                                 enableGlass: true)
-        view.isFocusable = false
+        view.isFocusable = true
         view.enableRoundCorner = true
         view.isHidden = true
         return view

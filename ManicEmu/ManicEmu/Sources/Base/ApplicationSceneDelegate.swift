@@ -53,9 +53,11 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
                         self.window?.makeKeyAndVisible()
                         BackgroundMusicKit.shared.startMonitoring()
                         FocusSoundEffects.shared.startMonitoring()
+#if !SIDE_LOAD
                         if Settings.defalut.iCloudSyncEnable {
                             SyncManager.shared.startSync()
                         }
+#endif
                         
                         if !isSuccess {
                             UIView.makeAlert(title: R.string.localizable.fatalErrorTitle(), detail: R.string.localizable.fatalErrorDesc(), cancelTitle: R.string.localizable.confirmTitle())
@@ -184,7 +186,9 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     func sceneDidBecomeActive(_ scene: UIScene) {
+#if !SIDE_LOAD
         FilesSyncManager.shared.handleDidBecomeActive()
+#endif
         if #available(iOS 27.1, tvOS 27.1, *) {
             DuoTabletopKit.resumeTabletopOnBecomeActiveIfNeeded()
         }

@@ -272,9 +272,10 @@ struct ResourcesKit {
     }
     
     #if os(tvOS)
-    /// Read-only Libretro assets (info / shaders) stay in SystemTV.
-    /// Writable `system`, `config`, and `autoconfig` are seeded into Caches/Shared when
-    /// missing (Caches purge) or when the app version/build advances.
+    /// Read-only Libretro assets (info) stay in SystemTV.
+    /// Writable `system`, `config`, `autoconfig`, and `shaders/default` are seeded into
+    /// Caches/Shared when missing (Caches purge) or when the app version/build advances.
+    /// Playback loads presets from the runtime Shaders directory, so the bundled default set is copied there.
     private static func loadTVResources(completion: ((Bool)->Void)?) {
         let ready = FileManager.default.fileExists(atPath: R.Path.ExtrasDB)
             && FileManager.default.fileExists(atPath: R.Path.Resource.appendingPathComponent("Libretro/info"))
@@ -304,17 +305,26 @@ struct ResourcesKit {
         let systemURL = URL(fileURLWithPath: R.Path.System)
         let configURL = URL(fileURLWithPath: R.Path.Libretro.appendingPathComponent("config"))
         let autoconfigURL = URL(fileURLWithPath: R.Path.Libretro.appendingPathComponent("autoconfig"))
+        // Runtime destination. tvOS `R.Path.ShaderDefault` is the bundle path used for listing.
+        let shaderDefaultURL = URL(fileURLWithPath: R.Path.Shaders.appendingPathComponent("default"))
         let bundledSystem = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/system"))
         let bundledConfig = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/config"))
         let bundledAutoconfig = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/autoconfig"))
+        let bundledShaderDefault = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Libretro/shaders/default"))
         let fm = FileManager.default
         let systemMissing = !fm.fileExists(atPath: systemURL.path)
         let configMissing = !fm.fileExists(atPath: configURL.path)
         let autoconfigMissing = !fm.fileExists(atPath: autoconfigURL.path)
-        guard versionOutdated || systemMissing || configMissing || autoconfigMissing else { return }
+        let shaderDefaultMissing = !fm.fileExists(atPath: shaderDefaultURL.path)
+        guard versionOutdated || systemMissing || configMissing || autoconfigMissing || shaderDefaultMissing else { return }
         
-        Log.info("Seeding TV Libretro writable assets (versionOutdated:\(versionOutdated) systemMissing:\(systemMissing) configMissing:\(configMissing) autoconfigMissing:\(autoconfigMissing))")
+        Log.info("Seeding TV Libretro writable assets (versionOutdated:\(versionOutdated) systemMissing:\(systemMissing) configMissing:\(configMissing) autoconfigMissing:\(autoconfigMissing) shaderDefaultMissing:\(shaderDefaultMissing))")
         try? fm.createDirectory(atPath: R.Path.Libretro, withIntermediateDirectories: true)
+        
+        // Replace the shipped default set on update, and again after a Caches purge.
+        if (versionOutdated || shaderDefaultMissing), fm.fileExists(atPath: bundledShaderDefault.path) {
+            try? FileManager.safeCopyItem(at: bundledShaderDefault, to: shaderDefaultURL, shouldReplace: true)
+        }
         
         // Merge updates shipped files and keeps user-only BIOS that are not in the bundle.
         if (versionOutdated || systemMissing), fm.fileExists(atPath: bundledSystem.path) {

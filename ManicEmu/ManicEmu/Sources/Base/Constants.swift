@@ -554,8 +554,8 @@ extension _R {
         static let FilesSyncConflicts = ManicSync.appendingPathComponent("conflicts")
         #if os(tvOS)
         // Read-only SystemTV tree in the app bundle. Writable Libretro pieces
-        // (system/config/autoconfig) are seeded into Caches/Shared by ResourcesKit when
-        // missing or the app version changes.
+        // (system/config/autoconfig/shaders/default) are seeded into Caches/Shared by
+        // ResourcesKit when missing or the app version changes.
         static let Resource = Bundle.main.bundlePath.appendingPathComponent("SystemTV")
         #else
         static let Resource = Library.appendingPathComponent("System.bundle")

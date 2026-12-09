@@ -1209,9 +1209,11 @@ extension GameOption {
         case .tvLayout:
             performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
         case .playOnWatch:
-            #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
             performPlayOnWatch(with: games, in: scene, accessoryChange: accessoryChange)
-            #endif
+#else
+            break
+#endif
         case .psvEnableRearTouch:
             performSwitchAction(with: games, accessoryChange: accessoryChange)
         case .psvUpdate:
@@ -1229,6 +1231,10 @@ extension GameOption {
                 key: GameOption.pokeDaisyCompanionEnabled ? "disabled" : "enabled"
             ], flush: true)
             accessoryChange?()
+
+        case .shakeAction:
+            hideSheetInGaming()
+            PlayViewController.shakeAction()
         }
     }
     
@@ -1250,13 +1256,15 @@ extension GameOption {
         if let zip = UTType(filenameExtension: "zip") {
             types.append(zip)
         }
+        // Game is a Realm object. Read it before the background queue; RLMException is not a Swift error.
+        let titleID = game.psvTitleID
         FilesImporter.shared.presentImportController(supportedTypes: types,
                                                      allowsMultipleSelection: false,
                                                      manualHandle: { urls in
             guard let url = urls.first else { return }
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    try PSVEmulatorBridge.importSave(titleID: game.psvTitleID, from: url)
+                    try PSVEmulatorBridge.importSave(titleID: titleID, from: url)
                     DispatchQueue.main.async {
                         UIView.makeToast(message: R.string.localizable.psvSaveImported())
                     }
@@ -1294,7 +1302,7 @@ extension GameOption {
         }
     }
 
-    #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
     /// Membership is required to turn the switch on. Turning it off always deletes the watch copy.
     /// NGP, NGPC, and FDS stay off until their BIOS is imported. GB, GBC, and GBA send a BIOS only when one is already imported.
     /// Several games pick On or Off in a sheet instead of toggling from the first mixed row.
@@ -1374,7 +1382,7 @@ extension GameOption {
             WatchSyncService.shared.setEnabled(enable, game: game)
         }
     }
-    #endif
+#endif
     
     private func performSwitchAction(with games: [Game],
                                      accessoryChange: (() -> Void)? = nil,

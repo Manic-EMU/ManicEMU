@@ -99,7 +99,8 @@ enum GameOption: Int, CaseIterable {
          psvPatch,
          psvMod,
          toggleCompanion,
-         psvTrophy
+         psvTrophy,
+         shakeAction
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -307,6 +308,8 @@ enum GameOption: Int, CaseIterable {
                 .symbol(.squareBottomhalfFilled)
         case .psvTrophy:
                 .symbolImage(R.image.customTrophy())
+        case .shakeAction:
+                .symbol(.waveform)
         }
     }
     
@@ -488,6 +491,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.toggleCompanion()
         case .psvTrophy:
             R.string.localizable.psvTrophies()
+        case .shakeAction:
+            R.string.localizable.shakeAction()
         }
     }
     
@@ -573,6 +578,7 @@ enum GameOption: Int, CaseIterable {
         .consoleHome,
         .amiibo,
         .simBlowing,
+        .shakeAction,
         .swapDisk,
         .insertDisc,
         .ndsLidToggle,
@@ -666,6 +672,7 @@ enum GameOption: Int, CaseIterable {
             .amiibo,
             .hideControls,
             .simBlowing,
+            .shakeAction,
             .palette,
             .swapDisk,
             .airPlayScaling,
@@ -1196,6 +1203,7 @@ enum GameOption: Int, CaseIterable {
                 .consoleHome,
                 .amiibo,
                 .simBlowing,
+                .shakeAction,
                 .reload,
                 .quit,
                 .gameShortcut,
@@ -1223,6 +1231,7 @@ enum GameOption: Int, CaseIterable {
                 .consoleHome,
                 .amiibo,
                 .simBlowing,
+                .shakeAction,
                 .swapDisk,
                 .insertDisc,
                 .reload,
@@ -1546,7 +1555,7 @@ enum GameOption: Int, CaseIterable {
         }
         
         if game.gameType != .wii {
-            allOptions.remove(.wiiControllerMode)
+            allOptions.subtract([.wiiControllerMode, .shakeAction])
         }
         
         if !game.isDolphinCore || (LibretroCore.jitAvailable() && game.jit) {
@@ -1589,14 +1598,14 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.bitbop)
         }
         
-        #if os(iOS)
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
         // Category switches such as GB → CHM are not watch systems, so the switch stays hidden.
         if WatchSyncService.systemIdentifier(game.effectiveGameType) == nil {
             allOptions.remove(.playOnWatch)
         }
-        #else
+#else
         allOptions.remove(.playOnWatch)
-        #endif
+#endif
         
 #if !os(tvOS)
         // Compiled for synced option order, but these only appear on Apple TV.
