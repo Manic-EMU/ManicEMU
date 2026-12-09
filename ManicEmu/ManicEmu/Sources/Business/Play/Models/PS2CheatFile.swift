@@ -54,6 +54,7 @@ enum PS2CheatFile {
 
     /// Rewrites `<CRC>.pnach` from enabled cheats and updates the core's cheat switch.
     static func sync(game: Game) {
+        guard game.fileExtension.lowercased() != "elf" else { return }
         guard game.isPCSX2Core, !game.isExternalPS2 else { return }
         let enabled = game.gameCheats.filter { !$0.isDeleted && $0.activate }
         let names = Array(enabled.map(\.name))

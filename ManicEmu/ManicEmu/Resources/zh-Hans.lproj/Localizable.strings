@@ -1453,3 +1453,8 @@
 "AddSoundEffect" = "添加音效";
 "PSVTrophies" = "奖杯";
 "PSVTrophiesUnlocked" = "已解锁 %d/%d";
+
+"PlatformDefaultCoreSettings" = "%@ 默认核心设置";
+"ShakeAction" = "模拟摇晃";
+"ShakeActionUnsupported" = "只有 %@ 支持模拟摇晃";
+"JitEnvironmentExpired" = "JIT 环境已失效";

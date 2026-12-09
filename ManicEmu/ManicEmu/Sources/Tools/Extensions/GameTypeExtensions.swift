@@ -37,7 +37,7 @@ extension GameType {
         case "7z":
             return [.amiga]
         case "elf":
-            return [.psp, .ngc, .wii]
+            return [.psp, .ngc, .wii, .ps2]
         case "dol":
             return [.ngc, .wii]
         case "rvz":

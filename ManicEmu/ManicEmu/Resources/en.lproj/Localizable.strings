@@ -1461,7 +1461,7 @@ Press the controller button to complete mapping...";
 
 "PlatformDefaultCoreSettings" = "Default %@ Core Settings";
 
-"ShakeAction" = "模拟摇晃";
-"ShakeActionUnsupported" = "只有 %@ 支持模拟摇晃";
+"ShakeAction" = "Simulate Shake";
+"ShakeActionUnsupported" = "Only %@ support simulated shake";
 
 "JitEnvironmentExpired" = "JIT environment is no longer valid";

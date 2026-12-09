@@ -137,6 +137,16 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
 #endif
     }
     
+    /// Path string PCSX2 compares with the realpath of `host:`.
+    /// `URL.resolvingSymlinksInPath` leaves `/var` unchanged; PCSX2 resolves that symlink to `/private/var`.
+    private static func bootPath(for gameURL: URL) -> String {
+        let path = gameURL.path
+        guard gameURL.pathExtension.lowercased() == "elf" else { return path }
+        guard let resolved = realpath(path, nil) else { return path }
+        defer { free(resolved) }
+        return String(cString: resolved)
+    }
+
     /// Boots `gameURL` into `view`, which must already be laid out in a window.
     /// `onStarted` fires once the VM first runs; both callbacks run on the main queue.
     @discardableResult
@@ -176,7 +186,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
             onError(message)
         }
         do {
-            try core.start(withGamePath: gameURL.path, view: metalView)
+            try core.start(withGamePath: Self.bootPath(for: gameURL), view: metalView)
             return true
         } catch {
             onError(error.localizedDescription)
