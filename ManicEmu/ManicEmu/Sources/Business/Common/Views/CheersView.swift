@@ -26,11 +26,11 @@ struct CheersView: View {
                     make.edges.equalToSuperview()
                 }
                 
-                let memberView = SettingsMembershipView(frame: CGRect(origin: .zero, size: CGSize(width: 300, height: 150)))
+                let memberView = SettingsMembershipView(frame: CGRect(origin: .zero, size: sizeScaled(CGSize(width: 300, height: 150))))
                 container.addSubview(memberView)
                 memberView.snp.makeConstraints { make in
                     make.center.equalToSuperview()
-                    make.size.equalTo(CGSize(width: 300, height: 150))
+                    make.size.equalTo(sizeScaled(CGSize(width: 300, height: 150)))
                 }
                 
                 memberView.alpha = 0
@@ -57,6 +57,18 @@ struct CheersView: View {
                         }
                     }
                 }
+                
+#if os(tvOS)
+                DispatchQueue.main.asyncAfter(delay: 5) { [weak container] in
+                    guard let container else { return }
+                    UIView.normalAnimate(animations: { [weak container] in
+                        memberView.alpha = 0
+                        container?.backgroundColor = .clear
+                    }) { [weak container] _ in
+                        container?.removeFromSuperview()
+                    }
+                }
+#endif
             }
         }
     }
@@ -101,11 +113,31 @@ struct CheersView: View {
     @State private var trigger: Int = 0
     
     var body: some View {
-        Button(" "){}
+        cheerAnchor
             .confettiCannon(trigger: $trigger, num: 100, confettiSize: 22.5, rainHeight: R.Size.ApplicationWindowSize.height, openingAngle: Angle(degrees: 0), closingAngle: Angle(degrees: 180), radius: customRadius)
             .onAppear {
                 trigger += 1
             }
+    }
+
+    /// Confetti anchor. The button action is unused; particles fire from `onAppear`.
+    @ViewBuilder
+    private var cheerAnchor: some View {
+        #if os(tvOS)
+        // tvOS focuses an empty button and draws a glass platter. A disabled control is not focusable.
+        if #available(tvOS 17.0, *) {
+            Button(" ") {}
+                .buttonStyle(.plain)
+                .disabled(true)
+                .focusEffectDisabled()
+        } else {
+            Button(" ") {}
+                .buttonStyle(.plain)
+                .disabled(true)
+        }
+        #else
+        Button(" ") {}
+        #endif
     }
     
     private var customRadius: CGFloat {

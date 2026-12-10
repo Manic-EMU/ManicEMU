@@ -12,3 +12,4 @@
 "NSMicrophoneUsageDescription" = "Microphone access required for full Nintendo DS game functionality in Manic EMU";
 "NSCameraUsageDescription" = "Camera access required to capture photos for custom game covers in Manic EMU";
 "NSLocalNetworkUsageDescription" = "Manic EMU uses your local network to connect your iPhone, iPad and Apple TV, reach network shares, and find other players for online games.";
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU requires the use of Bluetooth functionality to enable communication features for certain games.";

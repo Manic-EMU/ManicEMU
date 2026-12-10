@@ -591,6 +591,8 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Manic EMU requires the use of Bluetooth functionality to enable communication features for certain games.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_manicemutv._tcp</string>

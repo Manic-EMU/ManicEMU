@@ -57,7 +57,7 @@ class MembershipInfoView: BaseView {
                 make.height.equalTo(R.Size.IconSizeMedium.height)
             }
             
-            let titleLeftView = UIImageView(image: R.image.customLaurelLeading()?.applySymbolConfig(font: UIFont.systemFont(ofSize: 16, weight: .bold), color: R.Color.LabelPrimary))
+            let titleLeftView = UIImageView(image: R.image.customLaurelLeading()?.applySymbolConfig(font: UIFont.systemFont(ofSize: sizeScaled(16), weight: .bold), color: R.Color.LabelPrimary))
             if Locale.isRTLLanguage {
                 titleLeftView.transform = CGAffineTransform(scaleX: -1, y: 1)
             }
@@ -85,7 +85,7 @@ class MembershipInfoView: BaseView {
                 make.centerY.equalToSuperview()
             }
             
-            let titleRightView = UIImageView(image: R.image.customLaurelLeading()?.applySymbolConfig(font: UIFont.systemFont(ofSize: 16, weight: .bold), color: R.Color.LabelPrimary))
+            let titleRightView = UIImageView(image: R.image.customLaurelLeading()?.applySymbolConfig(font: UIFont.systemFont(ofSize: sizeScaled(16), weight: .bold), color: R.Color.LabelPrimary))
             if !Locale.isRTLLanguage {
                 titleRightView.transform = CGAffineTransform(scaleX: -1, y: 1)
             }
@@ -118,7 +118,7 @@ class MembershipInfoView: BaseView {
             appNameImage.snp.makeConstraints { make in
                 make.leading.equalTo(thankLabel.snp.trailing).offset(R.Size.ContentSpaceTiny)
                 make.centerY.equalTo(thankLabel)
-                make.size.equalTo(CGSize(width: 100, height: 8.2))
+                make.size.equalTo(sizeScaled(CGSize(width: 100, height: 8.2)))
             }
             
             let playLabel = UILabel()

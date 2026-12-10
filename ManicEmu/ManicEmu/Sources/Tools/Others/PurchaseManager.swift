@@ -48,8 +48,10 @@ struct PurchaseManager {
             let keychain = Keychain(service: R.Config.AppIdentifier)
             keychain[R.Strings.MemberKeyChainKey] = isMember ? R.Strings.MemberKeyChainKey : ""
             NotificationCenter.default.post(name: R.NotificationName.MembershipChange, object: nil)
-            if !isMember && Settings.defalut.iCloudSyncEnable {
-                Settings.defalut.iCloudSyncEnable = false
+            // `defalut` force-unwraps a Realm row that does not exist until Database.setup.
+            // This didSet runs on the purchase task during didFinishLaunching.
+            if !isMember {
+                Settings.disableICloudSyncIfNeeded()
             }
         }
     }

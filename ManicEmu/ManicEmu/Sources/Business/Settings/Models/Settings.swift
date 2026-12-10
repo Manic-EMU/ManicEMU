@@ -94,6 +94,14 @@ class Settings: Object, ObjectUpdatable {
     static var iCloudSyncEnableValue: Bool {
         UserDefaults.standard.bool(forKey: "iCloudSyncEnable")
     }
+
+    /// Clears the local flag without opening Realm. Membership updates run before `Database.setup` creates the Settings row.
+    static func disableICloudSyncIfNeeded() {
+        guard iCloudSyncEnableValue else { return }
+        UserDefaults.standard.set(false, forKey: "iCloudSyncEnable")
+        SyncManager.shared.stopSync()
+        NotificationCenter.default.post(name: R.NotificationName.iCloudEnableChange, object: nil)
+    }
 #endif
     ///3DS模式 默认兼容模式
     @Persisted var threeDSMode: ThreeDSMode = .compatibility
