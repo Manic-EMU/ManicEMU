@@ -98,6 +98,34 @@ struct GameMetadata: SmartCodable {
     }
 }
 
+struct MottoQuestforAdventure {
+    static let metadata = GameMetadata(developer: "Maftyマフティー",
+                                       publisher: "Aoshuang Future",
+                                       ratingId: 5,
+                                       users: 1,
+                                       franchise: "",
+                                       releaseYear: 2026,
+                                       releaseMonth: 12,
+                                       region: "Global",
+                                       genre: "Fantasy RPG",
+                                       displayName: "Motto - Quest for Adventure",
+                                       fullName: "Motto - Quest for Adventure",
+                                       platform: "Game Boy Advance",
+                                       overview: """
+Motto: Quest for Adventure is a fantasy action RPG for the Game Boy Advance, where five heroes with unique abilities unite to explore a vibrant world threatened by a mysterious corruption.
+Lead your party through sprawling dungeons, battle formidable enemies, uncover hidden treasures, and master dynamic real-time combat on an unforgettable adventure.
+""")
+    
+    static let boxarts = [URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/boxart.jpg")!,
+                          URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/boxart_CN.jpg")!]
+    
+    static let banners = [URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/banner.jpg")!]
+    
+    static let gameplays = [URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/gameplay_1.jpg")!,
+                            URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/gameplay_2.jpg")!]
+    
+}
+
 struct GameMetadataKit {
     private static let dbQueue = DispatchQueue(label: "com.manicemu.gameMetadatakit.db")
     private static var cachedConnection: Connection?
@@ -155,12 +183,15 @@ struct GameMetadataKit {
         """
     
     static func getGameInfo(game: Game) -> GameMetadata? {
+        if game.gameType == .gba, game.displayName.isMottoQuestforAdventureName {
+            return MottoQuestforAdventure.metadata
+        }
         guard let md5 = md5Hash(for: game.romUrl) else { return nil }
         game.updateExtra(key: ExtraKey.hasQueryMetadata.rawValue, value: true)
         return getGameInfo(md5: md5)
     }
     
-    static func getGameInfo(md5: String) -> GameMetadata? {
+    private static func getGameInfo(md5: String) -> GameMetadata? {
         let dbPath = R.Path.ExtrasDB
         guard FileManager.default.fileExists(atPath: dbPath) else {
             Log.error("[GameMetadataKit] Extras.db not found at \(dbPath). System.bundle may be stale — reinstall the app or bump build number to refresh resources.")
@@ -187,6 +218,10 @@ struct GameMetadataKit {
     static func searchGameInfo(displayName query: String) -> [GameMetadata] {
         let trimmed = query.trimmed
         guard !trimmed.isEmpty else { return [] }
+        
+        if query.isMottoQuestforAdventureName {
+            return [MottoQuestforAdventure.metadata]
+        }
         
         let dbPath = R.Path.ExtrasDB
         guard FileManager.default.fileExists(atPath: dbPath) else {

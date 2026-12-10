@@ -493,7 +493,7 @@ fileprivate enum BoxartIndex {
 /// (region, publisher, revision) and only break ties. A short query such as "Super Mario"
 /// still clears 70 against "Super Mario Bros. (World)". Extra title words lower the score,
 /// and a different title falls faster than a longer edition of the same title.
-fileprivate enum CoverNameMatch {
+enum CoverNameMatch {
     static let minimumScore = 70.0
     private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
     
@@ -726,15 +726,27 @@ class OnlineCoverManager {
             let matchList = BoxartIndex.fileNames(platform: platform.rawValue)
             translateGameName(coverMatch.gameName, gameID: persistentedTranslation ? coverMatch.gameID : nil) { gameName in
                 let ranked = CoverNameMatch.candidates(query: gameName, fileNames: matchList)
-                let chosen = fetchOne ? Array(ranked.prefix(1)) : ranked
-                var onlineCoverUrls = [URL]()
-                for candidate in chosen {
+                // tieRank 0 stays ahead of an equal Libretro score so an exact Motto title uses its own box art.
+                var hits: [(score: Double, tieRank: Int, urls: [URL])] = []
+                for candidate in ranked {
                     #if DEBUG
                     Log.debug("[OnlineCover] \(gameName) -> \(candidate.fileName) \(candidate.score)")
                     #endif
                     if let url = OnlineCoverDownload.primaryURL(repo: platform.repo, folder: platform.folder, fileName: candidate.fileName) {
-                        onlineCoverUrls.append(url)
+                        hits.append((candidate.score, 1, [url]))
                     }
+                }
+                if coverMatch.gameType == .gba, let mottoScore = gameName.mottoQuestforAdventureMatchScore {
+                    let mottoURLs = MottoQuestforAdventure.boxarts + MottoQuestforAdventure.banners + MottoQuestforAdventure.gameplays
+                    hits.append((mottoScore, 0, mottoURLs))
+                }
+                hits.sort { lhs, rhs in
+                    if lhs.score != rhs.score { return lhs.score > rhs.score }
+                    return lhs.tieRank < rhs.tieRank
+                }
+                var onlineCoverUrls = hits.flatMap(\.urls)
+                if fetchOne {
+                    onlineCoverUrls = Array(onlineCoverUrls.prefix(1))
                 }
                 // No Libretro filename matched. Ask cover-match once before giving up.
                 guard onlineCoverUrls.isEmpty else {
