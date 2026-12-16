@@ -183,7 +183,9 @@ struct GameMetadataKit {
         """
     
     static func getGameInfo(game: Game) -> GameMetadata? {
+        // Hardcoded record does not depend on the ROM hash. Mark the query so Game Info does not overwrite edits.
         if game.gameType == .gba, game.displayName.isMottoQuestforAdventureName {
+            game.updateExtra(key: ExtraKey.hasQueryMetadata.rawValue, value: true)
             return MottoQuestforAdventure.metadata
         }
         guard let md5 = md5Hash(for: game.romUrl) else { return nil }
