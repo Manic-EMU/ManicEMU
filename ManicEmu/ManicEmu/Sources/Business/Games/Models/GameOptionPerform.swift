@@ -274,6 +274,8 @@ extension GameOption {
                 UIPasteboard.general.string = R.URLs.XeniOSGameLaunch(gameId: firstGame.id).absoluteString
             } else if firstGame.gameType == .xbox {
                 UIPasteboard.general.string = R.URLs.DukeXGameLaunch(gameId: firstGame.id).absoluteString
+            } else if firstGame.isExternalWiiU {
+                UIPasteboard.general.string = R.URLs.MeloCafeGameLaunch(gameId: firstGame.id).absoluteString
             } else if firstGame.isExternalPS2 {
                 UIPasteboard.general.string = R.URLs.ARMSX2GameLaunch(gameId: firstGame.id).absoluteString
             } else {
@@ -710,8 +712,8 @@ extension GameOption {
         case .coreSettings:
             pauseEmulationIfNeed()
             #if os(tvOS)
-            if firstGame.isPCSX2Core {
-                PS2CoreConfigsView.show(games: games, hideCompletion: { _ in
+            if firstGame.isPCSX2Core || firstGame.isMeloCafeCore {
+                NativeCoreConfigsView.show(games: games, hideCompletion: { _ in
                     resumeEmulationIfNeed()
                 })
             } else if firstGame.isPSVCore {
@@ -736,8 +738,8 @@ extension GameOption {
                 CitraAdvancedSettingView.show(hideCompletion: {
                     resumeEmulationIfNeed()
                 })
-            } else if firstGame.isPCSX2Core {
-                PS2CoreConfigsView.show(games: games, hideCompletion: { _ in
+            } else if firstGame.isPCSX2Core || firstGame.isMeloCafeCore {
+                NativeCoreConfigsView.show(games: games, hideCompletion: { _ in
                     resumeEmulationIfNeed()
                 })
             } else if firstGame.isPSVCore {
@@ -1574,7 +1576,7 @@ extension GameOption {
                               sections: [
                                 .init(cells: sizeCells,
                                       header: .texts([
-                                        .smallText(R.string.localizable.dualScreenPositionDetail(), numberOfLines: 0),
+                                        .smallText(firstGame.isMeloCafeCore ? R.string.localizable.cafeSecondaryScreenDetail() : R.string.localizable.dualScreenPositionDetail(), numberOfLines: 0),
                                         .mediumText(R.string.localizable.dualScreenSizeGroup(), color: R.Color.LabelSecondary)
                                       ], pin: false)),
                                 .init(cells: cornerCells,
@@ -2169,6 +2171,8 @@ extension GameOption {
             tips = R.string.localizable.doomSaveTips()
         } else if games.contains(where: { $0.gameType == .ps2 }) {
             tips = R.string.localizable.ps2SaveTips()
+        } else if games.contains(where: { $0.isMeloCafeCore }) {
+            tips = R.string.localizable.cafeSaveTips()
         }
         if let tips {
             UIView.makeAlert(title: R.string.localizable.focusShortcutsTips(),

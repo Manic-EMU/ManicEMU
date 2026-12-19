@@ -502,6 +502,18 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Wii U Game</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.aoshuang.game.wiiu</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Manic EMU Controller Skin</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
@@ -1800,6 +1812,33 @@
 					<string>cso</string>
 					<string>zso</string>
 					<string>gz</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Wii U Game</string>
+			<key>UTTypeIconFiles</key>
+			<array>
+				<string>file_icon.png</string>
+			</array>
+			<key>UTTypeIdentifier</key>
+			<string>public.aoshuang.game.wiiu</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>wua</string>
+					<string>wud</string>
+					<string>wux</string>
+					<string>wuhb</string>
+					<string>rpx</string>
+					<string>elf</string>
+					<string>iso</string>
 				</array>
 			</dict>
 		</dict>

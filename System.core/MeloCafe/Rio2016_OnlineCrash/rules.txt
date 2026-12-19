@@ -1,0 +1,8 @@
+# CC0-1.0, Cemu community graphic packs
+# https://github.com/cemu-project/cemu_graphic_packs/tree/496df20311147cfd22523445eea71961115602ab/src/M%26SRio2016/Workarounds/OnlineCrash
+[Definition]
+titleIds = 0005000010190300,00050000101E5300,00050000101E5400
+name = Online Crash Skip
+path = "Mario & Sonic at the Rio 2016 Olympic Games/Workarounds/Online Crash Skip"
+description = Skips a crash when launching the game, allow you to boot the game under online mode.||Made by M&&M.
+version = 6

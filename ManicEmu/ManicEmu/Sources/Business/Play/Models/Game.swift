@@ -135,7 +135,7 @@ class Game: Object, ObjectUpdatable {
     
     /// ROM file exists locally. URL games have no ROM file but still count as present.
     var isRomExtsts: Bool {
-        if isUrlGame || isAzaharArticBase || gameType == .symbian || gameType == .psv {
+        if isUrlGame || isAzaharArticBase || gameType == .symbian || gameType == .psv || isExternalWiiU {
             return true
         }
         return FileManager.default.fileExists(atPath: romUrl.path)
@@ -403,6 +403,11 @@ class Game: Object, ObjectUpdatable {
         if gameType == .psv {
             // Only the system firmware blocks launch. Font packages stay optional.
             return !PSVEmulatorBridge.firmwareInstalled
+        }
+        if isMeloCafeCore {
+            // Only disc images go through MeloCafe's WUD reader.
+            return ["wud", "wux", "iso"].contains(fileExtension.lowercased()) &&
+                WiiU.importedFile(named: WiiU.discKeysFileName) == nil
         }
         let requireBIOS: [BIOSItem]
         if gameType == .mcd {
@@ -839,7 +844,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportRetroAchievements: Bool {
-        if gameType == ._3ds || gameType == .doom || gameType == .a5200 || gameType == .dos || gameType == .symbian || gameType == .psv {
+        if gameType == ._3ds || gameType == .doom || gameType == .a5200 || gameType == .dos || gameType == .symbian || gameType == .psv || gameType == .wiiu {
             return false
         }
         if gameType == .arcade, defaultCore == 0 {
@@ -1030,7 +1035,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var isLibretroType: Bool {
-        if isCitra3DS || isJGenesisCore || isJ2MECore || isRuffleCore || isPCSX2Core || isPSVCore {
+        if isCitra3DS || isJGenesisCore || isJ2MECore || isRuffleCore || isPCSX2Core || isPSVCore || gameType == .wiiu {
             return false
         }
         return true
@@ -1073,6 +1078,18 @@ class Game: Object, ObjectUpdatable {
         isPCSX2Core && (getExtraBool(key: ExtraKey.isExternalPS2.rawValue) ?? false)
     }
     
+    var isExternalWiiU: Bool {
+        guard gameType == .wiiu else { return false }
+        if let external = getExtraBool(key: ExtraKey.isExternalWiiU.rawValue) { return external }
+        // Legacy entries use a Cafe title ID. Local ROM hashes are also decimal.
+        guard let titleID = UInt64(id) else { return false }
+        return titleID >> 48 == 0x0005 && !FileManager.default.fileExists(atPath: romUrl.path)
+    }
+
+    var isMeloCafeCore: Bool {
+        gameType == .wiiu && !isExternalWiiU
+    }
+
     var isPSVCore: Bool {
         return gameType == .psv
     }
@@ -1339,6 +1356,7 @@ class Game: Object, ObjectUpdatable {
             gameType == .pm ||
             isJGenesisCore ||
             gameType.externalType ||
+            gameType == .wiiu ||
             isExternalPS2 ||
             isUrlGame ||
             isAtari ||
@@ -1406,6 +1424,7 @@ class Game: Object, ObjectUpdatable {
             gameType == .dos ||
             gameType == .symbian ||
             isDolphinCore ||
+            isMeloCafeCore ||
             gameType == .psv {
             return true
         }
@@ -1413,7 +1432,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportCoreSettings: Bool {
-        return isLibretroType || isJ2MECore || isCitra3DS || isPCSX2Core || isPSVCore
+        return isLibretroType || isJ2MECore || isCitra3DS || isPCSX2Core || isPSVCore || isMeloCafeCore
     }
     
     func getCoverImage(completion: ((UIImage?) -> Void)? = nil) {
@@ -1441,6 +1460,7 @@ class Game: Object, ObjectUpdatable {
     var supportFastForward: Bool {
         if (gameType == .j2me && defaultCore != 0) ||
             gameType == .symbian ||
+            gameType == .wiiu ||
             gameType == .psv {
             return false
         }
@@ -1457,6 +1477,7 @@ class Game: Object, ObjectUpdatable {
             gameType.externalType ||
             isUrlGame ||
             gameType == .symbian ||
+            gameType == .wiiu ||
             gameType == .ps2 ||
             gameType == .psv {
             return false
@@ -1472,7 +1493,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportSwapScreen: Bool {
-        if gameType == ._3ds || gameType == .ds {
+        if isMeloCafeCore || gameType == ._3ds || gameType == .ds {
             return true
         }
         return false
@@ -1549,6 +1570,7 @@ class Game: Object, ObjectUpdatable {
             (gameType == ._32x && defaultCore != 0) ||
             gameType == .flash ||
             isPCSX2Core ||
+            isMeloCafeCore ||
             isPSVCore {
             return false
         }
@@ -1566,20 +1588,15 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportSaveState: Bool {
-        if gameType == .jaguar || gameType == .j2me || gameType == .flash || gameType == .symbian || gameType == .psv {
+        if gameType == .jaguar || gameType == .j2me || gameType == .flash || gameType == .symbian || gameType == .psv || gameType == .wiiu {
             return false
         }
         return true
     }
     
     var supportSave: Bool {
-        // PCSX2 keeps saves on shared memory cards, not in a per-game save file.
-        // PSV saves live in ux0 and use their own import and export path.
-        if isDOSHomeMenuGame ||
-            gameType == .sg1000 {
-            return false
-        }
-        return true
+        // Cores with shared save directories show management instructions in GameOption.
+        return !isDOSHomeMenuGame && gameType != .sg1000
     }
     
     

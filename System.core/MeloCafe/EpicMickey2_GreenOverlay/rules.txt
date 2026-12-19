@@ -1,0 +1,9 @@
+# CC0-1.0, Cemu community graphic packs
+# https://github.com/cemu-project/cemu_graphic_packs/tree/496df20311147cfd22523445eea71961115602ab/Workarounds/DisneyEpicMickey2_GreenOverlayFix
+[Definition]
+titleIds = 000500001010db00
+name = Green Overlay Fix
+path = "Disney Epic Mickey 2/Fixes/Green Overlay Fix"
+description = Removes the green overlay bug found specifically with emulation. Made by abso1utezer0.
+version = 7
+default = 1

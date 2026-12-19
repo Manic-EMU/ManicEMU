@@ -571,6 +571,7 @@ extension _R {
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
         /// PCSX2 data root: memory cards, save states, caches and settings.
         static let PCSX2 = Document.appendingPathComponent(EmulationCore.PCSX2.name)
+        static let MeloCafe = Document.appendingPathComponent(EmulationCore.MeloCafe.name)
         /// Vita3K data root. The emulated memory card lives in `<Vita3K>/vita`.
         static let Vita3K = Document.appendingPathComponent(EmulationCore.Vita3K.name)
         #if os(tvOS)
@@ -1479,6 +1480,12 @@ extension _R {
             BIOSItem(fileName: "scph5502.bin", imported: false, desc: "PS1 EU BIOS - Required for EU games", required: false)
         ]
         
+        static let WiiUFiles = [
+            BIOSItem(fileName: WiiU.discKeysFileName, imported: false, desc: R.string.localizable.cafeDiscKeys(), required: false),
+            BIOSItem(fileName: "otp.bin", imported: false, desc: R.string.localizable.cafeConsoleFiles(), required: false),
+            BIOSItem(fileName: "seeprom.bin", imported: false, desc: R.string.localizable.cafeConsoleFiles(), required: false)
+        ]
+
         /// Any PS2 BIOS dump is stored under this fixed name; PCSX2 detects the region itself.
         static let PS2Bios = [
             BIOSItem(fileName: "ps2_bios.bin", imported: false, desc: R.string.localizable.ps2BiosDesc(), required: true)

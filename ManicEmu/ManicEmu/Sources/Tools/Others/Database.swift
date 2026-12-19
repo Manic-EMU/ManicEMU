@@ -369,6 +369,11 @@ struct Database {
                     let games = realm.objects(Game.self).where({ $0.gameType == .ps2 })
                     games.forEach({ $0.updateExtra(key: ExtraKey.isExternalPS2.rawValue, value: true) })
                 }
+                
+                if systemCoreVersionNumber < 211 {
+                    let games = realm.objects(Game.self).where({ $0.gameType == .wiiu })
+                    games.forEach({ $0.updateExtra(key: ExtraKey.isExternalWiiU.rawValue, value: true) })
+                }
             }
             
             // After data migrations so Game.portraitSkin still points at live Skin objects.

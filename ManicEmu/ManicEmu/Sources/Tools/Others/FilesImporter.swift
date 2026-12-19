@@ -699,6 +699,9 @@ extension FilesImporter {
                     
                     if gameType != .notSupport {
                         game.gameType = gameType
+                        if gameType == .wiiu {
+                            game.extras = [ExtraKey.isExternalWiiU.rawValue: false].jsonData()
+                        }
                         ///Handling game info for specific game types.
 #if !SIDE_LOAD
 #if os(tvOS)

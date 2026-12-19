@@ -54,6 +54,83 @@ extension PlayViewController {
 }
 
 extension PlayViewController {
+    /// Keep both Metal layers attached even in single-screen mode.
+    func layoutCafeTV(game: Game, picture: UIView, tv: UIView, pad: UIView, second: UIView?) {
+        let main = game.swapScreen ? pad : tv
+        let inset = game.swapScreen ? tv : pad
+        picture.bringSubviewToFront(inset)
+        main.isHidden = false
+        inset.isHidden = false
+
+        if !game.tvHideSkin, let second {
+            main.snp.remakeConstraints { $0.edges.equalToSuperview() }
+            inset.snp.remakeConstraints { $0.edges.equalTo(second) }
+            return
+        }
+
+        // A single-screen skin uses the secondary-screen settings, just like DS.
+        let layout: GameOption.AirPlayLayout
+        let scale: CGFloat
+        if game.tvHideSkin {
+            layout = game.tvLayout
+            scale = 0.3
+        } else {
+            scale = game.dualScreenSize.scale
+            switch game.dualScreenCorner {
+            case .topLeft: layout = .embeddedTopLeft
+            case .topRight: layout = .embeddedTopRight
+            case .bottomLeft: layout = .embeddedBottomLeft
+            case .bottomRight: layout = .embeddedBottomRight
+            case .hidden: layout = .singleScreen
+            }
+        }
+
+        // Both Wii U screens share an aspect ratio. Scale both axes equally.
+        switch layout {
+        case .singleScreen:
+            main.snp.remakeConstraints { $0.edges.equalToSuperview() }
+            inset.snp.remakeConstraints { $0.edges.equalToSuperview() }
+            inset.isHidden = true
+        case .sideBySide, .stacked:
+            for output in [main, inset] {
+                output.snp.remakeConstraints { make in
+                    make.size.equalToSuperview().multipliedBy(0.5)
+                    if layout == .sideBySide {
+                        make.centerY.equalToSuperview()
+                        if output === main { make.left.equalToSuperview() }
+                        else { make.right.equalToSuperview() }
+                    } else {
+                        make.centerX.equalToSuperview()
+                        if output === main { make.top.equalToSuperview() }
+                        else { make.bottom.equalToSuperview() }
+                    }
+                }
+            }
+        case .embeddedTopLeft, .embeddedTopRight, .embeddedBottomLeft, .embeddedBottomRight,
+             .largeSmallTopLeft, .largeSmallTopRight, .largeSmallBottomLeft, .largeSmallBottomRight:
+            let embedded = [.embeddedTopLeft, .embeddedTopRight, .embeddedBottomLeft, .embeddedBottomRight].contains(layout)
+            let left = [.embeddedTopLeft, .embeddedBottomLeft, .largeSmallTopLeft, .largeSmallBottomLeft].contains(layout)
+            let top = [.embeddedTopLeft, .embeddedTopRight, .largeSmallTopLeft, .largeSmallTopRight].contains(layout)
+            main.snp.remakeConstraints { make in
+                if embedded {
+                    make.edges.equalToSuperview()
+                } else {
+                    make.size.equalToSuperview().multipliedBy(1 - scale)
+                    make.centerY.equalToSuperview()
+                    if left { make.right.equalToSuperview() }
+                    else { make.left.equalToSuperview() }
+                }
+            }
+            inset.snp.remakeConstraints { make in
+                make.size.equalToSuperview().multipliedBy(scale)
+                if left { make.left.equalToSuperview() }
+                else { make.right.equalToSuperview() }
+                if top { make.top.equalTo(main) }
+                else { make.bottom.equalTo(main) }
+            }
+        }
+    }
+
     /// Called from `viewDidAppear` on Apple TV.
     func tvGameDidAppear(game: Game) {
         installGameEventInterceptor()

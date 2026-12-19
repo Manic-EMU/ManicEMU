@@ -1,0 +1,9 @@
+# CC0-1.0, Cemu community graphic packs
+# https://github.com/cemu-project/cemu_graphic_packs/tree/496df20311147cfd22523445eea71961115602ab/Workarounds/WindWakerHD_FPSSlowdownFix
+[Definition]
+titleIds = 0005000010143400,0005000010143500,0005000010143600,0005000210155200
+name = FPS Slowdown
+path = "The Legend of Zelda: The Wind Waker HD/Workarounds/FPS Slowdown"
+description = Fixes slowdown that could occur on weaker hardware.
+version = 4
+default = 1

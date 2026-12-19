@@ -1,5 +1,7 @@
 Cores/**/*.libretro.framework/** filter=lfs diff=lfs merge=lfs -text
 Cores/Citra.framework/** filter=lfs diff=lfs merge=lfs -text
+Cores/**/cemu.framework/cemu filter=lfs diff=lfs merge=lfs -text
+Cores/**/cemu.framework/CemuResources/resources/sharedFonts/*.ttf filter=lfs diff=lfs merge=lfs -text
 System.core/**/*.manicskin filter=lfs diff=lfs merge=lfs -text
 System.core/**/*.wasm filter=lfs diff=lfs merge=lfs -text
 System.core/**/*.db filter=lfs diff=lfs merge=lfs -text

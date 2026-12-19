@@ -21,7 +21,7 @@ extension GameType {
         case "chd":
             return [.ps1, .psp, .mcd, .ss, .dc, .pce, .amiga, .ps2]
         case "iso":
-            return [.psp, .mcd, .ss, .dos, .ngc, .wii, .amiga, .ps2]
+            return [.psp, .mcd, .ss, .dos, .ngc, .wii, .amiga, .ps2, .wiiu]
         case "bin":
             return [.ps1, .md, .gg, .ms, ._32x, .dc, .a2600, .a5200, .a7800, .jaguar, .c64, .ps2]
         case "cue":
@@ -37,7 +37,7 @@ extension GameType {
         case "7z":
             return [.amiga]
         case "elf":
-            return [.psp, .ngc, .wii, .ps2]
+            return [.psp, .ngc, .wii, .ps2, .wiiu]
         case "dol":
             return [.ngc, .wii]
         case "rvz":
@@ -138,6 +138,8 @@ extension GameType {
             self = .wsc
         } else if ["swf"].contains(ext) {
             self = .flash
+        } else if ["wua", "wud", "wux", "wuhb", "rpx"].contains(ext) {
+            self = .wiiu
         } else if ["vpk", "pkg", "vci"].contains(ext) {
             self = .psv
         } else if ["bin", "iso", "mdf", "chd", "cso", "zso", "gz"].contains(ext) {
@@ -479,6 +481,7 @@ extension GameType {
         case .wsc: return WSC.core
         case .flash: return FLASH.core
         case .ps2: return PS2.core
+        case .wiiu: return WiiU.core
         case .psv: return PSV.core
         default: return nil
         }
@@ -729,7 +732,7 @@ extension GameType {
     
     var supportAnalogInput: Bool {
         switch self {
-        case .psp, ._3ds, .arcade, .dc, .ps1, .ps2, .psv, .n64, .dos, .ngc, .wii, .c64, .amiga:
+        case .psp, ._3ds, .arcade, .dc, .ps1, .ps2, .psv, .wiiu, .n64, .dos, .ngc, .wii, .c64, .amiga:
             return true
         default: return false
         }
@@ -884,8 +887,7 @@ extension GameType {
     var externalType: Bool {
         if self == .ns ||
             self == .xbox360 ||
-            self == .xbox ||
-            self == .wiiu {
+            self == .xbox {
             return true
         }
         return false
@@ -895,6 +897,7 @@ extension GameType {
         if self == .j2me ||
             self == .flash ||
             externalType ||
+            self == .wiiu ||
             self == .ps2 ||
             self == .psv {
             return false
@@ -957,6 +960,8 @@ extension GameType {
                              required: false)]
         } else if self == .ps2 {
             return R.BIOS.PS2Bios
+        } else if self == .wiiu {
+            return R.BIOS.WiiUFiles
         } else if self == .psv {
             return [
                 BIOSItem(fileName: "PSVUPDAT.PUP", imported: false, desc: R.string.localizable.psvBiosDesc1(), required: true),

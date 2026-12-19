@@ -56,6 +56,7 @@ enum EmulationCore: CaseIterable {
          Ruffle,
          BlastEm,
          PCSX2,
+         MeloCafe,
          Vita3K,
          PokeDaisyGB,
          PokeDaisyGBA,
@@ -158,6 +159,8 @@ enum EmulationCore: CaseIterable {
             "Ruffle"
         case .BlastEm:
             "BlastEm"
+        case .MeloCafe:
+            "MeloCafe"
         case .PCSX2:
             "PCSX2"
         case .Vita3K:
@@ -261,6 +264,8 @@ enum EmulationCore: CaseIterable {
             return [.flash]
         case .BlastEm:
             return [.md, .mcd, ._32x, .ms, .gg, .sg1000]
+        case .MeloCafe:
+            return [.wiiu]
         case .PCSX2:
             return [.ps2]
         case .Vita3K:
@@ -281,6 +286,7 @@ enum EmulationCore: CaseIterable {
             self == .freej2me ||
             self == .Symbian ||
             self == .Ruffle ||
+            self == .MeloCafe ||
             self == .PCSX2 {
             return false
         }
@@ -351,7 +357,7 @@ enum EmulationCore: CaseIterable {
     
     var coreType: CoreType {
         switch self {
-        case .Citra, .PCSX2, .Vita3K:
+        case .Citra, .PCSX2, .MeloCafe, .Vita3K:
             return .native
         case .JGenesis, .J2meJS, .freej2me, .Ruffle:
             return .web

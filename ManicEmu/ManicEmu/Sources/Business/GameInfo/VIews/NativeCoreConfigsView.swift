@@ -1,5 +1,5 @@
 //
-//  PS2CoreConfigsView.swift
+//  NativeCoreConfigsView.swift
 //  ManicEmu
 //
 //  Created by Daiuno on 2026/11/27.
@@ -9,8 +9,8 @@
 import UIKit
 import RealmSwift
 
-/// Advanced PCSX2 settings. Common options such as resolution stay on the game menu.
-class PS2CoreConfigsView: BaseView {
+/// Shared editor for PCSX2 and MeloCafe.
+class NativeCoreConfigsView: BaseView {
     private static let pickerThreshold = 10
 
     private let games: [Game]
@@ -31,8 +31,8 @@ class PS2CoreConfigsView: BaseView {
 
     required init?(parameters: Any...) {
         let games = Self.extractGames(from: parameters)
-        guard let firstGame = games.first, firstGame.isPCSX2Core else { return nil }
-        let filtered = games.filter({ $0.gameType == firstGame.gameType && $0.defaultCore == firstGame.defaultCore })
+        guard let firstGame = games.first, firstGame.isPCSX2Core || firstGame.isMeloCafeCore else { return nil }
+        let filtered = games.filter({ !$0.isExternalWiiU && $0.gameType == firstGame.gameType && $0.defaultCore == firstGame.defaultCore })
         guard filtered.count > 0 else { return nil }
         self.games = filtered
         self.gameType = firstGame.gameType
@@ -66,13 +66,20 @@ class PS2CoreConfigsView: BaseView {
     private func loadStoreConfigs() {
         gameConfigs = [:]
         if games.count == 1, let game = games.first {
-            gameConfigs = PS2CoreSettings.gameConfigs(gameId: game.id, defaultCore: defaultCore)
+            gameConfigs = NativeCoreSettings.gameConfigs(gameId: game.id, defaultCore: defaultCore)
         }
-        gameTypeConfigs = PS2CoreSettings.typeConfigs(gameType: gameType, defaultCore: defaultCore)
+        gameTypeConfigs = NativeCoreSettings.typeConfigs(gameType: gameType, defaultCore: defaultCore)
     }
 
-    private func currentValue(for option: PS2CoreSettings.Option) -> String {
-        PS2CoreSettings.value(storeKey: option.storeKey, gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
+    private func currentValue(for option: NativeCoreSettings.Option) -> String {
+        if gameType == .wiiu {
+            return gameConfigs[option.storeKey] ?? gameTypeConfigs[option.storeKey] ?? option.fallback
+        }
+        return PS2CoreSettings.value(storeKey: option.storeKey, gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
+    }
+
+    private var groups: [NativeCoreSettings.Group] {
+        gameType == .wiiu ? WiiUCoreSettings.groups : PS2CoreSettings.groups
     }
 
     private var workingConfigs: [String: String] {
@@ -93,7 +100,7 @@ class PS2CoreConfigsView: BaseView {
                                                                  titleIcon: gameType.coreConfigIcon,
                                                                  tools: [.symbolImage(R.image.ellipsis_iconSymbols())])
         navigation.enableClose = true
-        let sections = PS2CoreSettings.groups.enumerated().map { index, group in
+        let sections = groups.enumerated().map { index, group in
             var section = ASListPage.Section(cells: group.options.map { option in
                 let detail = option.label(for: currentValue(for: option))
                 if detail.count > 20 {
@@ -132,7 +139,6 @@ class PS2CoreConfigsView: BaseView {
 
     private func handleAction(_ action: ASListPage.Action) {
         if let (indexPath, cellData, _) = action.normalItemValue {
-            let groups = PS2CoreSettings.groups
             guard indexPath.section < groups.count else { return }
             let options = groups[indexPath.section].options
             guard indexPath.row < options.count else { return }
@@ -146,7 +152,7 @@ class PS2CoreConfigsView: BaseView {
         }
     }
 
-    private func showEditor(for option: PS2CoreSettings.Option, cellData: ASListPage.Cell, indexPath: IndexPath) {
+    private func showEditor(for option: NativeCoreSettings.Option, cellData: ASListPage.Cell, indexPath: IndexPath) {
         let labels = option.choices.map(\.title)
         let value = currentValue(for: option)
         let selectedIndex = option.choices.firstIndex(where: { $0.value == value })
@@ -177,23 +183,25 @@ class PS2CoreConfigsView: BaseView {
         }
     }
 
-    private func commitChange(option: PS2CoreSettings.Option, choice: PS2CoreSettings.Choice, cellData: ASListPage.Cell, indexPath: IndexPath) {
+    private func commitChange(option: NativeCoreSettings.Option, choice: NativeCoreSettings.Choice, cellData: ASListPage.Cell, indexPath: IndexPath) {
         persistChange(key: option.storeKey, value: choice.value)
         listView.updateCellData(cellData.updateNormalChevron(title: choice.title), indexPath: indexPath)
         changeConfigs[option.storeKey] = choice.value
-        PS2CoreSettings.apply([option.storeKey: choice.value])
+        if gameType == .ps2 {
+            PS2CoreSettings.apply([option.storeKey: choice.value])
+        }
         UIDevice.generateHaptic()
     }
 
     private func persistChange(key: String, value: String) {
         gameConfigs[key] = value
         if games.count == 1, let game = games.first {
-            PS2CoreSettings.storeGameConfigs(gameConfigs, gameId: game.id, defaultCore: defaultCore)
+            NativeCoreSettings.storeGameConfigs(gameConfigs, gameId: game.id, defaultCore: defaultCore)
         } else {
             for game in games {
-                var stored = PS2CoreSettings.gameConfigs(gameId: game.id, defaultCore: defaultCore)
+                var stored = NativeCoreSettings.gameConfigs(gameId: game.id, defaultCore: defaultCore)
                 stored[key] = value
-                PS2CoreSettings.storeGameConfigs(stored, gameId: game.id, defaultCore: defaultCore)
+                NativeCoreSettings.storeGameConfigs(stored, gameId: game.id, defaultCore: defaultCore)
             }
         }
     }
@@ -231,7 +239,7 @@ class PS2CoreConfigsView: BaseView {
 
     private func showMoreGamesSetting() {
         let realm = Database.realm
-        let games = Array(realm.objects(Game.self).where({ $0.gameType == self.gameType && $0.defaultCore == self.defaultCore }))
+        let games = Array(realm.objects(Game.self).where({ $0.gameType == self.gameType && $0.defaultCore == self.defaultCore })).filter { !$0.isExternalWiiU }
         guard games.count > 0 else {
             UIView.makeToast(message: R.string.localizable.transferPakNoGames())
             return
@@ -242,7 +250,7 @@ class PS2CoreConfigsView: BaseView {
         for game in games {
             var isSelected = false
             if let key = Prefference.StoreKey.coreOptionsKey(gameId: game.id, defaultCore: defaultCore).key {
-                isSelected = PS2CoreSettings.decodeConfigs(prefference?[key]) == reference
+                isSelected = NativeCoreSettings.decodeConfigs(prefference?[key]) == reference
             } else if reference.isEmpty {
                 isSelected = true
             }
@@ -261,14 +269,14 @@ class PS2CoreConfigsView: BaseView {
             if let normalItemValue = action.listPageValue?.normalItemValue {
                 let index = normalItemValue.indexPath.section
                 let game = games[index]
-                let stored = PS2CoreSettings.gameConfigs(gameId: game.id, defaultCore: self.defaultCore)
+                let stored = NativeCoreSettings.gameConfigs(gameId: game.id, defaultCore: self.defaultCore)
                 let reference = self.referenceGameConfigs
                 let isSelected: Bool
                 if stored == reference && !reference.isEmpty {
-                    PS2CoreSettings.deleteGameConfigs(gameId: game.id, defaultCore: self.defaultCore)
+                    NativeCoreSettings.deleteGameConfigs(gameId: game.id, defaultCore: self.defaultCore)
                     isSelected = false
                 } else {
-                    PS2CoreSettings.storeGameConfigs(reference, gameId: game.id, defaultCore: self.defaultCore)
+                    NativeCoreSettings.storeGameConfigs(reference, gameId: game.id, defaultCore: self.defaultCore)
                     isSelected = true
                 }
                 if case let .simpleList(icon, title, detail, options, cancelEnable) = sheetStyle {
@@ -291,12 +299,12 @@ class PS2CoreConfigsView: BaseView {
 
     private func toggleGameTypeDefaultConfig() {
         if isGameTypeDefaultConfig() {
-            PS2CoreSettings.deleteTypeConfigs(gameType: gameType, defaultCore: defaultCore)
+            NativeCoreSettings.deleteTypeConfigs(gameType: gameType, defaultCore: defaultCore)
             gameTypeConfigs = [:]
         } else {
             let merged = workingConfigs
             guard !merged.isEmpty else { return }
-            PS2CoreSettings.storeTypeConfigs(merged, gameType: gameType, defaultCore: defaultCore)
+            NativeCoreSettings.storeTypeConfigs(merged, gameType: gameType, defaultCore: defaultCore)
             gameConfigs = [:]
             gameTypeConfigs = merged
         }
@@ -305,7 +313,7 @@ class PS2CoreConfigsView: BaseView {
     }
 
     private func resetCurrentGamesConfigs() {
-        games.forEach { PS2CoreSettings.deleteGameConfigs(gameId: $0.id, defaultCore: defaultCore) }
+        games.forEach { NativeCoreSettings.deleteGameConfigs(gameId: $0.id, defaultCore: defaultCore) }
         gameConfigs = [:]
         changeConfigs.removeAll()
         publishCurrentValues()
@@ -313,10 +321,10 @@ class PS2CoreConfigsView: BaseView {
     }
 
     private func resetGameTypeConfigs() {
-        PS2CoreSettings.deleteTypeConfigs(gameType: gameType, defaultCore: defaultCore)
+        NativeCoreSettings.deleteTypeConfigs(gameType: gameType, defaultCore: defaultCore)
         let realm = Database.realm
         let allGames = realm.objects(Game.self).where({ $0.gameType == gameType && $0.defaultCore == defaultCore })
-        allGames.forEach { PS2CoreSettings.deleteGameConfigs(gameId: $0.id, defaultCore: defaultCore) }
+        allGames.forEach { NativeCoreSettings.deleteGameConfigs(gameId: $0.id, defaultCore: defaultCore) }
         gameConfigs = [:]
         gameTypeConfigs = [:]
         changeConfigs.removeAll()
@@ -326,13 +334,14 @@ class PS2CoreConfigsView: BaseView {
 
     /// Writes the values currently shown, so a running game drops overrides that were just reset.
     private func publishCurrentValues() {
+        guard gameType == .ps2 else { return }
         let configs = PS2CoreSettings.merged(gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
         changeConfigs = configs
         PS2CoreSettings.apply(configs)
     }
 }
 
-extension PS2CoreConfigsView: ShowableView {
+extension NativeCoreConfigsView: ShowableView {
     static func show(game: Game) {
         show(games: [game])
     }

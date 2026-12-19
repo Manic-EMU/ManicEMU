@@ -178,8 +178,38 @@ class ShortcutButtonContainerView: UIView {
         let interfaceStyle = InterfaceStyle(gameType: isPokeDaisySkin ? .ds : game.gameType, isLandscape: traits.orientation == .landscape)
         let isSpecialConstraintsForDualScreen = (game.gameType == .ds || game.gameType == ._3ds || isPokeDaisySkin) && (UIDevice.isStandardPhone || UIDevice.isEdgeToEdgePhone)
         let commonWidth = gameViewFrame.width - interfaceStyle.offsetX*scaleRatio.width*2
+        var wiiUFrame: CGRect?
+        var wiiUColumnWidth: CGFloat?
+        var iconColor = interfaceStyle.color
+        if game.gameType == .wiiu {
+            // Anchor to the physical screen opening even when TV and GamePad are swapped.
+            guard controllerSkin.identifier == "\(GameType.wiiu.rawValue).standard",
+                  let layout = controllerSkin.supportedTraits(for: traits),
+                  let output = controllerSkin.screens(for: layout)?.last?.outputFrame else { return }
+            let screen = output.applying(.init(scaleX: skinFrame.width, y: skinFrame.height))
+                .offsetBy(dx: skinFrame.minX, dy: skinFrame.minY)
+            if layout.device == .iphone && layout.orientation == .portrait {
+                // Two 44-point slots on each side of the lower screen.
+                let width = 34 * scaleRatio.width
+                wiiUColumnWidth = width
+                wiiUFrame = CGRect(x: screen.minX - width, y: screen.minY,
+                                   width: screen.width + 2 * width, height: 88 * scaleRatio.height)
+            } else {
+                let spacing: CGFloat = layout.device == .ipad && layout.orientation == .landscape ? 144 : 104
+                let width = spacing * CGFloat(R.Numbers.GameFunctionButtonCount) * scaleRatio.width
+                // The standard iPhone landscape bezel is slightly off center.
+                let offset: CGFloat = layout.device == .iphone && layout.displayType == .standard ? 2.5 : 0
+                wiiUFrame = CGRect(x: screen.midX + offset * scaleRatio.width - width / 2, y: screen.maxY,
+                                   width: width, height: 38 * scaleRatio.height)
+                iconColor = .black.withAlphaComponent(0.25)
+            }
+        }
         self.snp.remakeConstraints { make in
-            if isSpecialConstraintsForDualScreen {
+            if let wiiUFrame {
+                make.left.equalToSuperview().offset(wiiUFrame.minX)
+                make.top.equalToSuperview().offset(wiiUFrame.minY)
+                make.size.equalTo(wiiUFrame.size)
+            } else if isSpecialConstraintsForDualScreen {
                 var touchscreenFrame = skinFrames.touchGameViewFrame ?? gameViewFrame
                 touchscreenFrame = CGRect(origin: CGPoint(x: skinFrame.minX + touchscreenFrame.minX, y: skinFrame.minY + touchscreenFrame.minY), size: touchscreenFrame.size)
                 if traits.orientation == .landscape {
@@ -210,7 +240,7 @@ class ShortcutButtonContainerView: UIView {
         let functionButtonCount = shortcuts.count
         for (index, shortcut) in shortcuts.enumerated() {
             let buttonContainerView = UIView()
-            let button = ASButtonView(.iconOnlyWithSmallSize(icon: shortcut.presentation(for: game).icon.updateColorsIfNeed(colors: [interfaceStyle.color], forceUpdate: true),
+            let button = ASButtonView(.iconOnlyWithSmallSize(icon: shortcut.presentation(for: game).icon.updateColorsIfNeed(colors: [iconColor], forceUpdate: true),
                                                              background: .clear))
             button.didTapButton = { [weak self] in
                 guard let self, shortcut != .rewind else { return }
@@ -245,8 +275,8 @@ class ShortcutButtonContainerView: UIView {
             }
             addSubview(buttonContainerView)
             buttonContainerView.snp.makeConstraints { make in
-                if isSpecialConstraintsForDualScreen {
-                    let width = (game.gameType == .ds || isPokeDaisySkin) ? 35 : 32
+                if isSpecialConstraintsForDualScreen || wiiUColumnWidth != nil {
+                    let width = wiiUColumnWidth ?? ((game.gameType == .ds || isPokeDaisySkin) ? 35 : 32)
                     make.width.equalTo(width)
                     make.height.equalToSuperview().dividedBy(2)
                     if index == 0 {

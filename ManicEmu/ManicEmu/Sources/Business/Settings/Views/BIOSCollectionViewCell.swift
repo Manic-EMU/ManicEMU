@@ -190,7 +190,7 @@ class BIOSCollectionViewCell: UICollectionViewCell {
                     itemView.isHidden = false
                     itemView.button.onTap {
                         func importFromFiles() {
-                            FilesImporter.shared.presentImportController(supportedTypes: UTType.binTypes, allowsMultipleSelection: true, manualHandle: {  urls in
+                            FilesImporter.shared.presentImportController(supportedTypes: gameType == .wiiu ? UTType.binTypes + [.plainText] : UTType.binTypes, allowsMultipleSelection: true, manualHandle: {  urls in
                                 UIView.makeLoading()
                                 DispatchQueue.global().async {
                                     var matchs = [(url: URL, fileName: String)]()

@@ -205,6 +205,7 @@ struct EmulatorInteractionKit {
                         let ext = mg.fileExtension.lowercased()
                         game.fileExtension = ext.isEmpty ? "wua" : ext
                         game.gameType = .wiiu
+                        game.extras = [ExtraKey.isExternalWiiU.rawValue: true].jsonData()
                     }
                     game.id = mg.titleId
                     game.name = mg.titleName

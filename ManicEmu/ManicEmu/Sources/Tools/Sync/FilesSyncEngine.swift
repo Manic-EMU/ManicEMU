@@ -1071,6 +1071,7 @@ final class FilesSyncEngine {
             Log.debug("[iCloud Sync] ensureLocal already local: \(relative)")
             return nil
         }
+        guard !FilesSyncPolicy.shouldNeverSync(relativePath: relative) else { return Self.syncDisabledError }
         await waitForCloudReady(timeout: Self.ensureLocalCloudWait)
         var targets: [FilesSyncCloudEntry] = []
         if let entry = FilesSyncCloudMirror.entry(for: relative) {
@@ -1082,6 +1083,7 @@ final class FilesSyncEngine {
         } else {
             // A directory ROM (installed titles, multi-file games) is one record per file.
             targets = FilesSyncCloudMirror.presentPaths(matchingPrefix: relative)
+                .filter { !FilesSyncPolicy.shouldNeverSync(relativePath: $0) }
                 .compactMap { FilesSyncCloudMirror.entry(for: $0) }
                 .filter { !FileManager.default.fileExists(atPath: FilesSyncPolicy.localURL(relativePath: $0.path).path) }
         }
@@ -1275,6 +1277,8 @@ final class FilesSyncEngine {
     @discardableResult
     private func enqueue(_ op: FilesSyncOp) -> Bool {
         if withLock({ zoneDeleted }) { return false }
+        // Deferred operations can predate the current exclusion rules.
+        guard !FilesSyncPolicy.shouldNeverSync(relativePath: op.relativePath) else { return false }
         if op.kind == .upload, withLock({ uploadsHeldForQuota }) {
             deferForLater(op)
             Log.debug("[iCloud Sync] hold upload \(op.relativePath) (iCloud full)")

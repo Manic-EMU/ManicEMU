@@ -15,7 +15,7 @@ import ZipArchive
 class BIOSSelectionView: BaseView {
     
     private enum SectionIndex: Int, CaseIterable {
-        case _3ds, ngc, wii, arcade, ds, ps1, ps2, psv, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
+        case _3ds, ngc, wii, wiiu, arcade, ds, ps1, ps2, psv, ss, dc, gb, gbc, gba, ngp, ngpc, symbian, mcd, _32x, fds, amiga, c64, pce, lynx, a7800, a5200, pm
         
         var title: String {
             switch self {
@@ -41,6 +41,7 @@ class BIOSSelectionView: BaseView {
             case .symbian: GameType.symbian.localizedName
             case .ngc:  GameType.ngc.localizedName
             case .wii: GameType.wii.localizedName
+            case .wiiu: GameType.wiiu.localizedName
             case .pce: GameType.pce.localizedName
             case .c64: GameType.c64.localizedName
             case .amiga: GameType.amiga.localizedName
@@ -72,6 +73,7 @@ class BIOSSelectionView: BaseView {
             case .symbian: return .symbian
             case .ngc: return .ngc
             case .wii: return .wii
+            case .wiiu: return .wiiu
             case .pce: return .pce
             case .c64: return .c64
             case .amiga: return .amiga
@@ -131,7 +133,12 @@ class BIOSSelectionView: BaseView {
         self.gameType = gameType
         self.showClose = parameters.compactMap({ $0 as? Bool }).first ?? true
         if let gameType {
-            self.biosItemMaps = [gameType: gameType.biosItems]
+            var items = gameType.biosItems
+            // The Wii U launch prompt is specific to discs. General BIOS settings cover all formats.
+            if gameType == .wiiu, let index = items.firstIndex(where: { $0.fileName == WiiU.discKeysFileName }) {
+                items[index].required = true
+            }
+            self.biosItemMaps = [gameType: items]
         } else {
             self.biosItemMaps = SectionIndex.allCases.reduce([GameType: [BIOSItem]](), {
                 $0 + [$1.gameType: $1.gameType.biosItems]
@@ -245,6 +252,10 @@ class BIOSSelectionView: BaseView {
         let fileManager = FileManager.default
         guard var biosItems = self.biosItemMaps[gameType] else { return }
         for (index, bios) in biosItems.enumerated() {
+            if gameType == .wiiu {
+                biosItems[index].imported = WiiU.importedFile(named: bios.fileName) != nil
+                continue
+            }
             if gameType == .psv {
                 // PSVUPDAT.PUP is the system firmware. PSP2UPDAT.PUP is the font package.
                 if bios.fileName.uppercased() == "PSVUPDAT.PUP" {
@@ -436,7 +447,7 @@ class BIOSSelectionView: BaseView {
                 }, in: hostingWindowScene)
                 return
             }
-            FilesImporter.shared.presentImportController(supportedTypes: UTType.binTypes, allowsMultipleSelection: true, manualHandle: { [weak self] urls in
+            FilesImporter.shared.presentImportController(supportedTypes: gameType == .wiiu ? UTType.binTypes + [.plainText] : UTType.binTypes, allowsMultipleSelection: true, manualHandle: { [weak self] urls in
                 guard let self else { return }
                 UIView.makeLoading()
                 DispatchQueue.global().async { [weak self] in

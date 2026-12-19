@@ -102,6 +102,12 @@ class PlayViewController: GameViewController {
         return nil
     }
     private var didStartPCSX2 = false
+    private var cafeCore: WiiUEmulatorBridge? {
+        manicGame.isMeloCafeCore ? WiiUEmulatorBridge.shared : nil
+    }
+    private var cafePadView: UIView?
+    private var didStartCafe = false
+    private var cafeErrorShown = false
     /// Built-in Vita3K core; `gameMetalView` holds its render view.
     private var psvCore: PSVEmulatorBridge? {
         if manicGame.isPSVCore {
@@ -163,6 +169,8 @@ class PlayViewController: GameViewController {
     
     private var aiplayScaledDimensions: CGSize = .zero
 #if os(tvOS)
+    /// Skin and scaling constraints apply to both Wii U outputs as one picture.
+    private var cafeTVPicture: UIView?
     /// Play-view size last used for the skinless picture. Skips a repeat layout.
     private var tvPictureContainerSize: CGSize = .zero
     private var isRelayoutTVPicture = false
@@ -215,7 +223,7 @@ class PlayViewController: GameViewController {
             game.gameType == .xbox360 ||
             game.gameType == .xbox ||
             game.isExternalPS2 ||
-            game.gameType == .wiiu {
+            game.isExternalWiiU {
             holdTabletopPause = true
             if #available(iOS 27.1, tvOS 27.1, *) {
                 DuoTabletopKit.markTabletopResumeWhenActive()
@@ -959,7 +967,7 @@ class PlayViewController: GameViewController {
         // Tear down the AirPlay picture
 #if !os(tvOS)
         if let airPlayViewController = ExternalSceneDelegate.airPlayViewController, let airPlayGameView = airPlayViewController.libretroView {
-            if manicGame.isLibretroType || manicGame.isJGenesisCore || manicGame.isJ2MECore || manicGame.isRuffleCore || manicGame.isPCSX2Core {
+            if manicGame.isLibretroType || manicGame.isJGenesisCore || manicGame.isJ2MECore || manicGame.isRuffleCore || manicGame.isPCSX2Core || manicGame.isMeloCafeCore {
                 airPlayGameView.parentViewController?.removeFromParent()
                 airPlayGameView.removeFromSuperview()
                 airPlayViewController.libretroView = nil
@@ -987,6 +995,7 @@ class PlayViewController: GameViewController {
         if isBeingDismissed || isMovingFromParent {
             // Closing without quit() must not leave the VM running; stop() is a no-op once it is down.
             pcsx2Core?.stop()
+            cafeCore?.stop()
         }
         
         removeExternalGameControllerReceivers()
@@ -1647,6 +1656,8 @@ extension PlayViewController {
             return j2meCore.isPaused
         } else if manicGame.isRuffleCore, let ruffleCore {
             return ruffleCore.isPaused
+        } else if let cafeCore {
+            return cafeCore.isPaused
         } else if let pcsx2Core {
             return pcsx2Core.isPaused
         } else if let psvCore {
@@ -1677,6 +1688,9 @@ extension PlayViewController {
             ruffleCore?.pause()
             ruffleCore?.save(to: manicGame.gameSaveUrl.path)
             didPause = true
+        } else if let cafeCore {
+            cafeCore.pause()
+            didPause = true
         } else if let pcsx2Core {
             pcsx2Core.pause()
             didPause = true
@@ -1706,6 +1720,9 @@ extension PlayViewController {
             updateAudio()
         } else if manicGame.isRuffleCore {
             ruffleCore?.resume()
+            updateAudio()
+        } else if let cafeCore {
+            cafeCore.resume()
             updateAudio()
         } else if let pcsx2Core {
             pcsx2Core.resume()
@@ -1797,6 +1814,9 @@ extension PlayViewController {
             } else {
                 ruffleCore?.setMute(!manicGame.volume)
             }
+        } else if let cafeCore {
+            let silent = Settings.defalut.respectSilentMode && muteSwitchMonitor.isMonitoring && muteSwitchMonitor.isMuted
+            cafeCore.setMute(!manicGame.volume || silent)
         } else if let pcsx2Core {
             if Settings.defalut.respectSilentMode, muteSwitchMonitor.isMonitoring, muteSwitchMonitor.isMuted {
                 pcsx2Core.setMute(true)
@@ -2795,7 +2815,7 @@ extension PlayViewController {
         updateJ2MEView()
         updateRuffleView()
         updatePCSX2View()
-        
+        updateCafeViews()
         updatePSVView()
         if controllerView.isIncludeSwitch {
             controllerView.updateSwitchState(skinSwitchBindDatas)
@@ -2981,6 +3001,7 @@ extension PlayViewController {
                 }
                 aiplayScaledDimensions = airPlayViewController.addLibretroView(gameMetalView, dimensions: dimensions, scalingType: Settings.defalut.airPlayScaling)
                 updateDualScreenViews()
+                updateCafeViews()
                 updateNDSCursor()
             }
         } else {
@@ -2990,6 +3011,7 @@ extension PlayViewController {
                 updateLibretroViews()
                 updateCitra3DSViews()
                 updatePCSX2View()
+                updateCafeViews()
                 updateNDSCursor()
                 updatePSVView()
             }
@@ -3453,6 +3475,67 @@ extension PlayViewController {
         }
     }
     
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        cafeCore?.trimMemory()
+    }
+
+    /// Keep both layers attached through rotation. Cemu binds its GamePad layer only at boot.
+    private func updateCafeViews() {
+        guard let cafeCore, let first = gameViews.first else { return }
+        controllerView.allowTapThroughIfButtonNotHit = true
+        let tv = gameMetalView ?? cafeCore.makeView()
+        let pad = cafePadView ?? cafeCore.makeView()
+        gameMetalView = tv
+        cafePadView = pad
+#if os(tvOS)
+        let picture = cafeTVPicture ?? UIView()
+        if picture.superview == nil {
+            cafeTVPicture = picture
+            view.insertSubview(picture, belowSubview: controllerView)
+            picture.addSubview(tv)
+            picture.addSubview(pad)
+        }
+        picture.snp.remakeConstraints { make in
+            self.pinGamePicture(make) { make.edges.equalTo(first) }
+        }
+        layoutCafeTV(game: manicGame, picture: picture, tv: tv, pad: pad, second: gameViews.dropFirst().first)
+        updateTVCursor()
+#else
+        for output in [tv, pad] where output.superview == nil {
+            view.insertSubview(output, belowSubview: controllerView)
+        }
+        let remoteTV = tv.superview !== view
+        let second = gameViews.dropFirst().first
+        let swap = manicGame.swapScreen
+        let showPad = remoteTV || second != nil || swap
+        let showTV = remoteTV || second != nil || !swap
+        if !remoteTV {
+            tv.snp.remakeConstraints { make in
+                self.pinGamePicture(make) { make.edges.equalTo(swap ? second ?? first : first) }
+            }
+        }
+        pad.snp.remakeConstraints { make in
+            self.pinGamePicture(make) { make.edges.equalTo(swap || remoteTV ? first : second ?? first) }
+        }
+        tv.isHidden = !showTV
+        pad.isHidden = !showPad
+#endif
+        cafeCore.setVisible(tv: !tv.isHidden, pad: !pad.isHidden)
+        guard !didStartCafe, tv.window != nil else { return }
+        didStartCafe = true
+        view.layoutIfNeeded()
+        cafeCore.start(game: manicGame, tv: tv, pad: pad, onStarted: { [weak self] in
+            self?.updateAudio()
+        }, onError: { [weak self] message in
+            guard let self, !self.cafeErrorShown else { return }
+            self.cafeErrorShown = true
+            UIView.makeAlert(detail: R.string.localizable.cafeStartFailed(message),
+                             detailAlignment: .left, cancelTitle: R.string.localizable.confirmTitle(),
+                             hideAction: { [weak self] _ in self?.quit() })
+        })
+    }
+
     private func updatePCSX2View() {
         guard let pcsx2Core else { return }
         if let gameMetalView {
@@ -3634,23 +3717,40 @@ extension PlayViewController {
     
     private func relayoutTVPicture(updateScreenLayout: Bool = true) {
         guard !isRelayoutTVPicture else { return }
-        guard manicGame.tvHideSkin, let gameMetalView, gameMetalView.superview == view else { return }
+        guard manicGame.tvHideSkin, let picture = cafeTVPicture ?? gameMetalView, picture.superview == view else { return }
         let container = view.bounds.size
         guard container.width > 1, container.height > 1 else { return }
         guard container != tvPictureContainerSize else { return }
         isRelayoutTVPicture = true
         defer { isRelayoutTVPicture = false }
         tvPictureContainerSize = container
-        gameMetalView.snp.remakeConstraints { make in
+        picture.snp.remakeConstraints { make in
             self.pinTVPicture(make)
         }
-        if updateScreenLayout {
+        if updateScreenLayout && cafeTVPicture == nil {
             updateDualScreenViews()
         }
     }
     
     /// Remote-app pointer, same size as the picture. DOS, and Wii keep their own cursor.
     private func updateTVCursor() {
+        if let cafeCore, let picture = cafeTVPicture, let pad = cafePadView {
+            guard !pad.isHidden else {
+                tvCursorMode.setCaptureEnabled(false)
+                tvCursorView?.removeFromSuperview()
+                tvCursorView = nil
+                return
+            }
+            let cursor = tvCursorView ?? TVCursorView()
+            tvCursorView = cursor
+            cursor.nativeTouch = cafeCore.setGamePadTouch
+            picture.addSubview(cursor)
+            cursor.snp.remakeConstraints { make in
+                make.edges.equalTo(pad)
+            }
+            tvCursorMode.setCaptureEnabled(true)
+            return
+        }
         guard manicGame.gameType == .symbian ||
                 manicGame.gameType == .dos ||
                 manicGame.gameType == .wii ||
@@ -3673,6 +3773,12 @@ extension PlayViewController {
     }
 #endif
     private func updateDualScreenViews() {
+#if os(tvOS)
+        if manicGame.isMeloCafeCore {
+            updateCafeViews()
+            return
+        }
+#endif
         guard manicGame.gameType == .ds || manicGame.gameType == ._3ds || manicGame.isPokeDaisyCore else { return }
         let usingShaderPath = Prefference.defalut.getPrefference(kind: .shader,
                                                                  storeKey: .shaderKey(gameId: manicGame.id,
@@ -3934,6 +4040,9 @@ extension PlayViewController {
             } else {
                 finish()
             }
+        } else if let cafeCore {
+            cafeCore.stop()
+            dismiss(animated: true)
         } else if let pcsx2Core {
             // Stop before releasing the view: shutdown flushes memory cards and joins the GS thread that draws into it.
             pcsx2Core.stop()
@@ -4161,6 +4270,9 @@ extension PlayViewController {
             } else {
                 completion?(nil)
             }
+        } else if manicGame.isMeloCafeCore {
+            let outputs = [gameMetalView, cafePadView].compactMap { $0 }.filter { !$0.isHidden }
+            completion?(outputs.compactMap { $0.asImage() })
         } else if manicGame.isPCSX2Core || manicGame.isPSVCore {
             if let image = gameMetalView?.asImage() {
                 completion?([image])
@@ -5014,6 +5126,10 @@ extension PlayViewController {
 //MARK: GameViewControllerDelegate代理
 extension PlayViewController: GameViewControllerDelegate {
     
+    func gameViewController(_ gameViewController: GameViewController, didUpdateGameViews gameViews: [GameView]) {
+        if didStartCafe { updateCafeViews() }
+    }
+
     func gameViewControllerShouldResume(_ gameViewController: GameViewController) -> Bool {
         if SheetProvider.find(identifier: R.Strings.PlayPurchaseAlertIdentifier).count > 0 {
             return false

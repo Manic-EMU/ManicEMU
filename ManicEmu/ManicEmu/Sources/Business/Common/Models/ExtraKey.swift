@@ -130,6 +130,7 @@ enum ExtraKey: String {
     case playOnWatch
     //Used to mark whether a PS2 game was imported from ARMSX2
     case isExternalPS2
+    case isExternalWiiU
     /// Title ID of an installed PS Vita app.
     case psvTitleID
     /// When true, touches on the PSV game picture go to the rear touchpad.

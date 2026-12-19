@@ -1,0 +1,9 @@
+# CC0-1.0, Cemu community graphic packs
+# https://github.com/cemu-project/cemu_graphic_packs/tree/496df20311147cfd22523445eea71961115602ab/Workarounds/MinecraftWiiUEdition_CrashFix
+[Definition]
+titleIds = 00050000101D9D00,00050000101D7500,00050000101DBE00
+name = Crash Fix
+path = "Minecraft: Wii U Edition/Workarounds/Mii Crash Fix"
+description = Prevents crashing while launching the game when missing the mii-related FFL files. Prevents mii's from working properly (used in splitscreen mode). Works only the latest version, v688.
+version = 4
+default = 1

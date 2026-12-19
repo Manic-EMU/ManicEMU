@@ -11,8 +11,8 @@ import Foundation
 import PCSX2
 #endif
 
-/// PS2 advanced settings. Defaults come from the bundled pcsx2.ini, then platform Preference, then the game.
-enum PS2CoreSettings {
+/// Native cores share the platform and game preference format.
+enum NativeCoreSettings {
     struct Choice {
         let value: String
         let title: String
@@ -37,6 +37,60 @@ enum PS2CoreSettings {
         let info: String
         let options: [Option]
     }
+
+    static func gameConfigs(gameId: String, defaultCore: Int) -> [String: String] {
+        Prefference.defalut.getPrefference(kind: .coreOptions,
+                                           storeKey: .coreOptionsKey(gameId: gameId, defaultCore: defaultCore))?.coreOptionsValue ?? [:]
+    }
+
+    static func typeConfigs(gameType: GameType, defaultCore: Int) -> [String: String] {
+        Prefference.defalut.getPrefference(kind: .coreOptions,
+                                           storeKey: .coreOptionsKey(gameType: gameType, defaultCore: defaultCore))?.coreOptionsValue ?? [:]
+    }
+
+    static func storeGameConfigs(_ configs: [String: String], gameId: String, defaultCore: Int) {
+        let storeKey = Prefference.StoreKey.coreOptionsKey(gameId: gameId, defaultCore: defaultCore)
+        if configs.isEmpty {
+            Prefference.defalut.deletePrefference(kind: .coreOptions, storeKey: storeKey)
+        } else if let jsonString = configs.jsonString() {
+            Prefference.defalut.storePrefference(kind: .coreOptions, storeKey: storeKey, storeValue: jsonString)
+        }
+    }
+
+    static func storeTypeConfigs(_ configs: [String: String], gameType: GameType, defaultCore: Int) {
+        let storeKey = Prefference.StoreKey.coreOptionsKey(gameType: gameType, defaultCore: defaultCore)
+        if configs.isEmpty {
+            Prefference.defalut.deletePrefference(kind: .coreOptions, storeKey: storeKey)
+        } else if let jsonString = configs.jsonString() {
+            Prefference.defalut.storePrefference(kind: .coreOptions, storeKey: storeKey, storeValue: jsonString)
+        }
+    }
+
+    static func deleteGameConfigs(gameId: String, defaultCore: Int) {
+        Prefference.defalut.deletePrefference(kind: .coreOptions,
+                                              storeKey: .coreOptionsKey(gameId: gameId, defaultCore: defaultCore))
+    }
+
+    static func deleteTypeConfigs(gameType: GameType, defaultCore: Int) {
+        Prefference.defalut.deletePrefference(kind: .coreOptions,
+                                              storeKey: .coreOptionsKey(gameType: gameType, defaultCore: defaultCore))
+    }
+
+    static func decodeConfigs(_ json: String?) -> [String: String] {
+        guard let json,
+              let data = json.data(using: .utf8),
+              let dict = try? JSONSerialization.jsonObject(with: data) as? [String: String] else {
+            return [:]
+        }
+        return dict
+    }
+}
+
+/// PS2 advanced settings. Defaults come from the bundled pcsx2.ini, then platform Preference, then the game.
+enum PS2CoreSettings {
+    typealias Choice = NativeCoreSettings.Choice
+    typealias Option = NativeCoreSettings.Option
+    typealias Group = NativeCoreSettings.Group
 
     static let groups: [Group] = [
         Group(title: Ps2GroupGraphics, info: "", options: [
@@ -250,57 +304,10 @@ enum PS2CoreSettings {
         return result
     }
 
-    static func gameConfigs(gameId: String, defaultCore: Int) -> [String: String] {
-        Prefference.defalut.getPrefference(kind: .coreOptions,
-                                           storeKey: .coreOptionsKey(gameId: gameId, defaultCore: defaultCore))?.coreOptionsValue ?? [:]
-    }
-
-    static func typeConfigs(gameType: GameType, defaultCore: Int) -> [String: String] {
-        Prefference.defalut.getPrefference(kind: .coreOptions,
-                                           storeKey: .coreOptionsKey(gameType: gameType, defaultCore: defaultCore))?.coreOptionsValue ?? [:]
-    }
-
-    static func storeGameConfigs(_ configs: [String: String], gameId: String, defaultCore: Int) {
-        let storeKey = Prefference.StoreKey.coreOptionsKey(gameId: gameId, defaultCore: defaultCore)
-        if configs.isEmpty {
-            Prefference.defalut.deletePrefference(kind: .coreOptions, storeKey: storeKey)
-        } else if let jsonString = configs.jsonString() {
-            Prefference.defalut.storePrefference(kind: .coreOptions, storeKey: storeKey, storeValue: jsonString)
-        }
-    }
-
-    static func storeTypeConfigs(_ configs: [String: String], gameType: GameType, defaultCore: Int) {
-        let storeKey = Prefference.StoreKey.coreOptionsKey(gameType: gameType, defaultCore: defaultCore)
-        if configs.isEmpty {
-            Prefference.defalut.deletePrefference(kind: .coreOptions, storeKey: storeKey)
-        } else if let jsonString = configs.jsonString() {
-            Prefference.defalut.storePrefference(kind: .coreOptions, storeKey: storeKey, storeValue: jsonString)
-        }
-    }
-
-    static func deleteGameConfigs(gameId: String, defaultCore: Int) {
-        Prefference.defalut.deletePrefference(kind: .coreOptions,
-                                              storeKey: .coreOptionsKey(gameId: gameId, defaultCore: defaultCore))
-    }
-
-    static func deleteTypeConfigs(gameType: GameType, defaultCore: Int) {
-        Prefference.defalut.deletePrefference(kind: .coreOptions,
-                                              storeKey: .coreOptionsKey(gameType: gameType, defaultCore: defaultCore))
-    }
-
-    static func decodeConfigs(_ json: String?) -> [String: String] {
-        guard let json,
-              let data = json.data(using: .utf8),
-              let dict = try? JSONSerialization.jsonObject(with: data) as? [String: String] else {
-            return [:]
-        }
-        return dict
-    }
-
     /// Pushes the merged settings, the resolution multiplier, and the cheat file before the VM starts.
     static func applyBeforeStart(game: Game) {
-        let gameConfigs = gameConfigs(gameId: game.id, defaultCore: game.defaultCore)
-        let typeConfigs = typeConfigs(gameType: game.gameType, defaultCore: game.defaultCore)
+        let gameConfigs = NativeCoreSettings.gameConfigs(gameId: game.id, defaultCore: game.defaultCore)
+        let typeConfigs = NativeCoreSettings.typeConfigs(gameType: game.gameType, defaultCore: game.defaultCore)
         apply(merged(gameConfigs: gameConfigs, typeConfigs: typeConfigs))
         applyResolution(game.resolution)
         PS2CheatFile.sync(game: game)

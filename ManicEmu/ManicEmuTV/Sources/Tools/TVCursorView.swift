@@ -42,7 +42,8 @@ final class TVCursorView: BaseView {
     private var travelSincePress: CGFloat = 0
     /// Pad values are outside the idle zone.
     private var padContact = false
-    /// `sendTouchEventX` is in effect until `releaseTouchEvent`.
+    /// Native cores receive local picture coordinates. Libretro handles its own hover events.
+    var nativeTouch: ((CGPoint, Bool) -> Void)?
     private var touchDown = false
     /// Gamepad stick or d-pad is driving a DOS/Wii touch. Centering is the lift.
     private var controllerSliding = false
@@ -307,15 +308,25 @@ final class TVCursorView: BaseView {
         wantsTouch = true
         guard bounds.width > 1, bounds.height > 1 else { return }
         let began = !touchDown
-        LibretroCore.sharedInstance().sendTouchEventX(cursorPoint.x, y: cursorPoint.y)
+        dispatchTouch(pressed: true)
         touchDown = true
         if began {
             touchDownAt = CACurrentMediaTime()
         }
     }
     
+    private func dispatchTouch(pressed: Bool) {
+        if let nativeTouch {
+            nativeTouch(cursorPoint, pressed)
+        } else if pressed {
+            LibretroCore.sharedInstance().sendTouchEventX(cursorPoint.x, y: cursorPoint.y)
+        } else {
+            LibretroCore.sharedInstance().releaseTouchEvent()
+        }
+    }
+
     private func sendHover() {
-        guard bounds.width > 1, bounds.height > 1 else { return }
+        guard nativeTouch == nil, bounds.width > 1, bounds.height > 1 else { return }
         LibretroCore.sharedInstance().sendHoverEventX(cursorPoint.x, y: cursorPoint.y)
     }
     
@@ -326,7 +337,7 @@ final class TVCursorView: BaseView {
         let wasDown = touchDown
         touchDown = false
         if wasDown {
-            LibretroCore.sharedInstance().releaseTouchEvent()
+            dispatchTouch(pressed: false)
         }
         presentCursor()
         scheduleHide()
@@ -354,7 +365,7 @@ final class TVCursorView: BaseView {
         }
         wantsTouch = false
         touchDown = false
-        LibretroCore.sharedInstance().releaseTouchEvent()
+        dispatchTouch(pressed: false)
         presentCursor()
         scheduleHide()
     }
@@ -373,7 +384,7 @@ final class TVCursorView: BaseView {
         wantsTouch = false
         touchDown = false
         if wasDown {
-            LibretroCore.sharedInstance().releaseTouchEvent()
+            dispatchTouch(pressed: false)
         }
         // After a touch, the point hand stays until the idle timer. A platform with no hand stays blank.
         guard keepVisible, allowsCursor, !retiring, wasDown || !wasHidden else {

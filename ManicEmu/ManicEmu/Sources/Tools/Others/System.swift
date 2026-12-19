@@ -68,6 +68,7 @@ enum System: CaseIterable
         .psv,
         .wsc,
         .ps2,
+        .wiiu,
         .amiga,
         .c64,
         .ngp,
@@ -156,6 +157,7 @@ enum System: CaseIterable
                 WSC.core,
                 FLASH.core,
                 PS2.core,
+                WiiU.core,
                 PSV.core
         ]
     }

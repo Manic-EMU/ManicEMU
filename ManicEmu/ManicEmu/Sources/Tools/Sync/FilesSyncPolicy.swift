@@ -87,7 +87,17 @@ enum FilesSyncPolicy {
         // Shipped with the EKA2L1 core.
         .prefix("EKA2L1/compat"),
         .prefix("EKA2L1/patch"),
+        // MeloCafe restores these copies from BIOS imports and the app bundle.
+        .exact("MeloCafe/keys.txt"),
+        .exact("MeloCafe/otp.bin"),
+        .exact("MeloCafe/seeprom.bin"),
+        .prefix("MeloCafe/graphicPacks/ManicEMU"),
         // GPU caches and logs are device specific and rebuilt on demand.
+        .prefix("MeloCafe/shaderCache"),
+        .prefix("MeloCafe/dump"),
+        .exact("MeloCafe/title_list_cache.xml"),
+        .exact("MeloCafe/title_list_cache.xml__tmp"),
+        .exact("MeloCafe/log.txt"),
         .prefix("SYSTEM/CACHE"),
         .prefix("PPSSPP/PSP/SYSTEM/CACHE"),
         .prefix("dolphin-emu/User/Cache"),

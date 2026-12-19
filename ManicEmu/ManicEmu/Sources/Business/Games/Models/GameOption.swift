@@ -1354,7 +1354,7 @@ enum GameOption: Int, CaseIterable {
             return [.cover, .editLink, .delete]
         }
         
-        if game.gameType.externalType || game.isExternalPS2 {
+        if game.gameType.externalType || game.isExternalPS2 || game.isExternalWiiU {
             return [.rename, .cover, .delete]
         }
         
@@ -1485,8 +1485,14 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.swapScreen)
         }
 
-        if (game.gameType != .ds && game.gameType != ._3ds) {
+#if os(tvOS)
+        let supportsSecondaryScreen = game.supportAirPlayLayout || game.isMeloCafeCore
+#else
+        let supportsSecondaryScreen = game.supportAirPlayLayout
+#endif
+        if !supportsSecondaryScreen {
             allOptions.remove(.dualScreenPosition)
+            allOptions.remove(.tvLayout)
         }
         
         if !game.supportResolution {
@@ -1515,7 +1521,6 @@ enum GameOption: Int, CaseIterable {
         
         if !game.supportAirPlayLayout {
             allOptions.remove(.airPlayLayout)
-            allOptions.remove(.tvLayout)
         }
         
         if !game.supportScreenScaling {
@@ -1584,6 +1589,10 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.skinButtonBinding)
         }
         
+        if game.isMeloCafeCore {
+            allOptions.subtract([.reload, .slowMotion])
+        }
+
         if game.gameType == .psv {
             if scene == .gaming {
                 allOptions.subtract([.cheatCode, .coreSettings])
@@ -1711,6 +1720,9 @@ enum GameOption: Int, CaseIterable {
     
     static func defaultShortcutOptions(for game: Game?) -> [Self] {
         guard let game else { return [.quit, .reload, .volume, .screenShot] }
+        if game.isMeloCafeCore {
+            return [.quit, .swapScreen, .volume, .screenShot]
+        }
         let availableOptions = Set(GameOption.availableOptions(game: game, scene: .gaming))
         var result: [GameOption] = [.quit, .reload]
         if availableOptions.contains(.saveState) {

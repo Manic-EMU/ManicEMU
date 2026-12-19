@@ -1,0 +1,5 @@
+framework module cemu {
+  umbrella header "CemuFramework.h"
+  export *
+  module * { export * }
+}
