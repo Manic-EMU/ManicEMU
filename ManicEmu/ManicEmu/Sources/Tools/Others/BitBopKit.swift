@@ -316,7 +316,7 @@ struct BitBopKit {
     }
     
     /// Whole-file MD5, cached by path, size, and modification time. This is the expensive part, not parsing the index.
-    private static func fileDigest(at url: URL) -> Data? {
+    static func fileDigest(at url: URL) -> Data? {
         guard url.isFileURL else { return nil }
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               let modified = attributes[.modificationDate] as? Date else { return nil }

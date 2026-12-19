@@ -210,7 +210,7 @@ class ShortcutButtonContainerView: UIView {
         let functionButtonCount = shortcuts.count
         for (index, shortcut) in shortcuts.enumerated() {
             let buttonContainerView = UIView()
-            let button = ASButtonView(.iconOnlyWithSmallSize(icon: shortcut.icon.updateColorsIfNeed(colors: [interfaceStyle.color], forceUpdate: true),
+            let button = ASButtonView(.iconOnlyWithSmallSize(icon: shortcut.presentation(for: game).icon.updateColorsIfNeed(colors: [interfaceStyle.color], forceUpdate: true),
                                                              background: .clear))
             button.didTapButton = { [weak self] in
                 guard let self, shortcut != .rewind else { return }

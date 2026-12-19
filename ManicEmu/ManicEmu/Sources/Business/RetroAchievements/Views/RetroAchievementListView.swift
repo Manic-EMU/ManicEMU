@@ -7,13 +7,43 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+enum AchievementBackground {
+    static func add(to container: UIView, local: Bool) {
+        let artwork = UIImageView(image: local ? R.image.local_retro_bg() : R.image.retro_bg())
+        artwork.contentMode = .scaleAspectFill
+        artwork.clipsToBounds = local
+        container.addSubview(artwork)
+        artwork.snp.makeConstraints { make in
+            make.top.equalToSuperview()
+            make.leading.lessThanOrEqualToSuperview()
+            make.trailing.greaterThanOrEqualToSuperview()
+            make.centerX.equalToSuperview()
+        }
+
+        guard local else { return }
+        // Fade the original pattern into the sheet color before the game title.
+        let background = R.Color.BackgroundPrimary
+        let light = background.forceStyle(.light)
+        let dark = background.forceStyle(.dark)
+        let fade = GradientView()
+        fade.setupGradient(
+            colors: [
+                UIColor(.dm, light: light.withAlphaComponent(0.58), dark: dark.withAlphaComponent(0.68)),
+                UIColor(.dm, light: light.withAlphaComponent(0.72), dark: dark.withAlphaComponent(0.78)),
+                background.withAlphaComponent(0.94),
+                background
+            ],
+            locations: [0, 0.24, 0.58, 0.86],
+            direction: .topToBottom
+        )
+        artwork.addSubview(fade)
+        fade.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+}
+
 class RetroAchievementListView: BaseView {
-    private let backgroundImageView: UIImageView = {
-        let view = UIImageView(image: R.image.retro_bg())
-        view.contentMode = .scaleAspectFill
-        return view
-    }()
-    
     private lazy var collectionView: BlankSlateCollectionView = {
         let view = BlankSlateCollectionView(frame: .zero, collectionViewLayout: createLayout())
         view.backgroundColor = .clear
@@ -56,13 +86,8 @@ class RetroAchievementListView: BaseView {
         self.game = game
         super.init(frame: .zero)
         
-        addSubview(backgroundImageView)
-        backgroundImageView.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.leading.lessThanOrEqualToSuperview()
-            make.trailing.greaterThanOrEqualToSuperview()
-            make.centerX.equalToSuperview()
-        }
+        let local = LocalAchievements.shared.supports(game)
+        AchievementBackground.add(to: self, local: local)
         
         addSubview(collectionView)
         collectionView.snp.makeConstraints { make in
@@ -72,6 +97,16 @@ class RetroAchievementListView: BaseView {
         addSubview(navigationView)
         updateNavigationViewConstraints()
         
+        if local {
+            cheevosGame = LocalAchievements.shared.gameInfo(for: game)
+            if cheevosGame == nil, let blank = collectionView.blankSlateView as? BlankSlateEmptyView {
+                blank.label.text = R.string.localizable.localAchievementsUnavailable()
+                blank.label.isHidden = false
+            }
+            collectionView.reloadData()
+            return
+        }
+
         let gamePath = game.romUrl.path
         let didShowLoading: Bool
         if let cached = CheevosBridge.cachedGameInfo(forPath: gamePath) {

@@ -159,7 +159,7 @@ class GameShortcutView: BaseView {
     }
     
     private func getTop() -> (view: UIView, layout: ASViewLayout, pin: Bool) {
-        var icons = shortcuts.map({ $0.icon })
+        var icons = shortcuts.map({ $0.presentation(for: games.first).icon })
         let fillIconsCount = R.Numbers.GameFunctionButtonCount - shortcuts.count
         if fillIconsCount > 0 {
             for _ in 0..<fillIconsCount {
@@ -212,8 +212,9 @@ class GameShortcutView: BaseView {
     }
     
     private func getCell(option: GameOption) -> ASListPage.Cell {
-        return .iconTitleChevronCell(icon: option.icon,
-                                     title: option.title,
+        let display = option.presentation(for: games.first)
+        return .iconTitleChevronCell(icon: display.icon,
+                                     title: display.title,
                                      titleColor: option == .quit ? R.Color.Red : R.Color.LabelPrimary)
     }
     

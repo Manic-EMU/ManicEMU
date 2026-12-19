@@ -174,9 +174,14 @@ class RetroAchievementsLaunchView: BaseView {
 extension RetroAchievementsLaunchView: ShowableView {
     
     static func show(loginedAction: LoginedAction) {
-        if case let .jumpList(game, didClose) = loginedAction,
-            let _ = AchievementsUser.getUser() {
-            RetroAchievementListView.show(game: game, didClose: didClose)
+        if case let .jumpList(game, didClose) = loginedAction {
+            LocalAchievements.shared.resolve(game) {
+                if LocalAchievements.shared.supports(game) || AchievementsUser.getUser() != nil {
+                    RetroAchievementListView.show(game: game, didClose: didClose)
+                } else {
+                    Self.show(parameters: loginedAction)
+                }
+            }
         } else {
             Self.show(parameters: loginedAction)
         }

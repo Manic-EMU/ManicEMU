@@ -61,6 +61,7 @@ class CheevosProgressView: RoundAndBorderView {
         titleLabel.text = progress.measuredProgress
         
         if let info = progressViewDict[progress._id] {
+            progressViewDict[progress._id]?.measuredString = progress.measuredProgress
             updateLayout(view: info.imageView, remakeConstraints: false)
         } else {
             let view = UIImageView()
@@ -105,6 +106,20 @@ class CheevosProgressView: RoundAndBorderView {
         }
     }
     
+    /// Keep visible values current without opening a new popup.
+    func refreshProgress(_ progress: CheevosAchievement) {
+        guard let info = progressViewDict[progress._id] else { return }
+        progressViewDict[progress._id]?.measuredString = progress.measuredProgress
+        if info.imageView.alpha == 1 { titleLabel.text = progress.measuredProgress }
+    }
+
+    func resetProgress() {
+        progressViewDict.values.forEach { $0.imageView.removeFromSuperview() }
+        progressViewDict.removeAll()
+        titleLabel.text = nil
+        isHidden = true
+    }
+
     func removeProgress(id: Int) {
         if let info = progressViewDict[id] {
             info.imageView.removeFromSuperview()

@@ -156,6 +156,8 @@ class PlayViewController: GameViewController {
     private var isWFCConnect = false
     ///是否处于硬核模式
     private var isHardcoreMode = false
+    private var usesLocalAchievements = false
+    private var presentAchievement: ((LocalAchievements.Event) -> Void)?
     ///是否是首次设置GB的调色盘
     private var isFirstTimeSetGBPalette = true;
     
@@ -316,8 +318,8 @@ class PlayViewController: GameViewController {
                         UserDefaults.standard.set(true, forKey: R.DefaultKey.HasShowDolphinCoreAlert)
                         launchGameByDismissOtherVC()
                     })
-                }  else {
-                    launchGameByDismissOtherVC()
+                } else {
+                    LocalAchievements.shared.resolve(game, forPlay: true, completion: launchGameByDismissOtherVC)
                 }
             }
             if game.gameType == .ss, !UserDefaults.standard.bool(forKey: R.DefaultKey.HasShowSSPlayAlert), game.isBIOSMissing(required: false), game.defaultCore == 1 {
@@ -603,26 +605,31 @@ class PlayViewController: GameViewController {
                 }
             }
         })
-        notificationTokens.append(center.addObserver(forName: Notification.Name(rawValue: "RetroAchievementsNotification"), object: nil, queue: .main, using: { [weak self] notification in
-            //RetroAchievements通知
+        presentAchievement = { [weak self] event in
             guard let self else { return }
-            if let achievement = notification.object as? CheevosAchievement {
+            switch event {
+            case .resetProgress:
+                self.progressAchievements.removeAll()
+                self.cheevosProgressView?.resetProgress()
+            case let .refreshProgress(id, value, target):
+                if let item = self.progressAchievements.first(where: { $0._id == id }) {
+                    item.measuredProgress = "\(value)/\(target)"
+                    item.measuredPercent = CGFloat(value) * 100 / CGFloat(target)
+                    self.cheevosProgressView?.refreshProgress(item)
+                }
+            case .achievement(let achievement):
                 if achievement.isProgressAchievement {
-                    //成就进度更新
                     if let progressView = self.cheevosProgressView {
                         if achievement.show {
                             progressView.updateProgress(achievement)
-                            if let measuredProgress = achievement.measuredProgress {
-                                //缓存进度
+                            if !self.usesLocalAchievements, let measuredProgress = achievement.measuredProgress {
                                 let achievementProgress = AchievementProgress(id: achievement._id, measuredProgress: measuredProgress, measuredPercent: achievement.measuredPercent)
                                 self.manicGame.updateAchievementProgress(achievementProgress)
                             }
-                            //如果隐藏通知没有过来 则需自动隐藏进度
                             DispatchQueue.main.asyncAfter(delay: 3.5) { [weak self] in
                                 self?.hideAchievementProgressIfNeed()
                             }
                             
-                            //临时存储进度 用于popup展示
                             if let cacheAchievement = self.progressAchievements.first(where: { $0._id == achievement._id }) {
                                 cacheAchievement.measuredProgress = achievement.measuredProgress
                                 cacheAchievement.measuredPercent = achievement.measuredPercent
@@ -639,11 +646,9 @@ class PlayViewController: GameViewController {
                         }
                     }
                 } else if achievement.isChallengeAchievement {
-                    //挑战相关
                     if let challengeView = self.cheevosChallengeView {
                         if achievement.show {
                             challengeView.updateChallenge(achievement)
-                            //临时存储进度 用于popup展示
                             if !self.challengeAchievements.contains(where: { $0._id == achievement._id }) {
                                 self.challengeAchievements.append(achievement)
                             }
@@ -665,8 +670,7 @@ class PlayViewController: GameViewController {
                                                title: R.string.localizable.achievementUnlocked(),
                                                message: achievement.title) { [weak self] in
                         guard let self else { return }
-                        //尝试读取缓存中的解锁进度
-                        if achievement.measuredProgress == nil,
+                        if !self.usesLocalAchievements, achievement.measuredProgress == nil,
                            let achievementProgress = self.manicGame.getAchievementProgress(id: achievement._id) {
                             achievement.measuredPercent = achievementProgress.measuredPercent
                             achievement.measuredProgress = achievementProgress.measuredProgress
@@ -675,24 +679,21 @@ class PlayViewController: GameViewController {
                         self.pauseEmulationIfNeed()
                     }
                     UIDevice.generateAchievementHaptic()
-                    //删除缓存的解锁进度
-                    self.manicGame.removeAchievementProgress(id: achievement._id)
-                    //删除解锁进度
+                    if !self.usesLocalAchievements { self.manicGame.removeAchievementProgress(id: achievement._id) }
                     self.cheevosProgressView?.removeProgress(id: achievement._id)
                     self.progressAchievements.removeAll(where: { $0._id == achievement._id })
                 }
                 
-            } else if let summary = notification.object as? CheevosSummary {
+            case .summary(let summary):
                 // RetroAchievements recognized this game.
                 AchievementSoundEffects.shared.play(.info)
                 self.showRetroAchievements(badgeUrl: summary.badgeUrl,
                                            title: summary.title ?? R.string.localizable.achievementsGo() + " (\(self.isHardcoreMode ? R.string.localizable.hardcore() : R.string.localizable.softcore()))",
                                            message: R.string.localizable.achievementsSummary(summary.unlockedAchievementsNum, summary.coreAchievementsNum),
                                            hideIcon: true);
-            } else if let _ = notification.object as? CheevosCompletion {
-                //解锁完成
+            case .completion:
                 var message: String = ""
-                if let user = AchievementsUser.getUser() {
+                if !self.usesLocalAchievements, let user = AchievementsUser.getUser() {
                     message = user.username + " | "
                 }
                 message = R.string.localizable.gameSortPlayTime() + Date.timeDuration(milliseconds: Int(self.manicGame.totalPlayDuration))
@@ -701,8 +702,7 @@ class PlayViewController: GameViewController {
                 CheersView.makeNormalCheers()
                 UIDevice.generateAchievementHaptic()
                 
-            } else if let leaderboardTracker = notification.object as? CheevosLeaderboardTracker {
-                //排行榜追踪
+            case .tracker(let leaderboardTracker):
                 if let leaderboardView = self.leaderboardView {
                     if leaderboardTracker.show, let content = leaderboardTracker.display {
                         leaderboardView.updateLeaderboard(id: leaderboardTracker._id, content: content)
@@ -710,7 +710,7 @@ class PlayViewController: GameViewController {
                         leaderboardView.removeLeaderboard(id: leaderboardTracker._id)
                     }
                 }
-            } else if let leaderboard = notification.object as? CheevosLeaderboard {
+            case .leaderboard(let leaderboard):
                 let phase = leaderboard.phase ?? "started"
                 if phase == "failed" {
                     if let title = leaderboard.title {
@@ -738,9 +738,13 @@ class PlayViewController: GameViewController {
                     self.leaderboards.append(leaderboard)
                 }
                 
-            } else if let message = notification.object as? String {
+            case .message(let message):
                 UIView.makeToast(message: message)
             }
+        }
+        notificationTokens.append(center.addObserver(forName: Notification.Name(rawValue: "RetroAchievementsNotification"), object: nil, queue: .main, using: { [weak self] notification in
+            guard let self, !self.usesLocalAchievements, let event = LocalAchievements.Event(notification: notification) else { return }
+            self.presentAchievement?(event)
         }))
         notificationTokens.append(center.addObserver(forName: R.NotificationName.QuitGaming, object: nil, queue: .main, using: { [weak self] notification in
             //退出游戏
@@ -752,7 +756,12 @@ class PlayViewController: GameViewController {
             // Session flag only. The saved preference is updated by the control that posts this.
             guard let self else { return }
             self.isHardcoreMode = false
-            if self.manicGame.isPCSX2Core {
+            if self.usesLocalAchievements {
+                LocalAchievements.shared.disableHardcore()
+                self.updateRewind()
+                self.trySlowMotionIfNeed()
+                self.updateCheatCodes()
+            } else if self.manicGame.isPCSX2Core {
                 self.pcsx2Core?.setRetroAchievementsHardcore(false)
                 // Hardcore had forced cheats off. Reload them after ChallengeMode is queued, so the core applies cheats once hardcore is down.
                 self.updateCheatCodes()
@@ -1303,6 +1312,10 @@ extension PlayViewController {
     }
     
     private func loadState(_ state: GameSaveState?) {
+        if usesLocalAchievements && isHardcoreMode {
+            UIView.makeToast(message: R.string.localizable.notAllowHardcore())
+            return
+        }
         let now = Date.now
         if let lastLoadDate = lastLoadDate,
            now.timeIntervalSince1970ms - lastLoadDate.timeIntervalSince1970ms < (manicGame.isCitra3DS ?  5000 : 1000) {
@@ -1968,7 +1981,8 @@ extension PlayViewController {
         ThreeDS.isAzaharCore = manicGame.isAzahar3DS
         Arcade.isSegaArcade = manicGame.gameType == .arcade && manicGame.isSegaArcade
 
-        let enableAchievements = manicGame.safeMode ? false : manicGame.enableAchievements
+        usesLocalAchievements = LocalAchievements.shared.supports(manicGame)
+        let enableAchievements = !manicGame.safeMode && manicGame.enableAchievements
         isHardcoreMode = enableAchievements ? manicGame.enableHarcore : false
         
         if !manicGame.safeMode {
@@ -2582,13 +2596,12 @@ extension PlayViewController {
                 LibretroCore.sharedInstance().setReloadDelay(0)
             }
             
-            if manicGame.safeMode {
-                //safe mode
-                //RetroAchievements配置
+            if usesLocalAchievements {
+                LibretroCore.sharedInstance().updateLibretroConfigs(["cheevos_enable": "false", "cheevos_hardcore_mode_enable": "false"])
+                if enableAchievements { setupAchievementProgressView() }
+            } else if manicGame.safeMode {
                 LibretroCore.sharedInstance().updateLibretroConfig("cheevos_enable", value: "false")
             } else {
-                //non safe mode
-                //RetroAchievements配置
                 if manicGame.supportRetroAchievements, let user = AchievementsUser.getUser() {
                     LibretroCore.sharedInstance().updateLibretroConfigs(["cheevos_enable": enableAchievements ? "true" : "false",
                                                                          "cheevos_hardcore_mode_enable": isHardcoreMode ? "true" : "false",
@@ -3156,6 +3169,9 @@ extension PlayViewController {
                 }
                 
                 let vc = LibretroCore.sharedInstance().start(withCustomSaveDir: customSaveDir)
+                if usesLocalAchievements, !manicGame.safeMode, manicGame.enableAchievements, let presentAchievement {
+                    LocalAchievements.shared.startSession(for: manicGame, hardcore: isHardcoreMode, present: presentAchievement)
+                }
                 gameMetalView = vc.view
                 guard let gameMetalView else { return }
                 self.view.insertSubview(gameMetalView, belowSubview: controllerView)
@@ -3881,6 +3897,7 @@ extension PlayViewController {
     }
     
     private func quit() {
+        if usesLocalAchievements { LocalAchievements.shared.endSession() }
         if manicGame.isCitra3DS {
             citraCore?.stop()
             DispatchQueue.main.asyncAfter(delay: 0.5) {
@@ -4911,6 +4928,10 @@ extension PlayViewController {
     }
     
     private func updateSlowMotion(speed: GameOption.SlowMotionSpeed) {
+        if usesLocalAchievements && isHardcoreMode {
+            LibretroCore.sharedInstance().setSlowmotionEnable(false, ratio: GameOption.SlowMotionSpeed.off.ratio)
+            return
+        }
         guard !manicGame.safeMode, manicGame.supportSlowMotion, !isHardcoreMode, !isWFCConnect else { return }
         LibretroCore.sharedInstance().setSlowmotionEnable(speed != .off, ratio: speed.ratio)
     }

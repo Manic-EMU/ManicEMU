@@ -924,20 +924,28 @@ class Game: Object, ObjectUpdatable {
     
     var enableAchievements: Bool {
         get {
-            getExtraBool(key: ExtraKey.enableAchievements.rawValue) ?? Settings.defalut.getExtraBool(key: ExtraKey.globalAchievements.rawValue) ?? false
+            if LocalAchievements.shared.supports(self) {
+                return getExtraBool(key: ExtraKey.localAchievementsEnabled.rawValue) ?? true
+            }
+            return getExtraBool(key: ExtraKey.enableAchievements.rawValue) ?? Settings.defalut.getExtraBool(key: ExtraKey.globalAchievements.rawValue) ?? false
         }
         set {
-            updateExtra(key: ExtraKey.enableAchievements.rawValue, value: newValue)
+            let key: ExtraKey = LocalAchievements.shared.supports(self) ? .localAchievementsEnabled : .enableAchievements
+            updateExtra(key: key.rawValue, value: newValue)
         }
         
     }
     
     var enableHarcore: Bool {
         get {
-            enableAchievements ? (getExtraBool(key: ExtraKey.achievementsHardcore.rawValue) ?? Settings.defalut.getExtraBool(key: ExtraKey.globalHardcore.rawValue) ?? false) : false
+            if LocalAchievements.shared.supports(self) {
+                return enableAchievements && (getExtraBool(key: ExtraKey.localHardcore.rawValue) ?? false)
+            }
+            return enableAchievements ? (getExtraBool(key: ExtraKey.achievementsHardcore.rawValue) ?? Settings.defalut.getExtraBool(key: ExtraKey.globalHardcore.rawValue) ?? false) : false
         }
         set {
-            updateExtra(key: ExtraKey.achievementsHardcore.rawValue, value: newValue)
+            let key: ExtraKey = LocalAchievements.shared.supports(self) ? .localHardcore : .achievementsHardcore
+            updateExtra(key: key.rawValue, value: newValue)
         }
     }
     

@@ -1465,3 +1465,13 @@ Press the controller button to complete mapping...";
 "ShakeActionUnsupported" = "Only %@ support simulated shake";
 
 "JitEnvironmentExpired" = "JIT environment is no longer valid";
+
+"LocalAchievements" = "Local Achievements";
+"LocalGamerscore" = "Manic Gamerscore · %d";
+"LocalAchievementsInfo" = "Unlock achievements on this device without a RetroAchievements account. Only Hardcore unlocks add to your Manic Gamerscore. Hardcore allows saving states but disables loading states, rewinding, slow motion and cheats.";
+"LocalAchievementsUnavailable" = "Achievement data is unavailable. You can keep playing and try again later.";
+"LocalAchievementsMemoryUnavailable" = "This core cannot access achievement data. Switch to mGBA and restart the game.";
+"LocalAchievementWriteFailed" = "Couldn’t save this achievement. Check available storage and restart the game.";
+"EnableLocalAchievements" = "Enable local achievements";
+"LocalHardcoreDescription" = "No cheats, loading states, rewind or slow motion";
+"LocalAchievementsHelp" = "How local achievements work";

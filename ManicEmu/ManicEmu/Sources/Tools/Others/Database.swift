@@ -14,7 +14,7 @@ import ZIPFoundation
 struct Database {
     /// Independent of marketing version. Bump only when Realm object schema changes; never decrease.
     /// Existing 2.0.0 databases already store this as 200 (`"2.0.0"` with dots stripped).
-    static let schemaVersion: UInt64 = 201
+    static let schemaVersion: UInt64 = 202
     
     static func setup(completion: (()->Void)? = nil) {
         do {

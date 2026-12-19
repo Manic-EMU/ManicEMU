@@ -580,6 +580,7 @@ extension FilesImporter {
                     }
                     do {
                         try realm.write { game.isDeleted = false }
+                        LocalAchievements.indexImportedGame(game)
                         completion?(game.id, game.gameType == ._3ds ? (game.displayName) : game.name, nil)
                     } catch {
                         Log.debug("导入游戏失败，写入数据库失败:\(error)")
@@ -783,6 +784,7 @@ extension FilesImporter {
                                     FilesSyncPolicy.applyDefaultROMSyncFlag(to: game)
                                     realm.add(game)
                                 }
+                                LocalAchievements.indexImportedGame(game)
                                 FilesSyncManager.shared.uploadROMFiles(for: game, extraFiles: items.map {
                                     URL(fileURLWithPath: game.romUrl.path.deletingLastPathComponent.appendingPathComponent($0.lastPathComponent))
                                 })

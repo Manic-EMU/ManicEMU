@@ -15,6 +15,14 @@ class RetroAchievementCountView: RoundAndBorderView {
         return view
     }()
     
+    private let icon = UIImageView()
+
+    func configure(for game: Game) {
+        let local = LocalAchievements.shared.supports(game)
+        icon.image = local ? R.image.logo_iconSymbols()?.withTintColor(.white, renderingMode: .alwaysOriginal) : R.image.settings_retro()
+        countLabel.text = local ? LocalAchievements.shared.count(for: game) : ""
+    }
+
     init(count: Int) {
         super.init(roundCorner: .allCorners, radius: R.Size.CornerRadiusSmall, borderColor: .white.withAlphaComponent(0.1), borderWidth: 1)
         
@@ -22,8 +30,8 @@ class RetroAchievementCountView: RoundAndBorderView {
         
         
         backgroundColor = .black.withAlphaComponent(0.1)
-        let icon = UIImageView(image: R.image.settings_retro())
-        icon.contentMode = .scaleAspectFill
+        icon.image = R.image.settings_retro()
+        icon.contentMode = .scaleAspectFit
         addSubview(icon)
         icon.snp.makeConstraints { make in
             make.size.equalTo(CGSize(width: 17, height: 12))

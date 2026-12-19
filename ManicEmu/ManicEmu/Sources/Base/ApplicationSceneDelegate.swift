@@ -48,6 +48,7 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
             let loadThenPresentHome = {
                 ResourcesKit.loadResources { isSuccess in
                     Database.setup {
+                        LocalAchievements.indexLibrary()
                         ThemeManager.shared.setup()
                         self.window?.rootViewController = HomeViewController()
                         self.window?.makeKeyAndVisible()

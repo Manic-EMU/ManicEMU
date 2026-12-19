@@ -2561,6 +2561,7 @@
 		DFEC3CB3D6521F093695E33C /* PlayHistoryItemCollectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E962F72D6AB43D0022914C /* PlayHistoryItemCollectionCell.swift */; };
 		E01FFC036C7F6EE608F2D502 /* WSC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B86ECC930242969A108735 /* WSC.swift */; };
 		E04F1902450733E875E5C686 /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000000 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E071EBCA0C7642661B376B89 /* CloudDriveConnetor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5770061A2D4089DD00762E8F /* CloudDriveConnetor.swift */; };
 		E089B939D0BB02A3DADE9529 /* J2MEView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DC7FF32F52E92B004B6FFD /* J2MEView.swift */; };
 		E0DCDF60C91A4D53702DE573 /* ASSwitchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BF5EC72FDB08F60073D318 /* ASSwitchView.swift */; };
@@ -2617,9 +2618,13 @@
 		E524FBCA308F2B41009885DA /* WiiU.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FBC7308F2B38009885DA /* WiiU.swift */; };
 		E524FBCB308F2B41009885DA /* WiiU.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FBC7308F2B38009885DA /* WiiU.swift */; };
 		E524FC023090E598009885DA /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000002 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E524FC033090E598009885DA /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000003 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E524FC043090E598009885DA /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000004 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E524FC053090E598009885DA /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000005 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E5385955E04D43598CAC5694 /* vice.x64sc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 6A6021052A14459DA6F729AB /* vice.x64sc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540834030AC546B002FE698 /* GameplayManualsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A043B82E9CF33B006442C2 /* GameplayManualsView.swift */; };
 		E54083B630AC84C8002FE698 /* BlankSlate in Frameworks */ = {isa = PBXBuildFile; productRef = E54083B530AC84C8002FE698 /* BlankSlate */; };
@@ -2902,6 +2907,7 @@
 		E56910B330C2FD5100B58659 /* PurchaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B278BA802A32DA9000D0458D /* PurchaseManager.swift */; };
 		E56910B430C2FD5100B58659 /* PS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560092B30B9554900DAA419 /* PS2.swift */; };
 		E56910B530C2FD5100B58659 /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000006 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E56910B630C2FD5100B58659 /* ProHUDExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A00BB13080B2C200E99223 /* ProHUDExtensions.swift */; };
 		E56910B730C2FD5100B58659 /* FlexItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577160AB30078D530088345B /* FlexItemView.swift */; };
 		E56910B830C2FD5100B58659 /* BlankSlateCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DF840B2D61B3D500AA0AAB /* BlankSlateCollectionView.swift */; };
@@ -3681,6 +3687,7 @@
 		E5BDFE7B30C14304001D9A50 /* UITextFieldExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C1A62D56580400962555 /* UITextFieldExtensions.swift */; };
 		E5BDFE7C30C14304001D9A50 /* ArrayExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720E7C92E5446F700EC0DA5 /* ArrayExtensions.swift */; };
 		E5BDFE7D30C14304001D9A50 /* BitBopKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E524FC013090E591009885DA /* BitBopKit.swift */; };
+		AC4E00000000000000000007 /* LocalAchievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4E00000000000000000001 /* LocalAchievements.swift */; };
 		E5BDFE7E30C14304001D9A50 /* BIOSCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5706AFC52DF7DAA20066122E /* BIOSCollectionViewCell.swift */; };
 		E5BDFE7F30C14304001D9A50 /* ASTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 579454212FE683F000D32DD6 /* ASTextView.swift */; };
 		E5BDFE8030C14304001D9A50 /* SparkleSeperatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E9632D2D6B0B7D0022914C /* SparkleSeperatorView.swift */; };
@@ -9592,6 +9599,7 @@
 		E524FB053088C9BB009885DA /* ShortcutButtonContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutButtonContainerView.swift; sourceTree = "<group>"; };
 		E524FBC7308F2B38009885DA /* WiiU.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiiU.swift; sourceTree = "<group>"; };
 		E524FC013090E591009885DA /* BitBopKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitBopKit.swift; sourceTree = "<group>"; };
+		AC4E00000000000000000001 /* LocalAchievements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAchievements.swift; sourceTree = "<group>"; };
 		E54086D430AFD6FA002FE698 /* TVShareManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVShareManager.swift; sourceTree = "<group>"; };
 		E54086DE30AFDAF5002FE698 /* TVDocumentsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVDocumentsManager.swift; sourceTree = "<group>"; };
 		E540870130B00001002FE698 /* TVDocuments.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = TVDocuments.html; sourceTree = "<group>"; };
@@ -16539,6 +16547,7 @@
 				E5D10A010000000000000001 /* DuoLayoutKit.swift */,
 				E524FABA308866D4009885DA /* DuoHingeKit.swift */,
 				E524FC013090E591009885DA /* BitBopKit.swift */,
+				AC4E00000000000000000001 /* LocalAchievements.swift */,
 			);
 			path = Others;
 			sourceTree = "<group>";
@@ -17760,6 +17769,7 @@
 				00000000000051A10000009D /* PurchaseManager.swift in Sources */,
 				E560092C30B9554B00DAA419 /* PS2.swift in Sources */,
 				E524FC053090E598009885DA /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000005 /* LocalAchievements.swift in Sources */,
 				00000000000051A10000009E /* ProHUDExtensions.swift in Sources */,
 				00000000000051A10000009F /* FlexItemView.swift in Sources */,
 				00000000000051A1000000A0 /* BlankSlateCollectionView.swift in Sources */,
@@ -18224,6 +18234,7 @@
 				57909408303C7D9100A53656 /* PurchaseManager.swift in Sources */,
 				E560092F30B9554B00DAA419 /* PS2.swift in Sources */,
 				E524FC033090E598009885DA /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000003 /* LocalAchievements.swift in Sources */,
 				E5A00BB43080B2CC00E99223 /* ProHUDExtensions.swift in Sources */,
 				57909409303C7D9100A53656 /* FlexItemView.swift in Sources */,
 				5790940A303C7D9100A53656 /* BlankSlateCollectionView.swift in Sources */,
@@ -18841,6 +18852,7 @@
 				51746C1F59DBFEC62E6F10CE /* UITextFieldExtensions.swift in Sources */,
 				DA7F74DAC97218CBB493615B /* ArrayExtensions.swift in Sources */,
 				E04F1902450733E875E5C686 /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000000 /* LocalAchievements.swift in Sources */,
 				F6B0616A41487397831729C7 /* BIOSCollectionViewCell.swift in Sources */,
 				8FAC493FACBC4942753098B7 /* ASTextView.swift in Sources */,
 				D3A9B61A6140C54EF466ADAC /* SparkleSeperatorView.swift in Sources */,
@@ -19148,6 +19160,7 @@
 				57CDCDEC2FD5CBD3005BA4C8 /* PurchaseManager.swift in Sources */,
 				E560093030B9554B00DAA419 /* PS2.swift in Sources */,
 				E524FC023090E598009885DA /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000002 /* LocalAchievements.swift in Sources */,
 				E5A00BB23080B2CC00E99223 /* ProHUDExtensions.swift in Sources */,
 				577160AF30078D680088345B /* FlexItemView.swift in Sources */,
 				57CDCDED2FD5CBD3005BA4C8 /* BlankSlateCollectionView.swift in Sources */,
@@ -19818,6 +19831,7 @@
 				5720E7CA2E54470000EC0DA5 /* ArrayExtensions.swift in Sources */,
 				57CC338E2DBC78AE00DF7418 /* FlexSkinSettingViewController.swift in Sources */,
 				E524FC043090E598009885DA /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000004 /* LocalAchievements.swift in Sources */,
 				5706AFC62DF7DABD0066122E /* BIOSCollectionViewCell.swift in Sources */,
 				579454232FE683F700D32DD6 /* ASTextView.swift in Sources */,
 				57E9632E2D6B0B8A0022914C /* SparkleSeperatorView.swift in Sources */,
@@ -20113,6 +20127,7 @@
 				E56910B330C2FD5100B58659 /* PurchaseManager.swift in Sources */,
 				E56910B430C2FD5100B58659 /* PS2.swift in Sources */,
 				E56910B530C2FD5100B58659 /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000006 /* LocalAchievements.swift in Sources */,
 				E56910B630C2FD5100B58659 /* ProHUDExtensions.swift in Sources */,
 				E56910B730C2FD5100B58659 /* FlexItemView.swift in Sources */,
 				E56910B830C2FD5100B58659 /* BlankSlateCollectionView.swift in Sources */,
@@ -20732,6 +20747,7 @@
 				E5BDFE7B30C14304001D9A50 /* UITextFieldExtensions.swift in Sources */,
 				E5BDFE7C30C14304001D9A50 /* ArrayExtensions.swift in Sources */,
 				E5BDFE7D30C14304001D9A50 /* BitBopKit.swift in Sources */,
+				AC4E00000000000000000007 /* LocalAchievements.swift in Sources */,
 				E5BDFE7E30C14304001D9A50 /* BIOSCollectionViewCell.swift in Sources */,
 				E5BDFE7F30C14304001D9A50 /* ASTextView.swift in Sources */,
 				E5BDFE8030C14304001D9A50 /* SparkleSeperatorView.swift in Sources */,

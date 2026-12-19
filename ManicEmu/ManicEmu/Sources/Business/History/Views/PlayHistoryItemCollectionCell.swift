@@ -108,7 +108,7 @@ class PlayHistoryItemCollectionCell: UICollectionViewCell {
         
         if game.enableAchievements {
             retroView.isHidden = false
-            retroView.countLabel.text = ""
+            retroView.configure(for: game)
             retroView.removeGestureRecognizers()
             retroView.addTapGesture { gesture in
                 RetroAchievementsLaunchView.show(loginedAction: .jumpList(game: game))

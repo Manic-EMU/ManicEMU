@@ -15,6 +15,8 @@ enum ExtraKey: String {
     case deadZone
     case psxRenderer
     case achievementsUser
+    case localAchievementsEnabled
+    case localHardcore
     case enableAchievements
     case achievementsHardcore
     case saveStateCore

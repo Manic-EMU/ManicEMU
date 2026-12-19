@@ -122,7 +122,7 @@ class RetroAchievementsProfileView: BaseView {
                 Settings.defalut.updateExtra(key: ExtraKey.globalAchievements.rawValue, value: value)
                 if value {
                     //开启全局RetroAchievements
-                    for game in games {
+                    for game in games where !LocalAchievements.shared.supports(game) {
                         if let enableAchievements = game.getExtraBool(key: ExtraKey.enableAchievements.rawValue), !enableAchievements {
                             game.enableAchievements = true
                         }
@@ -130,7 +130,7 @@ class RetroAchievementsProfileView: BaseView {
                     self.enableGlobalHardcoreCardView.switchButton.isEnabled = true
                 } else {
                     //关闭全局RetroAchievements
-                    for game in games {
+                    for game in games where !LocalAchievements.shared.supports(game) {
                         if let enableAchievements = game.getExtraBool(key: ExtraKey.enableAchievements.rawValue), enableAchievements {
                             game.enableAchievements = false
                         }
@@ -170,14 +170,14 @@ class RetroAchievementsProfileView: BaseView {
                 Settings.defalut.updateExtra(key: ExtraKey.globalHardcore.rawValue, value: value)
                 if value {
                     //开启全局硬核
-                    for game in games {
+                    for game in games where !LocalAchievements.shared.supports(game) {
                         if let achievementsHardcore = game.getExtraBool(key: ExtraKey.achievementsHardcore.rawValue), !achievementsHardcore {
                             game.enableHarcore = true
                         }
                     }
                 } else {
                     //关闭全局硬核
-                    for game in games {
+                    for game in games where !LocalAchievements.shared.supports(game) {
                         if let achievementsHardcore = game.getExtraBool(key: ExtraKey.achievementsHardcore.rawValue), achievementsHardcore {
                             game.enableHarcore = false
                         }

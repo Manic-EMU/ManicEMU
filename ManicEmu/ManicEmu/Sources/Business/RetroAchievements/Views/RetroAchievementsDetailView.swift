@@ -9,6 +9,8 @@
 
 
 
+import Kingfisher
+
 class RetroAchievementsDetailView: BaseView {
     
     class RetroAchievementsDetailContentView: BaseView {
@@ -23,7 +25,9 @@ class RetroAchievementsDetailView: BaseView {
                 make.size.equalTo(160)
                 make.top.equalToSuperview()
             }
-            coverImageView.kf.setImage(with: URL(string: achievement.unlocked ? achievement.unlockedBadgeUrl : achievement.activeBadgeUrl), placeholder: UIImage.placeHolder(preferenceSize: .init(160)))
+            let options: KingfisherOptionsInfo = achievement is LocalAchievements.Badge && !achievement.unlocked
+                ? [.processor(BlackWhiteProcessor()), .cacheOriginalImage] : []
+            coverImageView.kf.setImage(with: URL(string: achievement.unlocked ? achievement.unlockedBadgeUrl : achievement.activeBadgeUrl), placeholder: UIImage.placeHolder(preferenceSize: .init(160)), options: options)
             
             var iconSymbol: SFSymbol? = nil
             var iconAlert: String? = nil
@@ -205,15 +209,7 @@ class RetroAchievementsDetailView: BaseView {
         }
         super.init(frame: .zero)
         
-        let retroImageView = UIImageView(image: R.image.retro_bg())
-        retroImageView.contentMode = .scaleAspectFill
-        addSubview(retroImageView)
-        retroImageView.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.leading.lessThanOrEqualToSuperview()
-            make.trailing.greaterThanOrEqualToSuperview()
-            make.centerX.equalToSuperview()
-        }
+        AchievementBackground.add(to: self, local: achievement is LocalAchievements.Badge)
         
         addSubview(containerView)
         containerView.snp.makeConstraints { make in
@@ -292,15 +288,7 @@ class RetroAchievementsDetailView: BaseView {
             make.top.bottom.equalToSuperview()
         }
         
-        let retroImageView = UIImageView(image: R.image.retro_bg())
-        retroImageView.contentMode = .scaleAspectFill
-        shareImageView.addSubview(retroImageView)
-        retroImageView.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.leading.lessThanOrEqualToSuperview()
-            make.trailing.greaterThanOrEqualToSuperview()
-            make.centerX.equalToSuperview()
-        }
+        AchievementBackground.add(to: shareImageView, local: achievement is LocalAchievements.Badge)
         
         let detailView = RetroAchievementsDetailContentView(achievement: achievement, shareMode: true) { }
         shareImageView.addSubview(detailView)

@@ -92,7 +92,10 @@ class RetroAchievementsListCell: UICollectionViewCell {
                         url = achievement.activeBadgeUrl
                     }
                 }
-                imageView.kf.setImage(with: URL(string: url), placeholder: UIImage.placeHolder(preferenceSize: .init(64)))
+                let locked = isHardcoreList ? !achievement.hardcoreUnlocked : !achievement.softcoreUnlocked
+                let options: KingfisherOptionsInfo = achievement is LocalAchievements.Badge && locked
+                    ? [.processor(BlackWhiteProcessor()), .cacheOriginalImage] : []
+                imageView.kf.setImage(with: URL(string: url), placeholder: UIImage.placeHolder(preferenceSize: .init(64)), options: options)
                 if achievement.isMissable && achievement.isProgression {
                     winImageView.isHidden = false
                     missableImageView.isHidden = true
@@ -121,7 +124,8 @@ class RetroAchievementsListCell: UICollectionViewCell {
             }
         }
         
-        private var isHardcoreList = true
+        private(set) var isHardcoreList = true
+        var didChangeMode: (() -> Void)?
         
         var didTapAchievement: ((CheevosAchievement)->Void)? = nil
         
@@ -133,23 +137,7 @@ class RetroAchievementsListCell: UICollectionViewCell {
             view.didSelectIndex = { [weak self] index in
                 guard let self = self else { return }
                 self.isHardcoreList = index == 0
-                self.datas = self.datas.sorted(by: {
-                    if self.isHardcoreList {
-                        if $0.hardcoreUnlocked {
-                            return true
-                        } else if $1.hardcoreUnlocked {
-                            return false
-                        }
-                        return false
-                    } else {
-                        if $0.softcoreUnlocked {
-                            return true
-                        } else if $1.softcoreUnlocked {
-                            return false
-                        }
-                        return false
-                    }
-                })
+                self.didChangeMode?()
             }
             return view
         }()
@@ -353,10 +341,11 @@ class RetroAchievementsListCell: UICollectionViewCell {
     
     private lazy var listView: AchievementsListView = {
         let view = AchievementsListView()
+        view.didChangeMode = { [weak self] in self?.applySelectedSubset() }
         view.didTapAchievement = { [weak self] achievement in
             guard let self else { return }
             // Prefer cached unlock progress when the live achievement has none.
-            if achievement.measuredProgress == nil,
+            if !(achievement is LocalAchievements.Badge), achievement.measuredProgress == nil,
                let game = self.game,
                let achievementProgress = game.getAchievementProgress(id: achievement._id) {
                 achievement.measuredPercent = achievementProgress.measuredPercent
@@ -384,6 +373,11 @@ class RetroAchievementsListCell: UICollectionViewCell {
         return view
     }()
     
+    private let retroAchievementLabel = UILabel()
+    private let enableLabel = UILabel()
+    private let hardcoreScoreLabel = UILabel()
+    private let completionProgressLabel = UILabel()
+    private let bottomLabelContainer = UIView()
     private var username: String? = nil
     
     private weak var game: Game? = nil
@@ -409,16 +403,20 @@ class RetroAchievementsListCell: UICollectionViewCell {
             make.top.equalToSuperview()
         }
         
-        let retroAchievementLabel = UILabel()
-        retroAchievementLabel.attributedText = NSAttributedString(string: R.string.localizable.retroAchievements(), attributes: [.font: R.Font.Headline(emphasis: true), .foregroundColor: R.Color.LabelPrimary])
+        retroAchievementLabel.font = R.Font.Headline(emphasis: true)
+        retroAchievementLabel.textColor = R.Color.LabelPrimary
+        completionProgressLabel.font = R.Font.Footnote()
+        completionProgressLabel.text = R.string.localizable.completionProgress()
+        enableLabel.numberOfLines = 2
+        enableLabel.font = R.Font.Body(emphasis: true)
+        enableLabel.textColor = R.Color.LabelPrimary
+        hardcoreScoreLabel.numberOfLines = 2
         addSubview(retroAchievementLabel)
         retroAchievementLabel.snp.makeConstraints { make in
             make.leading.equalTo(coverImageView.snp.trailing).offset(R.Size.ContentSpaceSmall)
             make.top.equalTo(coverImageView).offset(R.Size.ContentSpaceSmall)
         }
         
-        let completionProgressLabel = UILabel()
-        completionProgressLabel.attributedText = NSAttributedString(string: R.string.localizable.completionProgress(), attributes: [.font: R.Font.Footnote(), .foregroundColor: R.Color.LabelSecondary])
         addSubview(completionProgressLabel)
         completionProgressLabel.snp.makeConstraints { make in
             make.leading.equalTo(retroAchievementLabel)
@@ -484,15 +482,7 @@ class RetroAchievementsListCell: UICollectionViewCell {
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
             make.centerY.equalToSuperview()
         }
-        let enableLabel: UILabel = {
-            let view = UILabel()
-            view.numberOfLines = 2
-            let matt = NSMutableAttributedString(string: R.string.localizable.enableAchievements(), attributes: [.font: R.Font.Body(emphasis: true), .foregroundColor: R.Color.LabelPrimary])
-            let style = NSMutableParagraphStyle()
-            style.lineSpacing = R.Size.ContentSpaceTiny/2
-            view.attributedText = matt.applying(attributes: [.paragraphStyle: style])
-            return view
-        }()
+
         enableContainer.addSubview(enableLabel)
         enableLabel.snp.makeConstraints { make in
             make.centerY.equalTo(enableIcon)
@@ -528,16 +518,7 @@ class RetroAchievementsListCell: UICollectionViewCell {
             make.leading.equalToSuperview().offset(R.Size.ContentSpaceMedium)
             make.centerY.equalToSuperview()
         }
-        let hardcoreScoreLabel: UILabel = {
-            let view = UILabel()
-            view.numberOfLines = 2
-            let matt = NSMutableAttributedString(string: R.string.localizable.hardcoreMode(), attributes: [.font: R.Font.Body(emphasis: true), .foregroundColor: R.Color.LabelPrimary])
-            matt.append(NSAttributedString(string: "\n" + R.string.localizable.hardcoreDesc(), attributes: [.font: R.Font.Caption(), .foregroundColor: R.Color.LabelSecondary]))
-            let style = NSMutableParagraphStyle()
-            style.lineSpacing = R.Size.ContentSpaceTiny/2
-            view.attributedText = matt.applying(attributes: [.paragraphStyle: style])
-            return view
-        }()
+
         hardcoreContainer.addSubview(hardcoreScoreLabel)
         hardcoreScoreLabel.snp.makeConstraints { make in
             make.centerY.equalTo(hardcoreIcon)
@@ -681,7 +662,6 @@ class RetroAchievementsListCell: UICollectionViewCell {
             make.height.equalTo(16+(24*2)+50+(64*4)+(16*3))
         }
         
-        let bottomLabelContainer = UIView()
         addSubview(bottomLabelContainer)
         bottomLabelContainer.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
@@ -708,13 +688,28 @@ class RetroAchievementsListCell: UICollectionViewCell {
         guard let retroGame else { return }
         self.game = game
         self.retroGame = retroGame
+        let local = LocalAchievements.shared.supports(game)
+        bottomLabelContainer.isHidden = local
+        completionProgressLabel.textColor = local ? R.Color.LabelPrimary.withAlphaComponent(0.76) : R.Color.LabelSecondary
+        progressLabel.textColor = local ? R.Color.LabelPrimary : R.Color.Yellow
+        enableLabel.text = local ? R.string.localizable.enableLocalAchievements() : R.string.localizable.enableAchievements()
+        let subtitle = local ? R.string.localizable.localHardcoreDescription() : R.string.localizable.hardcoreDesc()
+        let label = NSMutableAttributedString(string: R.string.localizable.hardcoreMode(),
+                                              attributes: [.font: R.Font.Body(emphasis: true), .foregroundColor: R.Color.LabelPrimary])
+        label.append(NSAttributedString(string: "\n" + subtitle, attributes: [.font: R.Font.Caption(), .foregroundColor: R.Color.LabelSecondary]))
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = R.Size.ContentSpaceTiny/2
+        hardcoreScoreLabel.attributedText = label.applying(attributes: [.paragraphStyle: style])
+        retroAchievementLabel.text = local ? R.string.localizable.localAchievements() : R.string.localizable.retroAchievements()
         coverImageView.kf.setImage(with: URL(string: retroGame.badgeUrl), placeholder: UIImage.placeHolder(preferenceSize: .init(80)))
         
         applySelectedSubset()
         
         titleLabel.text = retroGame.title ?? game.displayName
         
-        if let timeAgo = game.latestPlayDate?.timeAgo() {
+        if local {
+            lastActivityLabel.text = R.string.localizable.localGamerscore(LocalAchievements.shared.gamerscore)
+        } else if let timeAgo = game.latestPlayDate?.timeAgo() {
             lastActivityLabel.text = R.string.localizable.readyGameInfoSubTitle(timeAgo, Date.timeDuration(milliseconds: Int(game.totalPlayDuration)))
         } else {
             lastActivityLabel.text = R.string.localizable.readyGameInfoNeverPlayed()
@@ -758,18 +753,23 @@ class RetroAchievementsListCell: UICollectionViewCell {
     }
     
     private func updateSubsetChevronTitle(_ title: String) {
-        var styles = subsetItemView.styles
-        styles.removeAll(where: {
-            if case .chevron = $0 {
-                return true
-            }
-            return false
-        })
+        if let game, LocalAchievements.shared.supports(game) {
+            subsetItemView.styles = [.icon(.symbolImage(R.image.logo_iconSymbols())),
+                                     .title(.largeText(R.string.localizable.localAchievementsHelp())),
+                                     .chevron(.init(title: ""))]
+            return
+        }
+        var styles: [ASListPage.Cell.Style] = [.icon(.symbolImage(R.image.retroachievements_iconSymbols())),
+                                                .title(.largeText(R.string.localizable.achievementsSubset()))]
         styles.append(.chevron(.init(title: title)))
         subsetItemView.styles = styles
     }
     
     private func handleSubsetTap() {
+        if let game, LocalAchievements.shared.supports(game) {
+            UIView.makeAlert(title: R.string.localizable.localAchievements(), detail: R.string.localizable.localAchievementsInfo(), cancelTitle: R.string.localizable.gotIt())
+            return
+        }
         let subsets = currentSubsets()
         guard subsets.count > 1 else {
             UIView.makeAlert(title: R.string.localizable.focusShortcutsTips(),
@@ -837,6 +837,8 @@ class RetroAchievementsListCell: UICollectionViewCell {
             if let badgeName = a.badgeName, badgeName == "00000" {
                 continue
             }
+            // Local preview badges belong to this list, separate from gameplay events.
+            (a as? LocalAchievements.Badge)?.selectMode(hardcore: listView.isHardcoreList)
             validAchievements.append(a)
             achievementCount += 1
             if a.unlocked {
@@ -855,15 +857,10 @@ class RetroAchievementsListCell: UICollectionViewCell {
         let percentage = achievementCount == 0 ? 0.0 : (Double(unlockAchievementCount) / Double(achievementCount) * 100)
         progressLabel.text = String(format: "%.1f%%", percentage)
         progressView.progress = percentage
-        listView.datas = validAchievements.sorted(by: {
-            if $0.hardcoreUnlocked {
-                return true
-            } else if $1.hardcoreUnlocked {
-                return false
-            }
-            return false
-        })
-        
+        let hardcore = listView.isHardcoreList
+        listView.datas = validAchievements.sorted {
+            hardcore ? ($0.hardcoreUnlocked && !$1.hardcoreUnlocked) : ($0.softcoreUnlocked && !$1.softcoreUnlocked)
+        }
         achievementsCountLabel.attributedText = {
             let matt = NSMutableAttributedString(string: R.string.localizable.totalAchievements(achievementCount), attributes: [.font: R.Font.Body(emphasis: true), .foregroundColor: R.Color.LabelPrimary])
             matt.append(NSAttributedString(string: "\n" + R.string.localizable.hardcore() + ": ", attributes: [.font: R.Font.Caption(), .foregroundColor: R.Color.LabelSecondary]))
