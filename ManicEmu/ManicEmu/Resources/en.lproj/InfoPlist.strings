@@ -13,3 +13,5 @@
 "NSCameraUsageDescription" = "Camera access required to capture photos for custom game covers in Manic EMU";
 "NSLocalNetworkUsageDescription" = "Manic EMU uses your local network to connect your iPhone, iPad and Apple TV, reach network shares, and find other players for online games.";
 "NSBluetoothAlwaysUsageDescription" = "Manic EMU requires the use of Bluetooth functionality to enable communication features for certain games.";
+
+"NSMotionUsageDescription" = "Manic EMU uses your steps to earn Watts while you walk with your Pokémon.";

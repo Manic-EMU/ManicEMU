@@ -1112,30 +1112,25 @@ class Game: Object, ObjectUpdatable {
         return gameType == .a2600 || gameType == .a5200 || gameType == .a7800 || gameType == .jaguar || gameType == .lynx
     }
     
-    func processNDSGameSave(runInBackground: Bool = true) {
-        guard gameType == .ds, isSaveExtsts else { return }
-        //处理DS的存档
-        let coreIndex = defaultCore
-        let saveUrl = gameSaveUrl
-        
-        func processSave() {
-            //melonDS的srm存档和Desmume的dsv存档不互通，这里需要先进行转换
-            if coreIndex == 0, NDSSaveConverter.checkSaveType(fileURL: saveUrl) == .dsv {
-                NDSSaveConverter.dsvToSav(saveUrl: saveUrl)
-            } else if coreIndex == 1, NDSSaveConverter.checkSaveType(fileURL: saveUrl) == .sav {
-                NDSSaveConverter.savToDsv(saveUrl: saveUrl)
+    /// Normalize the imported DS save before any observer or cloud sync sees it.
+    func installSave(from url: URL, replace: Bool) throws {
+        if gameType == .ds {
+            if !replace && isSaveExtsts { throw CocoaError(.fileWriteFileExists) }
+            try NDSSaveConverter.write(from: url, to: gameSaveUrl, coreIndex: defaultCore)
+#if os(iOS) && !targetEnvironment(simulator)
+            let key = id
+            DispatchQueue.main.async {
+                if let game = Database.realm.object(ofType: Game.self, forPrimaryKey: key), !game.isDeleted {
+                    WalkerStore.shared.saveChanged(game)
+                }
             }
-        }
-        
-        if runInBackground {
-            DispatchQueue.global().async {
-                processSave()
-            }
+#endif
         } else {
-            processSave()
+            try FileManager.safeCopyItem(at: url, to: gameSaveUrl, shouldReplace: replace)
         }
+        SyncManager.upload(localFilePath: gameSaveUrl.path)
     }
-    
+
     var screenScaling: GameOption.ScreenScaling {
         if let scalingInt = getExtraInt(key: ExtraKey.screenScaling.rawValue),
            let scaling = GameOption.ScreenScaling(rawValue: scalingInt) {
@@ -1336,16 +1331,22 @@ class Game: Object, ObjectUpdatable {
     func changeDefaultCore(coreIndex: Int) {
         if defaultCore != coreIndex {
             let oldSaveUrl = gameSaveUrl
+            if gameType == .ds && isSaveExtsts {
+                do {
+                    try NDSSaveConverter.write(from: oldSaveUrl, to: oldSaveUrl, coreIndex: coreIndex)
+                } catch {
+                    UIView.makeToast(message: error.localizedDescription)
+                    return
+                }
+            }
             Game.change { realm in
                 defaultCore = coreIndex
             }
-            //SS J2me的存档不切换
+            // Only move saves if switching cores changes their location.
             let newSaveUrl = gameSaveUrl
-            if gameType != .ss, gameType != .j2me, gameType != .flash, FileManager.default.fileExists(atPath: oldSaveUrl.path) {
+            if gameType != .ss, gameType != .j2me, gameType != .flash, oldSaveUrl != newSaveUrl, FileManager.default.fileExists(atPath: oldSaveUrl.path) {
                 try? FileManager.safeMoveItem(at: oldSaveUrl, to: newSaveUrl)
             }
-            //处理DS的存档
-            processNDSGameSave()
             Log.debug("[Game] using \(gameType.supportCores[coreIndex])(\(coreIndex)) core for \(gameType.localizedShortName)")
         }
     }

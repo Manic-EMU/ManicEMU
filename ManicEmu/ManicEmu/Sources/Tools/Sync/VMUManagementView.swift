@@ -323,7 +323,12 @@ final class VMUManagementView: BaseView, ShowableView {
             return
         } else if let index = action.normalItemValue?.indexPath ?? action.longPressValue {
 #if SIDE_LOAD_WATCH || !SIDE_LOAD
-            if let card, let state = action.normalItemValue?.subActions?.itemStyle.switchValue?.state {
+            if let card, let item = action.normalItemValue, let state = item.subActions?.itemStyle.switchValue?.state {
+                if state == .on && !PurchaseManager.isMember {
+                    list.updateCellData(item.cellData.updateNormalSwitch(state: .off), indexPath: index)
+                    topViewController(in: hostingWindowScene)?.present(PurchaseViewController(featuresType: .advance), animated: true)
+                    return
+                }
                 WatchSyncService.shared.setVMU(card, enabled: state == .on)
                 if state == .on, WatchSyncService.shared.vmuWaitingForWatch {
                     UIView.makeToast(message: R.string.localizable.vmuWait())

@@ -406,6 +406,9 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+#if !targetEnvironment(simulator)
+        if WalkerLink.shared.message(message) { return }
+#endif
         guard let active = message["vmuRequest"] as? Bool else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -1058,6 +1061,9 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async {
             self.activated = activationState == .activated
+#if !targetEnvironment(simulator)
+            if self.activated { WalkerStore.shared.wake() }
+#endif
             WatchSyncLog.iOS("activated state=\(activationState.rawValue) paired=\(session.isPaired) watchApp=\(session.isWatchAppInstalled) reachable=\(session.isReachable) error=\(error?.localizedDescription ?? "-")")
             self.updateDisplayConnection(query: true)
             if self.activated {
@@ -1068,6 +1074,9 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {
+#if !targetEnvironment(simulator)
+        if session.isReachable { DispatchQueue.main.async { WalkerLink.shared.retry() } }
+#endif
         DispatchQueue.main.async { [weak self] in self?.updateDisplayConnection(query: true) }
         WatchSyncLog.iOS("reachable=\(session.isReachable)")
     }
@@ -1107,6 +1116,9 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
+#if !targetEnvironment(simulator)
+        if WalkerLink.shared.receive(file) { return }
+#endif
         guard let moved = moveInbox(file) else { return }
         DispatchQueue.main.async {
             self.receive(url: moved.0, metadata: moved.1)
@@ -1114,6 +1126,9 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+#if !targetEnvironment(simulator)
+        if WalkerLink.shared.finished(fileTransfer, error: error) { return }
+#endif
         let kind = fileTransfer.file.metadata?[WatchSyncMeta.kind] as? String ?? "?"
         let title = fileTransfer.file.metadata?[WatchSyncMeta.title] as? String ?? ""
         WatchSyncLog.iOS("finished \(kind) \(title) error=\(error?.localizedDescription ?? "-")")
@@ -1135,6 +1150,11 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
                 return (kind == "bios" ? other?.biosHash : other?.saveHash) == hash
             }, retry: { [weak self] in self?.refresh() })
         }
+    }
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+#if !targetEnvironment(simulator)
+        _ = WalkerLink.shared.message(userInfo)
+#endif
     }
 }
 

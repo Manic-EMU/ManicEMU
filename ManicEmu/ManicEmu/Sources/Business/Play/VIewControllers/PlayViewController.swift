@@ -872,6 +872,9 @@ class PlayViewController: GameViewController {
         super.viewDidLoad()
         
         PlayViewController.currentPlayViewController = self
+#if os(iOS) && !targetEnvironment(simulator)
+        WalkerStore.shared.start(manicGame)
+#endif
 #if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
         if manicGame.gameType == .dc {
             dcSession = WatchSyncService.shared.beginDC(title: manicGame.name)
@@ -1009,6 +1012,9 @@ class PlayViewController: GameViewController {
         }
         
         removeExternalGameControllerReceivers()
+#if os(iOS) && !targetEnvironment(simulator)
+        if PlayViewController.currentPlayViewController === self { WalkerStore.shared.stop() }
+#endif
         PlayViewController.currentPlayViewController = nil
         PlayViewController.refreshExternalInputSink()
         if isBeingDismissed || isMovingFromParent {
@@ -1218,6 +1224,9 @@ extension PlayViewController {
     }
     
     private func saveState(type: GameSaveStateType) {
+#if os(iOS) && !targetEnvironment(simulator)
+        if WalkerStore.shared.busy { return }
+#endif
         guard manicGame.supportSaveState else { return }
         // PCSX2 only rejects loading a state in hardcore. Block the write as well.
         if manicGame.isPCSX2Core, isHardcoreMode {
@@ -1331,6 +1340,9 @@ extension PlayViewController {
     }
     
     private func loadState(_ state: GameSaveState?) {
+#if os(iOS) && !targetEnvironment(simulator)
+        if WalkerStore.shared.busy { return }
+#endif
         if usesLocalAchievements && isHardcoreMode {
             UIView.makeToast(message: R.string.localizable.notAllowHardcore())
             return

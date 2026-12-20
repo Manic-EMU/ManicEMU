@@ -52,6 +52,14 @@ final class WatchLibrary: ObservableObject {
         reloadGames()
     }
 
+    static let walkerID = "pokewalker-library"
+    @Published var walkerSelection: UUID?
+    @Published var showWalker = false
+    var walkers: [WalkerUnit] {
+        WalkerStore.shared.units.filter { $0.record.watch || $0.record.phase == .sending }
+            .sorted { $0.record.lastUsed > $1.record.lastUsed }
+    }
+
     static let vmuID = "vmu-library"
     static let mirrorID = "vmu-display"
     @Published var mirrorTitle: String?
@@ -68,6 +76,10 @@ final class WatchLibrary: ObservableObject {
         func entry(_ id: String, _ title: String, _ date: Date?) -> WatchStoredGame {
             WatchStoredGame(record: WatchSyncGame(id: id, title: title, system: "dc", dominantHex: "#ED6336"),
                             lastPlayed: date, volume: 1, fastForward: 1)
+        }
+        if let walker = walkers.first {
+            let entry = WatchSyncGame(id: Self.walkerID, title: "Pokéwalker", system: "walker", dominantHex: "#E83935")
+            result.append(WatchStoredGame(record: entry, lastPlayed: walker.record.lastUsed, volume: 1, fastForward: 1))
         }
         let installed = cards
         if !installed.isEmpty {

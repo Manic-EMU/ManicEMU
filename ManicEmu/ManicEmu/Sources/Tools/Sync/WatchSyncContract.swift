@@ -138,6 +138,7 @@ enum WatchSyncSystems {
 
     static func displayName(for system: String) -> String {
         switch system {
+        case "walker": return "Pokéwalker"
         case "dc", "vmu": return "Dreamcast"
         case "gb": return "Game Boy"
         case "gbc": return "Game Boy Color"
@@ -158,6 +159,7 @@ enum WatchSyncSystems {
     /// Short library title. The filter list still uses `displayName`.
     static func abbreviation(for system: String) -> String {
         switch system {
+        case "walker": return "Pokéwalker"
         case "dc", "vmu": return "DC"
         case "gb": return "GB"
         case "gbc": return "GBC"

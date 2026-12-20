@@ -2046,6 +2046,10 @@ sd_card.png                        | CC BY-ND 3.0  | https://icons8.com
 star.png                           | CC BY-ND 3.0  | https://icons8.com
 
 
+## WatermelonDS — Virtual Pokéwalker
+
+[WatermelonDS](https://github.com/silver115/WatermelonDS/tree/63dccbfea7339cf3e8c5cbf9035cc241f40f0192/app/src/main/cpp/pokewalker) provides the virtual device, infrared protocol, EEPROM handling, text decoding and LCD renderer. These files are distributed under the GNU General Public License version 3 or later. The license text follows below.
+
 ## melonDS
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

@@ -155,7 +155,7 @@ class GameOptionsView: BaseView {
         let display = option.presentation(for: games.first)
         let accessory = option.accessory(for: games)
         let detail: String?
-        if case .chevron = accessory {
+        if case .chevron = accessory, option != .pokewalker {
             detail = nil
         } else {
             detail = option.detail

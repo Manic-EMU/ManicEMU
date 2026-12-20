@@ -59,10 +59,12 @@ final class WatchSyncClient: NSObject, WCSessionDelegate {
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {
+        if session.isReachable { DispatchQueue.main.async { WalkerLink.shared.retry() } }
         DispatchQueue.main.async { self.requestDisplay() }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if WalkerLink.shared.message(message) { return }
         if message["vmuQuery"] as? Bool == true {
             DispatchQueue.main.async { [weak self] in self?.requestDisplay(query: true) }
             return
@@ -175,6 +177,9 @@ final class WatchSyncClient: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didFinish transfer: WCSessionFileTransfer, error: Error?) {
+#if !targetEnvironment(simulator)
+        if WalkerLink.shared.finished(transfer, error: error) { return }
+#endif
         guard let meta = transfer.file.metadata, meta[WatchSyncMeta.system] as? String == "vmu",
               let id = meta[WatchSyncMeta.gameId] as? String,
               let hash = meta[WatchSyncMeta.sha256] as? String else { return }
@@ -487,6 +492,7 @@ final class WatchSyncClient: NSObject, WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async {
             self.activated = activationState == .activated
+            if self.activated { WalkerStore.shared.wake() }
             WatchSyncLog.watch("activated state=\(activationState.rawValue) companion=\(session.isCompanionAppInstalled) reachable=\(session.isReachable) error=\(error?.localizedDescription ?? "-")")
             if self.activated {
                 self.publish()
@@ -508,6 +514,7 @@ final class WatchSyncClient: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        if WalkerLink.shared.message(userInfo) { return }
         guard userInfo[WatchSyncUserInfo.op] as? String == WatchSyncUserInfo.delete,
               let id = userInfo[WatchSyncUserInfo.gameId] as? String else { return }
         DispatchQueue.main.async {
@@ -519,6 +526,7 @@ final class WatchSyncClient: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        if WalkerLink.shared.receive(file) { return }
         guard let moved = moveInbox(file) else { return }
         DispatchQueue.main.async { self.receive(url: moved.0, metadata: moved.1) }
     }

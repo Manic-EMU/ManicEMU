@@ -126,9 +126,10 @@ class GamesSelectionView: BaseView {
                        let fixedUrl = Database.fixJ2meJSSave(fileName: game.fileName, url: url) {
                         url = fixedUrl
                     }
-                    try? FileManager.safeCopyItem(at: url, to: game.gameSaveUrl, shouldReplace: true)
-                    SyncManager.upload(localFilePath: game.gameSaveUrl.path)
-                    UIView.makeToast(message: R.string.localizable.importGameSaveSuccessTitle())
+                    do {
+                        try game.installSave(from: url, replace: true)
+                        UIView.makeToast(message: R.string.localizable.importGameSaveSuccessTitle())
+                    } catch { UIView.makeToast(message: error.localizedDescription) }
                     completion?()
                 }
                 

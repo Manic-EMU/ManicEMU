@@ -1392,6 +1392,34 @@ private struct WatchStickGuide: View {
     }
 }
 
+struct WatchMenuLabel: View {
+    let title: String
+    let symbol: String
+    var detail: String? = nil
+    var tint: Color = .white
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 22, height: 22)
+                .frame(width: 24, height: 24)
+                .foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(tint)
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+            }
+        }
+    }
+}
+
 private struct WatchGameSettings: View {
     let gameID: String
     @ObservedObject var session: WatchPlaySession
@@ -1403,18 +1431,18 @@ private struct WatchGameSettings: View {
         let game = library.game(gameID)
         List {
             Button(action: saveState) {
-                optionLabel(String(localized: "WatchSaveState"), symbol: "square.and.arrow.down")
+                WatchMenuLabel(title: String(localized: "WatchSaveState"), symbol: "square.and.arrow.down")
             }
             Button(action: quickLoad) {
-                optionLabel(String(localized: "WatchQuickLoad"), symbol: "arrow.down.doc")
+                WatchMenuLabel(title: String(localized: "WatchQuickLoad"), symbol: "arrow.down.doc")
             }
             NavigationLink {
                 WatchStateList(gameID: gameID, session: session, finish: finish)
             } label: {
-                optionLabel(String(localized: "WatchViewStates"), symbol: "doc.text.magnifyingglass")
+                WatchMenuLabel(title: String(localized: "WatchViewStates"), symbol: "doc.text.magnifyingglass")
             }
             Button(action: captureScreenshot) {
-                optionLabel(String(localized: "WatchScreenshot"), symbol: "camera")
+                WatchMenuLabel(title: String(localized: "WatchScreenshot"), symbol: "camera")
             }
             if let game {
                 Toggle(isOn: Binding(
@@ -1425,7 +1453,7 @@ private struct WatchGameSettings: View {
                         finish()
                     }
                 )) {
-                    optionLabel(String(localized: "WatchVolume"), symbol: "speaker.wave.2")
+                    WatchMenuLabel(title: String(localized: "WatchVolume"), symbol: "speaker.wave.2")
                 }
                 .tint(WatchTint.color(library.accentHex))
                 volumeRow
@@ -1434,7 +1462,7 @@ private struct WatchGameSettings: View {
                         session.cycleDiskSide()
                         finish()
                     } label: {
-                        optionLabel(String(localized: "WatchDiskSide"),
+                        WatchMenuLabel(title: String(localized: "WatchDiskSide"),
                                     symbol: "opticaldisc",
                                     detail: session.diskSide)
                     }
@@ -1445,20 +1473,20 @@ private struct WatchGameSettings: View {
                 session.reset()
                 finish()
             } label: {
-                optionLabel(String(localized: "WatchReload"), symbol: "arrow.clockwise")
+                WatchMenuLabel(title: String(localized: "WatchReload"), symbol: "arrow.clockwise")
             }
             NavigationLink {
                 WatchCrownMapping(up: true)
             } label: {
-                optionLabel(String(localized: "WatchCrownUpMapping"), symbol: "digitalcrown.horizontal.press")
+                WatchMenuLabel(title: String(localized: "WatchCrownUpMapping"), symbol: "digitalcrown.horizontal.press")
             }
             NavigationLink {
                 WatchCrownMapping(up: false)
             } label: {
-                optionLabel(String(localized: "WatchCrownDownMapping"), symbol: "digitalcrown.horizontal.press")
+                WatchMenuLabel(title: String(localized: "WatchCrownDownMapping"), symbol: "digitalcrown.horizontal.press")
             }
             Button(action: quit) {
-                optionLabel(String(localized: "WatchQuit"), symbol: "power", tint: .red)
+                WatchMenuLabel(title: String(localized: "WatchQuit"), symbol: "power", tint: .red)
             }
         }
         .navigationTitle(String(localized: "WatchMenu"))
@@ -1505,27 +1533,6 @@ private struct WatchGameSettings: View {
         let clamped = min(max(rate, 1), 3)
         library.update(gameID) { $0.fastForward = clamped }
         session.setFastForward(clamped)
-    }
-
-    private func optionLabel(_ title: String, symbol: String, detail: String? = nil, tint: Color = .white) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: symbol)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
-                .frame(width: 24, height: 24)
-                .foregroundStyle(tint)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(tint)
-                if let detail {
-                    Text(detail)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.5))
-                }
-            }
-        }
     }
 
     private func captureScreenshot() {

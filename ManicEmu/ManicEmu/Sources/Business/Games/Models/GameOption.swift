@@ -101,7 +101,8 @@ enum GameOption: Int, CaseIterable {
          toggleCompanion,
          psvTrophy,
          shakeAction,
-         vmuManagement
+         vmuManagement,
+         pokewalker
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -167,6 +168,8 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.core_iconSymbols())
         case .changeCategory:
                 .symbolImage(R.image.category_iconSymbols())
+        case .pokewalker:
+                .symbol(.figureWalk)
         case .vmuManagement:
                 .symbol(.memorychip)
         case .genHomeMenu:
@@ -340,6 +343,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.switchEmulationCore()
         case .changeCategory:
             R.string.localizable.changeCategory()
+        case .pokewalker:
+            "Pokéwalker"
         case .vmuManagement:
             R.string.localizable.vmuManagement()
         case .genHomeMenu:
@@ -551,6 +556,8 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.tvLayoutDetail()
         case .playOnWatch:
             return R.string.localizable.playOnWatchDetail()
+        case .pokewalker:
+            return R.string.localizable.pokewalkerDetail()
         case .toggleCompanion:
             return R.string.localizable.toggleCompanionDetail()
         case .language:
@@ -568,6 +575,7 @@ enum GameOption: Int, CaseIterable {
         .editLink,
         .stateList,
         .vmuManagement,
+        .pokewalker,
         .importSave,
         .copyLink,
         .retroAchievements,
@@ -616,6 +624,7 @@ enum GameOption: Int, CaseIterable {
             .switchCore,
             .changeCategory,
             .vmuManagement,
+            .pokewalker,
             .genHomeMenu
         ],
         [
@@ -1194,6 +1203,7 @@ enum GameOption: Int, CaseIterable {
                 .importSave,
                 .shareSave,
                 .vmuManagement,
+                .pokewalker,
                 .genHomeMenu,
                 .copyLink,
                 .shareRom,
@@ -1316,7 +1326,7 @@ enum GameOption: Int, CaseIterable {
         .haptic, .airplay, .airPlayScaling, .airPlayLayout, .orientation, .screenShot, .hideControls,
         .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
         .citraAdvanceToggle, .citraMode, .citraShader, .citraRightEyeRender, .bitbop, .gameOptionSort,
-        .manual, .playOnWatch, .vmuManagement
+        .manual, .playOnWatch, .vmuManagement, .pokewalker
     ]
     
     /// Transfer mode mirrors the iPhone library, so the library itself is edited on the iPhone.
@@ -1396,6 +1406,11 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.switchCore)
         }
         
+#if os(iOS) && !targetEnvironment(simulator)
+        if WalkerStore.code(game) == nil { allOptions.remove(.pokewalker) }
+#else
+        allOptions.remove(.pokewalker)
+#endif
         allOptions.remove(.vmuManagement)
         if game.gameType != .dos || game.isDOSHomeMenuGame {
             allOptions.remove(.genHomeMenu)
@@ -1766,7 +1781,7 @@ enum GameOption: Int, CaseIterable {
     /// Sort-screen source. tvOS-only options stay out of the iOS list; their raw values still exist for synced order.
     static var sortableCases: [GameOption] {
 #if os(tvOS)
-        allCases.filter { $0 != .vmuManagement }
+        allCases.filter { $0 != .vmuManagement && $0 != .pokewalker }
 #else
         allCases.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }
 #endif
@@ -1774,7 +1789,7 @@ enum GameOption: Int, CaseIterable {
     
     static var sortableDefaultGroupAndSort: [[GameOption]] {
 #if os(tvOS)
-        defaultGroupAndSort.map { $0.filter { $0 != .vmuManagement } }
+        defaultGroupAndSort.map { $0.filter { $0 != .vmuManagement && $0 != .pokewalker } }
 #else
         defaultGroupAndSort.compactMap { group in
             let filtered = group.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }

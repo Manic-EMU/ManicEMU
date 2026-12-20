@@ -92,22 +92,21 @@ extension GameOption {
                             url = fixedUrl
                         }
                         
+                        func installSave() {
+                            do {
+                                try firstGame.installSave(from: url, replace: true)
+                                UIView.makeToast(message: R.string.localizable.importGameSaveSuccessTitle())
+                            } catch {
+                                UIView.makeToast(message: error.localizedDescription)
+                            }
+                        }
                         if firstGame.isSaveExtsts {
                             UIView.makeAlert(title: R.string.localizable.gameSaveAlreadyExistTitle(),
                                              detail: ImportError.saveAlreadyExist(gameSaveUrl: url, game: firstGame).localizedDescription,
                                              confirmTitle: R.string.localizable.confirmTitle(),
-                                             enableForceHide: false,
-                                             confirmAction: {
-                                try? FileManager.safeCopyItem(at: url, to: firstGame.gameSaveUrl, shouldReplace: true)
-                                UIView.makeToast(message: R.string.localizable.importGameSaveSuccessTitle())
-                                firstGame.processNDSGameSave()
-                                SyncManager.upload(localFilePath: firstGame.gameSaveUrl.path)
-                            })
+                                             enableForceHide: false, confirmAction: installSave)
                         } else {
-                            try? FileManager.safeCopyItem(at: url, to: firstGame.gameSaveUrl, shouldReplace: true)
-                            UIView.makeToast(message: R.string.localizable.importGameSaveSuccessTitle())
-                            firstGame.processNDSGameSave()
-                            SyncManager.upload(localFilePath: firstGame.gameSaveUrl.path)
+                            installSave()
                         }
                     }
                 }
@@ -201,6 +200,9 @@ extension GameOption {
                                 }
                             }
                             
+#if os(iOS) && !targetEnvironment(simulator)
+                            if game.gameType == .ds { WalkerStore.shared.archive(game.id) }
+#endif
                             if let coverData = game.gameCover {
                                 coverData.deleteAndClean(realm: realm)
                             }
@@ -258,6 +260,16 @@ extension GameOption {
                 }
             })
             
+        case .pokewalker:
+#if os(iOS) && !targetEnvironment(simulator)
+            guard let walker = WalkerStore.shared.device(firstGame) else { return }
+            pauseEmulationIfNeed()
+            let panel = WalkerPanel.show(parameters: walker)
+            panel?.closed = { self.resumeEmulationIfNeed() }
+            if panel == nil { resumeEmulationIfNeed() }
+#else
+            break
+#endif
         case .vmuManagement:
 #if os(iOS)
             VMUManagementView.presentList()

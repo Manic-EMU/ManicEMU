@@ -67,7 +67,7 @@ class ASListSupplementaryView: BaseView {
         }
     }
     
-    /// CollectionView self-sizing 时由 reusable view 传入可用文本宽度。
+    /// The reusable view provides the available width during self-sizing.
     func prepareLabelLayout(for contentWidth: CGFloat) {
         guard contentWidth > 0 else { return }
         applyLabelLayoutWidth(contentWidth)
@@ -136,7 +136,10 @@ class ASListSupplementaryView: BaseView {
     }
     
     private func removeCustomContentViewIfNeeded() {
-        customContentView?.removeFromSuperview()
+        // A reload may already have moved this view to a different header.
+        if customContentView?.superview === self {
+            customContentView?.removeFromSuperview()
+        }
         customContentView = nil
     }
     

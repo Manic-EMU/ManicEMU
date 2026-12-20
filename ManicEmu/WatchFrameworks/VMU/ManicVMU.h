@@ -1,6 +1,7 @@
 #ifndef MANIC_VMU_H
 #define MANIC_VMU_H
 #include <stdint.h>
+#include "../../Pokewalker/ManicWalker.h"
 #include <stdbool.h>
 #include <stddef.h>
 

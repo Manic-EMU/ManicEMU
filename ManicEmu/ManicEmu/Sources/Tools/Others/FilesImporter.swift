@@ -296,8 +296,8 @@ extension FilesImporter {
                                    let fixedUrl = Database.fixJ2meJSSave(fileName: game.fileName, url: url) {
                                     url = fixedUrl
                                 }
-                                try? FileManager.safeCopyItem(at: url, to: game.gameSaveUrl, shouldReplace: true)
-                                SyncManager.upload(localFilePath: game.gameSaveUrl.path)
+                                do { try game.installSave(from: url, replace: true) }
+                                catch { UIView.makeToast(message: error.localizedDescription) }
                                 actionCompletion()
                             })
                         case .saveMatchToMuch(let url, let games):
@@ -908,15 +908,14 @@ extension FilesImporter {
                     }
                     return
                 } else {
-                    //匹配的游戏还没有存档 开始复制
+                    // Never overwrite a save that arrived while matching.
                     do {
                         if game.gameType == .j2me,
                             game.defaultCore == 0,
                            let fixedUrl = Database.fixJ2meJSSave(fileName: game.fileName, url: url) {
                             url = fixedUrl
                         }
-                        try FileManager.safeCopyItem(at: url, to: game.gameSaveUrl)
-                        SyncManager.upload(localFilePath: game.gameSaveUrl.path)
+                        try game.installSave(from: url, replace: false)
                         completion?(game.id, game.name, nil)
                         return
                     } catch {

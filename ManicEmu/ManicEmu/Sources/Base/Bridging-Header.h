@@ -10,4 +10,7 @@
 #import <Libretro/LibretroCore.h>
 #import <Libretro/MetalToyView.h>
 #import "ShadowLabel.h"
+#if TARGET_OS_IOS && !TARGET_OS_TV
+#import "../../../Pokewalker/ManicWalker.h"
+#endif
 

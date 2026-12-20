@@ -7,6 +7,40 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		587BAE528482159DC27E7875 /* FaceSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77ACB8390119F74B30281C9E; };
+		E1F9C5FE84F38FDCF97C1080 /* FaceSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77ACB8390119F74B30281C9E; };
+		BC01E2D86361EB230D7B4F8E /* ManicActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B154F0023E66402364FB38F8; };
+		921303CD73FAA91A569DA9AD /* ManicActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 4C28D971FD1305BB29D3AE2C; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ACC87A6E6042B33A8214A092 /* ManicWalker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */; };
+		FFF4D1F932D4E077F35C2BE4 /* ManicWalker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */; };
+		83536030B6172D9F9BEE97A3 /* ManicWalker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */; };
+		E403011A55A48F411DB407F0 /* ManicWalker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */; };
+		111D59BA04F84DB54F149DF2 /* ManicWalker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */; };
+		33C4D61F71F0BC94FF4A81B4 /* WalkerWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37A284662DA68053C1041CFF /* WalkerWidgets.swift */; };
+		8DB51E7CE6D0191F77FC3E81 /* WalkerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8104E2531D423A3801E1AE /* WalkerPanel.swift */; };
+		E0594C6306DD886BBE2DBE93 /* WalkerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8104E2531D423A3801E1AE /* WalkerPanel.swift */; };
+		77C543BFCA18E5D6990A6A54 /* WalkerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8104E2531D423A3801E1AE /* WalkerPanel.swift */; };
+		E7FDD928C3221384FA078648 /* WalkerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8104E2531D423A3801E1AE /* WalkerPanel.swift */; };
+		CBB16EC0B1ED3FD8F09366AB /* WalkerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E330E49138A164F6D69DB6 /* WalkerLink.swift */; };
+		45CB46080B0D6CD8DB0490EE /* WalkerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E330E49138A164F6D69DB6 /* WalkerLink.swift */; };
+		24ACD435C0AE5B0214187E39 /* WalkerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E330E49138A164F6D69DB6 /* WalkerLink.swift */; };
+		7F75E1161A2748833F242C32 /* WalkerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E330E49138A164F6D69DB6 /* WalkerLink.swift */; };
+		C9A08107D31F9568B89D8B32 /* WalkerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E330E49138A164F6D69DB6 /* WalkerLink.swift */; };
+		11FFA9268DD8647DC2FC92F4 /* WalkerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2311CC4AD16E9A8592835316 /* WalkerScreen.swift */; };
+		AB26C7649F5773F368A17F21 /* WalkerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2311CC4AD16E9A8592835316 /* WalkerScreen.swift */; };
+		BBD4F08F0A33E49ABE2D605F /* WalkerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2311CC4AD16E9A8592835316 /* WalkerScreen.swift */; };
+		C5B11E1E2B539D6EEBBC8CB6 /* WalkerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2311CC4AD16E9A8592835316 /* WalkerScreen.swift */; };
+		1315B950B65AD9A99FD419A3 /* WalkerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2311CC4AD16E9A8592835316 /* WalkerScreen.swift */; };
+		742CC25911A971B2D9B4A8B0 /* WalkerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D936267766862AC58A776B3 /* WalkerStore.swift */; };
+		252C8AACA5A646A18C201AAA /* WalkerSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */; };
+		66C636CE6392D78A7FB4E5F0 /* WalkerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D936267766862AC58A776B3 /* WalkerStore.swift */; };
+		30CF892E19394FD4A962BE50 /* WalkerSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */; };
+		38ABB48261B2E6155E040149 /* WalkerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D936267766862AC58A776B3 /* WalkerStore.swift */; };
+		7BD3B0CAE0E246B48C8B0F2B /* WalkerSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */; };
+		53CB34B3CD54A1EB53663B7E /* WalkerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D936267766862AC58A776B3 /* WalkerStore.swift */; };
+		330C428D275949E9A9AEF265 /* WalkerSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */; };
+		4C949E3C4CDB1AAABFE1434A /* WalkerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D936267766862AC58A776B3 /* WalkerStore.swift */; };
+		90248FC93C144132A13AE9D7 /* WalkerSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */; };
 		DAFFEEDDAABBCCDDAABBCC01 /* VMUManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770007 /* VMUManagementView.swift */; };
 		DAFFEEDDAABBCCDDAABBCC00 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
 		DCABCDEF7777777777770011 /* Notices.txt in Resources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770010 /* Notices.txt */; };
@@ -4031,6 +4065,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		318063815A25C7982ADF6465 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A5A001E724555A5F006E0F0E; proxyType = 1; remoteGlobalIDString = 0DD20A8C8DD73CC15CE14AE3; remoteInfo = ManicActivity; };
 		00000000000051A100000230 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A5A001E724555A5F006E0F0E /* Project object */;
@@ -4139,6 +4174,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		A59BC72F28EA43E6A5E8A640 /* Embed App Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (921303CD73FAA91A569DA9AD, ); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
 		00000000000051A10000000A /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -4666,6 +4702,18 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2B82BA90F2683B6B32071822 /* Activity-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Activity-Info.plist"; sourceTree = "<group>"; };
+		824C38B76BADF023DA369DB1 /* WatchShared.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "WatchShared.entitlements"; sourceTree = "<group>"; };
+		77ACB8390119F74B30281C9E /* FaceSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FaceSnapshot.swift"; sourceTree = "<group>"; };
+		B154F0023E66402364FB38F8 /* ManicActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ManicActivity.swift"; sourceTree = "<group>"; };
+		4C28D971FD1305BB29D3AE2C /* ManicActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ManicActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = ManicWalker.xcframework; sourceTree = "<group>"; };
+		37A284662DA68053C1041CFF /* WalkerWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerWidgets.swift; sourceTree = "<group>"; };
+		6D8104E2531D423A3801E1AE /* WalkerPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerPanel.swift; sourceTree = "<group>"; };
+		62E330E49138A164F6D69DB6 /* WalkerLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerLink.swift; sourceTree = "<group>"; };
+		2311CC4AD16E9A8592835316 /* WalkerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerScreen.swift; sourceTree = "<group>"; };
+		5D936267766862AC58A776B3 /* WalkerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerStore.swift; sourceTree = "<group>"; };
+		678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerSnapshots.swift; sourceTree = "<group>"; };
 		DCABCDEF7777777777770010 /* Notices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = WatchFrameworks/VMU/Notices.txt; sourceTree = SOURCE_ROOT; };
 		DCABCDEF777777777777000E /* libManicVMU.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = WatchFrameworks/VMU/libManicVMU.a; sourceTree = SOURCE_ROOT; };
 		DCABCDEF777777777777000C /* WatchVMU.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchVMU.swift; sourceTree = "<group>"; };
@@ -9839,6 +9887,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83536030B6172D9F9BEE97A3 /* ManicWalker.xcframework in Frameworks */,
 				57909518303C7D9100A53656 /* Citra.framework in Frameworks */,
 				57909519303C7D9100A53656 /* Libretro.framework in Frameworks */,
 				5790951A303C7D9100A53656 /* Tiercel in Frameworks */,
@@ -9966,6 +10015,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				111D59BA04F84DB54F149DF2 /* ManicWalker.xcframework in Frameworks */,
 				5A74D5E598F44663BCC2F1EE /* Citra.framework in Frameworks */,
 				576C8C683032B5B700AEB08F /* IceCream in Frameworks */,
 				478A7D3ED65840479AA36B1F /* Libretro.framework in Frameworks */,
@@ -10048,6 +10098,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E403011A55A48F411DB407F0 /* ManicWalker.xcframework in Frameworks */,
 				57C75AB22FD557770093A2B3 /* Citra.framework in Frameworks */,
 				57C75A092FD498700093A2B3 /* Libretro.framework in Frameworks */,
 				57C759102FD42C710093A2B3 /* Tiercel in Frameworks */,
@@ -10120,6 +10171,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ACC87A6E6042B33A8214A092 /* ManicWalker.xcframework in Frameworks */,
 				E55FAE0130B59A9000E2EE01 /* ares.framework in Frameworks */,
 				E55FAE0530B59A9000E2EE03 /* mgba.framework in Frameworks */,
 				DCABCDEF777777777777000F /* libManicVMU.a in Frameworks */,
@@ -10130,6 +10182,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FFF4D1F932D4E077F35C2BE4 /* ManicWalker.xcframework in Frameworks */,
 				E56911E730C2FD5100B58659 /* Citra.framework in Frameworks */,
 				E56911E830C2FD5100B58659 /* Libretro.framework in Frameworks */,
 				E56911E930C2FD5100B58659 /* Tiercel in Frameworks */,
@@ -10247,6 +10300,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7669297ED2B19E108E252A17 /* Pokewalker */ = {
+			isa = PBXGroup;
+			children = (
+				2B82BA90F2683B6B32071822 /* Activity-Info.plist */,
+				824C38B76BADF023DA369DB1 /* WatchShared.entitlements */,
+				77ACB8390119F74B30281C9E /* FaceSnapshot.swift */,
+				B154F0023E66402364FB38F8 /* ManicActivity.swift */,
+				F8D069EFB5B97966CC5B34A4 /* ManicWalker.xcframework */,
+				37A284662DA68053C1041CFF /* WalkerWidgets.swift */,
+				6D8104E2531D423A3801E1AE /* WalkerPanel.swift */,
+				62E330E49138A164F6D69DB6 /* WalkerLink.swift */,
+				2311CC4AD16E9A8592835316 /* WalkerScreen.swift */,
+				5D936267766862AC58A776B3 /* WalkerStore.swift */,
+				678335BB9D2842E4A3A536B4 /* WalkerSnapshots.swift */,
+			);
+			path = Pokewalker;
+			sourceTree = "<group>";
+		};
 		45AC21B4D621CE53FE593EF8 /* Storage */ = {
 			isa = PBXGroup;
 			children = (
@@ -16467,6 +16538,7 @@
 		A5A001E624555A5F006E0F0E = {
 			isa = PBXGroup;
 			children = (
+				7669297ED2B19E108E252A17 /* Pokewalker */,
 				A5A001F124555A5F006E0F0E /* ManicEmu */,
 				57B591E42FD06473003C4235 /* ManicEmuTV */,
 				E51F175130B551D300936206 /* ManicEmuTVTopShelf */,
@@ -16481,6 +16553,7 @@
 		A5A001F024555A5F006E0F0E /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				4C28D971FD1305BB29D3AE2C /* ManicActivity.appex */,
 				A5A001EF24555A5F006E0F0E /* ManicEmu.app */,
 				57BFBE172DD32F7700AABF98 /* Libretro.framework */,
 				57B5917A2FD06468003C4235 /* ManicEmuTV.app */,
@@ -16838,6 +16911,7 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		0DD20A8C8DD73CC15CE14AE3 /* ManicActivity */ = {isa = PBXNativeTarget; buildConfigurationList = 7FA4716CD387F1F441AD7ACD; buildPhases = (806611508687123221AB66BE, ); buildRules = (); dependencies = (); name = ManicActivity; productName = ManicActivity; productReference = 4C28D971FD1305BB29D3AE2C; productType = "com.apple.product-type.app-extension"; };
 		00000000000051A100000001 /* ManicEmuSimulator */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00000000000051A100000003 /* Build configuration list for PBXNativeTarget "ManicEmuSimulator" */;
@@ -17075,6 +17149,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = E55FADE830B59A8100E2EEE8 /* Build configuration list for PBXNativeTarget "ManicEmu Watch App" */;
 			buildPhases = (
+				A59BC72F28EA43E6A5E8A640 /* Embed App Extensions */,
 				E55FADD530B59A8000E2EEE8 /* Sources */,
 				E55FADD630B59A8000E2EEE8 /* Frameworks */,
 				E55FADD730B59A8000E2EEE8 /* Resources */,
@@ -17082,6 +17157,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				9B6A1505C6F6AA8A9607F5F3 /* PBXTargetDependency */,
 			);
 			name = "ManicEmu Watch App";
 			packageProductDependencies = (
@@ -17325,6 +17401,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				0DD20A8C8DD73CC15CE14AE3 /* ManicActivity */,
 				57CDCD872FD5CBD3005BA4C8 /* ManicEmuDebug */,
 				00000000000051A100000001 /* ManicEmuSimulator */,
 				A5A001EE24555A5F006E0F0E /* ManicEmuRelease */,
@@ -17643,6 +17720,7 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		806611508687123221AB66BE /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (BC01E2D86361EB230D7B4F8E, E1F9C5FE84F38FDCF97C1080, ); runOnlyForDeploymentPostprocessing = 0; };
 		00000000000051A100000007 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -18115,6 +18193,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E0594C6306DD886BBE2DBE93 /* WalkerPanel.swift in Sources */,
+				24ACD435C0AE5B0214187E39 /* WalkerLink.swift in Sources */,
+				BBD4F08F0A33E49ABE2D605F /* WalkerScreen.swift in Sources */,
+				38ABB48261B2E6155E040149 /* WalkerStore.swift in Sources */,
+				7BD3B0CAE0E246B48C8B0F2B /* WalkerSnapshots.swift in Sources */,
 				DAFFEEDDAABBCCDDAABBCC01 /* VMUManagementView.swift in Sources */,
 				DAFFEEDDAABBCCDDAABBCC00 /* VMUImage.swift in Sources */,
 				C425CFE2F6744DD2B82FDB01 /* RuffleView.swift in Sources */,
@@ -19045,6 +19128,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7FDD928C3221384FA078648 /* WalkerPanel.swift in Sources */,
+				C9A08107D31F9568B89D8B32 /* WalkerLink.swift in Sources */,
+				1315B950B65AD9A99FD419A3 /* WalkerScreen.swift in Sources */,
+				4C949E3C4CDB1AAABFE1434A /* WalkerStore.swift in Sources */,
+				90248FC93C144132A13AE9D7 /* WalkerSnapshots.swift in Sources */,
 				220A1FDAB02E4E41999363CA /* RuffleView.swift in Sources */,
 				2315CFACDCA546689D506EEB /* FLASH.swift in Sources */,
 				54CDF4E1512F4F639EE3CDC2 /* WSC.swift in Sources */,
@@ -19533,6 +19621,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				77C543BFCA18E5D6990A6A54 /* WalkerPanel.swift in Sources */,
+				7F75E1161A2748833F242C32 /* WalkerLink.swift in Sources */,
+				C5B11E1E2B539D6EEBBC8CB6 /* WalkerScreen.swift in Sources */,
+				53CB34B3CD54A1EB53663B7E /* WalkerStore.swift in Sources */,
+				330C428D275949E9A9AEF265 /* WalkerSnapshots.swift in Sources */,
 				E4DFA97292C840F29BC49ED5 /* RuffleView.swift in Sources */,
 				A0D929BA27CC4FE68A49BDAB /* FLASH.swift in Sources */,
 				AD7D0110DD684A0DA5505F08 /* WSC.swift in Sources */,
@@ -20005,6 +20098,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				587BAE528482159DC27E7875 /* FaceSnapshot.swift in Sources */,
+				33C4D61F71F0BC94FF4A81B4 /* WalkerWidgets.swift in Sources */,
+				CBB16EC0B1ED3FD8F09366AB /* WalkerLink.swift in Sources */,
+				11FFA9268DD8647DC2FC92F4 /* WalkerScreen.swift in Sources */,
+				742CC25911A971B2D9B4A8B0 /* WalkerStore.swift in Sources */,
+				252C8AACA5A646A18C201AAA /* WalkerSnapshots.swift in Sources */,
 				E55FB11530B5A00100E2EEE8 /* WatchSyncContract.swift in Sources */,
 				DCABCDEF7777777777770005 /* VMUImage.swift in Sources */,
 				E55FB21130B5A00100E2EEE8 /* WatchLibrary.swift in Sources */,
@@ -20020,6 +20119,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8DB51E7CE6D0191F77FC3E81 /* WalkerPanel.swift in Sources */,
+				45CB46080B0D6CD8DB0490EE /* WalkerLink.swift in Sources */,
+				AB26C7649F5773F368A17F21 /* WalkerScreen.swift in Sources */,
+				66C636CE6392D78A7FB4E5F0 /* WalkerStore.swift in Sources */,
+				30CF892E19394FD4A962BE50 /* WalkerSnapshots.swift in Sources */,
 				E569101D30C2FD5100B58659 /* RuffleView.swift in Sources */,
 				E569101E30C2FD5100B58659 /* FLASH.swift in Sources */,
 				E569101F30C2FD5100B58659 /* WSC.swift in Sources */,
@@ -20925,6 +21029,7 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		9B6A1505C6F6AA8A9607F5F3 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 0DD20A8C8DD73CC15CE14AE3; targetProxy = 318063815A25C7982ADF6465; };
 		00000000000051A10000000C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			productRef = 576DD4472E0FFAC900644424 /* RswiftGenerateInternalResources */;
@@ -21262,6 +21367,66 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		BE61C2DDB2B64B39FE5C94BB /* SideloadRelease */ = {isa = XCBuildConfiguration; buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = Pokewalker/WatchShared.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                DEVELOPMENT_TEAM = UU52N52JLD;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = "Pokewalker/Activity-Info.plist";
+                INFOPLIST_KEY_CFBundleDisplayName = "Manic EMU";
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.watchkitapp.ManicActivity;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = watchos;
+                SKIP_INSTALL = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 4;
+                WATCHOS_DEPLOYMENT_TARGET = 11.0;
+            };
+            name = SideloadRelease; };
+		B01456CC98B8797A3989E009 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = Pokewalker/WatchShared.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                DEVELOPMENT_TEAM = UU52N52JLD;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = "Pokewalker/Activity-Info.plist";
+                INFOPLIST_KEY_CFBundleDisplayName = "Manic EMU";
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.watchkitapp.ManicActivity;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = watchos;
+                SKIP_INSTALL = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 4;
+                WATCHOS_DEPLOYMENT_TARGET = 11.0;
+            };
+            name = Release; };
+		45C983E2DAF4DE5F439B833B /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = Pokewalker/WatchShared.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                DEVELOPMENT_TEAM = UU52N52JLD;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = "Pokewalker/Activity-Info.plist";
+                INFOPLIST_KEY_CFBundleDisplayName = "Manic EMU";
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.watchkitapp.ManicActivity;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = watchos;
+                SKIP_INSTALL = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 4;
+                WATCHOS_DEPLOYMENT_TARGET = 11.0;
+            };
+            name = Debug; };
 		00000000000051A100000004 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 57BA45C12D1B235400BCA5E1 /* Config-Base.xcconfig */;
@@ -22568,6 +22733,7 @@
 					"-ObjC",
 					"-lc++",
 				);
+				CODE_SIGN_ENTITLEMENTS = Pokewalker/WatchShared.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -22582,6 +22748,7 @@
 				TARGETED_DEVICE_FAMILY = 4;
 				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/WatchFrameworks/VMU",);
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/WatchFrameworks/VMU/ManicVMU.h";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Manic EMU uses your steps to earn Watts while you walk with your Pokémon.";
 				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Debug;
@@ -22624,6 +22791,7 @@
 					"-ObjC",
 					"-lc++",
 				);
+				CODE_SIGN_ENTITLEMENTS = Pokewalker/WatchShared.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -22637,6 +22805,7 @@
 				TARGETED_DEVICE_FAMILY = 4;
 				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/WatchFrameworks/VMU",);
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/WatchFrameworks/VMU/ManicVMU.h";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Manic EMU uses your steps to earn Watts while you walk with your Pokémon.";
 				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Release;
@@ -22679,6 +22848,7 @@
 					"-ObjC",
 					"-lc++",
 				);
+				CODE_SIGN_ENTITLEMENTS = Pokewalker/WatchShared.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aoshuang.manicemu.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -22692,6 +22862,7 @@
 				TARGETED_DEVICE_FAMILY = 4;
 				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/WatchFrameworks/VMU",);
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/WatchFrameworks/VMU/ManicVMU.h";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Manic EMU uses your steps to earn Watts while you walk with your Pokémon.";
 				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = SideloadRelease;
@@ -22960,6 +23131,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		7FA4716CD387F1F441AD7ACD /* Build configuration list for PBXNativeTarget "ManicActivity" */ = {isa = XCConfigurationList; buildConfigurations = (45C983E2DAF4DE5F439B833B, B01456CC98B8797A3989E009, BE61C2DDB2B64B39FE5C94BB, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		00000000000051A100000003 /* Build configuration list for PBXNativeTarget "ManicEmuSimulator" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

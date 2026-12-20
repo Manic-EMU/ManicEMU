@@ -166,6 +166,11 @@ enum FilesSyncPolicy {
         if relativePath.split(separator: "/").contains(where: { $0.hasPrefix(".") }) {
             return true
         }
+        // Only portable snapshots belong here, even if a working directory is copied into Documents.
+        if relativePath.hasPrefix("Pokewalker/") {
+            let file = relativePath.dropFirst("Pokewalker/".count)
+            return !file.hasSuffix(".plist") || UUID(uuidString: String(file.dropLast(6))) == nil
+        }
         let last = (relativePath as NSString).lastPathComponent
         for rule in exclusionRules {
             switch rule {
@@ -195,10 +200,12 @@ enum FilesSyncPolicy {
         return !shouldNeverSync(relativePath: relativePath)
     }
     
-    /// Whether this platform pulls a cloud path at all. iOS and tvOS pull everything here.
-    /// A future watchOS target should switch this to a whitelist.
+    /// Pokéwalker is managed by the iOS companion.
     static func pullScopeAllows(relativePath: String) -> Bool {
-        true
+#if os(tvOS)
+        if relativePath.hasPrefix("Pokewalker/") { return false }
+#endif
+        return true
     }
     
     static func isROMContentTree(relativePath: String) -> Bool {
