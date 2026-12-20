@@ -7,6 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DAFFEEDDAABBCCDDAABBCC01 /* VMUManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770007 /* VMUManagementView.swift */; };
+		DAFFEEDDAABBCCDDAABBCC00 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
+		DCABCDEF7777777777770011 /* Notices.txt in Resources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770010 /* Notices.txt */; };
+		DCABCDEF777777777777000F /* libManicVMU.a in Frameworks */ = {isa = PBXBuildFile; fileRef = DCABCDEF777777777777000E /* libManicVMU.a */; };
+		DCABCDEF777777777777000D /* WatchVMU.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF777777777777000C /* WatchVMU.swift */; };
+		DCABCDEF777777777777000B /* VMUManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770007 /* VMUManagementView.swift */; };
+		DCABCDEF777777777777000A /* VMUManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770007 /* VMUManagementView.swift */; };
+		DCABCDEF7777777777770009 /* VMUManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770007 /* VMUManagementView.swift */; };
+		DCABCDEF7777777777770008 /* VMUManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770007 /* VMUManagementView.swift */; };
+		DCABCDEF7777777777770006 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
+		DCABCDEF7777777777770005 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
+		DCABCDEF7777777777770004 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
+		DCABCDEF7777777777770003 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
+		DCABCDEF7777777777770002 /* VMUImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCABCDEF7777777777770001 /* VMUImage.swift */; };
 		00000000000051A10000000F /* RuffleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B188E5A6DD343E5960ABEF0 /* RuffleView.swift */; };
 		00000000000051A100000010 /* FLASH.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6809D2DE31034EF5B9135498 /* FLASH.swift */; };
 		00000000000051A100000011 /* WSC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B86ECC930242969A108735 /* WSC.swift */; };
@@ -530,7 +544,6 @@
 		00000000000051A10000021E /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481532E7A8B76001D4598 /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		00000000000051A10000021F /* clownmdemu.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481282E77F482001D4598 /* clownmdemu.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		00000000000051A100000220 /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481292E77F482001D4598 /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		00000000000051A100000221 /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		00000000000051A100000222 /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5771C2902E699C880062EDE0 /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		00000000000051A100000223 /* mgba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE942E6020880045F76E /* mgba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		00000000000051A100000224 /* vbam.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE952E6020880045F76E /* vbam.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1463,7 +1476,6 @@
 		57909575303C7D9100A53656 /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481532E7A8B76001D4598 /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909576303C7D9100A53656 /* clownmdemu.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481282E77F482001D4598 /* clownmdemu.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909577303C7D9100A53656 /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481292E77F482001D4598 /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		57909578303C7D9100A53656 /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57909579303C7D9100A53656 /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5771C2902E699C880062EDE0 /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5790957A303C7D9100A53656 /* mgba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE942E6020880045F76E /* mgba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5790957B303C7D9100A53656 /* vbam.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE952E6020880045F76E /* vbam.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1535,7 +1547,7 @@
 		579DDADE305AE9BB003AB167 /* SwiftCloudDrive in Frameworks */ = {isa = PBXBuildFile; productRef = 579DDADD305AE9BB003AB167 /* SwiftCloudDrive */; };
 		579DDAE0305AE9E5003AB167 /* SwiftCloudDrive in Frameworks */ = {isa = PBXBuildFile; productRef = 579DDADF305AE9E5003AB167 /* SwiftCloudDrive */; };
 		579E54512FD4237B000F08E7 /* FluentDarkModeKit in Frameworks */ = {isa = PBXBuildFile; productRef = 579E54502FD4237B000F08E7 /* FluentDarkModeKit */; };
-		57A480CC2E733B83001D4598 /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		57A480CC2E733B83001D4598 /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5771C2902E699C880062EDE0 /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57A480E72E74030E001D4598 /* CheevosChallengeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A480E62E740301001D4598 /* CheevosChallengeView.swift */; };
 		57A4812D2E77F98D001D4598 /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481292E77F482001D4598 /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57A4812E2E77F993001D4598 /* clownmdemu.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481282E77F482001D4598 /* clownmdemu.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1991,7 +2003,6 @@
 		57CDCF612FD5CBD3005BA4C8 /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481532E7A8B76001D4598 /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF622FD5CBD3005BA4C8 /* clownmdemu.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481282E77F482001D4598 /* clownmdemu.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF632FD5CBD3005BA4C8 /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481292E77F482001D4598 /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		57CDCF642FD5CBD3005BA4C8 /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF672FD5CBD3005BA4C8 /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5771C2902E699C880062EDE0 /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF682FD5CBD3005BA4C8 /* mgba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE942E6020880045F76E /* mgba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57CDCF692FD5CBD3005BA4C8 /* vbam.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE952E6020880045F76E /* vbam.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -2673,7 +2684,6 @@
 		E540A95F30A67F5C00FC884D /* dosbox.pure.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90F30A67F1B00FC884D /* dosbox.pure.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A96030A67F5C00FC884D /* eka2l1.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91030A67F1B00FC884D /* eka2l1.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A96130A67F5C00FC884D /* fbneo.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91130A67F1B00FC884D /* fbneo.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		E540A96230A67F5C00FC884D /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91230A67F1B00FC884D /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A96330A67F5C00FC884D /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91330A67F1B00FC884D /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A96430A67F5C00FC884D /* gambatte.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91430A67F1B00FC884D /* gambatte.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E540A96530A67F5C00FC884D /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91530A67F1B00FC884D /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -3318,7 +3328,6 @@
 		E569124D30C2FD5100B58659 /* bsnes-jg.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481532E7A8B76001D4598 /* bsnes-jg.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569124E30C2FD5100B58659 /* clownmdemu.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481282E77F482001D4598 /* clownmdemu.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569124F30C2FD5100B58659 /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A481292E77F482001D4598 /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		E569125030C2FD5100B58659 /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569125130C2FD5100B58659 /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5771C2902E699C880062EDE0 /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569125230C2FD5100B58659 /* mgba.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE942E6020880045F76E /* mgba.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569125330C2FD5100B58659 /* vbam.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 574ABE952E6020880045F76E /* vbam.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -3896,7 +3905,6 @@
 		E5BDFF4130C14304001D9A50 /* dosbox.pure.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90F30A67F1B00FC884D /* dosbox.pure.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF4230C14304001D9A50 /* eka2l1.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91030A67F1B00FC884D /* eka2l1.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF4330C14304001D9A50 /* fbneo.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91130A67F1B00FC884D /* fbneo.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		E5BDFF4430C14304001D9A50 /* flycast-jitless.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91230A67F1B00FC884D /* flycast-jitless.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF4530C14304001D9A50 /* flycast.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91330A67F1B00FC884D /* flycast.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF4630C14304001D9A50 /* gambatte.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91430A67F1B00FC884D /* gambatte.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF4730C14304001D9A50 /* gearsystem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A91530A67F1B00FC884D /* gearsystem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -4181,7 +4189,6 @@
 				00000000000051A10000021E /* bsnes-jg.libretro.framework in Embed Frameworks */,
 				00000000000051A10000021F /* clownmdemu.libretro.framework in Embed Frameworks */,
 				00000000000051A100000220 /* gearsystem.libretro.framework in Embed Frameworks */,
-				00000000000051A100000221 /* flycast-jitless.libretro.framework in Embed Frameworks */,
 				00000000000051A100000222 /* flycast.libretro.framework in Embed Frameworks */,
 				00000000000051A100000223 /* mgba.libretro.framework in Embed Frameworks */,
 				00000000000051A100000224 /* vbam.libretro.framework in Embed Frameworks */,
@@ -4254,7 +4261,6 @@
 				57909575303C7D9100A53656 /* bsnes-jg.libretro.framework in Embed Frameworks */,
 				57909576303C7D9100A53656 /* clownmdemu.libretro.framework in Embed Frameworks */,
 				57909577303C7D9100A53656 /* gearsystem.libretro.framework in Embed Frameworks */,
-				57909578303C7D9100A53656 /* flycast-jitless.libretro.framework in Embed Frameworks */,
 				57909579303C7D9100A53656 /* flycast.libretro.framework in Embed Frameworks */,
 				5790957A303C7D9100A53656 /* mgba.libretro.framework in Embed Frameworks */,
 				5790957B303C7D9100A53656 /* vbam.libretro.framework in Embed Frameworks */,
@@ -4326,7 +4332,6 @@
 				57CDCF612FD5CBD3005BA4C8 /* bsnes-jg.libretro.framework in Embed Frameworks */,
 				57CDCF622FD5CBD3005BA4C8 /* clownmdemu.libretro.framework in Embed Frameworks */,
 				57CDCF632FD5CBD3005BA4C8 /* gearsystem.libretro.framework in Embed Frameworks */,
-				57CDCF642FD5CBD3005BA4C8 /* flycast-jitless.libretro.framework in Embed Frameworks */,
 				57CDCF672FD5CBD3005BA4C8 /* flycast.libretro.framework in Embed Frameworks */,
 				57CDCF682FD5CBD3005BA4C8 /* mgba.libretro.framework in Embed Frameworks */,
 				57CDCF692FD5CBD3005BA4C8 /* vbam.libretro.framework in Embed Frameworks */,
@@ -4385,7 +4390,7 @@
 				57A481542E7A8B84001D4598 /* bsnes-jg.libretro.framework in Embed Frameworks */,
 				57A4812E2E77F993001D4598 /* clownmdemu.libretro.framework in Embed Frameworks */,
 				57A4812D2E77F98D001D4598 /* gearsystem.libretro.framework in Embed Frameworks */,
-				57A480CC2E733B83001D4598 /* flycast-jitless.libretro.framework in Embed Frameworks */,
+				57A480CC2E733B83001D4598 /* flycast.libretro.framework in Embed Frameworks */,
 				574ABEC52E60A3C90045F76E /* mgba.libretro.framework in Embed Frameworks */,
 				574ABEC42E60A3C30045F76E /* vbam.libretro.framework in Embed Frameworks */,
 				574ABE9E2E6024800045F76E /* gambatte.libretro.framework in Embed Frameworks */,
@@ -4499,7 +4504,6 @@
 				E569124D30C2FD5100B58659 /* bsnes-jg.libretro.framework in Embed Frameworks */,
 				E569124E30C2FD5100B58659 /* clownmdemu.libretro.framework in Embed Frameworks */,
 				E569124F30C2FD5100B58659 /* gearsystem.libretro.framework in Embed Frameworks */,
-				E569125030C2FD5100B58659 /* flycast-jitless.libretro.framework in Embed Frameworks */,
 				E569125130C2FD5100B58659 /* flycast.libretro.framework in Embed Frameworks */,
 				E569125230C2FD5100B58659 /* mgba.libretro.framework in Embed Frameworks */,
 				E569125330C2FD5100B58659 /* vbam.libretro.framework in Embed Frameworks */,
@@ -4554,7 +4558,6 @@
 				E5BDFF4130C14304001D9A50 /* dosbox.pure.libretro.framework in Embed Frameworks */,
 				E5BDFF4230C14304001D9A50 /* eka2l1.libretro.framework in Embed Frameworks */,
 				E5BDFF4330C14304001D9A50 /* fbneo.libretro.framework in Embed Frameworks */,
-				E5BDFF4430C14304001D9A50 /* flycast-jitless.libretro.framework in Embed Frameworks */,
 				E5BDFF4530C14304001D9A50 /* flycast.libretro.framework in Embed Frameworks */,
 				E5BDFF4630C14304001D9A50 /* gambatte.libretro.framework in Embed Frameworks */,
 				E5BDFF4730C14304001D9A50 /* gearsystem.libretro.framework in Embed Frameworks */,
@@ -4626,7 +4629,6 @@
 				E540A95F30A67F5C00FC884D /* dosbox.pure.libretro.framework in Embed Frameworks */,
 				E540A96030A67F5C00FC884D /* eka2l1.libretro.framework in Embed Frameworks */,
 				E540A96130A67F5C00FC884D /* fbneo.libretro.framework in Embed Frameworks */,
-				E540A96230A67F5C00FC884D /* flycast-jitless.libretro.framework in Embed Frameworks */,
 				E540A96330A67F5C00FC884D /* flycast.libretro.framework in Embed Frameworks */,
 				E540A96430A67F5C00FC884D /* gambatte.libretro.framework in Embed Frameworks */,
 				E540A96530A67F5C00FC884D /* gearsystem.libretro.framework in Embed Frameworks */,
@@ -4664,6 +4666,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		DCABCDEF7777777777770010 /* Notices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = WatchFrameworks/VMU/Notices.txt; sourceTree = SOURCE_ROOT; };
+		DCABCDEF777777777777000E /* libManicVMU.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = WatchFrameworks/VMU/libManicVMU.a; sourceTree = SOURCE_ROOT; };
+		DCABCDEF777777777777000C /* WatchVMU.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchVMU.swift; sourceTree = "<group>"; };
+		DCABCDEF7777777777770007 /* VMUManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMUManagementView.swift; sourceTree = "<group>"; };
+		DCABCDEF7777777777770001 /* VMUImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMUImage.swift; sourceTree = "<group>"; };
 		00000000000051A100000002 /* ManicEmuSimulator.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ManicEmuSimulator.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		03741E2E8CB24E5790E97476 /* puae.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = puae.libretro.framework; path = ../Cores/puae.libretro.framework; sourceTree = SOURCE_ROOT; };
 		0A2DDA01B1DB4E15B8F0C5C6 /* Wii.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wii.swift; sourceTree = "<group>"; };
@@ -5055,7 +5062,6 @@
 		579DDA75305ABE08003AB167 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = "tr.lproj/WhatsNew-Sideload.strings"; sourceTree = "<group>"; };
 		579DDA76305ABE0A003AB167 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = "uk.lproj/WhatsNew-Sideload.strings"; sourceTree = "<group>"; };
 		579DDA77305ABE0C003AB167 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = "vi.lproj/WhatsNew-Sideload.strings"; sourceTree = "<group>"; };
-		57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "flycast-jitless.libretro.framework"; path = "../Cores/flycast-jitless.libretro.framework"; sourceTree = SOURCE_ROOT; };
 		57A480E62E740301001D4598 /* CheevosChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheevosChallengeView.swift; sourceTree = "<group>"; };
 		57A481282E77F482001D4598 /* clownmdemu.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = clownmdemu.libretro.framework; path = ../Cores/clownmdemu.libretro.framework; sourceTree = SOURCE_ROOT; };
 		57A481292E77F482001D4598 /* gearsystem.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = gearsystem.libretro.framework; path = ../Cores/gearsystem.libretro.framework; sourceTree = SOURCE_ROOT; };
@@ -5251,9 +5257,6 @@
 		57BA757130356A620039E284 /* fixnes_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = fixnes_libretro.info; sourceTree = "<group>"; };
 		57BA757230356A620039E284 /* flycast_gles2_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = flycast_gles2_libretro.info; sourceTree = "<group>"; };
 		57BA757330356A620039E284 /* flycast_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = flycast_libretro.info; sourceTree = "<group>"; };
-		57BA757430356A620039E284 /* flycast-jitless_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = "flycast-jitless_libretro.info"; sourceTree = "<group>"; };
-		57BA757530356A620039E284 /* flycast-jitless-fuse_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = "flycast-jitless-fuse_libretro.info"; sourceTree = "<group>"; };
-		57BA757630356A620039E284 /* flycast-jitless-wince_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = "flycast-jitless-wince_libretro.info"; sourceTree = "<group>"; };
 		57BA757730356A620039E284 /* fmsx_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = fmsx_libretro.info; sourceTree = "<group>"; };
 		57BA757830356A620039E284 /* freechaf_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = freechaf_libretro.info; sourceTree = "<group>"; };
 		57BA757930356A620039E284 /* freeintv_libretro.info */ = {isa = PBXFileReference; lastKnownFileType = text; path = freeintv_libretro.info; sourceTree = "<group>"; };
@@ -9639,7 +9642,6 @@
 		E540A90F30A67F1B00FC884D /* dosbox.pure.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = dosbox.pure.libretro.framework; path = tvOS/dosbox.pure.libretro.framework; sourceTree = "<group>"; };
 		E540A91030A67F1B00FC884D /* eka2l1.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = eka2l1.libretro.framework; path = tvOS/eka2l1.libretro.framework; sourceTree = "<group>"; };
 		E540A91130A67F1B00FC884D /* fbneo.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = fbneo.libretro.framework; path = tvOS/fbneo.libretro.framework; sourceTree = "<group>"; };
-		E540A91230A67F1B00FC884D /* flycast-jitless.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "flycast-jitless.libretro.framework"; path = "tvOS/flycast-jitless.libretro.framework"; sourceTree = "<group>"; };
 		E540A91330A67F1B00FC884D /* flycast.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = flycast.libretro.framework; path = tvOS/flycast.libretro.framework; sourceTree = "<group>"; };
 		E540A91430A67F1B00FC884D /* gambatte.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = gambatte.libretro.framework; path = tvOS/gambatte.libretro.framework; sourceTree = "<group>"; };
 		E540A91530A67F1B00FC884D /* gearsystem.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = gearsystem.libretro.framework; path = tvOS/gearsystem.libretro.framework; sourceTree = "<group>"; };
@@ -10120,6 +10122,7 @@
 			files = (
 				E55FAE0130B59A9000E2EE01 /* ares.framework in Frameworks */,
 				E55FAE0530B59A9000E2EE03 /* mgba.framework in Frameworks */,
+				DCABCDEF777777777777000F /* libManicVMU.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -11127,9 +11130,6 @@
 				57BA757130356A620039E284 /* fixnes_libretro.info */,
 				57BA757230356A620039E284 /* flycast_gles2_libretro.info */,
 				57BA757330356A620039E284 /* flycast_libretro.info */,
-				57BA757430356A620039E284 /* flycast-jitless_libretro.info */,
-				57BA757530356A620039E284 /* flycast-jitless-fuse_libretro.info */,
-				57BA757630356A620039E284 /* flycast-jitless-wince_libretro.info */,
 				57BA757730356A620039E284 /* fmsx_libretro.info */,
 				57BA757830356A620039E284 /* freechaf_libretro.info */,
 				57BA757930356A620039E284 /* freeintv_libretro.info */,
@@ -15967,7 +15967,6 @@
 				57A481282E77F482001D4598 /* clownmdemu.libretro.framework */,
 				57A481292E77F482001D4598 /* gearsystem.libretro.framework */,
 				5771C2902E699C880062EDE0 /* flycast.libretro.framework */,
-				57A480CB2E733B77001D4598 /* flycast-jitless.libretro.framework */,
 				574ABE932E6020880045F76E /* gambatte.libretro.framework */,
 				574ABE942E6020880045F76E /* mgba.libretro.framework */,
 				574ABE952E6020880045F76E /* vbam.libretro.framework */,
@@ -16185,7 +16184,9 @@
 				57EBA5703052D8AA0017A6C3 /* FilesSyncWatchers.swift */,
 				57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */,
 				E55FB10130B5A00100E2EEE8 /* WatchSyncContract.swift */,
+				DCABCDEF7777777777770001 /* VMUImage.swift */,
 				E55FB10230B5A00100E2EEE8 /* WatchSyncService.swift */,
+				DCABCDEF7777777777770007 /* VMUManagementView.swift */,
 			);
 			path = Sync;
 			sourceTree = "<group>";
@@ -16674,7 +16675,6 @@
 				E540A90F30A67F1B00FC884D /* dosbox.pure.libretro.framework */,
 				E540A91030A67F1B00FC884D /* eka2l1.libretro.framework */,
 				E540A91130A67F1B00FC884D /* fbneo.libretro.framework */,
-				E540A91230A67F1B00FC884D /* flycast-jitless.libretro.framework */,
 				E540A91330A67F1B00FC884D /* flycast.libretro.framework */,
 				E540A91430A67F1B00FC884D /* gambatte.libretro.framework */,
 				E540A91530A67F1B00FC884D /* gearsystem.libretro.framework */,
@@ -16766,6 +16766,9 @@
 				E55FB20230B5A00100E2EEE8 /* WatchSyncClient.swift */,
 				E55FB20330B5A00100E2EEE8 /* WatchShellView.swift */,
 				E55FB20430B5A00100E2EEE8 /* WatchGameView.swift */,
+				DCABCDEF7777777777770010 /* Notices.txt */,
+				DCABCDEF777777777777000E /* libManicVMU.a */,
+				DCABCDEF777777777777000C /* WatchVMU.swift */,
 				E55FB20630B5A00100E2EEE8 /* Localizable.strings */,
 			);
 			path = "ManicEmu Watch App";
@@ -17441,6 +17444,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E55FADED30B59A8E00E2EEE8 /* Assets.xcassets in Resources */,
+				DCABCDEF7777777777770011 /* Notices.txt in Resources */,
 				E55FB21530B5A00100E2EEE8 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -18007,7 +18011,9 @@
 				00000000000051A100000168 /* FilesSyncWatchers.swift in Sources */,
 				00000000000051A100000169 /* FilesSyncRecord.swift in Sources */,
 				E55FB11130B5A00100E2EEE8 /* WatchSyncContract.swift in Sources */,
+				DCABCDEF7777777777770002 /* VMUImage.swift in Sources */,
 				E55FB12130B5A00100E2EEE8 /* WatchSyncService.swift in Sources */,
+				DCABCDEF7777777777770008 /* VMUManagementView.swift in Sources */,
 				00000000000051A10000016A /* UniversalScript.c in Sources */,
 				00000000000051A10000016B /* ShaderInfoView.swift in Sources */,
 				00000000000051A10000016C /* ASListItemView.swift in Sources */,
@@ -18109,6 +18115,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DAFFEEDDAABBCCDDAABBCC01 /* VMUManagementView.swift in Sources */,
+				DAFFEEDDAABBCCDDAABBCC00 /* VMUImage.swift in Sources */,
 				C425CFE2F6744DD2B82FDB01 /* RuffleView.swift in Sources */,
 				4C03A073F6DB40669F022100 /* FLASH.swift in Sources */,
 				58D0423D007B462DB353AA16 /* WSC.swift in Sources */,
@@ -19401,7 +19409,9 @@
 				57EBA5723052D8AA0017A6C3 /* FilesSyncWatchers.swift in Sources */,
 				57EBA5763052D8AA0017A6C3 /* FilesSyncRecord.swift in Sources */,
 				E55FB11330B5A00100E2EEE8 /* WatchSyncContract.swift in Sources */,
+				DCABCDEF7777777777770003 /* VMUImage.swift in Sources */,
 				E55FB12330B5A00100E2EEE8 /* WatchSyncService.swift in Sources */,
+				DCABCDEF7777777777770009 /* VMUManagementView.swift in Sources */,
 				57CDCEB52FD5CBD3005BA4C8 /* UniversalScript.c in Sources */,
 				57CDCEB62FD5CBD3005BA4C8 /* ShaderInfoView.swift in Sources */,
 				57C65AEC2FD6B2E300BB73E0 /* ASListItemView.swift in Sources */,
@@ -19847,7 +19857,9 @@
 				57EBA5733052D8AA0017A6C3 /* FilesSyncWatchers.swift in Sources */,
 				57EBA5773052D8AA0017A6C3 /* FilesSyncRecord.swift in Sources */,
 				E55FB11430B5A00100E2EEE8 /* WatchSyncContract.swift in Sources */,
+				DCABCDEF7777777777770004 /* VMUImage.swift in Sources */,
 				E55FB12430B5A00100E2EEE8 /* WatchSyncService.swift in Sources */,
+				DCABCDEF777777777777000A /* VMUManagementView.swift in Sources */,
 				57B5E3242ECCCD0800DE17E9 /* MAMEKit.swift in Sources */,
 				5796DB4A2FE41A630051F661 /* ASProgress.swift in Sources */,
 				57ABFB622FEBC335001C1425 /* SettingsMembershipView.swift in Sources */,
@@ -19994,10 +20006,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				E55FB11530B5A00100E2EEE8 /* WatchSyncContract.swift in Sources */,
+				DCABCDEF7777777777770005 /* VMUImage.swift in Sources */,
 				E55FB21130B5A00100E2EEE8 /* WatchLibrary.swift in Sources */,
 				E55FB21230B5A00100E2EEE8 /* WatchSyncClient.swift in Sources */,
 				E55FB21330B5A00100E2EEE8 /* WatchShellView.swift in Sources */,
 				E55FB21430B5A00100E2EEE8 /* WatchGameView.swift in Sources */,
+				DCABCDEF777777777777000D /* WatchVMU.swift in Sources */,
 				E55FADEF30B59A8E00E2EEE8 /* ManicEmuApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -20370,7 +20384,9 @@
 				E569118530C2FD5100B58659 /* FilesSyncWatchers.swift in Sources */,
 				E569118630C2FD5100B58659 /* FilesSyncRecord.swift in Sources */,
 				E569118730C2FD5100B58659 /* WatchSyncContract.swift in Sources */,
+				DCABCDEF7777777777770006 /* VMUImage.swift in Sources */,
 				E569118830C2FD5100B58659 /* WatchSyncService.swift in Sources */,
+				DCABCDEF777777777777000B /* VMUManagementView.swift in Sources */,
 				E569118930C2FD5100B58659 /* UniversalScript.c in Sources */,
 				E569118A30C2FD5100B58659 /* ShaderInfoView.swift in Sources */,
 				E569118B30C2FD5100B58659 /* ASListItemView.swift in Sources */,
@@ -22564,6 +22580,8 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/WatchFrameworks/VMU",);
+				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/WatchFrameworks/VMU/ManicVMU.h";
 				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Debug;
@@ -22617,6 +22635,8 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/WatchFrameworks/VMU",);
+				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/WatchFrameworks/VMU/ManicVMU.h";
 				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Release;
@@ -22670,6 +22690,8 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/WatchFrameworks/VMU",);
+				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/WatchFrameworks/VMU/ManicVMU.h";
 				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = SideloadRelease;

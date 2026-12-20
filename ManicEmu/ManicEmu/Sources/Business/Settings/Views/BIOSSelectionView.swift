@@ -276,6 +276,12 @@ class BIOSSelectionView: BaseView {
                 biosItems[index].imported = imported
                 continue
             } else if gameType == .dc {
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+                if bios.fileName == VMUImage.firmwareName {
+                    biosItems[index].imported = VMUCards.bios != nil
+                    continue
+                }
+#endif
                 biosInLib = R.Path.Flycast.appendingPathComponent("dc/\(bios.fileName)")
             } else if gameType == .c64 {
                 biosInLib = R.Path.System.appendingPathComponent("vice/\(bios.fileName)")
@@ -457,6 +463,12 @@ class BIOSSelectionView: BaseView {
                     for url in urls {
                         guard let biosItems = self.biosItemMaps[gameType] else { continue }
                         biosItems.forEach({ bios in
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+                            if bios.fileName == VMUImage.firmwareName {
+                                if VMUImage.validFirmware(url) { matchs.append((url, bios.fileName)) }
+                                return
+                            }
+#endif
                             // PS2 dumps are named after the console model, so the first picked file becomes the fixed BIOS name.
                             if url.lastPathComponent.lowercased() == bios.fileName.lowercased() ||
                                 (gameType == .ps2 && matchs.isEmpty) {
@@ -511,7 +523,7 @@ class BIOSSelectionView: BaseView {
                             
                             self.reloadImportState(gameType: gameType, updateViews: true)
 #if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
-                            let watchFirmware = ["gb_bios.bin", "gbc_bios.bin", "gba_bios.bin", "disksys.rom", "ngp_bios.bin", "ngpc_bios.bin"]
+                            let watchFirmware = [VMUImage.firmwareName, "gb_bios.bin", "gbc_bios.bin", "gba_bios.bin", "disksys.rom", "ngp_bios.bin", "ngpc_bios.bin"]
                             if matchs.contains(where: { watchFirmware.contains($0.fileName.lowercased()) }) {
                                 self.onBIOSImported?()
                                 WatchSyncService.shared.refresh()

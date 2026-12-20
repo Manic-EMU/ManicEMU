@@ -22,7 +22,7 @@ extension UIImageView {
         let requestID = game.id
         gameCoverRequestID = requestID
 
-        if game.isNDSHomeMenuGame || game.is3DSHomeMenuGame || game.isDOSHomeMenuGame || game.isSymbianHomeMenu {
+        if game.isNDSHomeMenuGame || game.is3DSHomeMenuGame || game.isDOSHomeMenuGame || game.isSymbianHomeMenu || game.isVMUHome {
             self.contentMode = .scaleAspectFill
             self.image = HomeMenuImage(size: size ?? .init(300), gameType: game.gameType, isDSi: game.isDSiHomeMenuGame)
             completion?(UIImage.tryDataImageOrPlaceholder(tryData: image?.jpegData(compressionQuality: 0.7)))

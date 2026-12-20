@@ -66,8 +66,31 @@ struct WatchSyncCatalog: Codable, Equatable {
     var accentHex: String
     var playingGameId: String
     var games: [WatchSyncGame]
+    // Explicit removals and their receipts. Missing catalog entries are not deletions.
+    var removedVMUs: [String]? = nil
+    var removeVMUBIOS: Bool? = nil
+    var pendingVMUs: [String: String]? = nil
 
     static let empty = WatchSyncCatalog(accentHex: "", playingGameId: "", games: [])
+}
+
+/// Transport completion does not confirm installation. Retry only unacknowledged revisions.
+final class VMUTransferRetries {
+    private var attempts: [String: (hash: String, count: Int)] = [:]
+
+    func schedule(id: String, kind: String, hash: String, acknowledged: @escaping () -> Bool,
+                  retry: @escaping () -> Void) {
+        let key = id + "/" + kind
+        let previous = attempts[key]
+        let count = previous?.hash == hash ? (previous?.count ?? 0) + 1 : 1
+        guard count <= 3 else { return }
+        attempts[key] = (hash, count)
+        DispatchQueue.main.asyncAfter(deadline: .now() + [10.0, 30.0, 90.0][count - 1]) { [weak self] in
+            guard let self, let current = self.attempts[key], current.hash == hash, current.count == count else { return }
+            if acknowledged() { self.attempts.removeValue(forKey: key) }
+            else { retry() }
+        }
+    }
 }
 
 enum WatchSyncSystems {
@@ -77,6 +100,7 @@ enum WatchSyncSystems {
 
     static func saveExtension(for system: String) -> String {
         switch system {
+        case "vmu": return "bin"
         case "gb", "gbc", "gba", "fds":
             return "sav"
         case "ngp", "ngpc":
@@ -95,6 +119,7 @@ enum WatchSyncSystems {
             return "gbc_bios.bin"
         case "gba":
             return "gba_bios.bin"
+        case "vmu": return VMUImage.firmwareName
         case "fds":
             return "disksys.rom"
         case "ngp":
@@ -113,6 +138,7 @@ enum WatchSyncSystems {
 
     static func displayName(for system: String) -> String {
         switch system {
+        case "dc", "vmu": return "Dreamcast"
         case "gb": return "Game Boy"
         case "gbc": return "Game Boy Color"
         case "gba": return "Game Boy Advance"
@@ -132,6 +158,7 @@ enum WatchSyncSystems {
     /// Short library title. The filter list still uses `displayName`.
     static func abbreviation(for system: String) -> String {
         switch system {
+        case "dc", "vmu": return "DC"
         case "gb": return "GB"
         case "gbc": return "GBC"
         case "gba": return "GBA"

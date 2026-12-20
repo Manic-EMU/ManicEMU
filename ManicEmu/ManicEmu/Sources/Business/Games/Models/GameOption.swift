@@ -100,7 +100,8 @@ enum GameOption: Int, CaseIterable {
          psvMod,
          toggleCompanion,
          psvTrophy,
-         shakeAction
+         shakeAction,
+         vmuManagement
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -166,6 +167,8 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.core_iconSymbols())
         case .changeCategory:
                 .symbolImage(R.image.category_iconSymbols())
+        case .vmuManagement:
+                .symbol(.memorychip)
         case .genHomeMenu:
                 .symbolImage(R.image.home_iconSymbols())
         case .copyLink, .editLink:
@@ -337,6 +340,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.switchEmulationCore()
         case .changeCategory:
             R.string.localizable.changeCategory()
+        case .vmuManagement:
+            R.string.localizable.vmuManagement()
         case .genHomeMenu:
             R.string.localizable.generateHomeMenu()
         case .copyLink:
@@ -562,6 +567,7 @@ enum GameOption: Int, CaseIterable {
         .cover,
         .editLink,
         .stateList,
+        .vmuManagement,
         .importSave,
         .copyLink,
         .retroAchievements,
@@ -609,6 +615,7 @@ enum GameOption: Int, CaseIterable {
             .platformChange,
             .switchCore,
             .changeCategory,
+            .vmuManagement,
             .genHomeMenu
         ],
         [
@@ -1186,6 +1193,7 @@ enum GameOption: Int, CaseIterable {
                 .stateList,
                 .importSave,
                 .shareSave,
+                .vmuManagement,
                 .genHomeMenu,
                 .copyLink,
                 .shareRom,
@@ -1308,7 +1316,7 @@ enum GameOption: Int, CaseIterable {
         .haptic, .airplay, .airPlayScaling, .airPlayLayout, .orientation, .screenShot, .hideControls,
         .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
         .citraAdvanceToggle, .citraMode, .citraShader, .citraRightEyeRender, .bitbop, .gameOptionSort,
-        .manual, .playOnWatch
+        .manual, .playOnWatch, .vmuManagement
     ]
     
     /// Transfer mode mirrors the iPhone library, so the library itself is edited on the iPhone.
@@ -1327,6 +1335,13 @@ enum GameOption: Int, CaseIterable {
     #endif
     
     private static func allAvailableOptions(game: Game, scene: Scene) -> [Self] {
+        if game.isVMUHome {
+#if os(iOS)
+            return scene == .common ? [.delete] : []
+#else
+            return []
+#endif
+        }
         if game.isSymbianHomeMenu {
             var options: [Self] = [.rename,
                                    .cover,
@@ -1381,9 +1396,15 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.switchCore)
         }
         
+        allOptions.remove(.vmuManagement)
         if game.gameType != .dos || game.isDOSHomeMenuGame {
             allOptions.remove(.genHomeMenu)
         }
+#if os(iOS)
+        if game.gameType == .dc, scene == .common, !PlayViewController.isGaming {
+            allOptions.formUnion([.vmuManagement, .genHomeMenu])
+        }
+#endif
         
         if game.isDOSHomeMenuGame {
             allOptions.subtract([.stateList, .shareRom])
@@ -1745,7 +1766,7 @@ enum GameOption: Int, CaseIterable {
     /// Sort-screen source. tvOS-only options stay out of the iOS list; their raw values still exist for synced order.
     static var sortableCases: [GameOption] {
 #if os(tvOS)
-        allCases
+        allCases.filter { $0 != .vmuManagement }
 #else
         allCases.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }
 #endif
@@ -1753,7 +1774,7 @@ enum GameOption: Int, CaseIterable {
     
     static var sortableDefaultGroupAndSort: [[GameOption]] {
 #if os(tvOS)
-        defaultGroupAndSort
+        defaultGroupAndSort.map { $0.filter { $0 != .vmuManagement } }
 #else
         defaultGroupAndSort.compactMap { group in
             let filtered = group.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }

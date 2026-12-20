@@ -118,11 +118,11 @@ enum SpecialCoreOption: String {
     case beetle_psx_hw_gte_overclock
     case pcsx_rearmed_analog_combo
     //dc
+    case reicast_cpu_mode
     case reicast_internal_resolution
     case reicast_language
-    case reicast_renderer
     case reicast_threaded_rendering
-    case reicast_dynamic_cpu_ratio
+    case reicast_vblank_pacing
     case reicast_sh4clock
     //arcade
     case mame_cheats_enable
@@ -373,9 +373,13 @@ enum SpecialCoreOption: String {
             }
         } else if game.gameType == .dc {
             return [
+                .reicast_cpu_mode,
+                .reicast_vblank_pacing,
                 .reicast_internal_resolution,
                 .reicast_language
             ]
+        } else if game.isSegaArcade {
+            return [.reicast_cpu_mode, .reicast_vblank_pacing]
         } else if game.isAzahar3DS {
             return [
                 .citra_use_cpu_jit,
@@ -493,8 +497,11 @@ enum SpecialCoreOption: String {
                 //hacks
                 .beetle_psx_hw_gte_overclock: "enabled",
             ]
-        } else if game.gameType == .dc {
-            result = [.reicast_renderer: "Vulkan"]
+        } else if game.gameType == .dc || game.isSegaArcade {
+            result = [
+                .reicast_threaded_rendering: "enabled",
+                .reicast_sh4clock: "200"
+            ]
         } else if game.gameType == .arcade, !game.isSegaArcade, game.defaultCore == 0 {
             result = [.mame_cheats_enable: "enabled"]
         } else if game.isAzahar3DS {
@@ -603,6 +610,11 @@ enum SpecialCoreOption: String {
                                                                      storeKey: .coreOptionsKey(gameId: game.id, defaultCore: game.defaultCore),
                                                                      bestEfforts: true)?.coreOptionsValue {
             resolvedCoreConfigs += storeCoreConfigs
+        }
+        if let cpuMode = optimizationCoreConfigs[.reicast_cpu_mode] {
+            // A saved profile cannot grant JIT or change how many vblanks retro_run advances.
+            resolvedCoreConfigs[Self.reicast_cpu_mode.rawValue] = cpuMode
+            resolvedCoreConfigs[Self.reicast_vblank_pacing.rawValue] = "enabled"
         }
         // SoftGPU stays available; only its rasterizer JIT needs executable memory.
         if game.gameType == .psp, !LibretroCore.jitAvailable() || !game.jit {

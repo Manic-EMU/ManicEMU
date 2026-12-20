@@ -1047,7 +1047,29 @@ Press the controller button to complete mapping...";
 "GoToSettings" = "Go to Settings";
 "SymbianSaveTips" = "Symbian apps don't share a common save format. Please use the Files app to open: Manic EMU - EKA2L1 to manage your save files on your own.";
 
-"DCSaveTips" = "Dreamcast stores game progress on VMU memory cards. Please use the Files app to open: Manic EMU - Flycast - dc to manage your save files on your own.";
+"DCSaveTips" = "Dreamcast stores game progress on VMU memory cards. Open VMU Management in the Dreamcast library on iPhone or iPad to manage them.";
+"VmuManagement" = "VMU Management";
+"VmuHelp" = "A VMU is a Dreamcast memory card. Each letter identifies a controller and each number identifies its slot. Flycast uses A1 for the first controller by default. Each card can hold multiple saves and one mini-game. Create VMU adds a shared card. When Per-Game VMUs is enabled, Flycast creates separate cards as you play.";
+"VmuFirmware" = "Optional for Apple Watch. Import an original 64 KB VMU BIOS (US 1.05 or Japan 1.04) to use its menus instead of the built-in VMU interface.";
+"VmuCreate" = "Create VMU";
+"VmuEmpty" = "No memory cards yet";
+"VmuFull" = "All eight controller slots already have a VMU.";
+"VmuSend" = "Send VMU to Watch";
+"VmuWait" = "Sync is on. Install Manic EMU on your paired Apple Watch to receive this card.";
+"VmuSyncHelp" = "Both devices can edit this card. If both change, choose which copy to keep on both devices. Turning this off removes the Watch copy. For the original menus, import a VMU BIOS in Dreamcast BIOS settings.";
+"VmuFree" = "%d blocks free";
+"VmuEntry" = "%@ · %d blocks";
+"VmuImport" = "Import Mini-Game";
+"VmuInvalid" = "This card is damaged or uses an unsupported format. No changes were made.";
+"VmuInvalidGame" = "Choose a VMU mini-game in VMS or DCI format.";
+"VmuGameExists" = "Remove the existing mini-game before importing another one.";
+"VmuNoSpace" = "This card does not have enough free blocks.";
+"VmuChange" = "The card changed or is in use. Close the Dreamcast game and try again.";
+"VmuError" = "Could not save the memory card.";
+"VmuDelete" = "Delete the selected files from this VMU? This cannot be undone.";
+"VmuNoFiles" = "No saves or mini-games";
+"VmuFile" = "Save";
+"VmuMini" = "Mini-game";
 "DoomSaveTips" = "Please use the Files app to open: Manic EMU - PrBoom - doom to manage your save files on your own.";
 
 "ContinuedAlert" = "Are you sure you want to %@? Any unsaved game progress will be lost!";
@@ -1517,3 +1539,22 @@ Press the controller button to complete mapping...";
 "CafeExtended" = "Extended";
 "CafeFixesInfo" = "Automatic applies recommended fixes for matching game versions. Extended also enables optional fixes that may change gameplay or cause crashes. Try it only if a game has problems.";
 "CafeSecondaryScreenDetail" = "Set the size and position of the smaller screen on a single-screen skin. When the skin is hidden, use TV Layout instead.";
+
+"VmuRemoveHome" = "Remove the VMU Management shortcut? Your memory cards and saves will stay on your devices. Long-press any Dreamcast game and choose Create VMU Management Shortcut to bring it back.";
+"VmuDeleteTitle" = "Delete Memory Cards?";
+"VmuDeleteCards" = "All saves and mini-games on the following memory cards will be permanently deleted.\n\n%@";
+"VmuDeleteWatch" = "Copies on Apple Watch will also be removed.";
+"VmuDeleteError" = "Some memory cards could not be deleted. Check the list and try again.";
+"VmuContents" = "Saves and Mini-Games";
+"VmuInvalidTitle" = "Unreadable memory card";
+"VmuUsage" = "%d of %d blocks used";
+
+"VmuCreateShortcut" = "Create VMU Management Shortcut";
+
+"VmuShared" = "Shared";
+"VmuPerGame" = "Per-Game";
+"VmuConflictTitle" = "Choose a VMU Copy";
+"VmuConflictDetail" = "%@ changed on both devices. Your choice will replace the entire card on the other device, including all saves and mini-games. Both copies will be backed up in Flycast/VMU Backups.";
+"VmuKeepPhone" = "Keep iPhone Copy";
+"VmuKeepWatch" = "Keep Apple Watch Copy";
+"VmuDecideLater" = "Decide Later";

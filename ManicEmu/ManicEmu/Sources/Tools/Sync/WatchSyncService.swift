@@ -37,7 +37,10 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     private override init() {
         super.init()
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.presentPendingSave()
+            guard let self else { return }
+            self.deferredVMUs.removeAll()
+            self.presentPendingSave()
+            if !self.subscriptions.isEmpty || !self.removedVMUs.isEmpty { self.refresh() }
         }
     }
 
@@ -46,6 +49,7 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
             WatchSyncLog.iOS("activate skipped: WatchConnectivity is not supported")
             return
         }
+        observeLCD()
         restoreEnabledFromRealm()
         let session = WCSession.default
         WatchSyncLog.iOS("activate enabled=\(enabledIDs().count) paired=\(session.isPaired) watchApp=\(session.isWatchAppInstalled) reachable=\(session.isReachable)")
@@ -88,6 +92,337 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
         reconcile()
     }
 
+    // A new id on every enable prevents delayed deletes and files from reaching a replacement card.
+    private var subscriptions: [String: String] {
+        get { defaults.dictionary(forKey: "watch.vmu") as? [String: String] ?? [:] }
+        set { defaults.set(newValue, forKey: "watch.vmu") }
+    }
+
+    private var removedVMUs: Set<String> {
+        get { Set(defaults.stringArray(forKey: "watch.removedVMUs") ?? []) }
+        set { defaults.set(Array(newValue), forKey: "watch.removedVMUs") }
+    }
+    private let vmuRetries = VMUTransferRetries()
+    private var deferredVMUs = Set<String>()
+    private var cardsDueAfterPlay = Set<String>()
+    private var watchCatalogRefreshID = ""
+
+    private var watchAvailable: Bool {
+        guard activated else { return false }
+        let session = WCSession.default
+        return session.activationState == .activated && session.isPaired && session.isWatchAppInstalled
+    }
+
+    var vmuWaitingForWatch: Bool { !watchAvailable }
+
+    func sendsVMU(_ url: URL) -> Bool { subscriptions[VMUCards.key(url)] != nil }
+
+    func setVMU(_ url: URL, enabled: Bool) {
+        let name = VMUCards.key(url)
+        if activated {
+            let session = WCSession.default
+            Log.debug("VMU sync enabled=\(enabled), paired=\(session.isPaired), installed=\(session.isWatchAppInstalled), reachable=\(session.isReachable)")
+        }
+        if enabled {
+            guard VMUCards.urls.contains(url), (try? VMUCards.read(url)) != nil else { return }
+            if subscriptions[name] == nil { subscriptions[name] = "card-" + UUID().uuidString }
+        } else if let id = subscriptions.removeValue(forKey: name) {
+            removedVMUs.insert(id)
+            deferredVMUs.remove(id)
+            cardsDueAfterPlay.remove(id)
+            if activated {
+                cancelOutstanding(gameId: id, kind: .save)
+                cancelOutstanding(gameId: id, kind: .bios)
+            }
+            sendDelete(id)
+            try? FileManager.default.removeItem(at: pendingURL(id))
+            for key in [syncedKey(id), rejectedKey(id), "watch.vmuBase." + id] { defaults.removeObject(forKey: key) }
+        }
+        refresh()
+    }
+
+    private func cardURL(_ id: String) -> URL? {
+        guard let key = subscriptions.first(where: { $0.value == id })?.key else { return nil }
+        return VMUCards.card(for: key)
+    }
+
+    private func pushVMU(_ game: WatchSyncGame, other: WatchSyncGame?, busy: Bool) {
+        guard !vmuWaitingForWatch, let url = cardURL(game.id) else { return }
+        if !game.biosHash.isEmpty, let bios = VMUCards.bios, other?.biosHash != game.biosHash,
+           !WCSession.default.outstandingFileTransfers.contains(where: {
+               $0.file.metadata?[WatchSyncMeta.kind] as? String == WatchSyncKind.bios.rawValue &&
+               $0.file.metadata?[WatchSyncMeta.sha256] as? String == game.biosHash
+           }) {
+            enqueue(bios, game: game, kind: .bios, fileName: VMUImage.firmwareName, hash: game.biosHash, rom: false)
+        }
+        guard dcSession == nil, !game.playing, !busy, other?.playing != true, !game.saveHash.isEmpty,
+              !fileExists(pendingURL(game.id)) else { return }
+        let theirs = other?.saveHash ?? ""
+        if theirs == game.saveHash {
+            defaults.set(theirs, forKey: syncedKey(game.id))
+            if defaults.object(forKey: rejectedKey(game.id)) != nil {
+                defaults.removeObject(forKey: rejectedKey(game.id))
+                publishCatalog()
+            }
+            guard cardsDueAfterPlay.contains(game.id) else { return }
+        } else if !theirs.isEmpty, theirs != game.rejectedSaveHash,
+                  game.saveHash == defaults.string(forKey: syncedKey(game.id)) {
+            // A newer Watch save must come back before the phone can send a snapshot.
+            return
+        }
+        guard outstandingHash(gameId: game.id, kind: .save) != game.saveHash,
+              let image = try? VMUCards.read(url), WatchSyncHash.sha256(of: image.bytes) == game.saveHash else { return }
+        cardsDueAfterPlay.remove(game.id)
+        enqueueData(image.bytes, game: game, kind: .save, fileName: "game.bin", hash: game.saveHash)
+    }
+
+    private func receiveVMU(id: String, hash: String, base: String, file: URL) {
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard subscriptions.values.contains(id), !hash.isEmpty, hash != defaults.string(forKey: rejectedKey(id)),
+              let image = try? VMUCards.read(file), WatchSyncHash.sha256(of: image.bytes) == hash else { return }
+        do {
+            let pending = pendingURL(id)
+            if fileExists(pending) {
+                let prior = try Data(contentsOf: pending)
+                if prior == image.bytes {
+                    presentPendingSave()
+                    return
+                }
+                try backup(prior, source: "Watch", id: id)
+            }
+            try image.bytes.write(to: pending, options: .atomic)
+            defaults.set(base, forKey: "watch.vmuBase." + id)
+            publishCatalog()
+            presentPendingSave()
+        } catch { WatchSyncLog.iOS("Cannot stage VMU: \(error)") }
+    }
+
+    private func backup(_ data: Data, source: String, id: String) throws {
+        let name = subscriptions.first { $0.value == id }?.key.components(separatedBy: "/").last ?? id
+        let folder = URL(fileURLWithPath: R.Path.Flycast).appendingPathComponent("VMU Backups", isDirectory: true)
+            .appendingPathComponent(name, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent(source + "-" + WatchSyncHash.sha256(of: data) + ".bin")
+        if !fileExists(file) { try data.write(to: file, options: .atomic) }
+        guard try Data(contentsOf: file) == data else { throw VMUImage.Failure.changed }
+    }
+
+    private func presentPendingVMU() -> Bool {
+        guard dcSession == nil else { return false }
+        for id in subscriptions.values where !deferredVMUs.contains(id) && fileExists(pendingURL(id)) {
+            guard let url = cardURL(id), let incoming = try? VMUCards.read(pendingURL(id)),
+                  let current = try? VMUCards.read(url) else { continue }
+            handleVMU(id: id, url: url, incoming: incoming, current: current)
+            return true
+        }
+        return false
+    }
+
+    private func handleVMU(id: String, url: URL, incoming: VMUImage, current: VMUImage) {
+        let hash = WatchSyncHash.sha256(of: incoming.bytes)
+        let local = WatchSyncHash.sha256(of: current.bytes)
+        let base = defaults.string(forKey: "watch.vmuBase." + id)
+        let conflict = local != hash && local != base
+        func resolve(_ accept: Bool) {
+            pendingPrompt = false
+            guard dcSession == nil, cardURL(id) == url, WatchSyncHash.sha256(of: url) == local,
+                  WatchSyncHash.sha256(of: pendingURL(id)) == hash else {
+                presentPendingSave()
+                return
+            }
+            do {
+                if conflict {
+                    try backup(current.bytes, source: "iPhone", id: id)
+                    try backup(incoming.bytes, source: "Watch", id: id)
+                }
+                if accept && local != hash { try incoming.bytes.write(to: url, options: .atomic) }
+            } catch {
+                UIView.makeToast(message: R.string.localizable.vmuError())
+                return
+            }
+            if accept {
+                defaults.set(hash, forKey: syncedKey(id))
+                defaults.removeObject(forKey: rejectedKey(id))
+            } else {
+                defaults.set(hash, forKey: rejectedKey(id))
+            }
+            do { try FileManager.default.removeItem(at: pendingURL(id)) }
+            catch { WatchSyncLog.iOS("Cannot clear VMU pending file: \(error)"); return }
+            defaults.removeObject(forKey: "watch.vmuBase." + id)
+            VMUCards.notify()
+            DispatchQueue.main.async { self.presentPendingSave() }
+        }
+        guard conflict else { resolve(true); return }
+        pendingPrompt = true
+        let strings = R.string.localizable.self
+        ChevronSheetView.show(icon: .symbol(.memorychip), title: strings.vmuConflictTitle(),
+                              detail: strings.vmuConflictDetail(VMUCards.title(url)),
+                              stringOptions: [strings.vmuKeepPhone(), strings.vmuKeepWatch(), strings.vmuDecideLater()]) { [weak self] choice in
+            guard let self else { return }
+            switch choice {
+            case 0: resolve(false)
+            case 1: resolve(true)
+            default:
+                self.pendingPrompt = false
+                self.deferredVMUs.insert(id)
+                self.presentPendingSave()
+            }
+        }
+    }
+
+    // A live LCD is independent of the card subscription and never accepts input.
+    private var dcSession: UUID?
+    private var dcTitle = ""
+    private var displayTimer: Timer? {
+        didSet {
+            #if DEBUG
+            if (displayTimer == nil) != (oldValue == nil) {
+                Log.debug("VMU mirror \(displayTimer == nil ? "stopped" : "started"), active=\(watchDisplayActive), reachable=\(watchReachable), sequence=\(sequence)")
+            }
+            #endif
+        }
+    }
+    private var watchDisplayActive = false
+    private var statusTimer: Timer?
+    private var viewingSession: UUID?
+
+    private var watchReachable: Bool {
+        watchAvailable && WCSession.default.isReachable
+    }
+
+    private var pixels = Data(count: 192)
+    private var sentPixels = Data()
+    private var lastFrame = 0.0
+    private var sequence: Int64 = 0
+    private var receivedLCD = false
+
+    func beginDC(title: String) -> UUID {
+        let id = UUID()
+        displayTimer?.invalidate()
+        displayTimer = nil
+        statusTimer?.invalidate()
+        statusTimer = nil
+        viewingSession = nil
+        dcSession = id
+        dcTitle = title
+        pixels = Data(count: 192)
+        updateDisplayConnection(query: true)
+        publishCatalog()
+        return id
+    }
+
+    func endDC(_ id: UUID) {
+        guard dcSession == id else { return }
+        displayTimer?.invalidate()
+        displayTimer = nil
+        statusTimer?.invalidate()
+        statusTimer = nil
+        viewingSession = nil
+        dcTitle = ""
+        sendDisplay(statusOnly: true)
+        dcSession = nil
+        cardsDueAfterPlay.formUnion(subscriptions.values)
+        presentPendingSave()
+        refresh()
+    }
+
+    private func observeLCD() {
+        CFNotificationCenterAddObserver(CFNotificationCenterGetLocalCenter(), Unmanaged.passUnretained(self).toOpaque(),
+            { _, observer, _, object, _ in
+                guard let observer, let object else { return }
+                let frame = Unmanaged<NSData>.fromOpaque(object).takeUnretainedValue() as Data
+                let service = Unmanaged<WatchSyncService>.fromOpaque(observer).takeUnretainedValue()
+                DispatchQueue.main.async {
+                    guard service.displayTimer != nil, service.watchDisplayActive, frame.count == 192 else { return }
+                    if !service.receivedLCD {
+                        service.receivedLCD = true
+                        Log.debug("Flycast A1 LCD active, 48×32")
+                    }
+                    service.pixels = frame
+                    service.sendDisplay()
+                }
+            }, "com.aoshuang.manicemu.vmu.lcd" as CFString, nil, .deliverImmediately)
+    }
+
+    private func updateDisplayConnection(query: Bool = false) {
+        let reachable = watchReachable
+        if !reachable { watchDisplayActive = false }
+        guard let dcSession, reachable, watchDisplayActive else {
+            displayTimer?.invalidate()
+            displayTimer = nil
+            statusTimer?.invalidate()
+            statusTimer = nil
+            viewingSession = nil
+            if query, self.dcSession != nil, reachable {
+                WCSession.default.sendMessage(["vmuQuery": true], replyHandler: nil)
+            }
+            return
+        }
+        if statusTimer == nil {
+            sendDisplay(statusOnly: true)
+            statusTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+                self?.sendDisplay(statusOnly: true)
+            }
+        }
+        guard viewingSession == dcSession else {
+            displayTimer?.invalidate()
+            displayTimer = nil
+            return
+        }
+        guard displayTimer == nil else { return }
+        sentPixels.removeAll()
+        receivedLCD = false
+        displayTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            self?.requestDisplayFrame()
+        }
+        requestDisplayFrame(force: true)
+    }
+
+    private func requestDisplayFrame(force: Bool = false) {
+        guard watchDisplayActive, watchReachable, dcSession != nil else {
+            updateDisplayConnection()
+            return
+        }
+        // A non-nil sender asks for a fresh snapshot even on an unchanged screen.
+        CFNotificationCenterPostNotification(CFNotificationCenterGetLocalCenter(),
+            CFNotificationName("com.aoshuang.manicemu.vmu.request" as CFString),
+            force ? Unmanaged.passUnretained(self).toOpaque() : nil, nil, false)
+        if !force { sendDisplay() }
+    }
+
+    private func sendDisplay(statusOnly: Bool = false) {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard watchDisplayActive, watchReachable, let id = dcSession,
+              statusOnly || (viewingSession == id && receivedLCD && (pixels != sentPixels || now - lastFrame > 2)) else { return }
+        sequence = max(sequence + 1, Int64(Date().timeIntervalSince1970 * 1000))
+        var message: [String: Any] = ["vmuSession": id.uuidString, "title": dcTitle, "sequence": sequence,
+                                      "streaming": viewingSession == id]
+        if !statusOnly {
+            lastFrame = now
+            sentPixels = pixels
+            message["lcd"] = pixels
+        }
+        WCSession.default.sendMessage(message, replyHandler: nil)
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        guard let active = message["vmuRequest"] as? Bool else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if let session = message["vmuFrames"] as? String {
+                if !session.isEmpty && session != self.dcSession?.uuidString { return }
+                self.viewingSession = active ? UUID(uuidString: session) : nil
+            }
+            self.watchDisplayActive = active
+            self.updateDisplayConnection()
+            // A newly installed Watch may lack a context previously queued on the phone.
+            if active, message["vmuQuery"] == nil, !self.subscriptions.isEmpty {
+                self.watchCatalogRefreshID = UUID().uuidString
+                self.refresh()
+            }
+        }
+    }
+
     // MARK: - Catalog
 
     private func enabledIDs() -> Set<String> {
@@ -114,10 +449,17 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     private func syncedKey(_ id: String) -> String { "watch.synced.\(id)" }
     private func rejectedKey(_ id: String) -> String { "watch.rejected.\(id)" }
     private func pendingURL(_ id: String) -> URL {
-        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("WatchSyncPending", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory.appendingPathComponent(id)
+        let fm = FileManager.default
+        let old = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("WatchSyncPending")
+        let directory = id.hasPrefix("card-")
+            ? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("WatchSyncPending")
+            : old
+        try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent(id)
+        if old != directory, !fileExists(url), fileExists(old.appendingPathComponent(id)) {
+            try? fm.moveItem(at: old.appendingPathComponent(id), to: url)
+        }
+        return url
     }
 
     private func publishCatalog() {
@@ -165,6 +507,13 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     private func startCatalogJob() {
+        // Pairing and installation changes trigger a fresh catalog. Background
+        // transfers still work when the installed Watch app is not in front.
+        guard watchAvailable else {
+            catalogPending = CatalogRequest()
+            catalogBusy = false
+            return
+        }
         catalogBusy = true
         let request = catalogPending
         catalogPending = CatalogRequest()
@@ -177,6 +526,18 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
             let catalog = Self.makeCatalog(accent: accent, playingGameId: playing, inputs: inputs, placeholderHex: placeholder)
             DispatchQueue.main.async {
                 guard let self else { return }
+                guard self.watchAvailable else {
+                    self.catalogBusy = false
+                    self.catalogPending = CatalogRequest()
+                    return
+                }
+                if self.catalogPending.publish {
+                    // Discard a stale snapshot if a card was disabled or a player just opened.
+                    self.catalogPending.reconcile = self.catalogPending.reconcile || request.reconcile
+                    self.catalogBusy = false
+                    self.startCatalogJob()
+                    return
+                }
                 if request.publish { self.sendCatalog(catalog) }
                 if request.reconcile { self.pushCatalog(catalog) }
                 self.catalogBusy = false
@@ -187,14 +548,24 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
         }
     }
 
-    private func sendCatalog(_ catalog: WatchSyncCatalog) {
+    private func sendCatalog(_ snapshot: WatchSyncCatalog) {
+        var catalog = snapshot
+        catalog.removedVMUs = removedVMUs.sorted()
+        catalog.removeVMUBIOS = VMUCards.firmwareRemoved
+        var pending = [String: String]()
+        for id in subscriptions.values where fileExists(pendingURL(id)) {
+            pending[id] = WatchSyncHash.sha256(of: pendingURL(id))
+        }
+        catalog.pendingVMUs = pending
         let session = WCSession.default
         guard activated, session.activationState == .activated else {
             WatchSyncLog.iOS("publish skipped activated=\(activated) state=\(session.activationState.rawValue)")
             return
         }
         do {
-            try session.updateApplicationContext([WatchSyncContext.iosCatalog: WatchSyncCodec.encode(catalog)])
+            var context = [WatchSyncContext.iosCatalog: WatchSyncCodec.encode(catalog)]
+            if !watchCatalogRefreshID.isEmpty { context["vmuRefresh"] = watchCatalogRefreshID }
+            try session.updateApplicationContext(context)
             WatchSyncLog.iOS("publish \(catalog.debugSummary)")
         } catch {
             WatchSyncLog.iOS("publish failed \(error.localizedDescription)")
@@ -212,7 +583,7 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
         for game in catalog.games {
             pushFiles(for: game, remote: remoteGames[game.id], remotePlaying: remote.playingGameId == game.id)
         }
-        for other in remote.games where !catalog.games.contains(where: { $0.id == other.id }) {
+        for other in remote.games where other.system != "vmu" && !catalog.games.contains(where: { $0.id == other.id }) {
             sendDelete(other.id)
         }
     }
@@ -242,6 +613,18 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
                                        rejectedSaveHash: defaults.string(forKey: rejectedKey(game.id)) ?? "",
                                        playing: playingGameId == game.id))
         }
+        let ids = subscriptions
+        if !ids.isEmpty {
+            let bios = VMUCards.bios
+            for (key, id) in ids.sorted(by: { $0.key < $1.key }) {
+                guard let url = VMUCards.card(for: key) else { continue }
+                inputs.append(CatalogInput(id: id, title: VMUCards.title(url), system: "vmu",
+                                           romURL: url, saveURL: url, romExtension: "", storedCover: nil,
+                                           cachedCoverJPEG: nil, biosURL: bios,
+                                           rejectedSaveHash: defaults.string(forKey: rejectedKey(id)) ?? "",
+                                           playing: dcSession != nil))
+            }
+        }
         return inputs
     }
 
@@ -257,7 +640,7 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
 
     private static func makeCatalog(accent: String, playingGameId: String, inputs: [CatalogInput], placeholderHex: String) -> WatchSyncCatalog {
         let games = inputs.map { input -> WatchSyncGame in
-            let romHash = WatchSyncHash.sha256(of: input.romURL)
+            let romHash = input.system == "vmu" ? "" : WatchSyncHash.sha256(of: input.romURL)
             let saveHash = nonempty(input.saveURL) ? WatchSyncHash.sha256(of: input.saveURL) : ""
             let cover = jpegData(stored: input.storedCover, cached: input.cachedCoverJPEG)
             let coverHash = cover.map { WatchSyncHash.sha256(of: $0) } ?? ""
@@ -383,6 +766,10 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     private func pushFiles(for game: WatchSyncGame, remote: WatchSyncGame?, remotePlaying: Bool) {
+        if game.system == "vmu" {
+            pushVMU(game, other: remote, busy: remotePlaying)
+            return
+        }
         let realm = Database.realm
         guard let model = realm.object(ofType: Game.self, forPrimaryKey: game.id) else {
             WatchSyncLog.iOS("push \(game.title) skipped: game is gone from the library")
@@ -492,7 +879,8 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     private func enqueueData(_ data: Data, game: WatchSyncGame, kind: WatchSyncKind, fileName: String, hash: String) {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("WatchSyncOut", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appendingPathComponent("\(game.id)-\(kind.rawValue)-\(fileName)")
+        let revision = game.system == "vmu" ? "-" + hash : ""
+        let url = directory.appendingPathComponent("\(game.id)-\(kind.rawValue)\(revision)-\(fileName)")
         do {
             try data.write(to: url, options: .atomic)
         } catch {
@@ -552,6 +940,11 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
             try? FileManager.default.removeItem(at: url)
             return
         }
+        if metadata[WatchSyncMeta.system] as? String == "vmu" || gameId.hasPrefix("card-") {
+            let base = metadata["vmuBase"] as? String ?? ""
+            receiveVMU(id: gameId, hash: hash, base: base, file: url)
+            return
+        }
         receiveSave(gameId: gameId, hash: hash, file: url)
     }
 
@@ -603,7 +996,7 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
 
     private func presentPendingSave() {
         guard UIApplication.shared.applicationState == .active else { return }
-        guard !pendingPrompt else { return }
+        guard !pendingPrompt, !presentPendingVMU() else { return }
         let realm = Database.realm
         guard let gameId = enabledIDs().first(where: { FileManager.default.fileExists(atPath: pendingURL($0).path) }),
               playingGameId != gameId,
@@ -666,6 +1059,7 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
         DispatchQueue.main.async {
             self.activated = activationState == .activated
             WatchSyncLog.iOS("activated state=\(activationState.rawValue) paired=\(session.isPaired) watchApp=\(session.isWatchAppInstalled) reachable=\(session.isReachable) error=\(error?.localizedDescription ?? "-")")
+            self.updateDisplayConnection(query: true)
             if self.activated {
                 self.publishCatalog()
                 self.reconcile()
@@ -674,10 +1068,22 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {
+        DispatchQueue.main.async { [weak self] in self?.updateDisplayConnection(query: true) }
         WatchSyncLog.iOS("reachable=\(session.isReachable)")
     }
 
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        DispatchQueue.main.async { [weak self] in
+            self?.updateDisplayConnection(query: true)
+            self?.refresh()
+        }
+    }
+
     func sessionDidBecomeInactive(_ session: WCSession) {
+        DispatchQueue.main.async { [weak self] in
+            self?.activated = false
+            self?.updateDisplayConnection()
+        }
         WatchSyncLog.iOS("session inactive")
     }
 
@@ -695,6 +1101,7 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
         WatchSyncLog.iOS("context \(catalog.debugSummary)")
         DispatchQueue.main.async {
             self.remote = catalog
+            self.removedVMUs.subtract(catalog.removedVMUs ?? [])
             self.reconcile()
         }
     }
@@ -710,10 +1117,23 @@ final class WatchSyncService: NSObject, WCSessionDelegate {
         let kind = fileTransfer.file.metadata?[WatchSyncMeta.kind] as? String ?? "?"
         let title = fileTransfer.file.metadata?[WatchSyncMeta.title] as? String ?? ""
         WatchSyncLog.iOS("finished \(kind) \(title) error=\(error?.localizedDescription ?? "-")")
-        DispatchQueue.main.async {
+        if fileTransfer.file.metadata?[WatchSyncMeta.system] as? String == "vmu", kind == "save",
+           fileTransfer.file.fileURL.deletingLastPathComponent().lastPathComponent == "WatchSyncOut" {
+            try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             if kind == WatchSyncKind.rom.rawValue {
                 self.pumpROMQueue()
             }
+            guard let meta = fileTransfer.file.metadata, meta[WatchSyncMeta.system] as? String == "vmu",
+                  let id = meta[WatchSyncMeta.gameId] as? String,
+                  let hash = meta[WatchSyncMeta.sha256] as? String else { return }
+            self.vmuRetries.schedule(id: id, kind: kind, hash: hash, acknowledged: { [weak self] in
+                guard let self, self.subscriptions.values.contains(id) else { return true }
+                let other = self.remote.games.first { $0.id == id }
+                return (kind == "bios" ? other?.biosHash : other?.saveHash) == hash
+            }, retry: { [weak self] in self?.refresh() })
         }
     }
 }

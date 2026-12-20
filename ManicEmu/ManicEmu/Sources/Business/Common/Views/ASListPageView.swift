@@ -187,6 +187,8 @@ class ASListPageView: BaseView {
     }
     
     //MARK: - Blocks
+    private weak var itemLongPress: UILongPressGestureRecognizer?
+    var allowsItemLongPress: ((IndexPath) -> Bool)?
     var didActionOccurred: ((ASListPage.Action) -> Void)? = nil
     var didScroll: ((UIScrollView)->Void)? = nil
     
@@ -522,8 +524,8 @@ extension ASListPageView {
         collectionView.reloadData()
         indexView?.reloadData()
         
-        if listPage.enableLongPress {
-            collectionView.addLongPressGesture(handler: { [weak self] gesture in
+        if listPage.enableLongPress, itemLongPress == nil {
+            itemLongPress = collectionView.addLongPressGesture(handler: { [weak self] gesture in
                 if gesture.state == .began {
                     guard let self,
                           self.listPage.enableLongPress,
@@ -531,8 +533,10 @@ extension ASListPageView {
                     UIDevice.generateHaptic(style: .heavy)
                     self.didActionOccurred?(.longPress(indexPath: indexPath))
                 }
-            }).delegate = self
+            })
+            itemLongPress?.delegate = self
         }
+        itemLongPress?.isEnabled = listPage.enableLongPress
     }
     
     private func updateCollectionViewInsets() {
@@ -1838,6 +1842,12 @@ extension ASListPageView: UICollectionViewDragDelegate, UICollectionViewDropDele
 
 // MARK: - UIGestureRecognizerDelegate
 extension ASListPageView: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer === itemLongPress, let allowsItemLongPress else { return true }
+        guard let index = collectionView.indexPathForItem(at: touch.location(in: collectionView)) else { return false }
+        return allowsItemLongPress(index)
+    }
+
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         //When long-press is triggered, disable the cell's tap response.
         return false

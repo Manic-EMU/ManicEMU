@@ -128,6 +128,7 @@ enum ExtraKey: String {
     /// tvOS only. `GameOption.AirPlayLayout` raw value for NDS and 3DS when `tvHideSkin` is on. Missing means embedded bottom right.
     case tvLayout
     case playOnWatch
+    case hideVMUHome
     //Used to mark whether a PS2 game was imported from ARMSX2
     case isExternalPS2
     case isExternalWiiU

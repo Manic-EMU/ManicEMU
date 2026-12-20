@@ -1491,9 +1491,13 @@ extension _R {
             BIOSItem(fileName: "ps2_bios.bin", imported: false, desc: R.string.localizable.ps2BiosDesc(), required: true)
         ]
         
-        static let DCBios = [
-            BIOSItem(fileName: "dc_boot.bin", imported: false, desc: "Required for Dreamcast", required: false)
-        ]
+        static let DCBios: [BIOSItem] = {
+            var items = [BIOSItem(fileName: "dc_boot.bin", imported: false, desc: "Required for Dreamcast", required: false)]
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+            items.append(BIOSItem(fileName: VMUImage.firmwareName, imported: false, desc: R.string.localizable.vmuFirmware(), required: false))
+#endif
+            return items
+        }()
         
         static let GBBios = [
             BIOSItem(fileName: "gb_bios.bin", imported: false, desc: "Game Boy BIOS", required: false)

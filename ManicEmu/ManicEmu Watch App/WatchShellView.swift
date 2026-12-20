@@ -11,14 +11,19 @@ import UIKit
 struct WatchRootView: View {
     @ObservedObject private var library = WatchLibrary.shared
     @State private var playingID: String?
+    @State private var showVMU = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        // Navigation starts before the emulator publishes its playing ID.
+        let inGame = playingID != nil || showVMU || !library.playingGameId.isEmpty
+        let showingMirror = library.showMirror && library.mirrorTitle != nil && !inGame
         NavigationStack {
             Group {
-                if library.games.isEmpty {
+                if library.displayGames.isEmpty {
                     WatchDefaultPage()
                 } else {
-                    WatchHomePage(playingID: $playingID)
+                    WatchHomePage(playingID: $playingID, showVMU: $showVMU)
                 }
             }
             .navigationDestination(item: $playingID) { id in
@@ -26,6 +31,25 @@ struct WatchRootView: View {
             }
         }
         .tint(WatchTint.color(library.accentHex))
+        .allowsHitTesting(!showVMU)
+        .accessibilityHidden(showVMU)
+        .overlay {
+            if showVMU { WatchVMUView { showVMU = false } }
+        }
+        .allowsHitTesting(!showingMirror)
+        .accessibilityHidden(showingMirror)
+        .overlay {
+            if showingMirror { WatchVMUMirror() }
+        }
+        .onChange(of: library.showMirror && inGame) { _, blocked in
+            if blocked { library.showMirror = false }
+        }
+        .onChange(of: showingMirror) { _, visible in
+            WatchSyncClient.shared.setViewingMirror(visible)
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            WatchSyncClient.shared.setDisplayActive(phase == .active)
+        }
         .overlay(alignment: .top) {
             GeometryReader { proxy in
                 let top = max(proxy.safeAreaInsets.top, 32) + 6
@@ -160,6 +184,7 @@ struct WatchDefaultPage: View {
 struct WatchHomePage: View {
     @ObservedObject private var library = WatchLibrary.shared
     @Binding var playingID: String?
+    @Binding var showVMU: Bool
     @State private var showFilter = false
     /// Stays on through the filter fade, so the carousel is enabled only after the list is gone.
     @State private var coverScrollLocked = false
@@ -369,8 +394,9 @@ struct WatchHomePage: View {
     private func coverCard(_ game: WatchStoredGame, scale: CGFloat, side: CGFloat) -> some View {
         let art = coverArt[game.id] ?? WatchCoverArt(image: nil, aspect: 1)
         let size = cardSize(aspect: art.aspect, scale: scale)
-        let ready = FileManager.default.fileExists(atPath: library.romURL(for: game).path)
-        return WatchCoverCard(image: art.image, size: size, showsDownload: !ready)
+        let ready = game.record.system == "dc" || FileManager.default.fileExists(atPath: library.romURL(for: game).path)
+        return WatchCoverCard(image: art.image, size: size, showsDownload: !ready,
+                              vmuLive: game.record.system == "dc" ? game.id == WatchLibrary.mirrorID : nil)
             .frame(width: side, height: side)
     }
 
@@ -405,8 +431,14 @@ struct WatchHomePage: View {
             .accessibilityHidden(true)
     }
 
+    private func open(_ game: WatchStoredGame) {
+        if game.id == WatchLibrary.mirrorID { library.showMirror = true }
+        else if game.id == WatchLibrary.vmuID { showVMU = true }
+        else { playingID = game.id }
+    }
+
     private func infoRow(game: WatchStoredGame, games: [WatchStoredGame], weights: [String: CGFloat], scale: CGFloat) -> some View {
-        let ready = FileManager.default.fileExists(atPath: library.romURL(for: game).path)
+        let ready = game.record.system == "dc" || FileManager.default.fileExists(atPath: library.romURL(for: game).path)
         return HStack(alignment: .center, spacing: 8 * scale) {
             ZStack(alignment: .leading) {
                 ForEach(games) { item in
@@ -415,7 +447,7 @@ struct WatchHomePage: View {
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text(WatchPlayedText.line(for: item.lastPlayed))
+                        Text(item.id == WatchLibrary.mirrorID ? String(localized: "WatchVMULive", defaultValue: "Live VMU display") : WatchPlayedText.line(for: item.lastPlayed))
                             .font(.system(size: 12))
                             .foregroundStyle(.white.opacity(0.5))
                             .lineLimit(1)
@@ -425,7 +457,7 @@ struct WatchHomePage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             WatchCircleButton(systemName: "play.fill") {
-                playingID = game.id
+                open(game)
             }
             .disabled(!ready)
             .accessibilityLabel(game.record.title)
@@ -502,6 +534,7 @@ struct WatchHomePage: View {
 
     private func loadCoverArt() -> [String: WatchCoverArt] {
         let pairs = library.visibleGames.map { game -> (String, WatchCoverArt) in
+            if game.record.system == "dc" { return (game.id, WatchCoverArt(image: nil, aspect: 1)) }
             let url = library.coverURL(for: game.id)
             if let data = try? Data(contentsOf: url),
                let image = UIImage(data: data),
@@ -524,13 +557,16 @@ private struct WatchCoverCard: View {
     let image: UIImage?
     let size: CGSize
     let showsDownload: Bool
+    let vmuLive: Bool?
 
     private var cornerRadius: CGFloat { size.height * 10 / 57 }
 
     var body: some View {
         ZStack {
             Color(red: 27 / 255, green: 27 / 255, blue: 32 / 255)
-            if let image {
+            if let vmuLive {
+                VMUCover(live: vmuLive)
+            } else if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
@@ -744,6 +780,7 @@ private struct WatchFilterRowPlate<Label: View>: View {
 /// Symbol-only system button. The plate matches the play symbol so a wider symbol does not grow the circle.
 struct WatchCircleButton: View {
     var systemName: String
+    var symbolColor: Color = .primary
     var action: () -> Void
 
     var body: some View {
@@ -764,13 +801,13 @@ struct WatchCircleButton: View {
     private var symbol: some View {
         if systemName == "play.fill" {
             Image(systemName: "play.fill")
-                .foregroundStyle(.primary)
+                .foregroundStyle(symbolColor)
                 .scaledToFit()
         } else {
             Image(systemName: systemName)
                 .resizable()
                 .scaledToFit()
-                .foregroundStyle(.primary)
+                .foregroundStyle(symbolColor)
         }
     }
 }
@@ -799,6 +836,7 @@ struct WatchRadioMark: View {
 enum WatchBrandImage {
     static func name(for system: String) -> String? {
         switch system {
+        case "dc": return "dc_group_brand"
         case "gb": return "gb_group_brand"
         case "gbc": return "gbc_group_brand"
         case "gba": return "gba_group_brand"

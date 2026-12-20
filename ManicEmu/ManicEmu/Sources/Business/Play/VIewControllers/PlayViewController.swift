@@ -27,11 +27,6 @@ class PlayViewController: GameViewController {
     private let manicGame: Game
     //默认加载的即时存档
     private var loadSaveState: GameSaveState? = nil
-    /// Jitless Flycast (DC + Naomi/Atomiswave/SystemSP).
-    private var isJitlessFlycast: Bool {
-        (manicGame.gameType == .dc || manicGame.isSegaArcade)
-        && !(LibretroCore.jitAvailable() && manicGame.jit)
-    }
     //MARK: 通知定义
     private var notificationTokens = [Any]()
     
@@ -188,6 +183,9 @@ class PlayViewController: GameViewController {
     private var skinSwitchBindDatas = [String: Bool]()
     
     static func startGame(game: Game, saveState: GameSaveState? = nil, in scene: UIWindowScene?) {
+#if os(iOS)
+        if game.isVMUHome { VMUManagementView.presentList(); return }
+#endif
         var tabletopPaused = false
         var holdTabletopPause = false
         if #available(iOS 27.1, tvOS 27.1, *) {
@@ -378,7 +376,14 @@ class PlayViewController: GameViewController {
     }
     
     //MARK: 生命周期
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+    private var dcSession: UUID?
+#endif
+
     deinit {
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+        if let dcSession { DispatchQueue.main.async { WatchSyncService.shared.endDC(dcSession) } }
+#endif
         Log.debug("✅ \(objectInfo(self)) deinit")
         gameUpdateToken = nil
         cheatCodeUpdateToken = nil
@@ -867,6 +872,11 @@ class PlayViewController: GameViewController {
         super.viewDidLoad()
         
         PlayViewController.currentPlayViewController = self
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+        if manicGame.gameType == .dc {
+            dcSession = WatchSyncService.shared.beginDC(title: manicGame.name)
+        }
+#endif
         if #available(iOS 27.0, tvOS 27.0, *) {
             registerAirPlayScene()
         }
@@ -2174,10 +2184,9 @@ extension PlayViewController {
                 ], safeMode: true)
             } else if manicGame.gameType == .dc || manicGame.isSegaArcade {
                 updateLibretroCoreConfigs(core: .Flycast, configs: [
+                    .reicast_cpu_mode: "cached",
                     .reicast_internal_resolution: "640x480",
-                    .reicast_language : "Default",
-                    .reicast_threaded_rendering: isJitlessFlycast ? "disabled" : "enabled",
-                    .reicast_dynamic_cpu_ratio: "disabled"
+                    .reicast_language: "Default"
                 ], safeMode: true)
                 LibretroCore.sharedInstance().setLibretroLogMonitor(true)
             } else if manicGame.gameType == .arcade && !manicGame.isSegaArcade {
@@ -2465,13 +2474,8 @@ extension PlayViewController {
                 }
                 updateDCResolution(manicGame.resolution, reload: false)
                 updateLibretroCoreConfigs(core: .Flycast, configs: [
-                    .reicast_language : R.Strings.DCConsoleLanguage[manicGame.region],
-                    .reicast_threaded_rendering: isJitlessFlycast ? "disabled" : "enabled",
-                    .reicast_dynamic_cpu_ratio: "disabled",
-                    // Jitless starves the guest CPU, so it skips rendering and packs 2-3 guest
-                    // frames into one retro_run. Overclocking buys the guest enough cycles to
-                    // present every frame, which keeps the frontend's pacing quantum at 1.
-                        .reicast_sh4clock: isJitlessFlycast ? "300" : "200"
+                    .reicast_cpu_mode: enableJIT ? "jit" : "cached",
+                    .reicast_language: R.Strings.DCConsoleLanguage[manicGame.region]
                 ])
                 LibretroCore.sharedInstance().setLibretroLogMonitor(true)
             } else if manicGame.gameType == .arcade && !manicGame.isSegaArcade {
@@ -2605,8 +2609,7 @@ extension PlayViewController {
                 "camera_driver": "avfoundation",
                 "microphone_enable": enableMircophone ? "true" : "false",
                 "microphone_driver": "coreaudio",
-                // Jitless Flycast underruns below 90ms; 90 is the floor that still boots smoothly.
-                "audio_latency": isJitlessFlycast ? "90" : "200",
+                "audio_latency": "200",
                 "audio_sync": "true",
                 "input_auto_game_focus": "1"
             ])
@@ -4013,6 +4016,12 @@ extension PlayViewController {
             LibretroCore.sharedInstance().updateLibretroConfig("savefile_directory", value: R.Path.LibretroSavePath.libretroPath)
             LibretroCore.sharedInstance().updateLibretroConfig("system_directory", value: R.Path.System.libretroPath)
             LibretroCore.sharedInstance().stop()
+#if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
+            if let dcSession {
+                self.dcSession = nil
+                DispatchQueue.main.async { WatchSyncService.shared.endDC(dcSession) }
+            }
+#endif
             gameMetalView = nil;
             DispatchQueue.main.asyncAfter(delay: 0.5) {
                 self.dismiss(animated: true)

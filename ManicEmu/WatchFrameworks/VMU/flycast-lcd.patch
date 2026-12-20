@@ -1,0 +1,179 @@
+diff --git a/core/hw/maple/maple_cfg.cpp b/core/hw/maple/maple_cfg.cpp
+--- a/core/hw/maple/maple_cfg.cpp
++++ b/core/hw/maple/maple_cfg.cpp
+@@ -10,4 +10,11 @@
+ #include "input/maplelink.h"
+ #include "input/mouse.h"
++#if defined(TARGET_IPHONE) && defined(LIBRETRO)
++#include <TargetConditionals.h>
++#if TARGET_OS_IOS
++#include "emulator.h"
++#include <CoreFoundation/CoreFoundation.h>
++#endif
++#endif
+ 
+ MapleInputState mapleInputState[4];
+@@ -175,4 +182,70 @@
+ }
+ 
++#if defined(TARGET_IPHONE) && defined(LIBRETRO) && TARGET_OS_IOS
++namespace {
++// Requests are coalesced while the CPU is paused. Only the emulation thread
++// may inspect Maple devices, including when a Watch joins a static screen.
++std::atomic<unsigned> lcdRequest{0};
++u8 previousLcd[192];
++bool haveLcd = false;
++
++void requestLcd(CFNotificationCenterRef, void *, CFStringRef, const void *force, CFDictionaryRef)
++{
++	if (force)
++		lcdRequest.store(2);
++	else
++	{
++		unsigned idle = 0;
++		lcdRequest.compare_exchange_strong(idle, 1);
++	}
++}
++
++void sampleLcd(Event, void *)
++{
++	if (lcdRequest.load() == 0)
++		return;
++	const bool force = lcdRequest.exchange(0) == 2;
++	const auto& a1 = MapleDevices[0][0];
++	const u8 *lcd = a1 ? a1->getVmuLcd() : nullptr;
++	if (!lcd)
++	{
++		haveLcd = false;
++		return;
++	}
++	if (!force && haveLcd && !memcmp(previousLcd, lcd, sizeof(previousLcd)))
++		return;
++	memcpy(previousLcd, lcd, sizeof(previousLcd));
++	haveLcd = true;
++	// Maple stores each row in reverse byte order, already LSB first.
++	u8 pixels[192];
++	for (int y = 0; y < 32; ++y)
++		for (int x = 0; x < 6; ++x)
++			pixels[y * 6 + x] = lcd[y * 6 + 5 - x];
++	CFDataRef frame = CFDataCreate(nullptr, pixels, sizeof(pixels));
++	CFNotificationCenterPostNotification(CFNotificationCenterGetLocalCenter(),
++			CFSTR("com.aoshuang.manicemu.vmu.lcd"), frame, nullptr, false);
++	CFRelease(frame);
++}
++}
++
++void mcfg_WatchLcd(bool enable)
++{
++	if (enable)
++	{
++		haveLcd = false;
++		lcdRequest.store(0);
++		EventManager::listen(Event::VBlank, sampleLcd);
++		CFNotificationCenterAddObserver(CFNotificationCenterGetLocalCenter(), &lcdRequest, requestLcd,
++				CFSTR("com.aoshuang.manicemu.vmu.request"), nullptr, CFNotificationSuspensionBehaviorDeliverImmediately);
++	}
++	else
++	{
++		CFNotificationCenterRemoveObserver(CFNotificationCenterGetLocalCenter(), &lcdRequest,
++				CFSTR("com.aoshuang.manicemu.vmu.request"), nullptr);
++		EventManager::unlisten(Event::VBlank, sampleLcd);
++	}
++}
++#endif
++
+ void MapleConfigMap::GetAbsCoordinates(int& x, int& y)
+ {
+diff --git a/core/hw/maple/maple_cfg.h b/core/hw/maple/maple_cfg.h
+--- a/core/hw/maple/maple_cfg.h
++++ b/core/hw/maple/maple_cfg.h
+@@ -137,4 +137,7 @@
+ 
+ bool maple_atomiswave_coin_chute(int slot);
++#if defined(TARGET_IPHONE) && defined(LIBRETRO)
++void mcfg_WatchLcd(bool enable);
++#endif
+ void push_vmu_screen(int bus_id, int bus_port, u8* buffer);
+ void insertRfidCard(int playerNum);
+diff --git a/core/hw/maple/maple_devs.cpp b/core/hw/maple/maple_devs.cpp
+--- a/core/hw/maple/maple_devs.cpp
++++ b/core/hw/maple/maple_devs.cpp
+@@ -352,7 +352,9 @@
+ 	FILE *file = nullptr;
+ 	u8 flash_data[128_KB];
+-	u8 lcd_data[192];
++	u8 lcd_data[192]{};
+ 	u8 lcd_data_decoded[48*32];
+ 	bool fullSaveNeeded = false;
++
++	const u8 *getVmuLcd() const override { return lcd_data; }
+ 
+ 	MapleDeviceType get_device_type() override
+diff --git a/core/hw/maple/maple_devs.h b/core/hw/maple/maple_devs.h
+--- a/core/hw/maple/maple_devs.h
++++ b/core/hw/maple/maple_devs.h
+@@ -186,4 +186,5 @@
+ 	virtual bool get_lightgun_pos() { return false; }
+ 	virtual const void *getData(size_t& size) const { size = 0; return nullptr; }
++	virtual const u8 *getVmuLcd() const { return nullptr; }
+ 	virtual bool linkStatus() { return true; }
+ };
+diff --git a/shell/libretro/libretro.cpp b/shell/libretro/libretro.cpp
+--- a/shell/libretro/libretro.cpp
++++ b/shell/libretro/libretro.cpp
+@@ -23,4 +23,7 @@
+ #endif
+ #include <mutex>
++#ifdef TARGET_IPHONE
++#include <TargetConditionals.h>
++#endif
+ 
+ #ifdef __SWITCH__
+@@ -365,4 +368,7 @@
+ void retro_init()
+ {
++#if defined(TARGET_IPHONE) && TARGET_OS_IOS
++	mcfg_WatchLcd(true);
++#endif
+ 	first_run = true;
+ 	memset(device_type, -1, sizeof(device_type));
+@@ -431,4 +437,7 @@
+ void retro_deinit()
+ {
++#if defined(TARGET_IPHONE) && TARGET_OS_IOS
++	mcfg_WatchLcd(false);
++#endif
+ 	INFO_LOG(COMMON, "retro_deinit");
+ 	first_run = true;
+@@ -542,5 +551,9 @@
+ 		// Show/hide manual option visibility toggles
+ 		// > Only show if categories are not supported
++#ifdef TARGET_IPHONE
++		option_display.visible = platformIsDreamcast;
++#else
+ 		option_display.visible = platformIsDreamcast && !categoriesSupported;
++#endif
+ 		option_display.key = CORE_OPTION_NAME "_show_vmu_screen_settings";
+ 		environ_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &option_display);
+@@ -1040,4 +1053,12 @@
+ 	key[0] = '\0';
+ 
++#ifdef TARGET_IPHONE
++	// The VMU group switch also hides saved per-port overlays in Manic EMU.
++	var.key = CORE_OPTION_NAME "_show_vmu_screen_settings";
++	const bool showVmuScreens = !environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var)
++			|| !var.value || !strcmp(var.value, "enabled");
++#else
++	constexpr bool showVmuScreens = true;
++#endif
+ 	var.key = key ;
+ 	for (int i = 0 ; i < 4 ; i++)
+@@ -1141,6 +1162,6 @@
+ 		snprintf(key, sizeof(key), CORE_OPTION_NAME "_vmu%d_screen_display", i+1);
+ 
+-		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value && !strcmp("enabled", var.value)
+-				&& config::MapleExpansionDevices[i][0] == MDT_SegaVMU)
++		if (showVmuScreens && environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value
++				&& !strcmp("enabled", var.value) && config::MapleExpansionDevices[i][0] == MDT_SegaVMU)
+ 			vmu_lcd_status[i * 2] = true;
+ 

@@ -25,6 +25,8 @@ collect_lfs_issues() {
     while IFS= read -r file_path; do
         [[ -z "$file_path" ]] && continue
         if [[ ! -e "$file_path" ]]; then
+            # LFS also lists HEAD entries staged for deletion. Do not restore them.
+            git ls-files --error-unmatch -- "$file_path" >/dev/null 2>&1 || continue
             missing_files+=("$file_path")
         elif is_lfs_pointer "$file_path"; then
             stale_files+=("$file_path")

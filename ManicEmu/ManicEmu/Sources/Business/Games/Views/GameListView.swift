@@ -376,15 +376,15 @@ class GameListView: BaseView {
         let sortType = GameSortType(rawValue: Theme.defalut.getExtraInt(key: ExtraKey.gameSortType.rawValue) ?? 0) ?? .title
         let sortOrder = GameSortOrder(rawValue: Theme.defalut.getExtraInt(key: ExtraKey.gameSortOrder.rawValue) ?? 0) ?? .ascending
         normalDatas = groupGames.mapValues { $0.sorted(by: {
+            if $0.isVMUHome != $1.isVMUHome { return $0.isVMUHome }
             if $0.gameType == .ds {
-                //特殊处理NDS排序 总是保证Home Menu排在首位
+                // Keep both DS launchers ahead of the user-defined sort order.
                 let priority: [String: Int] = [ Game.DsHomeMenuPrimaryKey: 0, Game.DsiHomeMenuPrimaryKey: 1 ]
                 let lhsPriority = priority[$0.id] ?? Int.max
                 let rhsPriority = priority[$1.id] ?? Int.max
                 if lhsPriority != rhsPriority {
                     return lhsPriority < rhsPriority
                 } else {
-                    //和其他机型一样
                     return self.sortDatas(game1: $0, game2: $1, sortType: sortType, sortOrder: sortOrder)
                 }
             } else {

@@ -110,6 +110,9 @@ class Game: Object, ObjectUpdatable {
     static let DsHomeMenuPrimaryKey = "Home Menu"
     static let DsiHomeMenuPrimaryKey = "Home Menu (DSi)"
     static let DOSHomeMenuPrimaryKey = "Home Menu (DOSBox)"
+    static let vmuHomeID = "Home Menu (VMU)"
+    var isVMUHome: Bool { gameType == .dc && id == Game.vmuHomeID }
+
     static let SymbianHomePrimary = "Home Menu (Symbian)"
     /// Marker used by shortcut games that launch via a third-party URL scheme.
     static let urlGameFileExtension = "url"
@@ -135,7 +138,7 @@ class Game: Object, ObjectUpdatable {
     
     /// ROM file exists locally. URL games have no ROM file but still count as present.
     var isRomExtsts: Bool {
-        if isUrlGame || isAzaharArticBase || gameType == .symbian || gameType == .psv || isExternalWiiU {
+        if isVMUHome || isUrlGame || isAzaharArticBase || gameType == .symbian || gameType == .psv || isExternalWiiU {
             return true
         }
         return FileManager.default.fileExists(atPath: romUrl.path)
@@ -680,11 +683,7 @@ class Game: Object, ObjectUpdatable {
                 return Bundle.main.path(forResource: "pokedaisy.gba.libretro", ofType: "framework", inDirectory: "Frameworks")
             }
         } else if gameType == .dc || isSegaArcade {
-            if LibretroCore.jitAvailable(), jit {
-                return Bundle.main.path(forResource: "flycast.libretro", ofType: "framework", inDirectory: "Frameworks")
-            } else {
-                return Bundle.main.path(forResource: "flycast-jitless.libretro", ofType: "framework", inDirectory: "Frameworks")
-            }
+            return Bundle.main.path(forResource: "flycast.libretro", ofType: "framework", inDirectory: "Frameworks")
         } else if gameType == .ds {
             if defaultCore == 0 {
                 return Bundle.main.path(forResource: "melondsds.libretro", ofType: "framework", inDirectory: "Frameworks")
@@ -1830,6 +1829,9 @@ class Game: Object, ObjectUpdatable {
     func handleTapAction(forceQuick: Bool = false,
                          saveState: GameSaveState? = nil,
                          in scene: UIWindowScene?) {
+#if os(iOS)
+        if isVMUHome { VMUManagementView.presentList(); return }
+#endif
         if isNDSHomeMenuGame {
             let biosCompletion = gameType.isNDSBiosComplete()
             if (id == Game.DsHomeMenuPrimaryKey && !biosCompletion.isDSComplete) ||

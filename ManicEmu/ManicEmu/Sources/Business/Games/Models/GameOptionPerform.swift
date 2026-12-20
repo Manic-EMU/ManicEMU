@@ -124,8 +124,9 @@ extension GameOption {
             ShareManager.shareFiles(games: games, shareFileType: .save, in: scene)
             
         case .delete:
-            UIView.makeAlert(title: R.string.localizable.gamesDelete(),
-                             detail: R.string.localizable.deleteGameAlertDetail(),
+            let onlyVMUHome = games.count == 1 && firstGame.isVMUHome
+            UIView.makeAlert(title: onlyVMUHome ? firstGame.displayName : R.string.localizable.gamesDelete(),
+                             detail: onlyVMUHome ? R.string.localizable.vmuRemoveHome() : R.string.localizable.deleteGameAlertDetail(),
                              confirmTitle: R.string.localizable.confirmDelte(),
                              confirmAction: {
                 let sisUninstallJobs: [(uid: Int, index: Int)] = games.flatMap { game -> [(uid: Int, index: Int)] in
@@ -136,6 +137,12 @@ extension GameOption {
                 let performDelete = {
                     Game.change { realm in
                         for game in games {
+#if os(iOS)
+                            if game.isVMUHome {
+                                VMUCards.removeHome(game, in: realm)
+                                continue
+                            }
+#endif
                             // Evict Drive copies even if ROM sync was turned off and the cloud file was kept.
                             FilesSyncManager.shared.noteGameROMRemoval(for: game)
                             if game.gameType == .symbian {
@@ -251,7 +258,20 @@ extension GameOption {
                 }
             })
             
+        case .vmuManagement:
+#if os(iOS)
+            VMUManagementView.presentList()
+#else
+            break
+#endif
+
         case .genHomeMenu:
+#if os(iOS)
+            if firstGame.gameType == .dc {
+                VMUCards.generateHome()
+                return
+            }
+#endif
             let realm = Database.realm
             if realm.object(ofType: Game.self, forPrimaryKey: Game.DOSHomeMenuPrimaryKey) == nil {
                 let game = Game()

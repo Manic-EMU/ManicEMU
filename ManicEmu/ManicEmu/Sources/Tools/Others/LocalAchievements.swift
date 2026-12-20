@@ -592,6 +592,9 @@ final class LocalAchievements {
 
 extension GameOption {
     func presentation(for game: Game?) -> (icon: ASIcon, title: String) {
+        if self == .genHomeMenu, game?.gameType == .dc {
+            return (icon, R.string.localizable.vmuCreateShortcut())
+        }
         if self == .retroAchievements, let game, LocalAchievements.shared.supports(game) {
             return (.symbolImage(R.image.logo_iconSymbols()), R.string.localizable.localAchievements())
         }

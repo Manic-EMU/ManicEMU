@@ -120,6 +120,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // In-app purchase setup
         PurchaseManager.setup()
+#if os(iOS)
+        VMUCards.observeLibrary()
+#endif
 
 #if os(iOS) && (SIDE_LOAD_WATCH || !SIDE_LOAD)
         WatchSyncService.shared.activate()
