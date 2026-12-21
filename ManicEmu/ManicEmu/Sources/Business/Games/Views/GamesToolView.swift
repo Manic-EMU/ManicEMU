@@ -225,10 +225,10 @@ class GamesToolView: BaseView {
     func updateSelectIconLabel(selectionType: SelectionType) {
         switch selectionType {
         case .selectAll:
+            isSelectAll = true
             selectIconLabel.text = R.string.localizable.deSelectAll()
-        case .selectSome(_):
-            selectIconLabel.text = R.string.localizable.selectAll()
-        case .selectNone:
+        case .selectSome, .selectNone:
+            isSelectAll = false
             selectIconLabel.text = R.string.localizable.selectAll()
         }
     }
