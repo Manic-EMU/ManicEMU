@@ -9,7 +9,7 @@
 import UIKit
 import RealmSwift
 
-/// Shared editor for PCSX2 and MeloCafe.
+/// Shared editor for the native PS2 and Wii U cores.
 class NativeCoreConfigsView: BaseView {
     private static let pickerThreshold = 10
 
@@ -32,11 +32,11 @@ class NativeCoreConfigsView: BaseView {
     required init?(parameters: Any...) {
         let games = Self.extractGames(from: parameters)
         guard let firstGame = games.first, firstGame.isPCSX2Core || firstGame.isMeloCafeCore else { return nil }
-        let filtered = games.filter({ !$0.isExternalWiiU && $0.gameType == firstGame.gameType && $0.defaultCore == firstGame.defaultCore })
+        let filtered = games.filter({ !$0.isExternalWiiU && !$0.isExternalPS2 && $0.gameType == firstGame.gameType && $0.activeCoreIndex == firstGame.activeCoreIndex })
         guard filtered.count > 0 else { return nil }
         self.games = filtered
         self.gameType = firstGame.gameType
-        self.defaultCore = firstGame.defaultCore
+        self.defaultCore = firstGame.activeCoreIndex
         super.init(frame: .zero)
         loadStoreConfigs()
         addSubview(listView)
@@ -75,11 +75,12 @@ class NativeCoreConfigsView: BaseView {
         if gameType == .wiiu {
             return gameConfigs[option.storeKey] ?? gameTypeConfigs[option.storeKey] ?? option.fallback
         }
-        return PS2CoreSettings.value(storeKey: option.storeKey, gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
+        return PS2CoreSettings.value(option: option, gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
     }
 
     private var groups: [NativeCoreSettings.Group] {
-        gameType == .wiiu ? WiiUCoreSettings.groups : PS2CoreSettings.groups
+        if gameType == .wiiu { return WiiUCoreSettings.groups }
+        return defaultCore == 1 ? PS2CoreSettings.armsx2Groups : PS2CoreSettings.groups
     }
 
     private var workingConfigs: [String: String] {
@@ -188,7 +189,7 @@ class NativeCoreConfigsView: BaseView {
         listView.updateCellData(cellData.updateNormalChevron(title: choice.title), indexPath: indexPath)
         changeConfigs[option.storeKey] = choice.value
         if gameType == .ps2 {
-            PS2CoreSettings.apply([option.storeKey: choice.value])
+            PS2CoreSettings.apply([option.storeKey: choice.value], armsx2: defaultCore == 1)
         }
         UIDevice.generateHaptic()
     }
@@ -239,7 +240,9 @@ class NativeCoreConfigsView: BaseView {
 
     private func showMoreGamesSetting() {
         let realm = Database.realm
-        let games = Array(realm.objects(Game.self).where({ $0.gameType == self.gameType && $0.defaultCore == self.defaultCore })).filter { !$0.isExternalWiiU }
+        let games = realm.objects(Game.self).where({ $0.gameType == self.gameType }).filter {
+            !$0.isExternalWiiU && !$0.isExternalPS2 && $0.activeCoreIndex == self.defaultCore
+        }
         guard games.count > 0 else {
             UIView.makeToast(message: R.string.localizable.transferPakNoGames())
             return
@@ -335,9 +338,9 @@ class NativeCoreConfigsView: BaseView {
     /// Writes the values currently shown, so a running game drops overrides that were just reset.
     private func publishCurrentValues() {
         guard gameType == .ps2 else { return }
-        let configs = PS2CoreSettings.merged(gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
+        let configs = PS2CoreSettings.merged(armsx2: defaultCore == 1, gameConfigs: gameConfigs, typeConfigs: gameTypeConfigs)
         changeConfigs = configs
-        PS2CoreSettings.apply(configs)
+        PS2CoreSettings.apply(configs, armsx2: defaultCore == 1)
     }
 }
 

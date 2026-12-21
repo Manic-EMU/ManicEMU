@@ -1294,10 +1294,12 @@ extension PlayViewController {
             } else if let stateData {
                 state.stateData = CreamAsset.create(objectID: state.name, propName: "stateData", data: stateData)
             }
-            let autoSaveStates = self.manicGame.gameSaveStates.where({ $0.type == .autoSaveState }).sorted(by: \GameSaveState.date)
+            let autoSaveStates = self.manicGame.gameSaveStates.where({ $0.type == .autoSaveState && !$0.isDeleted })
+                .sorted(by: \GameSaveState.date)
+                .filter { self.manicGame.matchesPS2Core($0) }
             Game.change { realm in
                 //自动保存的数量最多只能保存AutoSaveGameCount个
-                if autoSaveStates.count >= R.Numbers.AutoSaveGameCount {
+                if (type == .autoSaveState || !self.manicGame.isPCSX2Core), autoSaveStates.count >= R.Numbers.AutoSaveGameCount {
                     let needToDeletes = autoSaveStates.prefix(autoSaveStates.count - R.Numbers.AutoSaveGameCount + 1)
                     CreamAsset.batchDeleteAndClean(assets: needToDeletes.compactMap({ $0.stateCover }), realm: realm)
                     CreamAsset.batchDeleteAndClean(assets: needToDeletes.compactMap({ $0.stateData }), realm: realm)
@@ -1309,7 +1311,7 @@ extension PlayViewController {
                 }
                 self.manicGame.gameSaveStates.append(state)
             }
-            state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.manicGame.defaultCore)
+            state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.manicGame.activeCoreIndex)
             if type == .manualSaveState {
                 self.lastSaveDate = Date.now
                 UIView.makeToast(message: R.string.localizable.gameSaveStateSuccess(), identifier: "gameSaveStateSuccess")
@@ -1387,7 +1389,7 @@ extension PlayViewController {
             return
         }
         
-        if let state = state ?? manicGame.gameSaveStates.last {
+        if let state = state ?? manicGame.latestSaveState(manualOnly: false) {
             guard !state.isInvalidated, !state.isDeleted else {
                 UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
                 return
@@ -1453,6 +1455,10 @@ extension PlayViewController {
             } else if let pcsx2Core {
                 guard !isHardcoreMode else {
                     UIView.makeToast(message: R.string.localizable.notAllowHardcore())
+                    return
+                }
+                guard manicGame.matchesPS2Core(state) else {
+                    UIView.makeToast(message: R.string.localizable.latestSaveStateUnCompatible())
                     return
                 }
                 guard let stateUrl = state.stateData?.filePath else {
@@ -1898,7 +1904,8 @@ extension PlayViewController {
     private func updateCheatCodes(firstInit: Bool = false) {
         guard !manicGame.safeMode else { return }
         if manicGame.isPCSX2Core {
-            PS2CheatFile.sync(game: manicGame)
+            // PS2CoreSettings already synced before boot. Scanning again during VM initialization can close the active disc.
+            if !firstInit { PS2CheatFile.sync(game: manicGame) }
             return
         }
         guard !isWFCConnect else { return }
@@ -2748,6 +2755,7 @@ extension PlayViewController {
         skinSwitchBindDatas["toggleControlls"] = manicGame.forceFullSkin
 
         if manicGame.isPCSX2Core {
+            pcsx2Core?.selectCore(for: manicGame)
             PS2CoreSettings.applyBeforeStart(game: manicGame)
             if enableAchievements, manicGame.supportRetroAchievements, let user = AchievementsUser.getUser() {
                 pcsx2Core?.applyRetroAchievements(enabled: true, hardcore: isHardcoreMode, username: user.username, token: user.token)
@@ -2755,6 +2763,7 @@ extension PlayViewController {
                 setupAchievementProgressView()
                 setupAchievementChallengeView()
             } else {
+                isHardcoreMode = false
                 pcsx2Core?.applyRetroAchievements(enabled: false, hardcore: false, username: "", token: "")
             }
         }
@@ -3621,7 +3630,7 @@ extension PlayViewController {
     private func startPCSX2IfNeeded() {
         guard !didStartPCSX2, let pcsx2Core, let gameMetalView, gameMetalView.window != nil else { return }
         view.layoutIfNeeded()
-        // The JIT path stays wired for the VIF/GS recompilers but only opens once PS2 is listed in `supportJit`.
+        // ARMSX2 rechecks the JIT grant before starting its CPU backends.
         let jit = manicGame.supportJit && manicGame.jit && LibretroCore.jitAvailable() && !manicGame.safeMode
         let started = pcsx2Core.start(withGameURL: manicGame.romUrl,
                                       view: gameMetalView,

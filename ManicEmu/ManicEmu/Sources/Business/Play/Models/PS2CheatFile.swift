@@ -2,7 +2,7 @@
 //  PS2CheatFile.swift
 //  ManicEmu
 //
-//  Writes enabled PNACH groups into Documents/PCSX2/cheats and toggles EnableCheats.
+//  Writes enabled PNACH groups into the selected core’s cheats folder and toggles EnableCheats.
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -60,7 +60,7 @@ enum PS2CheatFile {
         let names = Array(enabled.map(\.name))
         let body = enabled.map(\.code).joined(separator: "\n")
 #if !SIMULATOR
-        let core = PCSX2Core.shared
+        let core = PS2EmulatorBridge.backend(armsx2: game.isARMSX2Core)
         let crc = core.gameCRC(forPath: game.romUrl.path)
         // A zero CRC while a VM is running means this is not the booted game, or the ELF is not loaded yet.
         if core.isRunning && crc == 0 {
@@ -70,7 +70,7 @@ enum PS2CheatFile {
         let crc: UInt32 = 0
 #endif
         if crc != 0 {
-            let directory = URL(fileURLWithPath: R.Path.PCSX2).appendingPathComponent("cheats")
+            let directory = URL(fileURLWithPath: game.ps2DataDirectory).appendingPathComponent("cheats")
             let fileURL = directory.appendingPathComponent(String(format: "%08X.pnach", crc))
             do {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

@@ -107,6 +107,13 @@ class RetroAchievementListView: BaseView {
             return
         }
 
+#if os(iOS) && !SIMULATOR
+        if PlayViewController.isGaming, let live = PS2EmulatorBridge.shared.achievementSnapshot(for: game) {
+            cheevosGame = live
+            collectionView.reloadData()
+            return
+        }
+#endif
         let gamePath = game.romUrl.path
         let didShowLoading: Bool
         if let cached = CheevosBridge.cachedGameInfo(forPath: gamePath) {
@@ -120,7 +127,7 @@ class RetroAchievementListView: BaseView {
         
         CheevosBridge.getCheevosGameInfo(gamePath,
                                          consoleId: game.retroAchievementsConsoleId,
-                                         reuseInGameClient: PlayViewController.isGaming) { [weak self] result, cheevosGame in
+                                         reuseInGameClient: PlayViewController.isGaming && !game.isPCSX2Core) { [weak self] result, cheevosGame in
             guard let self else { return }
             if didShowLoading {
                 UIView.hideLoading()

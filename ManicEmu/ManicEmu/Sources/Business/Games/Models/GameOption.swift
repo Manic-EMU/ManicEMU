@@ -1048,10 +1048,11 @@ enum GameOption: Int, CaseIterable {
             return .switch(Settings.defalut.threeDSAdvancedSettingMode ? .on : .off)
             
         case .quickLoadState:
-            if let imageData = firstGame.gameSaveStates.last?.stateCover?.storedData() {
+            let state = firstGame.isPCSX2Core ? firstGame.latestSaveState(manualOnly: true) : firstGame.gameSaveStates.last
+            if let imageData = state?.stateCover?.storedData() {
                 return .image(.image(UIImage(data: imageData)))
             } else {
-                return .chevron(firstGame.gameSaveStates.last?.date.dateTimeString(ofStyle: .short))
+                return .chevron(state?.date.dateTimeString(ofStyle: .short))
             }
             
         case .volume:

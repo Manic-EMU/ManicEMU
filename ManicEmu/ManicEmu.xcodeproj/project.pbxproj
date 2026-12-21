@@ -2802,12 +2802,15 @@
 		E5600A1530B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
 		E5600A1630B9C27000DAA419 /* PS2CheatFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */; };
 		E5600A2C30BB08FB00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A7600A2C30BB08FB00DAA419 /* ARMSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A7600A2B30BB08F300DAA419 /* ARMSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		870AE4B0BA0F45EFAE7E6E35 /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8057EF18F65D4B4D84171E8A /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A3D30BB168E00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		2C9A3C06114A4D10BD16AC47 /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8057EF18F65D4B4D84171E8A /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A7600A3E30BB169700DAA419 /* ARMSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A7600A2B30BB08F300DAA419 /* ARMSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		6637E222EBC445B19C11260B /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8057EF18F65D4B4D84171E8A /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A7600A3F30BB169F00DAA419 /* ARMSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A7600A2B30BB08F300DAA419 /* ARMSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		20DE019AAB1E4ED9ABD8152E /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8057EF18F65D4B4D84171E8A /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5600A5830BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
 		E5600A5930BBBDA200DAA419 /* PSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5600A5730BBBDA000DAA419 /* PSV.swift */; };
@@ -3352,6 +3355,7 @@
 		E569122F30C2FD5100B58659 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7230BFC05A001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569123030C2FD5100B58659 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A5030BBBD9300DAA419 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569123130C2FD5100B58659 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5600A2B30BB08F300DAA419 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A769123130C2FD5100B58659 /* ARMSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A7600A2B30BB08F300DAA419 /* ARMSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		AA783768B24F4836BB3A2210 /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8057EF18F65D4B4D84171E8A /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569123230C2FD5100B58659 /* blastem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E54088D530B4353D002FE698 /* blastem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E569123330C2FD5100B58659 /* mednafen.wswan.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 570C6146305437FE007E0C53 /* mednafen.wswan.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -3440,6 +3444,7 @@
 		E5BDFC1B30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
 		E5BDFC1C30BD9A5C001D9A50 /* AnotherCoverKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */; };
 		E5BDFC4B30BECD7F001D9A50 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4930BECD64001D9A50 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A7BDFC4B30BECD7F001D9A50 /* ARMSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A7BDFC4930BECD64001D9A50 /* ARMSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C5F5BE08A3114601A228F7E9 /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 06EE11A37EA24EBE82B09DC6 /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFC4C30BECD88001D9A50 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4A30BECD64001D9A50 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFC7830BFC07A001D9A50 /* pokedaisy.ds.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -3950,6 +3955,7 @@
 		E5BDFF3630C14304001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFCCF30C11DF6001D9A50 /* pokedaisy.gbc.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF3730C14304001D9A50 /* vita3K.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4A30BECD64001D9A50 /* vita3K.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF3830C14304001D9A50 /* PCSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E5BDFC4930BECD64001D9A50 /* PCSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A7BDFF3830C14304001D9A50 /* ARMSX2.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A7BDFC4930BECD64001D9A50 /* ARMSX2.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		BEADC839742D4AFA9AC78CD7 /* cemu.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 06EE11A37EA24EBE82B09DC6 /* cemu.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF3930C14304001D9A50 /* blastem.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E54088D630B4354C002FE698 /* blastem.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E5BDFF3A30C14304001D9A50 /* atari800.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E540A90830A67F1B00FC884D /* atari800.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -4289,6 +4295,7 @@
 				E5BDFC8330BFC09B001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6630BBBE5400DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3F30BB169F00DAA419 /* PCSX2.framework in Embed Frameworks */,
+				A7600A3F30BB169F00DAA419 /* ARMSX2.framework in Embed Frameworks */,
 				20DE019AAB1E4ED9ABD8152E /* cemu.framework in Embed Frameworks */,
 				E54088E430B435C1002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614930543815007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -4361,6 +4368,7 @@
 				E5BDFC7A30BFC07A001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6330BBBE3B00DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A2C30BB08FB00DAA419 /* PCSX2.framework in Embed Frameworks */,
+				A7600A2C30BB08FB00DAA419 /* ARMSX2.framework in Embed Frameworks */,
 				870AE4B0BA0F45EFAE7E6E35 /* cemu.framework in Embed Frameworks */,
 				E54088E230B43598002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C614730543805007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -4420,6 +4428,7 @@
 				E5BDFC8030BFC08F001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5600A6530BBBE4B00DAA419 /* vita3K.framework in Embed Frameworks */,
 				E5600A3E30BB169700DAA419 /* PCSX2.framework in Embed Frameworks */,
+				A7600A3E30BB169700DAA419 /* ARMSX2.framework in Embed Frameworks */,
 				6637E222EBC445B19C11260B /* cemu.framework in Embed Frameworks */,
 				E54088E330B435B5002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				570C61483054380D007E0C53 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -4532,6 +4541,7 @@
 				E569122F30C2FD5100B58659 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E569123030C2FD5100B58659 /* vita3K.framework in Embed Frameworks */,
 				E569123130C2FD5100B58659 /* PCSX2.framework in Embed Frameworks */,
+				A769123130C2FD5100B58659 /* ARMSX2.framework in Embed Frameworks */,
 				AA783768B24F4836BB3A2210 /* cemu.framework in Embed Frameworks */,
 				E569123230C2FD5100B58659 /* blastem.libretro.framework in Embed Frameworks */,
 				E569123330C2FD5100B58659 /* mednafen.wswan.libretro.framework in Embed Frameworks */,
@@ -4605,6 +4615,7 @@
 				E5BDFF3630C14304001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5BDFF3730C14304001D9A50 /* vita3K.framework in Embed Frameworks */,
 				E5BDFF3830C14304001D9A50 /* PCSX2.framework in Embed Frameworks */,
+				A7BDFF3830C14304001D9A50 /* ARMSX2.framework in Embed Frameworks */,
 				BEADC839742D4AFA9AC78CD7 /* cemu.framework in Embed Frameworks */,
 				E5BDFF3930C14304001D9A50 /* blastem.libretro.framework in Embed Frameworks */,
 				E5BDFF3A30C14304001D9A50 /* atari800.libretro.framework in Embed Frameworks */,
@@ -4676,6 +4687,7 @@
 				E5BDFCD730C11E0E001D9A50 /* pokedaisy.gbc.libretro.framework in Embed Frameworks */,
 				E5BDFC4C30BECD88001D9A50 /* vita3K.framework in Embed Frameworks */,
 				E5BDFC4B30BECD7F001D9A50 /* PCSX2.framework in Embed Frameworks */,
+				A7BDFC4B30BECD7F001D9A50 /* ARMSX2.framework in Embed Frameworks */,
 				C5F5BE08A3114601A228F7E9 /* cemu.framework in Embed Frameworks */,
 				E54088E530B435D8002FE698 /* blastem.libretro.framework in Embed Frameworks */,
 				E540A95830A67F5C00FC884D /* atari800.libretro.framework in Embed Frameworks */,
@@ -9799,6 +9811,7 @@
 		E5600A0130B9C27000DAA419 /* PS2CoreSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CoreSettings.swift; sourceTree = "<group>"; };
 		E5600A1130B9C27000DAA419 /* PS2CheatFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS2CheatFile.swift; sourceTree = "<group>"; };
 		E5600A2B30BB08F300DAA419 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/PCSX2.framework; sourceTree = SOURCE_ROOT; };
+		A7600A2B30BB08F300DAA419 /* ARMSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARMSX2.framework; path = ../Cores/ARMSX2.framework; sourceTree = SOURCE_ROOT; };
 		8057EF18F65D4B4D84171E8A /* cemu.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = cemu.framework; path = ../Cores/cemu.framework; sourceTree = SOURCE_ROOT; };
 		E5600A5030BBBD9300DAA419 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/vita3K.framework; sourceTree = SOURCE_ROOT; };
 		E5600A5730BBBDA000DAA419 /* PSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSV.swift; sourceTree = "<group>"; };
@@ -9813,6 +9826,7 @@
 		B62C357AAC9042B0B4F30C07 /* WiiUCoreSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiiUCoreSettings.swift; sourceTree = "<group>"; };
 		E5BDFC1730BD9A4E001D9A50 /* AnotherCoverKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnotherCoverKit.swift; sourceTree = "<group>"; };
 		E5BDFC4930BECD64001D9A50 /* PCSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PCSX2.framework; path = ../Cores/tvOS/PCSX2.framework; sourceTree = SOURCE_ROOT; };
+		A7BDFC4930BECD64001D9A50 /* ARMSX2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARMSX2.framework; path = ../Cores/tvOS/ARMSX2.framework; sourceTree = SOURCE_ROOT; };
 		06EE11A37EA24EBE82B09DC6 /* cemu.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = cemu.framework; path = ../Cores/tvOS/cemu.framework; sourceTree = SOURCE_ROOT; };
 		E5BDFC4A30BECD64001D9A50 /* vita3K.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = vita3K.framework; path = ../Cores/tvOS/vita3K.framework; sourceTree = SOURCE_ROOT; };
 		E5BDFC7030BFC05A001D9A50 /* pokedaisy.ds.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = pokedaisy.ds.libretro.framework; sourceTree = "<group>"; };
@@ -16818,6 +16832,7 @@
 				57C75B4D2FD592860093A2B3 /* MoltenVK.xcframework */,
 				57C75AB02FD5575D0093A2B3 /* Citra.framework */,
 				E5600A2B30BB08F300DAA419 /* PCSX2.framework */,
+				A7600A2B30BB08F300DAA419 /* ARMSX2.framework */,
 				8057EF18F65D4B4D84171E8A /* cemu.framework */,
 				E5600A5030BBBD9300DAA419 /* vita3K.framework */,
 				5720CF1A2DB7756E0090C0F6 /* GLKit.framework */,
@@ -16882,6 +16897,7 @@
 			isa = PBXGroup;
 			children = (
 				E5BDFC4930BECD64001D9A50 /* PCSX2.framework */,
+				A7BDFC4930BECD64001D9A50 /* ARMSX2.framework */,
 				06EE11A37EA24EBE82B09DC6 /* cemu.framework */,
 				E5BDFC4A30BECD64001D9A50 /* vita3K.framework */,
 			);

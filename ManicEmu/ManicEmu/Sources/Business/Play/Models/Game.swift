@@ -858,7 +858,6 @@ class Game: Object, ObjectUpdatable {
         if isRuffleCore {
             return false
         }
-        // External PS2 launches ARMSX2, which does not use this achievement path.
         if isExternalPS2 {
             return false
         }
@@ -1069,6 +1068,37 @@ class Game: Object, ObjectUpdatable {
         return gameType == .flash
     }
     
+    var isARMSX2Core: Bool {
+#if (os(iOS) || os(tvOS)) && !SIMULATOR
+        return gameType == .ps2 && defaultCore == 1 && !isExternalPS2
+#else
+        return false
+#endif
+    }
+
+    // A synced ARMSX2 selection falls back to PCSX2 on platforms without the framework.
+    var activeCoreIndex: Int {
+        gameType == .ps2 ? (isARMSX2Core ? 1 : 0) : defaultCore
+    }
+
+    var ps2DataDirectory: String {
+        isARMSX2Core ? R.Path.ARMSX2 : R.Path.PCSX2
+    }
+
+    // States saved before PS2 core selection was added belong to PCSX2.
+    func matchesPS2Core(_ state: GameSaveState) -> Bool {
+        gameType != .ps2 || (state.getExtraInt(key: ExtraKey.saveStateCore.rawValue) ?? 0) == activeCoreIndex
+    }
+
+    func latestSaveState(manualOnly: Bool) -> GameSaveState? {
+        if gameType != .ps2 {
+            return manualOnly ? gameSaveStates.last(where: { $0.type == .manualSaveState }) : gameSaveStates.last
+        }
+        return gameSaveStates.last { state in
+            !state.isDeleted && (!manualOnly || state.type == .manualSaveState) && matchesPS2Core(state)
+        }
+    }
+
     var isPCSX2Core: Bool {
         return gameType == .ps2
     }
@@ -1424,6 +1454,7 @@ class Game: Object, ObjectUpdatable {
             gameType == .dos ||
             gameType == .symbian ||
             isDolphinCore ||
+            isARMSX2Core ||
             isMeloCafeCore ||
             gameType == .psv {
             return true
@@ -1856,10 +1887,11 @@ class Game: Object, ObjectUpdatable {
         gameType == .ngc || gameType == .wii
     }
 
-    /// RC_CONSOLE_GAMECUBE (16) / RC_CONSOLE_WII (19) for Dolphin only; 0 keeps default hashing.
+    /// rcheevos console IDs disambiguate disc formats. Zero keeps default identification.
     var retroAchievementsConsoleId: UInt {
         if gameType == .ngc { return 16 }
         if gameType == .wii { return 19 }
+        if gameType == .ps2 { return 21 }
         return 0
     }
     

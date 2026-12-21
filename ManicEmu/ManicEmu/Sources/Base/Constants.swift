@@ -569,7 +569,8 @@ extension _R {
         static let PCSX2DefaultConfig = Resource.appendingPathComponent("pcsx2.ini")
         static let AzaharConfig = Libretro.appendingPathComponent("config/Azahar/Azahar.opt")
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
-        /// PCSX2 data root: memory cards, save states, caches and settings.
+        /// Separate memory cards, caches and settings for each native PS2 core.
+        static let ARMSX2 = Document.appendingPathComponent(EmulationCore.ARMSX2.name)
         static let PCSX2 = Document.appendingPathComponent(EmulationCore.PCSX2.name)
         static let MeloCafe = Document.appendingPathComponent(EmulationCore.MeloCafe.name)
         /// Vita3K data root. The emulated memory card lives in `<Vita3K>/vita`.

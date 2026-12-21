@@ -816,7 +816,7 @@ extension GameOption {
             hideSheetInGaming()
 
         case .quickLoadState:
-            if let state = firstGame.gameSaveStates.last(where: { $0.type == .manualSaveState }) {
+            if let state = firstGame.latestSaveState(manualOnly: true) {
                 PlayViewController.loadState(state)
                 hideSheetInGaming()
             } else {
@@ -2216,7 +2216,15 @@ extension GameOption {
         } else if games.contains(where: { $0.gameType == .doom }) {
             tips = R.string.localizable.doomSaveTips()
         } else if games.contains(where: { $0.gameType == .ps2 }) {
-            tips = R.string.localizable.ps2SaveTips()
+            let ps2Games = games.filter { $0.gameType == .ps2 }
+            var paths = [String]()
+            if ps2Games.contains(where: { !$0.isARMSX2Core }) {
+                paths.append(R.string.localizable.ps2SaveTips())
+            }
+            if ps2Games.contains(where: { $0.isARMSX2Core }) {
+                paths.append(R.string.localizable.armsSaveTips())
+            }
+            tips = paths.joined(separator: "\n")
         } else if games.contains(where: { $0.isMeloCafeCore }) {
             tips = R.string.localizable.cafeSaveTips()
         }
