@@ -128,7 +128,7 @@ extension FilesImporter {
                             preErrors: [ImportError] = [],
                             silentMode: Bool = PlayViewController.isGaming,
                             in scene: UIWindowScene?,
-                            importCompletion: (()->Void)? = nil) {
+                            importCompletion: ((_ canDiscardSources: Bool) -> Void)? = nil) {
         if urls.isEmpty {
             UIView.hideLoading()
             if preErrors.count > 0 {
@@ -136,7 +136,7 @@ extension FilesImporter {
             } else {
                 UIView.makeToast(message: R.string.localizable.filesImporterErrorEmptyContent())
             }
-            importCompletion?()
+            importCompletion?(false)
             return
         }
         
@@ -249,9 +249,13 @@ extension FilesImporter {
                 clearProcessingState()
                 
                 UIView.hideLoading()
+                // Preserve the downloaded sources for partial, failed or deferred imports.
+                let canDiscardSources = errors.isEmpty && gameErrors.isEmpty && skinErrors.isEmpty &&
+                    gameSaveErrors.isEmpty && !skippedSymbianWithoutFirmware && nGage20Urls.isEmpty &&
+                    (!importGames.isEmpty || !importSkins.isEmpty || !importGameSaves.isEmpty)
                 importNGage20Packages(nGage20Urls) {
                     if silentMode {
-                        importCompletion?()
+                        importCompletion?(canDiscardSources)
                         return
                     }
                     // Handle save-file errors first.
@@ -419,11 +423,11 @@ extension FilesImporter {
                                 SymbianFirmwareView.show()
                             }, hideAction: { _ in
                                 handleImportSuccess()
-                                importCompletion?()
+                                importCompletion?(canDiscardSources)
                             })
                         } else {
                             handleImportSuccess()
-                            importCompletion?()
+                            importCompletion?(canDiscardSources)
                         }
                     }
                     if errors.count > 0 {

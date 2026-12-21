@@ -94,6 +94,7 @@ class HomeViewController: BaseViewController {
                 
             case .settings:
                 Log.debug("切换到设置")
+                settingsViewController.settingsListView.refreshCacheSize()
             }
             self.updateLandscapeBackgroundVisible()
             self.activateCurrentTabFocusContext()

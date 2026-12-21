@@ -51,6 +51,7 @@ struct SettingItem {
     }
     
     var type: ItemType
+    var cacheSize: String? = nil
     
     var cellData: ASListPage.Cell {
         var styles = [ASListPage.Cell.Style]()
@@ -122,7 +123,7 @@ struct SettingItem {
             return nil
             
         case .clearCache:
-            return .chevron(ASChevron(title: CacheManager.totleSize))
+            return .chevron(ASChevron(title: cacheSize))
             
         case .language:
             return .chevron(ASChevron(title: Locale.getSystemLanguageDisplayName(preferredLanguage: Settings.defalut.language)))
