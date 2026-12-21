@@ -131,7 +131,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Membership changes
         NotificationCenter.default.addObserver(forName: R.NotificationName.MembershipChange, object: nil, queue: .main) { _ in
             // Non-members may only play as player one on external controllers
-            ExternalGameControllerManager.shared.forceSetPlayerIndex = PurchaseManager.isMember ? 0 : nil
+            ExternalGameControllerManager.shared.forceSetPlayerIndex = PurchaseManager.isMember ? nil : 0
         }
 #if !SIDE_LOAD
         // Silent pushes drive CloudKit sync
