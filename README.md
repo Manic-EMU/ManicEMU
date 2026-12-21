@@ -41,7 +41,8 @@ licensing in one place.
 ## At a Glance
 
 - App distribution: App Store, StikStore, and SideStore.
-- Source target: iOS app built with Xcode 16+, iOS SDK 15+, and Swift 5.9+.
+- Source targets include iOS and iPadOS 15+, tvOS 15+, and watchOS 11+.
+  The [development notes](#development-notes) cover scheme selection and hardware requirements.
 - Emulator model: multiple emulator cores, including Libretro-based frameworks
   and dedicated cores.
 - User experience: game library, custom skins, saves, cheats, filters,
@@ -118,9 +119,10 @@ More platforms are planned upstream.
 
 ### Build
 
-- macOS with Xcode 26 or newer.
-- iOS SDK 15 or newer.
-- Swift 5.9 or newer.
+- Use a recent Xcode on macOS. Xcode 27.2 is the reference toolchain for
+  this checkout. Use the SDKs bundled with Xcode. The deployment targets
+  above describe runtime support, and individual extensions can require a
+  newer OS. For example, JITEnabler targets iOS 17.4.
 - Git LFS for binary cores and bundled system assets.
 - Apple Developer Program account for services such as App Groups,
   In-App Purchases, and iCloud. These capabilities must be configured by the
@@ -149,10 +151,20 @@ More platforms are planned upstream.
    open ManicEMU/ManicEmu/ManicEmu.xcodeproj
    ```
 
-4. Update the developer team and bundle identifier in the ManicEmu target's
-   Signing & Capabilities settings.
-5. Wait for Swift Package Manager to finish resolving packages, then run the
-   app with `Cmd+R`.
+4. Select `ManicEmuDebug` for iPhone or iPad, `ManicEmuTV` for Apple TV, or
+   `ManicEmu Watch App` for Apple Watch. Check signing, bundle identifiers,
+   and capabilities for the app and any embedded targets. Keep credentials
+   out of source control.
+5. Let Swift Package Manager resolve the pinned dependencies. Use a physical
+   device for runtime verification. Some bundled cores lack simulator slices.
+   The iOS build checks Git LFS assets and packages the root `System.core/`
+   directory. Edit the source assets there. The TV build copies a smaller
+   resource set.
+
+For an existing checkout, check for local submodule changes before using
+`git submodule update --init --recursive` and `git lfs pull` at the repository
+root. To diagnose missing frameworks, check the chosen target's build phases
+and confirm that LFS files contain their binary contents.
 
 Some cores are integrated as binary frameworks, while most cores are built from
 upstream source code without modifications. Upstream core changes are tracked
@@ -184,16 +196,20 @@ through the [Daiuno repositories](https://github.com/Daiuno?tab=repositories).
 
 ## Repository Layout
 
-The upstream Manic EMU repository is organized around the native iOS app,
-bundled emulator cores, runtime assets, and supporting project documentation:
+The apps share core integrations and resources. Check target membership before
+changing shared code.
 
 | Path | Purpose |
 | --- | --- |
-| `ManicEmu/` | The Xcode project and iOS app source. |
+| `ManicEmu/ManicEmu.xcodeproj/` | Shared schemes, target membership, build phases, and Swift package references. |
+| `ManicEmu/ManicEmu/Sources/` | App lifecycle in `Base/`, features in `Business/`, and platform bridges in `Tools/Cores/`. |
+| `ManicEmu/ManicEmu/Resources/` | Build configuration, localized strings, and app assets. |
+| `ManicEmu/ManicEmuTV/` and `ManicEmu/ManicEmuTVTopShelf/` | TV navigation, playback, transfer, and Top Shelf integration. |
+| `ManicEmu/ManicEmu Watch App/` | SwiftUI watch app and phone connectivity. |
 | `Cores/` | Emulator core frameworks, including Git LFS-managed binary assets. |
 | `System.core/` | Runtime system assets used by emulator cores. |
-| `Dependencies/` | App dependencies. |
-| `Scripts/` | Build and maintenance scripts. |
+| `Dependencies/` | Git submodules, including local Swift packages. Check active package references in the Xcode project. |
+| `Scripts/` | LFS checks, resource packaging, and TV document type synchronization. |
 | `ANTI_PIRACY.md` | Project policy for legal game backups, BIOS files, homebrew, and public-domain content. |
 | `CONTRIBUTING.md` | Contributor setup, issue-reporting, pull-request, and commit-message guidance. |
 | `THIRD_PARTY_NOTICES.md` | Notices for bundled open-source components and dependencies. |

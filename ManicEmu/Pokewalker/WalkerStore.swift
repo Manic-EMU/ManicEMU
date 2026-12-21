@@ -766,8 +766,7 @@ final class WalkerStore: ObservableObject {
             }
             return
         }
-        guard CMPedometer.isStepCountingAvailable(), CMPedometer.authorizationStatus() != .denied,
-              CMPedometer.authorizationStatus() != .restricted else {
+        guard StepHistory.canQuery else {
             unit.problem = walkerText("WalkerMotionDenied")
             if completion != nil { unit.record.missingMotion = true }
             completion?()
@@ -775,7 +774,7 @@ final class WalkerStore: ObservableObject {
         }
         let end = Date()
         guard end.timeIntervalSince(from) > 0.5 else { completion?(); return }
-        let oldest = end.addingTimeInterval(-604800)
+        let oldest = StepHistory.oldestDate(relativeTo: end)
         if from < oldest {
             unit.problem = walkerText("WalkerMissingSteps")
             if completion != nil { unit.record.missingMotion = true }
@@ -793,26 +792,23 @@ final class WalkerStore: ObservableObject {
         func query(_ start: Date) {
             let calendar = Calendar.current
             let midnight = calendar.startOfDay(for: start)
-            let until = min(calendar.date(byAdding: .day, value: 1, to: midnight) ?? end, end)
-            unit.pedometer.queryPedometerData(from: start, to: until) { result, error in
-                DispatchQueue.main.async {
-                    guard unit.local, unit.record.archived != true, revision == unit.record.revision, !unit.busy, unit.record.trip?.id == tripID,
-                          let count = result?.numberOfSteps.uint32Value else {
-                        if let error { unit.problem = error.localizedDescription }
-                        if completion != nil { unit.record.missingMotion = true }
-                        finish()
-                        return
-                    }
-                    let ago = calendar.dateComponents([.day], from: midnight, to: calendar.startOfDay(for: Date())).day ?? 0
-                    guard MWSteps(unit.handle, count, Int32(max(0, ago))) else {
-                        if completion != nil { unit.record.missingMotion = true }
-                        finish()
-                        return
-                    }
-                    unit.record.through = until
-                    unit.refresh()
-                    if until < end { query(until) } else { finish() }
+            StepHistory.queryDay(unit.pedometer, from: start, to: end, calendar: calendar) { until, count, error in
+                guard unit.local, unit.record.archived != true, revision == unit.record.revision, !unit.busy, unit.record.trip?.id == tripID,
+                      let count else {
+                    if let error { unit.problem = error.localizedDescription }
+                    if completion != nil { unit.record.missingMotion = true }
+                    finish()
+                    return
                 }
+                let ago = calendar.dateComponents([.day], from: midnight, to: calendar.startOfDay(for: Date())).day ?? 0
+                guard MWSteps(unit.handle, count, Int32(max(0, ago))) else {
+                    if completion != nil { unit.record.missingMotion = true }
+                    finish()
+                    return
+                }
+                unit.record.through = until
+                unit.refresh()
+                if until < end { query(until) } else { finish() }
             }
         }
         query(max(oldest, from))

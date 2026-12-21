@@ -262,6 +262,20 @@ class PlayViewController: GameViewController {
                     return
                 }
                 func launchGameByDismissOtherVC() {
+#if os(iOS) && !targetEnvironment(simulator)
+                    if game.gameType == ._3ds, !game.isAzaharArticBase, !game.isArticBaseHomeMenu, ThreeDSPlayCoins.enabled {
+                        ThreeDSPlayCoins.prepareForLaunch {
+                            guard !game.isInvalidated, !game.isDeleted,
+                                  saveState?.isInvalidated != true, saveState?.isDeleted != true,
+                                  !PlayViewController.isGaming else { return }
+                            syncBeforePlay()
+                        }
+                        return
+                    }
+#endif
+                    syncBeforePlay()
+                }
+                func syncBeforePlay() {
 #if SIDE_LOAD
                     if RommLibrary.shared.prepareForPlay(game: game, completion: presentGame) { return }
 #endif

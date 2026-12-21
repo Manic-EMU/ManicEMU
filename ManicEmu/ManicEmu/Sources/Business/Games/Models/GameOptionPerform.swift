@@ -260,6 +260,15 @@ extension GameOption {
                 }
             })
             
+        case .playCoins:
+#if os(iOS) && !targetEnvironment(simulator)
+            ThreeDSPlayCoins.toggle { message in
+                if let message { UIView.makeToast(message: message) }
+                accessoryChange?()
+            }
+#endif
+            break
+
         case .pokewalker:
 #if os(iOS) && !targetEnvironment(simulator)
             guard let walker = WalkerStore.shared.device(firstGame) else { return }
