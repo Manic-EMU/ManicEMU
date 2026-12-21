@@ -63,7 +63,7 @@ enum GameOption: Int, CaseIterable {
          swapScreen,
          resolution,
          consoleHome,
-         amiibo,
+         figures,
          hideControls,
          simBlowing,
          palette,
@@ -258,7 +258,7 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.resolution_iconSymbols())
         case .consoleHome:
                 .symbolImage(R.image.home_iconSymbols())
-        case .amiibo:
+        case .figures:
                 .symbolImage(R.image.amiibo_iconSymbols())
         case .hideControls:
                 .symbolImage(R.image.hidecontrols_iconSymbols())
@@ -431,8 +431,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.resolution()
         case .consoleHome:
             R.string.localizable.consoleHomeTitle()
-        case .amiibo:
-            R.string.localizable.amiiboTitle()
+        case .figures:
+            R.string.localizable.manageFigures()
         case .hideControls:
             R.string.localizable.hideControlsTitle()
         case .simBlowing:
@@ -590,7 +590,7 @@ enum GameOption: Int, CaseIterable {
         .reload,
         .quit,
         .consoleHome,
-        .amiibo,
+        .figures,
         .simBlowing,
         .shakeAction,
         .swapDisk,
@@ -685,7 +685,7 @@ enum GameOption: Int, CaseIterable {
             .dualScreenPosition,
             .resolution,
             .consoleHome,
-            .amiibo,
+            .figures,
             .hideControls,
             .simBlowing,
             .shakeAction,
@@ -1219,7 +1219,7 @@ enum GameOption: Int, CaseIterable {
                 .controllerSetting,
                 .gameOptionSort,
                 .consoleHome,
-                .amiibo,
+                .figures,
                 .simBlowing,
                 .shakeAction,
                 .reload,
@@ -1247,7 +1247,6 @@ enum GameOption: Int, CaseIterable {
                 .quickLoadState,
                 .screenShot,
                 .consoleHome,
-                .amiibo,
                 .simBlowing,
                 .shakeAction,
                 .swapDisk,
@@ -1539,8 +1538,9 @@ enum GameOption: Int, CaseIterable {
             allOptions.remove(.consoleHome)
         }
         
-        if !game.supportAmiibo {
-            allOptions.remove(.amiibo)
+        let family = game.figureFamily
+        if family.map({ $0 != .amiibo || scene == .gaming }) != true {
+            allOptions.remove(.figures)
         }
         
         if !game.supportSimBlowing {

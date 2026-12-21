@@ -974,7 +974,11 @@
 		</data>
 		<key>Headers/CemuFramework.h</key>
 		<data>
-		mHVk52PudAm+GfpmVbmdRb7pfnw=
+		V+4USygKH4z8sOzsM6dhc4VNGu8=
+		</data>
+		<key>Headers/EmulatedUSBDevices.h</key>
+		<data>
+		5jNZvCbALsXHb0MCbQZ/9yl6UsY=
 		</data>
 		<key>Headers/GraphicPackWrapper.h</key>
 		<data>
@@ -2689,7 +2693,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			uBq4ppvc3Wi0WmPEDhMLZGq6QOndamu0eupnuK7v9+c=
+			i+vPXz4mabM2ICzKDbeUcQtazx0DU6WaZv8zDzw3z7c=
+			</data>
+		</dict>
+		<key>Headers/EmulatedUSBDevices.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			JOH3iiBX54FhAModaBLmhN1c3bMElaNcoNBZbIuzzn8=
 			</data>
 		</dict>
 		<key>Headers/GraphicPackWrapper.h</key>

@@ -69,6 +69,37 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
     private(set) var isPaused = false
 #if !SIMULATOR
     private let core = CemuCore.shared
+    private var titleIDs = [String: UInt64]()
+
+    func titleID(for game: Game) -> UInt64 {
+        if let cached = titleIDs[game.id] { return cached }
+        do {
+            if !core.isSetUp {
+                try prepareFiles()
+                try core.setup()
+            }
+            let id = core.titleId(forGamePath: game.romUrl.path)
+            if id != 0 { titleIDs[game.id] = id }
+            return id
+        } catch {
+            Log.debug("[Figures] Could not read Wii U title ID \(error)")
+            return 0
+        }
+    }
+
+    private func prepareFigures(for game: Game, config: CemuConfigWrapper) {
+        let family = game.figureFamily
+        config.emulateSkylanderPortal = family == .skylanders
+        config.emulateInfinityBase = family == .infinity
+        config.emulateDimensionsToypad = family == .dimensions
+        guard let family, let device = family.cafeDevice else { return }
+        for (slot, url) in game.figureFiles(for: family).sorted(by: { $0.key < $1.key }) {
+            let error = CemuEmulatedUSBDevices.load(device, slot: slot, path: url.path)
+            Log.debug("[Figures] Wii U slot \(slot) preload \(error ?? "OK")")
+            if error != nil { UIView.makeToast(message: R.string.localizable.figureFailed()) }
+        }
+    }
+
     private var settings: WiiUCoreSettings?
     private var installedFixes = Set<String>()
     private var sticks = [[WiiUGameInput: Float]]()
@@ -166,6 +197,7 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
                 }
             }
 #endif
+            prepareFigures(for: game, config: config)
             try core.start(withGamePath: game.romUrl.path)
             startMotion()
         } catch {
@@ -298,6 +330,7 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
         core.errorHandler = nil
         core.rumbleHandler = nil
         core.stop()
+        CemuEmulatedUSBDevices.endSession()
         for port in sticks.indices { core.disconnectController(atPort: port) }
         sticks.removeAll()
         settings = nil

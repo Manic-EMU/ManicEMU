@@ -1531,13 +1531,6 @@ class Game: Object, ObjectUpdatable {
         return false
     }
     
-    var supportAmiibo: Bool {
-        if gameType == ._3ds {
-            return true
-        }
-        return false
-    }
-    
     var supportSimBlowing: Bool {
         if gameType == ._3ds || (gameType == .ds && !isPokeDaisyCore) {
             return true

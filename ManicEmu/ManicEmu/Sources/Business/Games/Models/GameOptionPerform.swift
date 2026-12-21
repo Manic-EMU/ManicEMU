@@ -909,8 +909,13 @@ extension GameOption {
             PlayViewController.consoleHome()
             hideSheetInGaming()
 
-        case .amiibo:
-            PlayViewController.amiibo()
+        case .figures:
+            guard let family = firstGame.figureFamily,
+                  family != .amiibo || PlayViewController.isPlaying(firstGame) else { return }
+            pauseEmulationIfNeed()
+            FiguresManageView.show(game: firstGame) {
+                resumeEmulationIfNeed()
+            }
 
         case .hideControls:
             performSwitchAction(with: games, accessoryChange: accessoryChange)

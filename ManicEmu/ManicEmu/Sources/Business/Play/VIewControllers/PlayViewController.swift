@@ -3205,6 +3205,7 @@ extension PlayViewController {
                     customSaveDir = R.Path.ThreeDS
                 }
                 
+                manicGame.prepareLibretroFigures()
                 let vc = LibretroCore.sharedInstance().start(withCustomSaveDir: customSaveDir)
                 if usesLocalAchievements, !manicGame.safeMode, manicGame.enableAchievements, let presentAchievement {
                     LocalAchievements.shared.startSession(for: manicGame, hardcore: isHardcoreMode, present: presentAchievement)
@@ -4145,38 +4146,6 @@ extension PlayViewController {
                 DispatchQueue.main.asyncAfter(delay: 0.1) {
                     LibretroCore.sharedInstance().release(.L3, playerIndex: 0)
                 }
-            }
-        }
-    }
-    
-    private func amiibo() {
-        if manicGame.gameType == ._3ds {
-            let isSearchingAmiibo = (manicGame.isCitra3DS && (citraCore?.isAmiiboSearching() ?? false)) || (manicGame.isAzahar3DS && LibretroCore.sharedInstance().isSearchingAmiibo())
-            if isSearchingAmiibo {
-                if !GameOptionsView.hasShownInstance {
-                    pauseEmulationIfNeed()
-                }
-                Log.debug("amiibo正在搜索中")
-                FilesImporter.shared.presentImportController(supportedTypes: UTType.binTypes, allowsMultipleSelection: false, manualHandle: { [weak self] urls in
-                    guard let self = self else { return }
-                    self.resumeEmulationAndHandleAudio()
-                    UIView.hideAllAlert { [weak self] in
-                        guard let self = self else { return }
-                        if let url = urls.first {
-                            DispatchQueue.main.asyncAfter(delay: 1) { [weak self] in
-                                guard let self = self else { return }
-                                if self.manicGame.isCitra3DS {
-                                    self.citraCore?.loadAmiibo(path: url.path)
-                                } else {
-                                    LibretroCore.sharedInstance().loadAmiibo(url.path)
-                                }
-                            }
-                        }
-                    }
-                }, in: hostingWindowScene)
-            } else {
-                Log.debug("amiibo没有搜索")
-                UIView.makeToast(message: R.string.localizable.amiiboNotSearching())
             }
         }
     }
@@ -5159,6 +5128,7 @@ extension PlayViewController: GameViewControllerDelegate {
         return (GameOptionsView.hasShownInstance ||
                 GameInfoView.hasShownInstance ||
                 CheatCodeListView.hasShownInstance ||
+                FiguresManageView.hasShownInstance ||
                 ShaderListView.hasShownInstance ||
                 ControllersSettingView.hasShownInstance ||
                 ASWebView.hasShownInstance ||
@@ -5169,6 +5139,7 @@ extension PlayViewController: GameViewControllerDelegate {
         return (GameOptionsView.hasShownInstance ||
                 GameInfoView.hasShownInstance ||
                 CheatCodeListView.hasShownInstance ||
+                FiguresManageView.hasShownInstance ||
                 SkinSettingsView.hasShownInstance ||
                 ShaderListView.hasShownInstance ||
                 ControllersSettingView.hasShownInstance ||
@@ -5485,12 +5456,31 @@ extension PlayViewController {
         }
     }
     
-    static func amiibo() {
-        if let currentPlayViewController {
-            currentPlayViewController.amiibo()
-        }
+    static func isPlaying(_ game: Game) -> Bool {
+        currentPlayViewController?.manicGame.id == game.id
     }
-    
+
+    static func scanAmiibo(_ url: URL, for game: Game) -> Bool {
+        guard let player = currentPlayViewController, isPlaying(game), game.figureFamily == .amiibo else { return false }
+        let searching = game.isCitra3DS ? player.citraCore?.isAmiiboSearching() == true : LibretroCore.sharedInstance().isSearchingAmiibo()
+        guard searching else {
+            UIView.makeToast(message: R.string.localizable.amiiboNotSearching())
+            return false
+        }
+        player.resumeEmulationAndHandleAudio()
+        UIView.hideAllAlert { [weak player] in
+            DispatchQueue.main.asyncAfter(delay: 1) { [weak player] in
+                guard let player, currentPlayViewController === player else { return }
+                if player.manicGame.isCitra3DS {
+                    player.citraCore?.loadAmiibo(path: url.path)
+                } else {
+                    LibretroCore.sharedInstance().loadAmiibo(url.path)
+                }
+            }
+        }
+        return true
+    }
+
     static func updateSkin() {
         if let currentPlayViewController {
             currentPlayViewController.updateSkin()

@@ -79,7 +79,7 @@ enum MappingOption: String, CaseIterable {
         .restart: .reload,
         .resolution: .resolution,
         .quit: .quit,
-        .amiibo: .amiibo,
+        .amiibo: .figures,
         .homeMenu: .consoleHome,
         .airplay: .airplay,
         .toggleControlls: .hideControls,

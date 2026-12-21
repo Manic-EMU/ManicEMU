@@ -1835,6 +1835,20 @@ extension GameListLandscapeView: UICollectionViewDataSource {
 
 //MARK: - UICollectionViewDelegate
 extension GameListLandscapeView: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+        guard isCarouselCollectionView(collectionView),
+              let card = cell as? TransformableView,
+              collectionView.bounds.width > 0 else { return }
+
+        // Paging layout can calculate attributes before the new cell is available.
+        // A reused cover must not keep its previous page's transform or stacking order.
+        let offset = (collectionView.contentOffset.x + collectionView.contentInset.left) / collectionView.bounds.width
+        let progress = CGFloat(indexPath.item) - offset
+        cell.contentView.layoutIfNeeded()
+        card.transform(progress: progress)
+        cell.layer.zPosition = CGFloat(card.zPosition(progress: progress))
+    }
+
     func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         if isListCollectionView(collectionView) {
             if let game = listGame(at: indexPath) {

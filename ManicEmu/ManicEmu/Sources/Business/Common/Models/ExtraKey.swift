@@ -136,4 +136,5 @@ enum ExtraKey: String {
     case psvTitleID
     /// When true, touches on the PSV game picture go to the rear touchpad.
     case psvEnableRearTouch
+    case figureSlots
 }
