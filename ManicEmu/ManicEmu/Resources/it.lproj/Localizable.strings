@@ -1153,6 +1153,10 @@ Se vuoi migliorare il tuo setup, PlayCase è l’abbinamento perfetto per questa
 "RommTransferSuccess" = "Completato. %d giochi aggiornati.";
 "RommTransferPartial" = "Completato. %d riusciti, %d non riusciti.";
 "RommTransferFailed" = "Trasferimento non riuscito. Controlla la connessione al server.";
+"RommAutoSyncOn" = "Sincronizzazione automatica salvataggi: attiva";
+"RommAutoSyncOff" = "Sincronizzazione automatica salvataggi: disattiva";
+"RommAutoSyncEnabledToast" = "I salvataggi verranno sincronizzati con RomM all’avvio e alla chiusura di un gioco.";
+"RommAutoSyncDisabledToast" = "La sincronizzazione automatica è disattivata. Usa Scarica e Invia per sincronizzare manualmente.";
 "RommLanAddressOnly" = "RomM al momento accetta solo indirizzi IP LAN (come 192.168.x.x, 10.x.x.x o 169.254.x.x). Hostname e IP pubblici non sono ancora supportati.";
 "LandServiceEditServerNamePlaceholder" = "Il mio server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus orizzontale";

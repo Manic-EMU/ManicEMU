@@ -1151,6 +1151,10 @@ Si voleu millorar la vostra configuració, PlayCase és el complement perfecte p
 "RommTransferSuccess" = "Acabat. %d jocs actualitzats.";
 "RommTransferPartial" = "Acabat. %d correctes, %d fallits.";
 "RommTransferFailed" = "La transferència ha fallat. Comprova la connexió del servidor.";
+"RommAutoSyncOn" = "Sincronització automàtica de partides: activada";
+"RommAutoSyncOff" = "Sincronització automàtica de partides: desactivada";
+"RommAutoSyncEnabledToast" = "Les partides desades se sincronitzaran amb RomM quan comenci i acabi un joc.";
+"RommAutoSyncDisabledToast" = "La sincronització automàtica està desactivada. Fes servir Obtenir i Enviar per sincronitzar manualment.";
 "RommLanAddressOnly" = "RomM de moment només accepta adreces IP de LAN (com ara 192.168.x.x, 10.x.x.x o 169.254.x.x). Els noms d'amfitrió i les IP públiques encara no són compatibles.";
 "LandServiceEditServerNamePlaceholder" = "El meu servidor";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus horitzontal";

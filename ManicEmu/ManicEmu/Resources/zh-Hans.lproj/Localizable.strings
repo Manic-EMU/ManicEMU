@@ -1176,6 +1176,10 @@
 "RommTransferSuccess" = "完成，已更新 %d 个游戏。";
 "RommTransferPartial" = "完成，成功 %d 个，失败 %d 个。";
 "RommTransferFailed" = "同步失败，请检查服务器连接。";
+"RommAutoSyncOn" = "自动同步存档：开";
+"RommAutoSyncOff" = "自动同步存档：关";
+"RommAutoSyncEnabledToast" = "游戏开始和结束时，存档会与 RomM 同步。";
+"RommAutoSyncDisabledToast" = "已关闭自动同步存档。可使用拉取和推送手动同步。";
 "RommLanAddressOnly" = "RomM 目前仅支持局域网 IP 地址（如 192.168.x.x、10.x.x.x 或 169.254.x.x），暂不支持主机名和公网 IP。";
 "LandServiceEditServerNamePlaceholder" = "我的服务器";
 

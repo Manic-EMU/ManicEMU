@@ -109,6 +109,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         //Enable the imitation keyboard blocking issue
         IQKeyboardManager.shared.isEnabled = true
         OrientationLockPin.start()
+        //RomM: retry saves that could not sync last time, and watch for network / foreground
+        RommLibrary.shared.startAutoSync()
         return true
     }
     

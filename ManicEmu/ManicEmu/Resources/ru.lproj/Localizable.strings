@@ -1144,6 +1144,10 @@ PlayCase специализируется на высококачественн�
 "RommTransferSuccess" = "Готово. Обновлено игр: %d.";
 "RommTransferPartial" = "Готово. Успешно: %d, с ошибкой: %d.";
 "RommTransferFailed" = "Передача не удалась. Проверьте подключение к серверу.";
+"RommAutoSyncOn" = "Автосинхронизация сохранений: вкл.";
+"RommAutoSyncOff" = "Автосинхронизация сохранений: выкл.";
+"RommAutoSyncEnabledToast" = "Сохранения будут синхронизироваться с RomM при запуске и закрытии игры.";
+"RommAutoSyncDisabledToast" = "Автосинхронизация выключена. Используйте «Получить» и «Отправить» для ручной синхронизации.";
 "RommLanAddressOnly" = "RomM сейчас принимает только LAN IP-адреса (например, 192.168.x.x, 10.x.x.x или 169.254.x.x). Имена хостов и публичные IP пока не поддерживаются.";
 "LandServiceEditServerNamePlaceholder" = "Мой сервер";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus горизонтально";

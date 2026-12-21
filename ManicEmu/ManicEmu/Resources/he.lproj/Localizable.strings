@@ -1152,6 +1152,10 @@ PlayCase מתמקדת במעטפות iPhone איכותיות, המיוצרות �
 "RommTransferSuccess" = "הסתיים. %d משחקים עודכנו.";
 "RommTransferPartial" = "הסתיים. %d הצליחו, %d נכשלו.";
 "RommTransferFailed" = "ההעברה נכשלה. בדוק את חיבור השרת.";
+"RommAutoSyncOn" = "סנכרון שמירות אוטומטי: מופעל";
+"RommAutoSyncOff" = "סנכרון שמירות אוטומטי: כבוי";
+"RommAutoSyncEnabledToast" = "השמירות יסונכרנו עם RomM כשמשחק מתחיל ומסתיים.";
+"RommAutoSyncDisabledToast" = "הסנכרון האוטומטי כבוי. השתמשו במשיכה ובדחיפה כדי לסנכרן ידנית.";
 "RommLanAddressOnly" = "RomM מקבל כרגע רק כתובות IP ב-LAN (כגון 192.168.x.x, 10.x.x.x או 169.254.x.x). שמות מארח וכתובות IP ציבוריות עדיין אינם נתמכים.";
 "LandServiceEditServerNamePlaceholder" = "השרת שלי";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus לרוחב";

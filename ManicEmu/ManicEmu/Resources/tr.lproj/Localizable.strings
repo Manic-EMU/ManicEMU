@@ -1149,6 +1149,10 @@ Kurulumunuzu bir üst seviyeye taşımak istiyorsanız, PlayCase bu kaplama içi
 "RommTransferSuccess" = "Bitti. %d oyun güncellendi.";
 "RommTransferPartial" = "Bitti. %d başarılı, %d başarısız.";
 "RommTransferFailed" = "Aktarım başarısız. Sunucu bağlantısını kontrol edin.";
+"RommAutoSyncOn" = "Kayıtları Otomatik Eşitle: Açık";
+"RommAutoSyncOff" = "Kayıtları Otomatik Eşitle: Kapalı";
+"RommAutoSyncEnabledToast" = "Kayıtlar bir oyun başladığında ve bittiğinde RomM ile eşitlenir.";
+"RommAutoSyncDisabledToast" = "Otomatik eşitleme kapalı. Elle eşitlemek için Çek ve Gönder’i kullanın.";
 "RommLanAddressOnly" = "RomM şu anda yalnızca LAN IP adreslerini kabul eder (örneğin 192.168.x.x, 10.x.x.x veya 169.254.x.x). Ana bilgisayar adları ve genel IP’ler henüz desteklenmez.";
 "LandServiceEditServerNamePlaceholder" = "Sunucum";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus Yatay";

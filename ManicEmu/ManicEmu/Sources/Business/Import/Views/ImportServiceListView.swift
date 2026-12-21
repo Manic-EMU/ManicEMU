@@ -449,6 +449,10 @@ extension ImportServiceListView: UICollectionViewDelegate {
                                       title: R.string.localizable.rommPullFromService()),
                 .iconTitleChevronCell(icon: .symbol(.arrowUp),
                                       title: R.string.localizable.rommPushToService()),
+                .iconTitleChevronCell(icon: .symbol(.arrowTriangle2Circlepath),
+                                      title: service.rommAutoSyncEnabled
+                                        ? R.string.localizable.rommAutoSyncOn()
+                                        : R.string.localizable.rommAutoSyncOff()),
                 .iconTitleChevronCell(icon: .symbolImage(R.image.delete_iconSymbols(), colors: [R.Color.Red]),
                                       title: R.string.localizable.importServiceDelete(),
                                       titleColor: R.Color.Red)
@@ -460,6 +464,12 @@ extension ImportServiceListView: UICollectionViewDelegate {
                 case 1:
                     self.confirmRommTransfer(service: service, pull: false)
                 case 2:
+                    let enabled = !service.rommAutoSyncEnabled
+                    service.rommAutoSyncEnabled = enabled
+                    UIView.makeToast(message: enabled
+                                     ? R.string.localizable.rommAutoSyncEnabledToast()
+                                     : R.string.localizable.rommAutoSyncDisabledToast())
+                case 3:
                     self.deleteImportService(service)
                 default:
                     break

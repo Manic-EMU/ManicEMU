@@ -1155,6 +1155,10 @@ PlayCase 專注於製造高品質 iPhone 手機殼，設計時已充分考慮配
 "RommTransferSuccess" = "完成，已更新 %d 個遊戲。";
 "RommTransferPartial" = "完成，成功 %d 個，失敗 %d 個。";
 "RommTransferFailed" = "同步失敗，請檢查伺服器連接。";
+"RommAutoSyncOn" = "自動同步存檔：開";
+"RommAutoSyncOff" = "自動同步存檔：關";
+"RommAutoSyncEnabledToast" = "遊戲開始和結束時，存檔會與 RomM 同步。";
+"RommAutoSyncDisabledToast" = "已關閉自動同步存檔。可使用拉取和推送手動同步。";
 "RommLanAddressOnly" = "RomM 目前僅支援局域網 IP 地址（如 192.168.x.x、10.x.x.x 或 169.254.x.x），暫不支援主機名和公網 IP。";
 "LandServiceEditServerNamePlaceholder" = "我的伺服器";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 橫握";

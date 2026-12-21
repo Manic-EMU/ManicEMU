@@ -1145,6 +1145,10 @@ PlayCaseは、アクセサリーやスキンとの互換性を考慮して作ら
 "RommTransferSuccess" = "完了しました。%d 件のゲームを更新しました。";
 "RommTransferPartial" = "完了しました。成功 %d 件、失敗 %d 件。";
 "RommTransferFailed" = "転送に失敗しました。サーバー接続を確認してください。";
+"RommAutoSyncOn" = "セーブの自動同期：オン";
+"RommAutoSyncOff" = "セーブの自動同期：オフ";
+"RommAutoSyncEnabledToast" = "ゲームの開始時と終了時にセーブデータを RomM と同期します。";
+"RommAutoSyncDisabledToast" = "セーブの自動同期はオフです。手動で同期するには取得と送信を使用してください。";
 "RommLanAddressOnly" = "RomM は現在 LAN IP アドレスのみ受け付けます（192.168.x.x、10.x.x.x、169.254.x.x など）。ホスト名とパブリック IP はまだサポートされていません。";
 "LandServiceEditServerNamePlaceholder" = "マイサーバー";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 横持ち";

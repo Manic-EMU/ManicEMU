@@ -8,6 +8,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Foundation
+import Network
+import UIKit
 import IceCream
 import RealmSwift
 
@@ -133,6 +135,404 @@ final class RommLibrary {
 
     func push(service: ImportService) async -> TransferSummary {
         await transfer(service: service, direction: .push)
+    }
+
+    // MARK: - Automatic sync (game start / end)
+    //
+    // Same rules as the iCloud file sync (FilesSyncEngine.compareReplicas). A ledger remembers
+    // what the local copy and the RomM copy looked like at the last successful sync:
+    //   only local changed → upload, only RomM changed → download, neither → nothing,
+    //   both changed → conflict: the newer modification time wins and the losing copy is
+    //   kept in the shared sync conflicts folder (R.Path.FilesSyncConflicts).
+    // Nothing syncs while a game is running. Work that fails (offline, server down) is retried
+    // a few times, then parked and retried when the network returns, when the app comes to the
+    // foreground, and after the next game ends.
+    // Unlike iCloud, the launch waits (bounded) for downloads, because the emulator reads the
+    // save the moment it starts.
+
+    private enum AutoPhase: String { case launch, afterPlay, retry }
+
+    /// How long launching a game may wait on RomM before giving up and using local data.
+    private static let autoPullTimeout: UInt64 = 8_000_000_000
+    private static let dirtyGamesKey = "RomMSyncDirtyGames"
+    private static let maxAttempts = 3
+
+    /// Game ids whose next `startGame` call should skip the launch sync (it just ran).
+    @MainActor private var launchBypass = Set<String>()
+    @MainActor private var isPlaying = false
+    @MainActor private var isFlushing = false
+    @MainActor private var isObserving = false
+    private var pathMonitor: NWPathMonitor?
+    private let networkLock = NSLock()
+    private var networkSatisfiedValue = true
+    private var networkSatisfied: Bool {
+        get { networkLock.lock(); defer { networkLock.unlock() }; return networkSatisfiedValue }
+        set { networkLock.lock(); networkSatisfiedValue = newValue; networkLock.unlock() }
+    }
+
+    /// Starts the network / foreground observers and retries anything left unsynced last time.
+    @MainActor
+    func startAutoSync() {
+        guard !isObserving else { return }
+        isObserving = true
+        let monitor = NWPathMonitor()
+        // RommLibrary is a process-wide singleton, so the handlers use `Self.shared`.
+        monitor.pathUpdateHandler = { path in
+            let library = RommLibrary.shared
+            let satisfied = path.status == .satisfied
+            let becameSatisfied = satisfied && !library.networkSatisfied
+            library.networkSatisfied = satisfied
+            if becameSatisfied {
+                Log.debug("[RomM] AUTO network became satisfied")
+                Task { @MainActor in RommLibrary.shared.flushDirty(reason: "network") }
+            }
+        }
+        monitor.start(queue: DispatchQueue.global(qos: .utility))
+        pathMonitor = monitor
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in RommLibrary.shared.flushDirty(reason: "foreground") }
+        }
+        flushDirty(reason: "startup")
+    }
+
+    /// True when the launch should first sync with RomM. A `true` result means the caller must
+    /// stop, await `autoPullBeforeLaunch`, then call `startGame` again (which this lets through).
+    @MainActor
+    func shouldAutoPullBeforeLaunch(game: Game) -> Bool {
+        startAutoSync()
+        if launchBypass.remove(game.id) != nil { return false }
+        guard let serviceId = game.rommServiceId, game.rommRomId != nil,
+              isAutoSyncEnabled(serviceId: serviceId),
+              makeClient(serviceId: serviceId) != nil else { return false }
+        if !networkSatisfied {
+            Log.debug("[RomM] AUTO launch sync skipped (offline) gameId=\(game.id)")
+            markDirty(game.id, true)
+            return false
+        }
+        return true
+    }
+
+    /// Downloads whatever RomM has that is newer (conflicts resolved as above). Uploads wait for
+    /// the end of the session. Bounded by a timeout so an unreachable server never blocks play.
+    @MainActor
+    func autoPullBeforeLaunch(gameId: String) async {
+        defer { launchBypass.insert(gameId) }
+        let work = Task { await self.reconcileGame(gameId: gameId, phase: .launch) }
+        let timeout = Task {
+            try? await Task.sleep(nanoseconds: Self.autoPullTimeout)
+            if !Task.isCancelled { work.cancel() }
+        }
+        let synced = await work.value
+        timeout.cancel()
+        if !synced { markDirty(gameId, true) }
+        Log.debug("[RomM] AUTO launch sync done gameId=\(gameId) synced=\(synced)")
+    }
+
+    /// Pauses automatic sync while a game runs (same as the iCloud sync).
+    @MainActor
+    func noteSessionStarted() {
+        isPlaying = true
+    }
+
+    @MainActor
+    private func isAutoSyncEnabled(serviceId: String) -> Bool {
+        guard let id = Int(serviceId),
+              let service = Database.realm.object(ofType: ImportService.self, forPrimaryKey: id),
+              !service.isDeleted else { return false }
+        return service.rommAutoSyncEnabled
+    }
+
+    /// Called once the emulator has stopped and flushed its save files.
+    @MainActor
+    func autoPushAfterPlay(gameId: String) {
+        isPlaying = false
+        guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId), !game.isDeleted,
+              game.rommRomId != nil, let serviceId = game.rommServiceId,
+              isAutoSyncEnabled(serviceId: serviceId) else {
+            flushDirty(reason: "afterPlay")
+            return
+        }
+        // Marked first so a crash or kill before the upload finishes is retried later.
+        markDirty(gameId, true)
+        guard networkSatisfied else {
+            Log.debug("[RomM] AUTO after-play sync deferred (offline) gameId=\(gameId)")
+            return
+        }
+        runInBackgroundTask(name: "RomMAutoSync") {
+            let synced = await self.reconcileWithRetry(gameId: gameId, phase: .afterPlay)
+            await MainActor.run {
+                if synced { self.markDirty(gameId, false) }
+                self.flushDirty(reason: "afterPlay", excluding: gameId)
+            }
+        }
+    }
+
+    @MainActor
+    private func flushDirty(reason: String, excluding: String? = nil) {
+        guard !isPlaying, !isFlushing, networkSatisfied else { return }
+        var ids = dirtyGames()
+        if let excluding { ids.remove(excluding) }
+        guard !ids.isEmpty else { return }
+        isFlushing = true
+        Log.debug("[RomM] AUTO retry (\(reason)) games=\(ids.count)")
+        runInBackgroundTask(name: "RomMAutoSyncRetry") {
+            for gameId in ids {
+                if await MainActor.run(body: { self.isPlaying }) { break }
+                let synced = await self.reconcileWithRetry(gameId: gameId, phase: .retry)
+                if synced { await MainActor.run { self.markDirty(gameId, false) } }
+            }
+            await MainActor.run { self.isFlushing = false }
+        }
+    }
+
+    @MainActor
+    private func runInBackgroundTask(name: String, _ body: @escaping () async -> Void) {
+        var taskId = UIBackgroundTaskIdentifier.invalid
+        let finish = {
+            guard taskId != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(taskId)
+            taskId = .invalid
+        }
+        taskId = UIApplication.shared.beginBackgroundTask(withName: name) { finish() }
+        Task {
+            await body()
+            await MainActor.run { finish() }
+        }
+    }
+
+    @MainActor
+    private func dirtyGames() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: Self.dirtyGamesKey) ?? [])
+    }
+
+    @MainActor
+    private func markDirty(_ gameId: String, _ dirty: Bool) {
+        var ids = dirtyGames()
+        if dirty { ids.insert(gameId) } else { ids.remove(gameId) }
+        UserDefaults.standard.set(Array(ids), forKey: Self.dirtyGamesKey)
+    }
+
+    private func reconcileWithRetry(gameId: String, phase: AutoPhase) async -> Bool {
+        for attempt in 1...Self.maxAttempts {
+            if await reconcileGame(gameId: gameId, phase: phase) { return true }
+            if attempt < Self.maxAttempts {
+                try? await Task.sleep(nanoseconds: UInt64(attempt) * 1_000_000_000)
+            }
+        }
+        Log.debug("[RomM] AUTO \(phase.rawValue) deferred gameId=\(gameId)")
+        return false
+    }
+
+    private struct AutoGameContext {
+        let romId: Int
+        let client: RommClient
+        let saveURL: URL
+        let supportsBatterySave: Bool
+        /// Local save states keyed by `normalizedKey`.
+        let states: [String: (name: String, date: Date)]
+    }
+
+    /// One three-way pass over a game's battery save and save states. True when both sides now
+    /// agree; false when something failed or an upload has to wait for a later phase.
+    private func reconcileGame(gameId: String, phase: AutoPhase) async -> Bool {
+        let context = await MainActor.run { () -> AutoGameContext? in
+            guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId), !game.isDeleted,
+                  let romId = game.rommRomId, let serviceId = game.rommServiceId,
+                  self.isAutoSyncEnabled(serviceId: serviceId),
+                  let client = self.makeClient(serviceId: serviceId) else { return nil }
+            var states = [String: (name: String, date: Date)]()
+            for state in game.gameSaveStates where !state.isDeleted {
+                states[Self.normalizedKey(state.name)] = (state.name, state.date)
+            }
+            return AutoGameContext(romId: romId,
+                                   client: client,
+                                   saveURL: game.gameSaveUrl,
+                                   supportsBatterySave: game.gameType != ._3ds && game.gameType != .psp,
+                                   states: states)
+        }
+        // Game deleted, no longer linked, or auto-sync switched off: nothing left to sync.
+        guard let context else { return true }
+        let allowUpload = phase != .launch
+        Log.debug("[RomM] AUTO \(phase.rawValue) start gameId=\(gameId) romId=\(context.romId)")
+        do {
+            var complete = true
+            if context.supportsBatterySave {
+                let remotes = try await context.client.saves(romID: context.romId)
+                let newest = remotes.max(by: { ($0.updated_at ?? .distantPast) < ($1.updated_at ?? .distantPast) })
+                if try await !syncSave(gameId: gameId, context: context, remote: newest, allowUpload: allowUpload) {
+                    complete = false
+                }
+            }
+            let remoteStates = try await context.client.states(romID: context.romId)
+            if try await !syncStates(gameId: gameId, context: context, remotes: remoteStates, allowUpload: allowUpload) {
+                complete = false
+            }
+            if allowUpload {
+                await pushPlayTimeDelta(gameId: gameId, client: context.client, romId: context.romId)
+            }
+            Log.debug("[RomM] AUTO \(phase.rawValue) finished gameId=\(gameId) complete=\(complete)")
+            return complete
+        } catch {
+            Log.debug("[RomM] AUTO \(phase.rawValue) failed gameId=\(gameId): \(error)")
+            return false
+        }
+    }
+
+    /// Returns false when an upload is needed but not allowed in this phase.
+    private func syncSave(gameId: String, context: AutoGameContext, remote: RommSave?, allowUpload: Bool) async throws -> Bool {
+        let local = Self.fileFingerprint(context.saveURL)
+        let remoteFingerprint = remote.map { Self.fingerprint(date: $0.updated_at, size: $0.file_size_bytes) }
+        let ledger = Self.ledgerEntry(gameId, Self.saveLedgerKey)
+        let decision = RommSyncDecision.decide(local: local, remote: remoteFingerprint, ledger: ledger)
+        Log.debug("[RomM] AUTO save decide \(decision) local=\(String(describing: local)) remote=\(String(describing: remoteFingerprint)) ledger=\(String(describing: ledger))")
+        switch decision {
+        case .skip:
+            return true
+        case .record:
+            if let local, let remoteFingerprint {
+                Self.setLedgerEntry(gameId, Self.saveLedgerKey, RommLedgerEntry(local: local, remote: remoteFingerprint))
+            }
+            return true
+        case .download, .conflictDownload:
+            guard let remote, let request = context.client.saveContentRequest(saveID: remote.id) else { return false }
+            let data = try await context.client.data(for: request)
+            try Task.checkCancellation()
+            if decision == .conflictDownload, let localData = try? Data(contentsOf: context.saveURL) {
+                Self.backupConflictLoser(data: localData, side: "local", name: context.saveURL.lastPathComponent)
+            }
+            try FileManager.default.createDirectory(at: context.saveURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: context.saveURL, options: .atomic)
+            if let date = remote.updated_at {
+                try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: context.saveURL.path)
+            }
+            SyncManager.upload(localFilePath: context.saveURL.path)
+            Self.recordSaveSynced(gameId: gameId, local: Self.fileFingerprint(context.saveURL),
+                                  remoteDate: remote.updated_at, remoteSize: remote.file_size_bytes)
+            Log.debug("[RomM] AUTO save downloaded \(data.count) bytes conflict=\(decision == .conflictDownload)")
+            return true
+        case .upload, .conflictUpload:
+            guard allowUpload else { return false }
+            let data = try Data(contentsOf: context.saveURL)
+            if decision == .conflictUpload, let remote,
+               let request = context.client.saveContentRequest(saveID: remote.id),
+               let remoteData = try? await context.client.data(for: request) {
+                Self.backupConflictLoser(data: remoteData, side: "server", name: remote.file_name)
+            }
+            let uploaded = try await context.client.uploadSave(romID: context.romId,
+                                                               emulator: nil,
+                                                               fileName: context.saveURL.lastPathComponent,
+                                                               fileData: data)
+            Self.recordSaveSynced(gameId: gameId, local: local,
+                                  remoteDate: uploaded.updated_at, remoteSize: uploaded.file_size_bytes ?? Int64(data.count))
+            Log.debug("[RomM] AUTO save uploaded \(data.count) bytes conflict=\(decision == .conflictUpload)")
+            return true
+        }
+    }
+
+    /// Returns false when some state could not be synced in this phase.
+    private func syncStates(gameId: String, context: AutoGameContext, remotes: [RommState], allowUpload: Bool) async throws -> Bool {
+        var remoteByKey = [String: RommState]()
+        for remote in remotes {
+            let key = Self.normalizedKey(remote.file_name)
+            if let existing = remoteByKey[key],
+               (existing.updated_at ?? .distantPast) >= (remote.updated_at ?? .distantPast) { continue }
+            remoteByKey[key] = remote
+        }
+        var complete = true
+        for key in Set(remoteByKey.keys).union(context.states.keys).sorted() {
+            try Task.checkCancellation()
+            let localState = context.states[key]
+            let remote = remoteByKey[key]
+            let local = localState.map { RommFingerprint(date: $0.date.timeIntervalSince1970, size: nil) }
+            let remoteFingerprint = remote.map { Self.fingerprint(date: $0.updated_at, size: $0.file_size_bytes) }
+            let ledgerKey = Self.stateLedgerKey(key)
+            let decision = RommSyncDecision.decide(local: local, remote: remoteFingerprint, ledger: Self.ledgerEntry(gameId, ledgerKey))
+            if decision != .skip {
+                Log.debug("[RomM] AUTO state \(key) decide \(decision)")
+            }
+            switch decision {
+            case .skip:
+                continue
+            case .record:
+                if let local, let remoteFingerprint {
+                    Self.setLedgerEntry(gameId, ledgerKey, RommLedgerEntry(local: local, remote: remoteFingerprint))
+                }
+            case .download, .conflictDownload:
+                guard let remote,
+                      let request = context.client.assetDownloadRequest(downloadPath: remote.download_path) else {
+                    complete = false
+                    continue
+                }
+                let data = try await context.client.data(for: request)
+                var cover: Data?
+                if let screenshot = remote.screenshot,
+                   let coverRequest = context.client.assetDownloadRequest(downloadPath: screenshot.download_path) {
+                    cover = try? await context.client.data(for: coverRequest)
+                }
+                try Task.checkCancellation()
+                if decision == .conflictDownload, let localState {
+                    let localData = await MainActor.run {
+                        Database.realm.object(ofType: GameSaveState.self, forPrimaryKey: localState.name)?.stateData?.storedData()
+                    }
+                    if let localData {
+                        Self.backupConflictLoser(data: localData, side: "local", name: localState.name + Self.stateFileSuffix)
+                    }
+                }
+                let date = remote.updated_at ?? Date()
+                await upsertLocalState(gameId: gameId, remoteName: remote.file_name, date: date, data: data, cover: cover)
+                Self.recordStateSynced(gameId: gameId, stateName: remote.file_name, localDate: date,
+                                       remoteDate: remote.updated_at, remoteSize: remote.file_size_bytes)
+            case .upload, .conflictUpload:
+                guard allowUpload, let localState else {
+                    complete = false
+                    continue
+                }
+                let payload = await MainActor.run { () -> (data: Data?, cover: Data?) in
+                    let state = Database.realm.object(ofType: GameSaveState.self, forPrimaryKey: localState.name)
+                    return (state?.stateData?.storedData(), state?.stateCover?.storedData())
+                }
+                guard let data = payload.data, !data.isEmpty else { continue }
+                if decision == .conflictUpload, let remote,
+                   let request = context.client.assetDownloadRequest(downloadPath: remote.download_path),
+                   let remoteData = try? await context.client.data(for: request) {
+                    Self.backupConflictLoser(data: remoteData, side: "server", name: remote.file_name)
+                }
+                let remoteName = localState.name.hasSuffix(Self.stateFileSuffix)
+                    ? localState.name
+                    : "\(localState.name)\(Self.stateFileSuffix)"
+                var screenshot: (fileName: String, data: Data)?
+                if let cover = payload.cover, !cover.isEmpty {
+                    screenshot = (fileName: "\(localState.name).jpg", data: cover)
+                }
+                let uploaded = try await context.client.uploadState(romID: context.romId,
+                                                                    emulator: nil,
+                                                                    fileName: remoteName,
+                                                                    fileData: data,
+                                                                    screenshot: screenshot)
+                Self.recordStateSynced(gameId: gameId, stateName: remoteName, localDate: localState.date,
+                                       remoteDate: uploaded.updated_at, remoteSize: uploaded.file_size_bytes ?? Int64(data.count))
+            }
+        }
+        return complete
+    }
+
+    private func pushPlayTimeDelta(gameId: String, client: RommClient, romId: Int) async {
+        let totals = await MainActor.run { () -> (total: Double, pushed: Double)? in
+            guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId), !game.isDeleted else { return nil }
+            return (game.totalPlayDuration, game.rommPlayDurationPushed)
+        }
+        guard let totals else { return }
+        let delta = Int(totals.total - totals.pushed)
+        guard delta > 0 else { return }
+        do {
+            try await client.ingestPlaySession(romID: romId, durationMs: delta)
+            try? await client.updateLastPlayed(romID: romId)
+            await MainActor.run {
+                Database.realm.object(ofType: Game.self, forPrimaryKey: gameId)?.rommPlayDurationPushed = totals.total
+            }
+        } catch {
+            Log.debug("[RomM] AUTO play-time push failed gameId=\(gameId): \(error)")
+        }
     }
 
     // MARK: - Pending helpers
@@ -523,6 +923,8 @@ final class RommLibrary {
                 try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: context.url.path)
             }
             SyncManager.upload(localFilePath: context.url.path)
+            Self.recordSaveSynced(gameId: gameId, local: Self.fileFingerprint(context.url),
+                                  remoteDate: remote.updated_at, remoteSize: remote.file_size_bytes)
             Log.debug("[RomM] PULL save wrote \(data.count) bytes to \(context.url.lastPathComponent)")
         } catch {
             Log.debug("[RomM] write save failed: \(error)")
@@ -543,11 +945,14 @@ final class RommLibrary {
                let coverRequest = client.assetDownloadRequest(downloadPath: screenshot.download_path) {
                 coverData = try? await client.data(for: coverRequest)
             }
+            let date = remote.updated_at ?? Date()
             await upsertLocalState(gameId: gameId,
                                    remoteName: remote.file_name,
-                                   date: remote.updated_at ?? Date(),
+                                   date: date,
                                    data: data,
                                    cover: coverData)
+            Self.recordStateSynced(gameId: gameId, stateName: remote.file_name, localDate: date,
+                                   remoteDate: remote.updated_at, remoteSize: remote.file_size_bytes)
             Log.debug("[RomM] PULL state upsert file=\(remote.file_name) bytes=\(data.count) coverBytes=\(coverData?.count ?? 0)")
         }
     }
@@ -666,11 +1071,14 @@ final class RommLibrary {
             return
         }
         Log.debug("[RomM] PUSH save romId=\(snapshot.romId) file=\(snapshot.saveURL.lastPathComponent) bytes=\(data.count)")
+        let localFingerprint = Self.fileFingerprint(snapshot.saveURL)
         do {
-            try await client.uploadSave(romID: snapshot.romId,
-                                        emulator: nil,
-                                        fileName: snapshot.saveURL.lastPathComponent,
-                                        fileData: data)
+            let uploaded = try await client.uploadSave(romID: snapshot.romId,
+                                                       emulator: nil,
+                                                       fileName: snapshot.saveURL.lastPathComponent,
+                                                       fileData: data)
+            Self.recordSaveSynced(gameId: snapshot.gameId, local: localFingerprint,
+                                  remoteDate: uploaded.updated_at, remoteSize: uploaded.file_size_bytes ?? Int64(data.count))
             Log.debug("[RomM] PUSH save ok romId=\(snapshot.romId)")
         } catch {
             Log.debug("[RomM] upload save failed: \(error)")
@@ -689,15 +1097,84 @@ final class RommLibrary {
                 : "\(state.name)\(Self.stateFileSuffix)"
             Log.debug("[RomM] PUSH state romId=\(snapshot.romId) file=\(remoteName) bytes=\(data.count) screenshot=\(screenshot?.fileName ?? "nil")")
             do {
-                _ = try await client.uploadState(romID: snapshot.romId,
-                                                 emulator: nil,
-                                                 fileName: remoteName,
-                                                 fileData: data,
-                                                 screenshot: screenshot)
+                let uploaded = try await client.uploadState(romID: snapshot.romId,
+                                                            emulator: nil,
+                                                            fileName: remoteName,
+                                                            fileData: data,
+                                                            screenshot: screenshot)
+                Self.recordStateSynced(gameId: snapshot.gameId, stateName: remoteName, localDate: state.date,
+                                       remoteDate: uploaded.updated_at, remoteSize: uploaded.file_size_bytes ?? Int64(data.count))
                 Log.debug("[RomM] PUSH state ok \(remoteName)")
             } catch {
                 Log.debug("[RomM] upload state failed (\(state.name)): \(error)")
             }
+        }
+    }
+
+    // MARK: - Sync ledger
+
+    private static let ledgerDefaultsKey = "RomMSyncLedger"
+    private static let saveLedgerKey = "save"
+    private static let ledgerLock = NSLock()
+
+    private static func stateLedgerKey(_ normalizedStateKey: String) -> String {
+        "state:\(normalizedStateKey)"
+    }
+
+    private static func loadLedger() -> [String: RommLedgerEntry] {
+        guard let data = UserDefaults.standard.data(forKey: ledgerDefaultsKey) else { return [:] }
+        return (try? JSONDecoder().decode([String: RommLedgerEntry].self, from: data)) ?? [:]
+    }
+
+    private static func ledgerEntry(_ gameId: String, _ key: String) -> RommLedgerEntry? {
+        ledgerLock.lock()
+        defer { ledgerLock.unlock() }
+        return loadLedger()["\(gameId)|\(key)"]
+    }
+
+    private static func setLedgerEntry(_ gameId: String, _ key: String, _ entry: RommLedgerEntry?) {
+        ledgerLock.lock()
+        defer { ledgerLock.unlock() }
+        var ledger = loadLedger()
+        ledger["\(gameId)|\(key)"] = entry
+        if let data = try? JSONEncoder().encode(ledger) {
+            UserDefaults.standard.set(data, forKey: ledgerDefaultsKey)
+        }
+    }
+
+    private static func recordSaveSynced(gameId: String, local: RommFingerprint?, remoteDate: Date?, remoteSize: Int64?) {
+        guard let local else { return }
+        setLedgerEntry(gameId, saveLedgerKey,
+                       RommLedgerEntry(local: local, remote: fingerprint(date: remoteDate ?? Date(), size: remoteSize)))
+    }
+
+    private static func recordStateSynced(gameId: String, stateName: String, localDate: Date, remoteDate: Date?, remoteSize: Int64?) {
+        setLedgerEntry(gameId, stateLedgerKey(normalizedKey(stateName)),
+                       RommLedgerEntry(local: RommFingerprint(date: localDate.timeIntervalSince1970, size: nil),
+                                       remote: fingerprint(date: remoteDate ?? Date(), size: remoteSize)))
+    }
+
+    private static func fileFingerprint(_ url: URL) -> RommFingerprint? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let date = attributes[.modificationDate] as? Date else { return nil }
+        return RommFingerprint(date: date.timeIntervalSince1970, size: (attributes[.size] as? NSNumber)?.int64Value)
+    }
+
+    private static func fingerprint(date: Date?, size: Int64?) -> RommFingerprint {
+        RommFingerprint(date: (date ?? .distantPast).timeIntervalSince1970, size: size)
+    }
+
+    /// Keeps the losing side of a conflict next to the iCloud sync's own conflict copies.
+    private static func backupConflictLoser(data: Data, side: String, name: String) {
+        let directory = URL(fileURLWithPath: R.Path.FilesSyncConflicts, isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let stamp = Int(Date().timeIntervalSince1970)
+        let destination = directory.appendingPathComponent("\(stamp)_romm_\(side)_\(name.replacingOccurrences(of: "/", with: "_"))")
+        do {
+            try data.write(to: destination, options: .atomic)
+            Log.debug("[RomM] Conflict backup (\(side)) -> \(destination.lastPathComponent)")
+        } catch {
+            Log.debug("[RomM] Conflict backup failed (\(side)) \(name): \(error)")
         }
     }
 
@@ -826,6 +1303,7 @@ final class RommLibrary {
 
     private struct StatePushSnapshot {
         let name: String
+        let date: Date
         let data: Data?
         let cover: Data?
     }
@@ -868,6 +1346,7 @@ final class RommLibrary {
             latestPlayDate = game.latestPlayDate
             states = game.gameSaveStates.map {
                 StatePushSnapshot(name: $0.name,
+                                  date: $0.date,
                                   data: $0.stateData?.storedData(),
                                   cover: $0.stateCover?.storedData())
             }
@@ -876,5 +1355,59 @@ final class RommLibrary {
 
     private enum RommLibraryError: Error {
         case missingGame
+    }
+}
+
+// MARK: - Three-way sync model (shared by the automatic RomM sync)
+
+struct RommFingerprint: Codable, CustomStringConvertible {
+    var date: TimeInterval
+    var size: Int64?
+
+    func matches(_ other: RommFingerprint?) -> Bool {
+        guard let other else { return false }
+        if abs(date - other.date) > 1 { return false }
+        if let size, let otherSize = other.size, size != otherSize { return false }
+        return true
+    }
+
+    var description: String {
+        "\(Date(timeIntervalSince1970: date))/\(size.map(String.init) ?? "?")B"
+    }
+}
+
+/// What both sides looked like at the last successful sync.
+struct RommLedgerEntry: Codable {
+    var local: RommFingerprint
+    var remote: RommFingerprint
+}
+
+enum RommSyncDecision {
+    case skip, record, download, upload, conflictDownload, conflictUpload
+
+    /// Mirrors FilesSyncEngine.compareReplicas.
+    static func decide(local: RommFingerprint?, remote: RommFingerprint?, ledger: RommLedgerEntry?) -> RommSyncDecision {
+        switch (local, remote) {
+        case (nil, nil):
+            return .skip
+        case (nil, .some):
+            // Never synced here → fetch it. Synced before and now gone locally → the user deleted it; keep it deleted.
+            return ledger == nil ? .download : .skip
+        case (.some, nil):
+            // Never synced → send it. Synced before and now gone on RomM → removed there; keep the local copy.
+            return ledger == nil ? .upload : .skip
+        case let (.some(local), .some(remote)):
+            if let ledger {
+                let localUnchanged = local.matches(ledger.local)
+                let remoteUnchanged = remote.matches(ledger.remote)
+                if localUnchanged && remoteUnchanged { return .skip }
+                if localUnchanged { return .download }
+                if remoteUnchanged { return .upload }
+            } else if let localSize = local.size, let remoteSize = remote.size, localSize == remoteSize {
+                // First sync and the sizes agree: treat as already in sync (as iCloud does).
+                return .record
+            }
+            return local.date >= remote.date ? .conflictUpload : .conflictDownload
+        }
     }
 }

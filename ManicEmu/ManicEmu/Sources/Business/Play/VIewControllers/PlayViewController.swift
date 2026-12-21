@@ -185,6 +185,19 @@ class PlayViewController: GameViewController {
         }
         
         game.ensurePS1BinCueSheet()
+        if game.isRomExtsts, RommLibrary.shared.shouldAutoPullBeforeLaunch(game: game) {
+            // Pull the newest save / states from RomM first, then launch again (the second call skips this).
+            let gameId = game.id
+            UIView.makeLoading()
+            _Concurrency.Task { @MainActor in
+                await RommLibrary.shared.autoPullBeforeLaunch(gameId: gameId)
+                UIView.hideLoading()
+                guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId), !game.isDeleted else { return }
+                let state = saveState.flatMap { $0.isInvalidated ? nil : $0 }
+                PlayViewController.startGame(game: game, saveState: state, in: scene)
+            }
+            return
+        }
         if game.isRomExtsts || game.isNDSHomeMenuGame || game.isDOSHomeMenuGame {
             func showPlayView() {
                 if game.gameType == ._3ds, ThreeDS.isEncryptedROM(at: game.romUrl) {
@@ -783,6 +796,7 @@ class PlayViewController: GameViewController {
         
         //发送开始游戏通知
         NotificationCenter.default.post(name: R.NotificationName.StartPlayGame, object: nil)
+        RommLibrary.shared.noteSessionStarted()
         
         //添加功能按钮容器按钮
         shortcutsButtonContainer.isHidden = true
@@ -886,6 +900,9 @@ class PlayViewController: GameViewController {
         
         //发送结束游戏通知
         NotificationCenter.default.post(name: R.NotificationName.StopPlayGame, object: nil)
+        if !manicGame.isInvalidated {
+            RommLibrary.shared.autoPushAfterPlay(gameId: manicGame.id)
+        }
         
         //取消静音监听
         muteSwitchMonitor.stopMonitoring()

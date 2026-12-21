@@ -1144,6 +1144,10 @@ Pokud chcete vylepšit své nastavení, PlayCase je perfektním doplňkem tohoto
 "RommTransferSuccess" = "Hotovo. Aktualizováno her: %d.";
 "RommTransferPartial" = "Hotovo. Úspěšných %d, neúspěšných %d.";
 "RommTransferFailed" = "Přenos selhal. Zkontrolujte připojení k serveru.";
+"RommAutoSyncOn" = "Automatická synchronizace uložení: zapnuto";
+"RommAutoSyncOff" = "Automatická synchronizace uložení: vypnuto";
+"RommAutoSyncEnabledToast" = "Uložené pozice se synchronizují s RomM při spuštění a ukončení hry.";
+"RommAutoSyncDisabledToast" = "Automatická synchronizace je vypnutá. K ruční synchronizaci použijte Stáhnout a Odeslat.";
 "RommLanAddressOnly" = "RomM momentálně přijímá pouze LAN IP adresy (například 192.168.x.x, 10.x.x.x nebo 169.254.x.x). Názvy hostitelů a veřejné IP zatím nejsou podporovány.";
 "LandServiceEditServerNamePlaceholder" = "Můj server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus vodorovně";

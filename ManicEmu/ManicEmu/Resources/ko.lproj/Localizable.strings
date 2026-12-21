@@ -1153,6 +1153,10 @@ PlayCase는 액세서리 및 스킨 호환성을 고려하여 제작된 고품�
 "RommTransferSuccess" = "완료되었습니다. %d개 게임을 업데이트했습니다.";
 "RommTransferPartial" = "완료되었습니다. 성공 %d개, 실패 %d개.";
 "RommTransferFailed" = "전송에 실패했습니다. 서버 연결을 확인하세요.";
+"RommAutoSyncOn" = "세이브 자동 동기화: 켬";
+"RommAutoSyncOff" = "세이브 자동 동기화: 끔";
+"RommAutoSyncEnabledToast" = "게임을 시작하고 종료할 때 세이브가 RomM과 동기화됩니다.";
+"RommAutoSyncDisabledToast" = "자동 세이브 동기화가 꺼져 있습니다. 수동으로 동기화하려면 가져오기와 보내기를 사용하세요.";
 "RommLanAddressOnly" = "RomM은 현재 LAN IP 주소만 허용합니다(예: 192.168.x.x, 10.x.x.x, 169.254.x.x). 호스트 이름과 공인 IP는 아직 지원되지 않습니다.";
 "LandServiceEditServerNamePlaceholder" = "내 서버";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus 가로 잡기";

@@ -1141,6 +1141,10 @@ Hvis du vil forbedre oppsettet ditt, er PlayCase et perfekt tilbehør til dette 
 "RommTransferSuccess" = "Ferdig. %d spill oppdatert.";
 "RommTransferPartial" = "Ferdig. %d lyktes, %d mislyktes.";
 "RommTransferFailed" = "Overføring mislyktes. Sjekk servertilkoblingen.";
+"RommAutoSyncOn" = "Automatisk synkronisering av lagringer: På";
+"RommAutoSyncOff" = "Automatisk synkronisering av lagringer: Av";
+"RommAutoSyncEnabledToast" = "Lagringer synkroniseres med RomM når et spill starter og avsluttes.";
+"RommAutoSyncDisabledToast" = "Automatisk synkronisering er av. Bruk Hent og Send for å synkronisere manuelt.";
 "RommLanAddressOnly" = "RomM godtar for øyeblikket bare LAN-IP-adresser (for eksempel 192.168.x.x, 10.x.x.x eller 169.254.x.x). Vertsnavn og offentlige IP-er støttes ikke ennå.";
 "LandServiceEditServerNamePlaceholder" = "Min server";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus på tvers";

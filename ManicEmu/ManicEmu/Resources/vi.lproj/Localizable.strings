@@ -1143,6 +1143,10 @@ Nếu bạn muốn nâng cấp thiết lập của mình, PlayCase là sự kế
 "RommTransferSuccess" = "Xong. Đã cập nhật %d trò chơi.";
 "RommTransferPartial" = "Xong. Thành công %d, thất bại %d.";
 "RommTransferFailed" = "Chuyển thất bại. Kiểm tra kết nối máy chủ.";
+"RommAutoSyncOn" = "Tự động đồng bộ bản lưu: Bật";
+"RommAutoSyncOff" = "Tự động đồng bộ bản lưu: Tắt";
+"RommAutoSyncEnabledToast" = "Bản lưu sẽ được đồng bộ với RomM khi bắt đầu và kết thúc trò chơi.";
+"RommAutoSyncDisabledToast" = "Đã tắt tự động đồng bộ. Dùng Kéo và Đẩy để đồng bộ thủ công.";
 "RommLanAddressOnly" = "Hiện RomM chỉ nhận địa chỉ IP LAN (như 192.168.x.x, 10.x.x.x hoặc 169.254.x.x). Chưa hỗ trợ tên máy chủ và IP công cộng.";
 "LandServiceEditServerNamePlaceholder" = "Máy chủ của tôi";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus ngang";

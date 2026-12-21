@@ -1152,6 +1152,10 @@ Jos haluat parantaa kokoonpanoasi, PlayCase on täydellinen lisä tälle skinill
 "RommTransferSuccess" = "Valmis. %d peliä päivitetty.";
 "RommTransferPartial" = "Valmis. %d onnistui, %d epäonnistui.";
 "RommTransferFailed" = "Siirto epäonnistui. Tarkista palvelinyhteys.";
+"RommAutoSyncOn" = "Tallennusten automaattinen synkronointi: Päällä";
+"RommAutoSyncOff" = "Tallennusten automaattinen synkronointi: Pois";
+"RommAutoSyncEnabledToast" = "Tallennukset synkronoidaan RomM:n kanssa, kun peli alkaa ja päättyy.";
+"RommAutoSyncDisabledToast" = "Automaattinen synkronointi on pois päältä. Synkronoi käsin toiminnoilla Hae ja Lähetä.";
 "RommLanAddressOnly" = "RomM hyväksyy toistaiseksi vain LAN-IP-osoitteita (kuten 192.168.x.x, 10.x.x.x tai 169.254.x.x). Isäntänimiä ja julkisia IP-osoitteita ei vielä tueta.";
 "LandServiceEditServerNamePlaceholder" = "Oma palvelin";
 "WiimoteMotionPlusSideways" = "Wiimote+MotionPlus vaakasuunnassa";
