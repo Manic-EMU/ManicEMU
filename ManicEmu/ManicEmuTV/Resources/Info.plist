@@ -608,6 +608,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_manicemutv._tcp</string>
+		<string>_manicpad._tcp</string>
 		<string>_manicemu._tcp</string>
 		<string>_ra_netplay._tcp</string>
 	</array>

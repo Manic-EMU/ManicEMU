@@ -311,6 +311,16 @@ enum TransferHeartbeat {
         var shadersStamp: String
         /// Empty when the TV has not paired. Compared with the TV's saved token.
         var tokenStamp: String
+        // Optional for older transfer clients. Each socket gets a fresh challenge.
+        var controllerChallenge: UUID?
+    }
+
+    static let controllerReplyLength: UInt = 34
+
+    static func controllerReply(port: UInt16, challenge: UUID, token: String) -> Data {
+        let bytes = Data([UInt8(port >> 8), UInt8(truncatingIfNeeded: port)])
+        let message = Data("Manic TV port \(challenge.uuidString)".utf8) + bytes
+        return bytes + Data(HMAC<SHA256>.authenticationCode(for: message, using: SymmetricKey(data: Data(token.utf8))))
     }
     
     static func frame(for payload: Payload) -> Data? {

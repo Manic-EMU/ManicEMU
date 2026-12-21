@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
+import CryptoKit
 import Network
 import RealmSwift
 import IceCream
@@ -1373,6 +1374,22 @@ extension TVTransferClient {
         })
     }
     
+    func acceptsControllerProof(_ proof: [UInt8], for message: Data) -> Bool {
+        guard linkUp, let token = currentHost?.token, !token.isEmpty else { return false }
+        let key = SymmetricKey(data: Data(token.utf8))
+        return HMAC<SHA256>.isValidAuthenticationCode(Data(proof.prefix(32)), authenticating: message, using: key)
+    }
+
+    func announceControllerPort() {
+        #if canImport(CocoaAsyncSocket)
+        guard linkUp, let token = currentHost?.token, !token.isEmpty,
+              let challenge = latestHeartbeat?.controllerChallenge,
+              latestHeartbeat?.tokenStamp == ManicTransferProtocol.tokenStamp(token) else { return }
+        let reply = TransferHeartbeat.controllerReply(port: TVControllerServer.shared.port, challenge: challenge, token: token)
+        heartbeatClient.sendControllerReply(reply)
+        #endif
+    }
+
     fileprivate func receiveHeartbeat(_ payload: TransferHeartbeat.Payload) {
         latestHeartbeat = payload
         lastPing = Date()
@@ -1384,6 +1401,7 @@ extension TVTransferClient {
             notePairingExpired()
             return
         }
+        announceControllerPort()
         if acceptNextHeartbeatAsBaseline {
             acceptNextHeartbeatAsBaseline = false
             syncedHeartbeat = payload
@@ -1677,6 +1695,12 @@ private final class TransferHeartbeatClient: NSObject, GCDAsyncSocketDelegate {
     private var socket: GCDAsyncSocket?
     private var intentional = false
     
+    func sendControllerReply(_ reply: Data) {
+        queue.async {
+            self.socket?.write(reply, withTimeout: 5, tag: 3)
+        }
+    }
+
     func connect(host: TVTransferClient.HostRecord) {
         queue.async {
             self.intentional = false

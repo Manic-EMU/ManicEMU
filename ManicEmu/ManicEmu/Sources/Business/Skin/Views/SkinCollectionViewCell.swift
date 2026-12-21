@@ -182,7 +182,8 @@ class SkinCollectionViewCell: UICollectionViewCell {
                  isEditMode: Bool,
                  isUsing: Bool,
                  isEditable: Bool,
-                 renderGeneration: Int = 0) {
+                 renderGeneration: Int = 0,
+                 selectionOnly: Bool = false) {
         let needsSkinUpdate = appliedSkinIdentifier != controllerSkin?.identifier
             || appliedTraits != traits
             || appliedRenderGeneration != renderGeneration
@@ -217,10 +218,10 @@ class SkinCollectionViewCell: UICollectionViewCell {
             subscriptView.isHidden = true
         }
         
-        playcaseButton.isHidden = !(controllerSkin?.isPlayCase ?? false)
+        playcaseButton.isHidden = selectionOnly || !(controllerSkin?.isPlayCase ?? false)
         
         checkView.isHidden = !isEditMode || !isEditable
         radioView.isHidden = isEditMode || !isUsing
-        previewButton.isHidden = isEditMode
+        previewButton.isHidden = selectionOnly || isEditMode
     }
 }

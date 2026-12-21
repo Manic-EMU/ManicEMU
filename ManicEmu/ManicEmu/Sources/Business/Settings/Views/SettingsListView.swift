@@ -121,6 +121,7 @@ class SettingsListView: BaseView {
 #if SIDE_LOAD
                 datas[section] = [.init(type: .airPlay),
                                   .init(type: .appleTV),
+                                  .init(type: .tvController),
                                   .init(type: .fullScreenWhenConnectController),
                                   .init(type: .bios),
                                   .init(type: .respectSilentMode),
@@ -137,6 +138,7 @@ class SettingsListView: BaseView {
                 datas[section] = [.init(type: .airPlay),
                                   .init(type: .iCloud),
                                   .init(type: .appleTV),
+                                  .init(type: .tvController),
                                   .init(type: .fullScreenWhenConnectController),
                                   .init(type: .bios),
                                   .init(type: .respectSilentMode),
@@ -512,6 +514,10 @@ class SettingsListView: BaseView {
                             #endif
                             break
                             
+                        case .tvController:
+                            #if !os(tvOS)
+                            TVControllerViewController.show(in: self.hostingWindowScene)
+                            #endif
                         case .appleTV:
                             #if !os(tvOS)
                             TVHostView.show()

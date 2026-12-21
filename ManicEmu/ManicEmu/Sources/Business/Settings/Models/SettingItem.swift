@@ -47,7 +47,8 @@ struct SettingItem {
              /// tvOS: browse Documents from a web browser.
              tvDocuments,
              /// iOS: host a Manic EMU session for Apple TV.
-             appleTV
+             appleTV,
+             tvController
     }
     
     var type: ItemType
@@ -147,12 +148,10 @@ struct SettingItem {
             [R.Color.Indigo]
         case .quickGame, .iCloud, .triggerPro, .clearCache, .tvDocuments:
             [R.Color.Yellow]
-        case .fullScreenWhenConnectController, .jit, .language:
+        case .fullScreenWhenConnectController, .jit, .language, .tvMode, .appleTV:
             [R.Color.Cyan]
-        case .bios, .shaders, .userAgreement:
+        case .bios, .shaders, .userAgreement, .tvController:
             [R.Color.Magenta]
-        case .tvMode, .appleTV:
-            [R.Color.Cyan]
         case .retro:
             [R.Color.Indigo, R.Color.Yellow]
         }
@@ -230,6 +229,8 @@ struct SettingItem {
             ASIcon.symbol(.folder, colors: iconColors)
         case .appleTV:
             ASIcon.symbol(.appletv, colors: iconColors)
+        case .tvController:
+            ASIcon.symbolImage(R.image.controller_iconSymbols(), colors: iconColors)
         }
     }
     
@@ -305,6 +306,8 @@ struct SettingItem {
             R.string.localizable.tvDocumentsTitle()
         case .appleTV:
             R.string.localizable.appleTVHostTitle()
+        case .tvController:
+            R.string.localizable.tvControllerTitle()
         }
     }
     
@@ -353,6 +356,8 @@ struct SettingItem {
             return R.string.localizable.resetTipsDesc()
         } else if type == .appleTV {
             return R.string.localizable.appleTVHostDetail()
+        } else if type == .tvController {
+            return R.string.localizable.tvControllerDetail()
         } else if type == .tvMode {
             #if os(tvOS)
             return TVStorage.shared.modeSummary

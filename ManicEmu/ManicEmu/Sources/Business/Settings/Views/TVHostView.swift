@@ -56,6 +56,14 @@ class TVHostView: BaseView {
         addSubview(newCodeButton)
         addSubview(disconnectButton)
         listPageView.backgroundColor = .clear
+        listPageView.didActionOccurred = { [weak self] action in
+            guard let self, action.normalItemValue?.indexPath == IndexPath(row: 0, section: 2) else { return }
+            guard let endpoint = TVHostServer.shared.pairedControllerEndpoint else {
+                UIView.makeToast(message: R.string.localizable.tvControllerPairFirst())
+                return
+            }
+            TVControllerViewController.show(in: self.hostingWindowScene, pairedEndpoint: endpoint)
+        }
         listPageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -93,6 +101,23 @@ class TVHostView: BaseView {
         layoutBottomButtons()
     }
     
+    private func controllerCell() -> ASListPage.Cell {
+        let size = CGSize(R.Size.ButtonExtraExtraSmall)
+        let image = UIGraphicsImageRenderer(size: size).image { _ in
+            R.Color.Main.setFill()
+            let bounds = CGRect(origin: .zero, size: size)
+            UIBezierPath(roundedRect: bounds, cornerRadius: R.Size.CornerRadiusMicro).fill()
+            let icon = ASIcon.symbolImage(R.image.controller_iconSymbols(), weight: .medium, colors: [.white])
+            let inset = (size.width - sizeScaled(12)) / 2
+            icon.image(size: sizeScaled(12)).draw(in: bounds.insetBy(dx: inset, dy: inset))
+        }
+        return .normal([.icon(.image(image)),
+                        .title(.largeText(R.string.localizable.tvControllerTitle())),
+                        .detail(.extraSmallText(R.string.localizable.tvControllerDetail(),
+                                                color: R.Color.LabelSecondary, numberOfLines: 0)),
+                        .chevron(.init())], enablePressEffect: true)
+    }
+
     private func makeListPage() -> ASListPage {
         var navigation = ASListPage.Navigation.defaultNavigation(title: R.string.localizable.appleTVHostTitle(),
                                                                  titleIcon: .symbolImage(R.image.tv_iconSymbols()))
@@ -110,6 +135,9 @@ class TVHostView: BaseView {
                                        itemLayout: .fixedHeight(PairCodeCard.height))
         let device = ASListPage.Section(cells: [.custom(keepScreenRow)],
                                         header: .defaultHeader(title: R.string.localizable.appleTVHostDevice()),
+                                        decoration: .init(enable: false),
+                                        itemLayout: .fixedHeight(R.Size.ItemHeightLarge))
+        let controller = ASListPage.Section(cells: [controllerCell()],
                                         footer: .texts([
                                             .init(attributes: .init(text: R.string.localizable.appleTVHostKeepConnected(),
                                                                     color: R.Color.LabelTertiary,
@@ -119,11 +147,10 @@ class TVHostView: BaseView {
                                                                                        colors: [R.Color.LabelTertiary]),
                                                                     iconSize: 14 / CGFloat(R.Size.LabelIconSizeToFontSizeRatio))])
                                         ], pin: false),
-                                        decoration: .init(enable: false),
                                         itemLayout: .fixedHeight(R.Size.ItemHeightLarge))
         // Bottom safe area is included in bottomButtonsClearance, so the list must not add it again.
         return ASListPage(navigation: navigation,
-                          sections: [guide, device],
+                          sections: [guide, device, controller],
                           backgroundColor: .clear,
                           listInsets: .insets(bottom: bottomButtonsClearance),
                           enableSafeAreaBottomInsets: false)

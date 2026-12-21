@@ -1680,6 +1680,9 @@ extension PlayViewController {
                 if let object = realm.objects(ControllerMapping.self).first(where: { $0.controllerName == controler.name && $0.gameType == manicGame.gameType && !$0.isDeleted }) {
                     mapping = try? GameControllerInputMapping(mapping: object.mapping)
                 }
+                #if os(tvOS)
+                mapping = TVControllerServer.shared.mapping(for: controler, gameType: manicGame.gameType, custom: mapping)
+                #endif
                 if let mapping {
                     controler.addReceiver(self, inputMapping: mapping)
                     controler.addReceiver(emulatorCore, inputMapping: mapping)

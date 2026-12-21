@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import UIKit
+import CryptoKit
+import Network
 import GCDWebServer
 import KeychainAccess
 import RealmSwift
@@ -51,6 +53,21 @@ final class TVHostServer {
     
     var isRunning: Bool { server?.isRunning ?? false }
     
+    var pairedControllerEndpoint: NWEndpoint? {
+        #if canImport(CocoaAsyncSocket)
+        guard isRunning else { return nil }
+        return heartbeat.controllerEndpoint(token: loadCredential().token)
+        #else
+        return nil
+        #endif
+    }
+
+    func controllerProof(for message: Data) -> Data? {
+        guard isRunning else { return nil }
+        let key = SymmetricKey(data: Data(loadCredential().token.utf8))
+        return Data(HMAC<SHA256>.authenticationCode(for: message, using: key))
+    }
+
     var tcpPort: Int {
         #if canImport(CocoaAsyncSocket)
         return Int(heartbeat.port)
@@ -594,7 +611,7 @@ final class TVHostServer {
     }
     
     /// Same source as `UIDevice.deviceInfo`: `iPhone18Pro_Max` becomes `iPhone 18 Pro Max`.
-    private static var currentDeviceModel: String {
+    static var currentDeviceModel: String {
         let raw = Device.version(detectSimulator: true).rawValue
         guard raw != "unknown", raw != "simulator" else { return UIDevice.current.model }
         var rest = raw
@@ -631,6 +648,26 @@ private final class TransferHeartbeatServer: NSObject, GCDAsyncSocketDelegate {
     private let queue = DispatchQueue(label: "com.aoshuang.manicemu.transfer-heartbeat")
     private var listener: GCDAsyncSocket?
     private var clients: [GCDAsyncSocket] = []
+    private struct ControllerPeer {
+        let challenge = UUID()
+        var reply: Data?
+    }
+    private var peers = [ObjectIdentifier: ControllerPeer]()
+
+    func controllerEndpoint(token: String) -> NWEndpoint? {
+        queue.sync {
+            for socket in clients.reversed() {
+                guard let peer = peers[ObjectIdentifier(socket)], let reply = peer.reply,
+                      socket.isConnected, let host = socket.connectedHost else { continue }
+                let port = UInt16(reply[0]) << 8 | UInt16(reply[1])
+                guard port > 0, let endpointPort = NWEndpoint.Port(rawValue: port),
+                      reply == TransferHeartbeat.controllerReply(port: port, challenge: peer.challenge, token: token) else { continue }
+                return .hostPort(host: NWEndpoint.Host(host), port: endpointPort)
+            }
+            return nil
+        }
+    }
+
     private var timer: DispatchSourceTimer?
     private var payloadBuilder: (() -> TransferHeartbeat.Payload?)?
     private(set) var port: UInt16 = 0
@@ -670,6 +707,7 @@ private final class TransferHeartbeatServer: NSObject, GCDAsyncSocketDelegate {
         timer = nil
         clients.forEach { $0.disconnect() }
         clients.removeAll()
+        peers.removeAll()
         listener?.disconnect()
         listener = nil
         port = 0
@@ -682,17 +720,27 @@ private final class TransferHeartbeatServer: NSObject, GCDAsyncSocketDelegate {
     
     func socket(_ sock: GCDAsyncSocket, didAcceptNewSocket newSocket: GCDAsyncSocket) {
         clients.append(newSocket)
-        newSocket.readData(withTimeout: -1, tag: 0)
+        peers[ObjectIdentifier(newSocket)] = ControllerPeer()
+        newSocket.readData(toLength: TransferHeartbeat.controllerReplyLength, withTimeout: -1, tag: 0)
         broadcast()
     }
     
+    func socket(_ sock: GCDAsyncSocket, didRead data: Data, withTag tag: Int) {
+        guard data.count == TransferHeartbeat.controllerReplyLength, peers[ObjectIdentifier(sock)] != nil else { return }
+        peers[ObjectIdentifier(sock)]?.reply = data
+        sock.readData(toLength: TransferHeartbeat.controllerReplyLength, withTimeout: -1, tag: 0)
+    }
+
     func socketDidDisconnect(_ sock: GCDAsyncSocket, withError err: Error?) {
+        peers.removeValue(forKey: ObjectIdentifier(sock))
         clients.removeAll { $0 === sock }
     }
     
     private func broadcast() {
-        guard !clients.isEmpty, let payload = payloadBuilder?(), let frame = TransferHeartbeat.frame(for: payload) else { return }
+        guard !clients.isEmpty, var payload = payloadBuilder?() else { return }
         for client in clients {
+            payload.controllerChallenge = peers[ObjectIdentifier(client)]?.challenge
+            guard let frame = TransferHeartbeat.frame(for: payload) else { continue }
             client.write(frame, withTimeout: 5, tag: 1)
         }
     }

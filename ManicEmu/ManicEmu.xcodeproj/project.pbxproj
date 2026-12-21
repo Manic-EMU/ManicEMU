@@ -642,6 +642,8 @@
 		153946ED276C90E6605E0E29 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5708351B2D3216930079D410 /* Log.swift */; };
 		1540550DF72C7571CB5C1C2E /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F59DB2DC9D528007BFD92 /* ThemeManager.swift */; };
 		15833E6E5B6845991ABF294C /* TVHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72AC1ECF0542216C8E69CE /* TVHostView.swift */; };
+		4EF288F1B9DB428B96714D9C /* TVControllerSkinPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */; };
+		44E9427499D64091B51E4CD5 /* TVControllerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */; };
 		1586DEE2F5BEB4EA5F87C251 /* UIImageViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CF2DCD2B3500B28FC2 /* UIImageViewExtensions.swift */; };
 		15F49E5B2FA29A8DF53374D7 /* FeaturesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57047A0B2D852E7200C62FF6 /* FeaturesView.swift */; };
 		16373A678D3F8D2D19B4ABA9 /* DeltaCore in Frameworks */ = {isa = PBXBuildFile; productRef = E062EFD3DAEB7EB6A3683A8E /* DeltaCore */; };
@@ -674,6 +676,8 @@
 		2315CFACDCA546689D506EEB /* FLASH.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6809D2DE31034EF5B9135498 /* FLASH.swift */; };
 		233E7A3214D9458476454B34 /* AnimatedGradientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576060212D24E07500A98B0C /* AnimatedGradientView.swift */; };
 		233FC84FF55D02A6D8FC3CA9 /* TVHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72AC1ECF0542216C8E69CE /* TVHostView.swift */; };
+		2DE3D84238BD43B1AFE6FFB0 /* TVControllerSkinPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */; };
+		CB1159119F42429991626F09 /* TVControllerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */; };
 		238A2677BFE58CC06380A089 /* BlankSlateCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DF840B2D61B3D500AA0AAB /* BlankSlateCollectionView.swift */; };
 		23B82043CF4261D78F9A8C84 /* FilesSyncRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5743052D8AA0017A6C3 /* FilesSyncRecord.swift */; };
 		23CE581FDA6A4771B987DE69 /* dolphin.libretro.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9770068F58CC4F29B21DE396 /* dolphin.libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -762,6 +766,7 @@
 		521E8DEAB6F00704F029DBC8 /* ASIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5796DB002FE416200051F661 /* ASIcon.swift */; };
 		529326EC48CF1FED9E717079 /* ProHUDExtentions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B6EBF22D769905002E619C /* ProHUDExtentions.swift */; };
 		52F3A7362CFB2741405069FA /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		6BEF892CB07E4B1DBF511046 /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		53397074585EA0E9846857C7 /* ASListPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5796DAEF2FE413C70051F661 /* ASListPage.swift */; };
 		53C8F390225C5C1B4682D03A /* RandomGameCollectionReusableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57478A702D52037F006F0D99 /* RandomGameCollectionReusableView.swift */; };
 		53F97F1A35D8DA83B0F3CB6F /* ThemeSettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F590B2DC5B82F007BFD92 /* ThemeSettingView.swift */; };
@@ -2313,7 +2318,10 @@
 		611C2675E0B6106159D5CC2C /* FocusSoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C4BE13041749900DB526E /* FocusSoundEffects.swift */; };
 		61562CE04F328418292A644A /* NES.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F0D8412DE2CD8B00760F57 /* NES.swift */; };
 		6243DE91653F91B56A1C5399 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		D736222BBA1E4D47A8046EED /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		631C05678C539506D619BA3D /* TVHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72AC1ECF0542216C8E69CE /* TVHostView.swift */; };
+		890C571AB363425386665013 /* TVControllerSkinPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */; };
+		0875391114EC41A18333E2C6 /* TVControllerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */; };
 		63E4CEE14E822097316CF1E7 /* UniversalScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577EC55F2F7E561900E8E3EB /* UniversalScript.swift */; };
 		645F05DA86C81C5B402CC2D6 /* NGC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691349DFB9FB4307A3151455 /* NGC.swift */; };
 		656844776C6E5F3936AF765E /* Wii.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2DDA01B1DB4E15B8F0C5C6 /* Wii.swift */; };
@@ -2338,6 +2346,8 @@
 		6D0F4652B49251E97D3111E2 /* GlobalCoreSwitchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578E4B4F2F8A2AA50027E6D0 /* GlobalCoreSwitchView.swift */; };
 		6DAEBE09ADDFACA980DAD649 /* GameOptionsSortView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D482963018F9490030A771 /* GameOptionsSortView.swift */; };
 		6E6779ED7588D756F7B51DF2 /* TVHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72AC1ECF0542216C8E69CE /* TVHostView.swift */; };
+		4E0C82CB145140E78E9851FF /* TVControllerSkinPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */; };
+		AC99CCD6030648C0B28D15F7 /* TVControllerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */; };
 		6FCEF6E3ACC94F29B594315F /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 57C759232FD42D960093A2B3 /* Kingfisher */; };
 		6FF570B0C7B3C2D284468BEA /* Jaguar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573CEE902F23396200EA24F1 /* Jaguar.swift */; };
 		702637BE7D0FCEBCAB4BB480 /* GamesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577006822D438E2A00762E8F /* GamesViewController.swift */; };
@@ -2451,10 +2461,12 @@
 		9F678ABE2548B56B07F0FF52 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 57BFBE4E2DD3326F00AABF98 /* Shaders.metal */; };
 		9FB44892754E25E9999EE638 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577005592D3CC35500762E8F /* Game.swift */; };
 		A029AF737F6BE7842BE90844 /* TVTransferClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBEE1BDD4D2B46E4C6675816 /* TVTransferClient.swift */; };
+		3CF7FA141B144EDAA451B396 /* TVControllerServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D23AFBAA9EA4FCD9DD81050 /* TVControllerServer.swift */; };
 		A0D929BA27CC4FE68A49BDAB /* FLASH.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6809D2DE31034EF5B9135498 /* FLASH.swift */; };
 		A121A866AFE249E883FB8650 /* ConfettiSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 57E48D902D8D736B008000A3 /* ConfettiSwiftUI */; };
 		A207CBE8D375113E568B7BE0 /* PSPNetworkingConfigLocalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F28D42F39E0A100D2D998 /* PSPNetworkingConfigLocalView.swift */; };
 		A21819831F25261FF8D5B942 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		4DA0FEDB1398418EBFC047A1 /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		A2DA5C0A6486F7C9D7689A60 /* MultiDiscDescCollectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576C46302E16D8F20008D087 /* MultiDiscDescCollectionCell.swift */; };
 		A36EBA3059AEA8B97C2601E2 /* AddSkinCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57CCB3B22D6700A20036476B /* AddSkinCollectionViewCell.swift */; };
 		A392D5652E96682C00F920E7 /* DisabledTapSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A392D5632E96682600F920E7 /* DisabledTapSwitch.swift */; };
@@ -2639,6 +2651,7 @@
 		E36324259ACD8D0F30F61DE0 /* PlayViewController+tvOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D320EC26EBBD6EE78CAD2E1 /* PlayViewController+tvOS.swift */; };
 		E3DE98C84AD8B6B86F81CD05 /* TVTransferPairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59788413CBEB51B41005C2CE /* TVTransferPairingView.swift */; };
 		E3F08F2C33FF1CCACE9833CC /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		B66BB1F4621D43E48100522C /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		E4B2F6F6408B2BCCF4F743AB /* N64.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D0BC092E1AD2BB008C3049 /* N64.swift */; };
 		E4DFA97292C840F29BC49ED5 /* RuffleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B188E5A6DD343E5960ABEF0 /* RuffleView.swift */; };
 		E50594EA30AAB04B007FE1FF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5A001FB24555A5F006E0F0E /* Assets.xcassets */; };
@@ -3282,8 +3295,11 @@
 		E56911E030C2FD5100B58659 /* StikJITHostCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E8A110304A4A110000002C /* StikJITHostCoordinator.swift */; };
 		E56911E130C2FD5100B58659 /* listPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD68E04E9381B0692DC60DB9 /* listPage.swift */; };
 		E56911E230C2FD5100B58659 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		6E11008676B84B42805597A6 /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		E56911E330C2FD5100B58659 /* TransferRecordCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1CA39A628BB2947AFD3FF9 /* TransferRecordCodec.swift */; };
 		E56911E430C2FD5100B58659 /* TVHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72AC1ECF0542216C8E69CE /* TVHostView.swift */; };
+		2D349AB6985A489383039BA6 /* TVControllerSkinPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */; };
+		845695E0E9FF4A4FA8B4BEC4 /* TVControllerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */; };
 		E56911E530C2FD5100B58659 /* TVHostServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E05462FA7E9F57B93615AAE /* TVHostServer.swift */; };
 		E56911E730C2FD5100B58659 /* Citra.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 57C75AB02FD5575D0093A2B3 /* Citra.framework */; };
 		E56911E830C2FD5100B58659 /* Libretro.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 57BFBE172DD32F7700AABF98 /* Libretro.framework */; };
@@ -3889,9 +3905,11 @@
 		E5BDFEF030C14304001D9A50 /* TVAssetImageScaler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4A91C2FD0A11E00C00002 /* TVAssetImageScaler.swift */; };
 		E5BDFEF130C14304001D9A50 /* TVWebUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7D4CF56482C84C71A8AE23 /* TVWebUploader.swift */; };
 		E5BDFEF230C14304001D9A50 /* TVTransferClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBEE1BDD4D2B46E4C6675816 /* TVTransferClient.swift */; };
+		28DFC23C93AE45A0B67AD114 /* TVControllerServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D23AFBAA9EA4FCD9DD81050 /* TVControllerServer.swift */; };
 		E5BDFEF330C14304001D9A50 /* TVTransferPairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59788413CBEB51B41005C2CE /* TVTransferPairingView.swift */; };
 		E5BDFEF430C14304001D9A50 /* listPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD68E04E9381B0692DC60DB9 /* listPage.swift */; };
 		E5BDFEF530C14304001D9A50 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		BB9C40FE1CCC49EEB1EE0A4C /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		E5BDFEF630C14304001D9A50 /* TransferRecordCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1CA39A628BB2947AFD3FF9 /* TransferRecordCodec.swift */; };
 		E5BDFEF830C14304001D9A50 /* Tiercel in Frameworks */ = {isa = PBXBuildFile; productRef = E5BDFD3C30C14304001D9A50 /* Tiercel */; };
 		E5BDFEF930C14304001D9A50 /* TVServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E51F173630B551A300936206 /* TVServices.framework */; };
@@ -4066,6 +4084,7 @@
 		F5AD3974F84839BC98669AFB /* PSPNetworkingConfigCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F28AB2F37870700D2D998 /* PSPNetworkingConfigCell.swift */; };
 		F6B0616A41487397831729C7 /* BIOSCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5706AFC52DF7DAA20066122E /* BIOSCollectionViewCell.swift */; };
 		F71C8BBAFB18AFF03DB2D3C5 /* ManicTransferProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */; };
+		0A89DD3178434FE6B42B76BD /* TVControllerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372588DF53724038954B23AC /* TVControllerLink.swift */; };
 		F75F75C95EEE263E8CAFB1EE /* FilesSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57EBA5683052D8AA0017A6C3 /* FilesSyncEngine.swift */; };
 		F7BC34D4D1511FDED758001D /* PretendoHomeMenuCollectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572D02832F87EC6B000BD6F4 /* PretendoHomeMenuCollectionCell.swift */; };
 		F86B554686AA4FD091DF9AEE /* IQKeyboardManagerSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 57C7590A2FD42C2E0093A2B3 /* IQKeyboardManagerSwift */; };
@@ -4761,6 +4780,7 @@
 		0AF3B632DCE2AA642638AFD2 /* TVSceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVSceneDelegate.swift; sourceTree = "<group>"; };
 		16B86ECC930242969A108735 /* WSC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WSC.swift; sourceTree = "<group>"; };
 		1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManicTransferProtocol.swift; sourceTree = "<group>"; };
+		372588DF53724038954B23AC /* TVControllerLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVControllerLink.swift; sourceTree = "<group>"; };
 		2068D6E791D56FF6148997EA /* DOOM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DOOM.swift; sourceTree = "<group>"; };
 		20B6A88FB41ED3142FD4FD9E /* prboom.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = prboom.libretro.framework; path = ../Cores/prboom.libretro.framework; sourceTree = SOURCE_ROOT; };
 		210E4A913671029BD4449B51 /* nestopia.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = nestopia.libretro.framework; path = ../Cores/tvOS/nestopia.libretro.framework; sourceTree = SOURCE_ROOT; };
@@ -9652,6 +9672,8 @@
 		752C04EC59C608DBAA806107 /* TVFilesImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVFilesImporter.swift; sourceTree = "<group>"; };
 		78D4867970474EB9B27D4D8D /* NGP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NGP.swift; sourceTree = "<group>"; };
 		8A72AC1ECF0542216C8E69CE /* TVHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVHostView.swift; sourceTree = "<group>"; };
+		75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVControllerSkinPicker.swift; sourceTree = "<group>"; };
+		B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVControllerViewController.swift; sourceTree = "<group>"; };
 		8B188E5A6DD343E5960ABEF0 /* RuffleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuffleView.swift; sourceTree = "<group>"; };
 		8D320EC26EBBD6EE78CAD2E1 /* PlayViewController+tvOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayViewController+tvOS.swift"; sourceTree = "<group>"; };
 		9408D7BF872544CFABE4D652 /* mednafen.pce.libretro.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = mednafen.pce.libretro.framework; path = ../Cores/mednafen.pce.libretro.framework; sourceTree = SOURCE_ROOT; };
@@ -9695,6 +9717,7 @@
 		CC1A335634BEF9A286FDA2D6 /* ManicEmuTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ManicEmuTV.entitlements; sourceTree = "<group>"; };
 		D11EFB29859E811AFDD8433A /* Config-TV.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Config-TV.xcconfig"; sourceTree = "<group>"; };
 		DBEE1BDD4D2B46E4C6675816 /* TVTransferClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTransferClient.swift; sourceTree = "<group>"; };
+		4D23AFBAA9EA4FCD9DD81050 /* TVControllerServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVControllerServer.swift; sourceTree = "<group>"; };
 		DD68E04E9381B0692DC60DB9 /* listPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = listPage.swift; sourceTree = "<group>"; };
 		E51F173530B551A300936206 /* ManicEmuTVTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ManicEmuTVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E51F173630B551A300936206 /* TVServices.framework */ = {isa = PBXFileReference; name = TVServices.framework; path = Library/Frameworks/TVServices.framework; sourceTree = DEVELOPER_DIR; };
@@ -16414,6 +16437,8 @@
 				570F59142DC5BB27007BFD92 /* PlatformSortCollectionViewCell.swift */,
 				570F59BF2DC91FEE007BFD92 /* ColorPickerView.swift */,
 				8A72AC1ECF0542216C8E69CE /* TVHostView.swift */,
+				75B068E8F92341F98AA1E545 /* TVControllerSkinPicker.swift */,
+				B1B67CB7C82748A399B173BA /* TVControllerViewController.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -16430,6 +16455,7 @@
 			isa = PBXGroup;
 			children = (
 				DBEE1BDD4D2B46E4C6675816 /* TVTransferClient.swift */,
+				4D23AFBAA9EA4FCD9DD81050 /* TVControllerServer.swift */,
 				59788413CBEB51B41005C2CE /* TVTransferPairingView.swift */,
 			);
 			path = Transfer;
@@ -16918,6 +16944,7 @@
 			isa = PBXGroup;
 			children = (
 				1E59053BC55F7C17B67FF2EF /* ManicTransferProtocol.swift */,
+				372588DF53724038954B23AC /* TVControllerLink.swift */,
 				4F1CA39A628BB2947AFD3FF9 /* TransferRecordCodec.swift */,
 				9E05462FA7E9F57B93615AAE /* TVHostServer.swift */,
 			);
@@ -18232,8 +18259,11 @@
 				00000000000051A1000001BA /* StikJITHostCoordinator.swift in Sources */,
 				BC5ABD90CC90DEA3FEA068DA /* listPage.swift in Sources */,
 				52F3A7362CFB2741405069FA /* ManicTransferProtocol.swift in Sources */,
+				6BEF892CB07E4B1DBF511046 /* TVControllerLink.swift in Sources */,
 				1C495FE583A9C1ECABA5161A /* TransferRecordCodec.swift in Sources */,
 				15833E6E5B6845991ABF294C /* TVHostView.swift in Sources */,
+				4EF288F1B9DB428B96714D9C /* TVControllerSkinPicker.swift in Sources */,
+				44E9427499D64091B51E4CD5 /* TVControllerViewController.swift in Sources */,
 				D4610C46DFFF76D09D7540BD /* TVHostServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -18707,8 +18737,11 @@
 				57E8A110304A4A1100000086 /* StikJITHostCoordinator.swift in Sources */,
 				8BC3D45F41FAE289D62218EF /* listPage.swift in Sources */,
 				E3F08F2C33FF1CCACE9833CC /* ManicTransferProtocol.swift in Sources */,
+				B66BB1F4621D43E48100522C /* TVControllerLink.swift in Sources */,
 				5D107D32C0FEDB99A639D3BC /* TransferRecordCodec.swift in Sources */,
 				6E6779ED7588D756F7B51DF2 /* TVHostView.swift in Sources */,
+				4E0C82CB145140E78E9851FF /* TVControllerSkinPicker.swift in Sources */,
+				AC99CCD6030648C0B28D15F7 /* TVControllerViewController.swift in Sources */,
 				67E77ECEA0298DE0F726F9AD /* TVHostServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -19146,9 +19179,11 @@
 				B7E4A91C2FD0A11E00C00001 /* TVAssetImageScaler.swift in Sources */,
 				F003BC633F3409092E332041 /* TVWebUploader.swift in Sources */,
 				A029AF737F6BE7842BE90844 /* TVTransferClient.swift in Sources */,
+				3CF7FA141B144EDAA451B396 /* TVControllerServer.swift in Sources */,
 				E3DE98C84AD8B6B86F81CD05 /* TVTransferPairingView.swift in Sources */,
 				8FE1B7C774E8D4FED835A486 /* listPage.swift in Sources */,
 				F71C8BBAFB18AFF03DB2D3C5 /* ManicTransferProtocol.swift in Sources */,
+				0A89DD3178434FE6B42B76BD /* TVControllerLink.swift in Sources */,
 				B18A86B7FD3DC8BD0E4C7F4F /* TransferRecordCodec.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -19650,8 +19685,11 @@
 				57E8A110304A4A1100000090 /* StikJITHostCoordinator.swift in Sources */,
 				31669F62CCAC2F2D238EAED1 /* listPage.swift in Sources */,
 				6243DE91653F91B56A1C5399 /* ManicTransferProtocol.swift in Sources */,
+				D736222BBA1E4D47A8046EED /* TVControllerLink.swift in Sources */,
 				9CB8322A6AB93A1550686DF0 /* TransferRecordCodec.swift in Sources */,
 				631C05678C539506D619BA3D /* TVHostView.swift in Sources */,
+				890C571AB363425386665013 /* TVControllerSkinPicker.swift in Sources */,
+				0875391114EC41A18333E2C6 /* TVControllerViewController.swift in Sources */,
 				87004C10A495943C16B6DDC1 /* TVHostServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -20142,8 +20180,11 @@
 				7E864E4CE64E0E64CCE47550 /* DOOM.swift in Sources */,
 				FCB6F839835AB82790147542 /* listPage.swift in Sources */,
 				A21819831F25261FF8D5B942 /* ManicTransferProtocol.swift in Sources */,
+				4DA0FEDB1398418EBFC047A1 /* TVControllerLink.swift in Sources */,
 				FD01EA18BA3AA5F8874B1891 /* TransferRecordCodec.swift in Sources */,
 				233FC84FF55D02A6D8FC3CA9 /* TVHostView.swift in Sources */,
+				2DE3D84238BD43B1AFE6FFB0 /* TVControllerSkinPicker.swift in Sources */,
+				CB1159119F42429991626F09 /* TVControllerViewController.swift in Sources */,
 				0452DCD88E92BB52D72F88C7 /* TVHostServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -20650,8 +20691,11 @@
 				E56911E030C2FD5100B58659 /* StikJITHostCoordinator.swift in Sources */,
 				E56911E130C2FD5100B58659 /* listPage.swift in Sources */,
 				E56911E230C2FD5100B58659 /* ManicTransferProtocol.swift in Sources */,
+				6E11008676B84B42805597A6 /* TVControllerLink.swift in Sources */,
 				E56911E330C2FD5100B58659 /* TransferRecordCodec.swift in Sources */,
 				E56911E430C2FD5100B58659 /* TVHostView.swift in Sources */,
+				2D349AB6985A489383039BA6 /* TVControllerSkinPicker.swift in Sources */,
+				845695E0E9FF4A4FA8B4BEC4 /* TVControllerViewController.swift in Sources */,
 				E56911E530C2FD5100B58659 /* TVHostServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -21089,9 +21133,11 @@
 				E5BDFEF030C14304001D9A50 /* TVAssetImageScaler.swift in Sources */,
 				E5BDFEF130C14304001D9A50 /* TVWebUploader.swift in Sources */,
 				E5BDFEF230C14304001D9A50 /* TVTransferClient.swift in Sources */,
+				28DFC23C93AE45A0B67AD114 /* TVControllerServer.swift in Sources */,
 				E5BDFEF330C14304001D9A50 /* TVTransferPairingView.swift in Sources */,
 				E5BDFEF430C14304001D9A50 /* listPage.swift in Sources */,
 				E5BDFEF530C14304001D9A50 /* ManicTransferProtocol.swift in Sources */,
+				BB9C40FE1CCC49EEB1EE0A4C /* TVControllerLink.swift in Sources */,
 				E5BDFEF630C14304001D9A50 /* TransferRecordCodec.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

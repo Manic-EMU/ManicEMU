@@ -50,11 +50,13 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     
     func sceneWillResignActive(_ scene: UIScene) {
+        TVControllerServer.shared.stop()
         TVTopShelfRouter.sceneWillResignActive()
     }
     
     func sceneDidBecomeActive(_ scene: UIScene) {
         // Drain a Top Shelf link only after the scene can use the network and present UI.
+        TVControllerServer.shared.start()
         TVTopShelfRouter.sceneDidBecomeActive()
 #if !SIDE_LOAD
         if TVStorage.shared.currentMode == .local, Settings.iCloudSyncEnableValue {

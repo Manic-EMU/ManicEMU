@@ -38,6 +38,7 @@ final class BackgroundMusicKit {
     private var playingFileURL: URL?
     private var isAppActive = true
     private var landscapeHomeVisible = false
+    private let tvControllers = NSHashTable<UIViewController>.weakObjects()
     private var didStartMonitoring = false
 
     private init() {}
@@ -124,6 +125,15 @@ final class BackgroundMusicKit {
         schedulePlaybackUpdate()
     }
 
+    func setTVController(_ controller: UIViewController, visible: Bool) {
+        if visible {
+            tvControllers.add(controller)
+        } else {
+            tvControllers.remove(controller)
+        }
+        updatePlayback()
+    }
+
     func setLandscapeHomeVisible(_ visible: Bool) {
         landscapeHomeVisible = visible
         schedulePlaybackUpdate()
@@ -135,6 +145,13 @@ final class BackgroundMusicKit {
     }
 
     func updatePlayback() {
+        #if DEBUG
+        defer {
+            if !tvControllers.allObjects.isEmpty {
+                Log.debug("[BackgroundMusicKit] TV Controller visible, landscape home: \(landscapeHomeVisible), playing: \(player?.isPlaying == true)")
+            }
+        }
+        #endif
         guard canPlay, let track = selectedTrack else {
             if selectedTitle == nil {
                 stopPlayer()
@@ -174,7 +191,7 @@ final class BackgroundMusicKit {
     // MARK: - Private
 
     private var canPlay: Bool {
-        guard landscapeHomeVisible, isAppActive else { return false }
+        guard landscapeHomeVisible, isAppActive, tvControllers.allObjects.isEmpty else { return false }
         guard !PlayViewController.isGaming else { return false }
         guard selectedTitle != nil, selectedTrack != nil else { return false }
         return true
