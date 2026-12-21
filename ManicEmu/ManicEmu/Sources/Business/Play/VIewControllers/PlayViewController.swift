@@ -259,6 +259,20 @@ class PlayViewController: GameViewController {
                     return
                 }
                 func launchGameByDismissOtherVC() {
+#if os(iOS) && !targetEnvironment(simulator)
+                    if game.gameType == ._3ds, !game.isAzaharArticBase, !game.isArticBaseHomeMenu, ThreeDSPlayCoins.enabled {
+                        ThreeDSPlayCoins.prepareForLaunch {
+                            guard !game.isInvalidated, !game.isDeleted,
+                                  saveState?.isInvalidated != true, saveState?.isDeleted != true,
+                                  !PlayViewController.isGaming else { return }
+                            presentGame()
+                        }
+                        return
+                    }
+#endif
+                    presentGame()
+                }
+                func presentGame() {
                     holdTabletopPause = true
                     if #available(iOS 27.1, tvOS 27.1, *) {
                         DuoTabletopKit.pauseTabletopForPlay()

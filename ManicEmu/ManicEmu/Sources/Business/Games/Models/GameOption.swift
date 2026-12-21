@@ -102,7 +102,8 @@ enum GameOption: Int, CaseIterable {
          psvTrophy,
          shakeAction,
          vmuManagement,
-         pokewalker
+         pokewalker,
+         playCoins
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -168,7 +169,7 @@ enum GameOption: Int, CaseIterable {
                 .symbolImage(R.image.core_iconSymbols())
         case .changeCategory:
                 .symbolImage(R.image.category_iconSymbols())
-        case .pokewalker:
+        case .pokewalker, .playCoins:
                 .symbol(.figureWalk)
         case .vmuManagement:
                 .symbol(.memorychip)
@@ -345,6 +346,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.changeCategory()
         case .pokewalker:
             "Pokéwalker"
+        case .playCoins:
+            R.string.localizable.playCoins()
         case .vmuManagement:
             R.string.localizable.vmuManagement()
         case .genHomeMenu:
@@ -558,6 +561,12 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.playOnWatchDetail()
         case .pokewalker:
             return R.string.localizable.pokewalkerDetail()
+        case .playCoins:
+#if os(iOS) && !targetEnvironment(simulator)
+            return ThreeDSPlayCoins.detail
+#else
+            return nil
+#endif
         case .toggleCompanion:
             return R.string.localizable.toggleCompanionDetail()
         case .language:
@@ -576,6 +585,7 @@ enum GameOption: Int, CaseIterable {
         .stateList,
         .vmuManagement,
         .pokewalker,
+        .playCoins,
         .importSave,
         .copyLink,
         .retroAchievements,
@@ -625,6 +635,7 @@ enum GameOption: Int, CaseIterable {
             .changeCategory,
             .vmuManagement,
             .pokewalker,
+            .playCoins,
             .genHomeMenu
         ],
         [
@@ -1026,6 +1037,13 @@ enum GameOption: Int, CaseIterable {
         case .insertDisc:
             return .chevron(firstGame.diskInfo?.diskLabels.reduce("", { $0 + " " + $1}))
             
+        case .playCoins:
+#if os(iOS) && !targetEnvironment(simulator)
+            return .switch(ThreeDSPlayCoins.enabled ? .on : .off)
+#else
+            return .switch(.off)
+#endif
+
         case .citraAdvanceToggle:
             return .switch(Settings.defalut.threeDSAdvancedSettingMode ? .on : .off)
             
@@ -1276,6 +1294,7 @@ enum GameOption: Int, CaseIterable {
                 .delete,
                 .language,
                 .jit,
+                .playCoins,
                 .citraAdvanceToggle,
                 .azaharEmulationAccuracy,
                 .pspJitType,
@@ -1325,7 +1344,7 @@ enum GameOption: Int, CaseIterable {
         .haptic, .airplay, .airPlayScaling, .airPlayLayout, .orientation, .screenShot, .hideControls,
         .jit, .copyLink, .editLink, .skinButtonBinding, .triggerPro,
         .citraAdvanceToggle, .citraMode, .citraShader, .citraRightEyeRender, .bitbop, .gameOptionSort,
-        .manual, .playOnWatch, .vmuManagement, .pokewalker
+        .manual, .playOnWatch, .vmuManagement, .pokewalker, .playCoins
     ]
     
     /// Transfer mode mirrors the iPhone library, so the library itself is edited on the iPhone.
@@ -1407,8 +1426,11 @@ enum GameOption: Int, CaseIterable {
         
 #if os(iOS) && !targetEnvironment(simulator)
         if WalkerStore.code(game) == nil { allOptions.remove(.pokewalker) }
+        if game.gameType != ._3ds || game.isAzaharArticBase || game.isArticBaseHomeMenu {
+            allOptions.remove(.playCoins)
+        }
 #else
-        allOptions.remove(.pokewalker)
+        allOptions.subtract([.pokewalker, .playCoins])
 #endif
         allOptions.remove(.vmuManagement)
         if game.gameType != .dos || game.isDOSHomeMenuGame {
@@ -1781,7 +1803,7 @@ enum GameOption: Int, CaseIterable {
     /// Sort-screen source. tvOS-only options stay out of the iOS list; their raw values still exist for synced order.
     static var sortableCases: [GameOption] {
 #if os(tvOS)
-        allCases.filter { $0 != .vmuManagement && $0 != .pokewalker }
+        allCases.filter { $0 != .vmuManagement && $0 != .pokewalker && $0 != .playCoins }
 #else
         allCases.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }
 #endif
@@ -1789,7 +1811,7 @@ enum GameOption: Int, CaseIterable {
     
     static var sortableDefaultGroupAndSort: [[GameOption]] {
 #if os(tvOS)
-        defaultGroupAndSort.map { $0.filter { $0 != .vmuManagement && $0 != .pokewalker } }
+        defaultGroupAndSort.map { $0.filter { $0 != .vmuManagement && $0 != .pokewalker && $0 != .playCoins } }
 #else
         defaultGroupAndSort.compactMap { group in
             let filtered = group.filter { $0 != .tvHideSkin && $0 != .tvScaling && $0 != .tvLayout }
