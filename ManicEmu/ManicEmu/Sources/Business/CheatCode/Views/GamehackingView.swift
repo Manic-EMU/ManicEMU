@@ -503,6 +503,16 @@ extension GamehackingView: WKNavigationDelegate {
     }
     
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void) {
+        // A title search can return 404. Keep bookmarks and export requests untouched.
+        if navigationResponse.isForMainFrame,
+           let response = navigationResponse.response as? HTTPURLResponse,
+           response.statusCode == 404,
+           let url = response.url, url.pathComponents.count == 4,
+           !game.isInvalidated, url == getUrl(useBookMark: false) {
+            decisionHandler(.cancel)
+            webView.loadURL(url.deletingLastPathComponent())
+            return
+        }
         guard capturesDownloadedCheatFile, Self.shouldCapturePS2Download(navigationResponse) else {
             decisionHandler(.allow)
             return

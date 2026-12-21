@@ -1425,11 +1425,14 @@ extension _R {
         static func GamehackingSearch(gameType: GameType, gameName: String) -> URL? {
             guard let searchSystem = gameType.gamehackingSystem else { return nil }
             
-            guard gameName.isEnglishLanguage() else {
-                return Gamehacking.appendingPathComponent("system/\(searchSystem)")
-            }
-            
-            return Gamehacking.appendingPathComponent("system/\(searchSystem)/\(gameName)")
+            let directory = Gamehacking.appendingPathComponent("system/\(searchSystem)")
+            // The site indexes titles separately from region, revision and dump tags.
+            let title = gameName.components(separatedBy: " (").first?
+                .components(separatedBy: " [").first?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !title.isEmpty, title.isEnglishLanguage(), !title.contains("/"),
+                  title != ".", title != ".." else { return directory }
+            return directory.appendingPathComponent(title)
         }
         
         static let SymbianSkinUrl = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Symbian.manicskin"))
