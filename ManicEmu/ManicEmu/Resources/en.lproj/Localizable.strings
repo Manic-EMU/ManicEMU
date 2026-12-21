@@ -1649,3 +1649,5 @@ Press the controller button to complete mapping...";
 "FigureInvalid" = "Some files couldn’t be imported. Check the figure type and file size.";
 "FigureDelete" = "Delete the selected files and their saved data from the figure library? This removes them from all linked games.";
 "ClearCacheFailed" = "Some cached files couldn’t be removed.";
+"SaveStateLoading" = "Loading save state…";
+"SaveStateRequestFailed" = "Couldn’t start loading this save state.";

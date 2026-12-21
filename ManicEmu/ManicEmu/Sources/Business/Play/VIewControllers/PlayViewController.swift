@@ -1355,25 +1355,31 @@ extension PlayViewController {
         }
         
         if let state = state ?? manicGame.gameSaveStates.last {
-            if manicGame.isCitra3DS {
-                if let citraCore {
-                    let slotFromName = UInt32(state.name.deletingPathExtension.pathExtension)
-                    let slotFromFile = state.stateData.flatMap {
-                        UInt32($0.filePath.lastPathComponent.deletingPathExtension.pathExtension)
-                    }
-                    let slot = slotFromName ?? slotFromFile ?? 1
-                    // Copy into Citra's `{titleId}.{slot:02d}.cst` before the core loads that slot.
-                    if let fileUrl = state.stateData?.filePath {
-                        citraCore.addSaveState(fileUrl: fileUrl, slot: slot)
-                    }
-                    citraCore.loadState(slot)
-                    UIView.makeToast(message: R.string.localizable.gameSaveStateLoadSuccess())
-                    lastLoadDate = Date.now
-                    updateCheatCodes()
-                } else {
+            guard !state.isInvalidated, !state.isDeleted else {
+                UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
+                return
+            }
+            if manicGame.gameType == ._3ds {
+                guard let url = state.stateData?.filePath,
+                      let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                      values.isRegularFile == true, (values.fileSize ?? 0) > 0 else {
                     UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
+                    return
                 }
-                
+            }
+            if manicGame.isCitra3DS {
+                let slot = UInt32(state.name.deletingPathExtension.pathExtension)
+                    ?? state.stateData.flatMap { UInt32($0.filePath.lastPathComponent.deletingPathExtension.pathExtension) }
+                    ?? 1
+                guard let fileURL = state.stateData?.filePath,
+                      citraCore?.loadState(from: fileURL, slot: slot) == true else {
+                    UIView.makeToast(message: R.string.localizable.saveStateRequestFailed())
+                    return
+                }
+                // Citra accepts a signal and Azahar queues a task. Neither confirms completion here.
+                UIView.makeToast(message: R.string.localizable.saveStateLoading())
+                lastLoadDate = Date.now
+                updateCheatCodes()
             } else if manicGame.isLibretroType {
                 if let statePath = state.stateData?.filePath.path,
                    LibretroCore.sharedInstance().loadState(statePath) {
@@ -1383,7 +1389,9 @@ extension PlayViewController {
                         UIView.makeToast(message: R.string.localizable.latestSaveStateUnCompatible())
                     } else {
                         resumeEmulationAndHandleAudio()
-                        UIView.makeToast(message: R.string.localizable.gameSaveStateLoadSuccess())
+                        UIView.makeToast(message: manicGame.isAzahar3DS
+                                         ? R.string.localizable.saveStateLoading()
+                                         : R.string.localizable.gameSaveStateLoadSuccess())
                         lastLoadDate = Date.now
                         updateCheatCodes()
                     }
