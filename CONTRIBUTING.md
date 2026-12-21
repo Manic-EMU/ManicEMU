@@ -29,16 +29,22 @@ You can contribute in several ways:
 ---
 
 ## 🔧 Development Setup
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Manic-EMU/ManicEMU.git
-   cd ManicEMU
-2. Install prerequisites:
-   - **Xcode 16+**
-   - **VulkanSDK**
-   - **Boost**
-   - Other dependencies as listed in the [README](README.md).
-3. Build and run using Xcode.
+Follow the [build steps](README.md#build-steps) for Git LFS, recursive
+submodules, Swift packages, and signing. Start with the scheme for the device
+you plan to support. Check the [repository layout](README.md#repository-layout)
+before editing a core, a shared feature, or a platform-specific screen.
+
+- Follow the surrounding UIKit or SwiftUI patterns. Use short English comments
+  to explain intent or non-obvious behavior.
+- For new files, verify target membership and the relevant build phases. Check
+  availability and fallback behavior on older supported systems.
+- Add new UI strings to the English localization of the affected app first.
+  The main app uses R.swift, and the watch app uses `String(localized:)`.
+  Keep translation changes separate from unrelated feature work.
+- Edit source assets in `System.core/`. Keep generated archives, local signing
+  changes, and temporary package overrides out of the patch.
+- Describe the affected scheme, device, OS, and checks performed in the PR.
+  Call out any device behavior you could not verify.
 
 ---
 
