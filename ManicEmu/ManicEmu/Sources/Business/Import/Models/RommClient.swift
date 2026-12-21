@@ -174,18 +174,11 @@ struct RommSave: Decodable {
     let emulator: String?
     let updated_at: Date?
     let screenshot: RommScreenshot?
+    let content_hash: String?
+    let missing_from_fs: Bool?
 }
 
-struct RommState: Decodable {
-    let id: Int
-    let rom_id: Int
-    let file_name: String
-    let file_size_bytes: Int64?
-    let download_path: String
-    let emulator: String?
-    let updated_at: Date?
-    let screenshot: RommScreenshot?
-}
+typealias RommState = RommSave
 
 struct RommPlaySession: Decodable {
     let id: Int
@@ -248,6 +241,9 @@ final class RommClient {
         if !query.isEmpty { components.queryItems = query }
         guard let url = components.url else { return nil }
         var req = URLRequest(url: url)
+        if api.hasPrefix(SaveApiStub) || api.hasPrefix(StateApiStub) {
+            req.cachePolicy = .reloadIgnoringLocalCacheData
+        }
         req.setValue(authHeader, forHTTPHeaderField: "Authorization")
         return req
     }
@@ -264,6 +260,10 @@ final class RommClient {
             let container = try decoder.singleValueContainer()
             let raw = try container.decode(String.self)
             if let date = withFraction.date(from: raw) ?? plain.date(from: raw) {
+                return date
+            }
+            // Play sessions on some RomM versions omit the UTC zone.
+            if let date = withFraction.date(from: raw + "Z") ?? plain.date(from: raw + "Z") {
                 return date
             }
             throw DecodingError.dataCorruptedError(in: container,
@@ -638,3 +638,114 @@ private extension Data {
         append("\r\n")
     }
 }
+
+#if SIDE_LOAD
+/// One file in a linked game. Only a successful transfer establishes a common revision.
+struct RommSyncFile {
+    let key: String
+    let name: String
+    let localURL: URL?
+    let coverURL: URL?
+    let remote: RommSave?
+    let isState: Bool
+
+    static func ledgerKey(gameId: String, serviceId: String, romId: Int, state: String?) -> String {
+        "RomMSync.\(serviceId).\(romId).\(gameId)." + (state.map { "state.\($0)" } ?? "save")
+    }
+
+    private func download(_ remote: RommSave, client: RommClient) async throws -> Data {
+        let request = isState ? client.stateContentRequest(stateID: remote.id) : client.saveContentRequest(saveID: remote.id)
+        guard let request else { throw URLError(.badURL) }
+        let data = try await client.data(for: request)
+        guard !data.isEmpty, remote.file_size_bytes.map({ $0 == Int64(data.count) }) ?? true,
+              remote.revision.map({ $0 == data.md5String }) ?? true else { throw URLError(.cannotDecodeContentData) }
+        return data
+    }
+
+    /// Launch only installs downloads. Background retries never modify local saves.
+    func sync(client: RommClient, romId: Int, uploading: Bool, conflicts: URL,
+              install: @MainActor (Data, Data?, Date) throws -> Void) async throws {
+        try Task.checkCancellation()
+        let baseline = UserDefaults.standard.string(forKey: key)
+        let exists = localURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        guard uploading ? exists : remote != nil else { return }
+        let local = try exists ? localURL.map { try Data(contentsOf: $0) } : nil
+        let localHash = local?.md5String
+        var downloaded: Data?
+        var remoteHash = remote?.revision
+        if let remote, remoteHash == nil {
+            downloaded = try await download(remote, client: client)
+            remoteHash = downloaded?.md5String
+        }
+        if localHash == remoteHash {
+            if let localHash, baseline != localHash { UserDefaults.standard.set(localHash, forKey: key) }
+            return
+        }
+        // Do not resurrect a deleted slot, but allow a new revision on the surviving side.
+        if !exists, let baseline, baseline == remoteHash { return }
+        if remote == nil, localHash == baseline { return }
+
+        let conflict = local != nil && remote != nil && localHash != baseline && remoteHash != baseline
+        let preferLocal: Bool
+        if conflict, let localURL {
+            let attributes = try FileManager.default.attributesOfItem(atPath: localURL.path)
+            let localDate = attributes[.modificationDate] as? Date ?? .distantPast
+            preferLocal = localDate >= (remote?.updated_at ?? .distantPast)
+        } else {
+            preferLocal = local != nil && (remote == nil || remoteHash == baseline)
+        }
+        guard uploading == preferLocal else { return }
+
+        if let remote, downloaded == nil, !uploading || conflict {
+            downloaded = try await download(remote, client: client)
+        }
+        try Task.checkCancellation()
+        if conflict {
+            guard let losing = uploading ? downloaded : local else { throw URLError(.cannotOpenFile) }
+            try FileManager.default.createDirectory(at: conflicts, withIntermediateDirectories: true)
+            let side = uploading ? "server" : "local"
+            let backup = conflicts.appendingPathComponent("\(UUID().uuidString)_romm_\(side)_\(name)")
+            try losing.write(to: backup, options: .atomic)
+            Log.debug("[RomM] Conflict saved to \(backup.lastPathComponent)")
+        }
+
+        if let local, uploading {
+            guard !local.isEmpty else { throw URLError(.zeroByteResource) }
+            try Task.checkCancellation()
+            let uploaded: RommSave
+            if isState {
+                let cover = coverURL.flatMap { try? Data(contentsOf: $0) }
+                let screenshot = cover.map { (fileName: (name as NSString).deletingPathExtension + ".jpg", data: $0) }
+                uploaded = try await client.uploadState(romID: romId, emulator: nil, fileName: name,
+                                                        fileData: local, screenshot: screenshot)
+            } else {
+                uploaded = try await client.uploadSave(romID: romId, emulator: nil, fileName: name, fileData: local)
+            }
+            guard uploaded.rom_id == romId, uploaded.revision.map({ $0 == localHash }) ?? true else {
+                throw URLError(.badServerResponse)
+            }
+            UserDefaults.standard.set(localHash, forKey: key)
+        } else if let downloaded, let remote {
+            var cover: Data?
+            if isState, let path = remote.screenshot?.download_path, path.hasPrefix("/"), !path.hasPrefix("//"),
+               let request = client.assetDownloadRequest(downloadPath: path, ignoreCache: true) {
+                cover = try? await client.data(for: request)
+            }
+            try Task.checkCancellation()
+            if let localURL {
+                let current = FileManager.default.fileExists(atPath: localURL.path) ? try Data(contentsOf: localURL) : nil
+                guard current == local else { throw CancellationError() }
+            }
+            try await install(downloaded, cover, remote.updated_at ?? Date())
+            UserDefaults.standard.set(remoteHash, forKey: key)
+        }
+    }
+}
+
+private extension RommSave {
+    var revision: String? {
+        guard let content_hash, content_hash.count == 32, content_hash.allSatisfy(\.isHexDigit) else { return nil }
+        return content_hash.lowercased()
+    }
+}
+#endif

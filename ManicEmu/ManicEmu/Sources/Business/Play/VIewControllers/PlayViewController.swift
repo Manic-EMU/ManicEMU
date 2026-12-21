@@ -25,6 +25,9 @@ import MetalKit
 class PlayViewController: GameViewController {
     //游戏 业务层定义 注意和core里面定义的Game区分
     private let manicGame: Game
+#if SIDE_LOAD
+    private let playDurationAtLaunch: Double
+#endif
     //默认加载的即时存档
     private var loadSaveState: GameSaveState? = nil
     //MARK: 通知定义
@@ -259,6 +262,28 @@ class PlayViewController: GameViewController {
                     return
                 }
                 func launchGameByDismissOtherVC() {
+#if os(iOS) && !targetEnvironment(simulator)
+                    if game.gameType == ._3ds, !game.isAzaharArticBase, !game.isArticBaseHomeMenu, ThreeDSPlayCoins.enabled {
+                        ThreeDSPlayCoins.prepareForLaunch {
+                            guard !game.isInvalidated, !game.isDeleted,
+                                  saveState?.isInvalidated != true, saveState?.isDeleted != true,
+                                  !PlayViewController.isGaming else { return }
+                            syncBeforePlay()
+                        }
+                        return
+                    }
+#endif
+                    syncBeforePlay()
+                }
+                func syncBeforePlay() {
+#if SIDE_LOAD
+                    if RommLibrary.shared.prepareForPlay(game: game, completion: presentGame) { return }
+#endif
+                    presentGame()
+                }
+                func presentGame() {
+                    guard !game.isInvalidated, !game.isDeleted,
+                          saveState?.isInvalidated != true, saveState?.isDeleted != true else { return }
                     holdTabletopPause = true
                     if #available(iOS 27.1, tvOS 27.1, *) {
                         DuoTabletopKit.pauseTabletopForPlay()
@@ -394,6 +419,9 @@ class PlayViewController: GameViewController {
     
     private init(game: Game, saveState: GameSaveState? = nil) {
         manicGame = game
+#if SIDE_LOAD
+        playDurationAtLaunch = game.totalPlayDuration
+#endif
 #if !os(tvOS)
         shortcutsButtonContainer = ShortcutButtonContainerView(game: game)
 #endif
@@ -1028,6 +1056,11 @@ class PlayViewController: GameViewController {
         
         //发送结束游戏通知
         NotificationCenter.default.post(name: R.NotificationName.StopPlayGame, object: nil)
+#if SIDE_LOAD
+        if (isBeingDismissed || isMovingFromParent), !manicGame.isInvalidated {
+            RommLibrary.shared.autoPushAfterPlay(game: manicGame, durationAtLaunch: playDurationAtLaunch)
+        }
+#endif
         
         //取消静音监听
         muteSwitchMonitor.stopMonitoring()

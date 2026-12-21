@@ -117,6 +117,9 @@ enum ExtraKey: String {
     case rommServiceId
     /// Play-time milliseconds already pushed to RomM; only the local delta is sent next time.
     case rommPlayDurationPushed
+#if SIDE_LOAD
+    case rommAutoSync
+#endif
     /// `GameOption.DualScreenSize` raw value. Missing means medium.
     case dualScreenSize
     /// `GameOption.DualScreenCorner` raw value. Missing means bottom right.

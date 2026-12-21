@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSMotionUsageDescription</key>
-	<string>Manic EMU uses your steps to earn Watts while you walk with your Pokémon.</string>
+	<string>Manic EMU uses your steps to earn Pokéwalker Watts and 3DS Play Coins.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
