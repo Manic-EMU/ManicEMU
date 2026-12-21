@@ -1648,3 +1648,6 @@ Press the controller button to complete mapping...";
 "FigureFailed" = "Couldn’t update the figure. Check the file and try again.";
 "FigureInvalid" = "Some files couldn’t be imported. Check the figure type and file size.";
 "FigureDelete" = "Delete the selected files and their saved data from the figure library? This removes them from all linked games.";
+
+"RommAutoSyncSaves" = "Auto-Sync Saves";
+"RommServiceOptions" = "RomM Options";

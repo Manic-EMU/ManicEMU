@@ -152,6 +152,9 @@ class HomeViewController: BaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+#if SIDE_LOAD
+        RommLibrary.shared.startAutoSync()
+#endif
         view.backgroundColor = UIColor(.dm, light: .white, dark: .black)
         
         self.setupViews()

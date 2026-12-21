@@ -8,16 +8,39 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Foundation
+#if SIDE_LOAD
+import Network
+import UIKit
+#endif
 import IceCream
 import RealmSwift
 
-/// Pending download links plus manual pull/push for games imported from a RomM service.
+/// Download bindings and transfers for games imported from RomM.
 final class RommLibrary {
     static let shared = RommLibrary()
     private init() {}
 
     private static let pendingLinksKey = "RomMPendingSaveLinks"
     private static let stateFileSuffix = ".manicstate"
+
+#if SIDE_LOAD
+    @MainActor private var monitor: NWPathMonitor?
+    @MainActor private var launchTask: Task<Void, Error>?
+    @MainActor private var uploadTask: Task<Void, Never>?
+    @MainActor private var retryTask: Task<Void, Never>?
+    @MainActor private var uploadingLink: Link?
+    @MainActor private var manualTransfer = false
+    @MainActor private var imports = [String: Task<Void, Error>]()
+    @MainActor private var pending: [Link] {
+        get {
+            guard let data = UserDefaults.standard.data(forKey: "RomMPendingUploads") else { return [] }
+            return (try? JSONDecoder().decode([Link].self, from: data)) ?? []
+        }
+        set {
+            UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: "RomMPendingUploads")
+        }
+    }
+#endif
 
     struct TransferSummary {
         var succeeded = 0
@@ -98,9 +121,17 @@ final class RommLibrary {
             return
         }
         do {
+#if SIDE_LOAD
+            guard imports[gameId] == nil else { return }
+            let task = Task { try await self.pullSidecar(gameId: gameId, client: client, romId: pending.romId) }
+            imports[gameId] = task
+            defer { imports[gameId] = nil }
+            try await task.value
+#else
             try await pullSidecar(gameId: gameId, client: client, romId: pending.romId)
+#endif
         } catch {
-            Log.debug("[RomM] applyAfterImport failed for \(game.fileName): \(error)")
+            Log.debug("[RomM] applyAfterImport failed for \(gameId): \(error)")
         }
     }
 
@@ -127,10 +158,12 @@ final class RommLibrary {
         linkedGameIds(serviceId: "\(service.id)").count
     }
 
+    @MainActor
     func pull(service: ImportService) async -> TransferSummary {
         await transfer(service: service, direction: .pull)
     }
 
+    @MainActor
     func push(service: ImportService) async -> TransferSummary {
         await transfer(service: service, direction: .push)
     }
@@ -168,8 +201,21 @@ final class RommLibrary {
         case pull, push
     }
 
+    @MainActor
     private func transfer(service: ImportService, direction: Direction) async -> TransferSummary {
-        let snapshot = await MainActor.run { ServiceSnapshot(service: service) }
+#if SIDE_LOAD
+        guard !manualTransfer, launchTask == nil, !PlayViewController.isGaming else {
+            return TransferSummary(failed: 1)
+        }
+        manualTransfer = true
+        defer {
+            manualTransfer = false
+            flushPending()
+        }
+        await uploadTask?.value
+#endif
+        guard !service.isInvalidated, !service.isDeleted else { return TransferSummary(failed: 1) }
+        let snapshot = ServiceSnapshot(service: service)
         Log.debug("[RomM] \(direction == .pull ? "PULL" : "PUSH") start service=\(snapshot.id) host=\(snapshot.host) port=\(snapshot.port ?? -1)")
         guard let client = snapshot.makeClient() else {
             Log.debug("[RomM] \(direction == .pull ? "PULL" : "PUSH") aborted: client init failed")
@@ -183,10 +229,16 @@ final class RommLibrary {
             return TransferSummary(succeeded: 0, failed: 1)
         }
 
-        let gameIds = await MainActor.run { linkedGameIds(serviceId: snapshot.id) }
+        let gameIds = linkedGameIds(serviceId: snapshot.id)
         Log.debug("[RomM] \(direction == .pull ? "PULL" : "PUSH") linked games=\(gameIds.count) ids=\(gameIds)")
         var summary = TransferSummary()
         for gameId in gameIds {
+#if SIDE_LOAD
+            if let task = imports[gameId] {
+                task.cancel()
+                _ = await task.result
+            }
+#endif
             do {
                 switch direction {
                 case .pull:
@@ -248,7 +300,9 @@ final class RommLibrary {
         await applyCover(gameId: gameId, client: client, rom: rom)
         await applyMetadata(gameId: gameId, rom: rom)
         await pullManual(gameId: gameId, client: client, rom: rom)
+        try Task.checkCancellation()
         await applyPlayTime(gameId: gameId, client: client, rom: rom)
+        try Task.checkCancellation()
         await pullSave(gameId: gameId, client: client, romId: resolvedRomId)
         await pullStates(gameId: gameId, client: client, romId: resolvedRomId)
         Log.debug("[RomM] PULL sidecar finished gameId=\(gameId) romId=\(resolvedRomId)")
@@ -478,6 +532,7 @@ final class RommLibrary {
 
     private func applyPlayTime(gameId: String, client: RommClient, rom: RommRom) async {
         let sessions = (try? await client.playSessions(romID: rom.id)) ?? []
+        guard !Task.isCancelled else { return }
         let remoteTotal = Double(sessions.reduce(0) { $0 + $1.duration_ms })
         let lastPlayed = rom.rom_user?.last_played ?? sessions.compactMap(\.end_time).max()
         Log.debug("[RomM] PULL play-time romId=\(rom.id) sessions=\(sessions.count) durationMs=\(Int(remoteTotal)) lastPlayed=\(String(describing: lastPlayed))")
@@ -515,6 +570,7 @@ final class RommLibrary {
         guard let remote,
               let request = client.saveContentRequest(saveID: remote.id),
               let data = await fetchBytes(label: "save \(remote.file_name)", client: client, request: request) else { return }
+        guard !Task.isCancelled else { return }
         let directory = context.url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         do {
@@ -523,6 +579,9 @@ final class RommLibrary {
                 try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: context.url.path)
             }
             SyncManager.upload(localFilePath: context.url.path)
+#if SIDE_LOAD
+            await recordSync(gameId: gameId, romId: romId, data: data)
+#endif
             Log.debug("[RomM] PULL save wrote \(data.count) bytes to \(context.url.lastPathComponent)")
         } catch {
             Log.debug("[RomM] write save failed: \(error)")
@@ -536,6 +595,8 @@ final class RommLibrary {
         }
         Log.debug("[RomM] PULL states romId=\(romId) count=\(remoteStates.count) files=\(remoteStates.map(\.file_name))")
         for remote in remoteStates {
+            guard !Task.isCancelled else { return }
+            guard Self.safeFileName(remote.file_name) else { continue }
             guard let request = client.assetDownloadRequest(downloadPath: remote.download_path),
                   let data = await fetchBytes(label: "state \(remote.file_name)", client: client, request: request) else { continue }
             var coverData: Data?
@@ -543,20 +604,23 @@ final class RommLibrary {
                let coverRequest = client.assetDownloadRequest(downloadPath: screenshot.download_path) {
                 coverData = try? await client.data(for: coverRequest)
             }
-            await upsertLocalState(gameId: gameId,
-                                   remoteName: remote.file_name,
-                                   date: remote.updated_at ?? Date(),
-                                   data: data,
-                                   cover: coverData)
+            guard await upsertLocalState(gameId: gameId, remoteName: remote.file_name,
+                                         date: remote.updated_at ?? Date(), data: data, cover: coverData) else { continue }
+#if SIDE_LOAD
+            await recordSync(gameId: gameId, romId: romId, data: data, state: remote.file_name)
+#endif
             Log.debug("[RomM] PULL state upsert file=\(remote.file_name) bytes=\(data.count) coverBytes=\(coverData?.count ?? 0)")
         }
     }
 
     @MainActor
-    private func upsertLocalState(gameId: String, remoteName: String, date: Date, data: Data, cover: Data?) {
-        guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId), !game.isDeleted else { return }
+    private func upsertLocalState(gameId: String, remoteName: String, date: Date, data: Data, cover: Data?) -> Bool {
+        guard !Task.isCancelled, let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId),
+              !game.isDeleted else { return false }
         let key = Self.normalizedKey(remoteName)
-        if let existing = game.gameSaveStates.first(where: { Self.normalizedKey($0.name) == key }) {
+        let existing = game.gameSaveStates.first(where: { Self.normalizedKey($0.name) == key })
+#if !SIDE_LOAD
+        if let existing {
             Game.change { realm in
                 existing.date = date
                 existing.stateData?.deleteAndClean(realm: realm)
@@ -566,8 +630,9 @@ final class RommLibrary {
                     existing.stateCover = CreamAsset.create(objectID: existing.name, propName: "stateCover", data: cover)
                 }
             }
-            return
+            return existing.stateData != nil
         }
+#endif
         let preferred = Self.deriveStateName(from: remoteName)
         var stateName = preferred
         if Database.realm.object(ofType: GameSaveState.self, forPrimaryKey: stateName) != nil {
@@ -576,6 +641,15 @@ final class RommLibrary {
         if Database.realm.object(ofType: GameSaveState.self, forPrimaryKey: stateName) != nil {
             stateName = "\(gameId)_\(Int(Date().timeIntervalSince1970))_\(preferred)"
         }
+#if SIDE_LOAD
+        do {
+            try installState(game: game, existing: existing, name: stateName, date: date, data: data, cover: cover)
+            return true
+        } catch {
+            Log.debug("[RomM] Cannot store state: \(error)")
+            return false
+        }
+#else
         Game.change { realm in
             guard let game = realm.object(ofType: Game.self, forPrimaryKey: gameId) else { return }
             let state = GameSaveState()
@@ -588,6 +662,8 @@ final class RommLibrary {
             state.stateData = CreamAsset.create(objectID: state.name, propName: "stateData", data: data)
             game.gameSaveStates.append(state)
         }
+        return Database.realm.object(ofType: GameSaveState.self, forPrimaryKey: stateName)?.stateData != nil
+#endif
     }
 
     // MARK: - Push sidecar
@@ -671,6 +747,9 @@ final class RommLibrary {
                                         emulator: nil,
                                         fileName: snapshot.saveURL.lastPathComponent,
                                         fileData: data)
+#if SIDE_LOAD
+            await recordSync(gameId: snapshot.gameId, romId: snapshot.romId, data: data)
+#endif
             Log.debug("[RomM] PUSH save ok romId=\(snapshot.romId)")
         } catch {
             Log.debug("[RomM] upload save failed: \(error)")
@@ -694,6 +773,9 @@ final class RommLibrary {
                                                  fileName: remoteName,
                                                  fileData: data,
                                                  screenshot: screenshot)
+#if SIDE_LOAD
+                await recordSync(gameId: snapshot.gameId, romId: snapshot.romId, data: data, state: remoteName)
+#endif
                 Log.debug("[RomM] PUSH state ok \(remoteName)")
             } catch {
                 Log.debug("[RomM] upload state failed (\(state.name)): \(error)")
@@ -781,6 +863,11 @@ final class RommLibrary {
         if folded.contains("rating pending") && folded.contains("17") { return .RP17 }
         if folded.contains("rating pending") { return .RP }
         return nil
+    }
+
+    private static func safeFileName(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." && name.utf8.count <= 220 &&
+        name.rangeOfCharacter(from: .controlCharacters.union(CharacterSet(charactersIn: "/\\\""))) == nil
     }
 
     private static func normalizedKey(_ raw: String) -> String {
@@ -878,3 +965,285 @@ final class RommLibrary {
         case missingGame
     }
 }
+
+#if SIDE_LOAD
+// MARK: - Automatic save sync
+
+@MainActor
+extension RommLibrary {
+    private struct Link: Codable, Equatable {
+        let serviceId: String
+        let romId: Int
+        let gameId: String
+
+        init?(_ game: Game) {
+            guard !game.isInvalidated, !game.isDeleted, let serviceId = game.rommServiceId,
+                  let romId = game.rommRomId else { return nil }
+            self.serviceId = serviceId
+            self.romId = romId
+            gameId = game.id
+        }
+
+        func key(state: String? = nil) -> String {
+            RommSyncFile.ledgerKey(gameId: gameId, serviceId: serviceId, romId: romId, state: state)
+        }
+    }
+
+    private func enabledGame(_ link: Link) -> Game? {
+#if os(tvOS)
+        guard TVStorage.shared.currentMode?.isTransfer == false else { return nil }
+#endif
+        guard let id = Int(link.serviceId),
+              let service = Database.realm.object(ofType: ImportService.self, forPrimaryKey: id),
+              !service.isDeleted, service.type == .romm, service.rommAutoSyncEnabled,
+              let game = Database.realm.object(ofType: Game.self, forPrimaryKey: link.gameId),
+              Link(game) == link else { return nil }
+        return game
+    }
+
+    func startAutoSync() {
+        guard monitor == nil else { return }
+        let monitor = NWPathMonitor()
+        self.monitor = monitor
+        monitor.pathUpdateHandler = { path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in RommLibrary.shared.flushPending() }
+        }
+        monitor.start(queue: .main)
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                               object: nil, queue: .main) { _ in
+            Task { @MainActor in RommLibrary.shared.flushPending() }
+        }
+        flushPending()
+    }
+
+    func cancelAutoSync(service: ImportService) {
+        pending.removeAll { $0.serviceId == "\(service.id)" }
+        if uploadingLink?.serviceId == "\(service.id)" { uploadTask?.cancel() }
+    }
+
+    /// Return true if this call owns the continuation, including repeated taps.
+    func prepareForPlay(game: Game, completion: @escaping () -> Void) -> Bool {
+        guard launchTask == nil else { return true }
+        guard let link = Link(game), enabledGame(link) != nil else { return false }
+        guard !PlayViewController.isGaming, !manualTransfer else { return true }
+        UIView.makeLoading()
+        let previous = uploadTask
+        let importing = imports[link.gameId]
+        importing?.cancel()
+        let task = Task {
+            _ = await importing?.result
+            await previous?.value
+            try Task.checkCancellation()
+            try await self.syncGame(link, uploading: false)
+        }
+        launchTask = task
+        func finish() {
+            guard self.launchTask == task else { return }
+            self.launchTask = nil
+            UIView.hideLoading()
+            if !PlayViewController.isGaming { completion() }
+        }
+        let timeout = Task {
+            try await Task.sleep(nanoseconds: 8_000_000_000)
+            task.cancel()
+            finish()
+        }
+        Task {
+            do {
+                try await task.value
+            } catch {
+                Log.debug("[RomM] Launching with local data: \(error)")
+            }
+            timeout.cancel()
+            finish()
+        }
+        return true
+    }
+
+    func autoPushAfterPlay(game: Game, durationAtLaunch: Double) {
+        defer { flushPending() }
+        guard let link = Link(game), enabledGame(link) != nil else { return }
+        // Include the partial interval since the last two-minute play timer tick.
+        if let start = game.latestPlayDate {
+            let elapsed = Date().timeIntervalSince1970ms - start.timeIntervalSince1970ms
+            Game.change { _ in
+                game.latestPlayDuration = max(0, elapsed)
+                game.totalPlayDuration = max(game.totalPlayDuration, durationAtLaunch + game.latestPlayDuration)
+            }
+        }
+        if !pending.contains(link) { pending.append(link) }
+    }
+
+    private func flushPending(attempt: Int = 0) {
+#if os(tvOS)
+        guard TVStorage.shared.currentMode?.isTransfer == false else { return }
+#endif
+        guard !pending.isEmpty, launchTask == nil, uploadTask == nil, !manualTransfer,
+              !PlayViewController.isGaming else { return }
+        retryTask?.cancel()
+        let batch = pending
+        var background = UIBackgroundTaskIdentifier.invalid
+        func finish() {
+            guard background != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(background)
+            background = .invalid
+        }
+        background = UIApplication.shared.beginBackgroundTask(withName: "RomMAutoSync") { [weak self] in
+            self?.uploadTask?.cancel()
+            finish()
+        }
+        uploadTask = Task {
+            defer {
+                finish()
+                uploadingLink = nil
+                uploadTask = nil
+            }
+            for link in batch {
+                guard launchTask == nil, !Task.isCancelled, !PlayViewController.isGaming, !manualTransfer else { return }
+                guard pending.contains(link), enabledGame(link) != nil else {
+                    pending.removeAll { $0 == link }
+                    continue
+                }
+                if let importing = imports[link.gameId] {
+                    _ = await importing.result
+                    guard !Task.isCancelled, launchTask == nil, !PlayViewController.isGaming else { return }
+                }
+                uploadingLink = link
+                do {
+                    try await syncGame(link, uploading: true)
+                    pending.removeAll { $0 == link }
+                } catch {
+                    Log.debug("[RomM] Upload deferred for \(link.gameId): \(error)")
+                }
+            }
+            // Keep the queue on disk after short retries. Foreground and path changes resume it.
+            if !pending.isEmpty, !Task.isCancelled, attempt < 2 {
+                retryTask = Task {
+                    do { try await Task.sleep(nanoseconds: attempt == 0 ? 3_000_000_000 : 15_000_000_000) }
+                    catch { return }
+                    self.flushPending(attempt: attempt + 1)
+                }
+            }
+        }
+    }
+
+    private func syncGame(_ link: Link, uploading: Bool) async throws {
+        guard let game = enabledGame(link), let client = makeClient(serviceId: link.serviceId) else {
+            throw CancellationError()
+        }
+        let conflicts = URL(fileURLWithPath: R.Path.FilesSyncConflicts, isDirectory: true)
+        func currentGame() throws -> Game {
+            try Task.checkCancellation()
+            guard !PlayViewController.isGaming, let current = enabledGame(link) else { throw CancellationError() }
+            return current
+        }
+        if game.gameType != ._3ds, game.gameType != .psp {
+            let url = game.gameSaveUrl
+            let saves = try await client.saves(romID: link.romId)
+            let remote = saves.filter { $0.rom_id == link.romId && $0.missing_from_fs != true }.max {
+                ($0.updated_at ?? .distantPast, $0.id) < ($1.updated_at ?? .distantPast, $1.id)
+            }
+            guard Self.safeFileName(url.lastPathComponent) else { throw URLError(.badURL) }
+            let save = RommSyncFile(key: link.key(), name: url.lastPathComponent, localURL: url,
+                                    coverURL: nil, remote: remote, isState: false)
+            guard try currentGame().gameSaveUrl == url else { throw CancellationError() }
+            try await save.sync(client: client, romId: link.romId, uploading: uploading, conflicts: conflicts) { data, _, date in
+                guard try currentGame().gameSaveUrl == url else { throw CancellationError() }
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try data.write(to: url, options: .atomic)
+                try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+            }
+        }
+
+        try Task.checkCancellation()
+        let states = try await client.states(romID: link.romId)
+        var failedState: Error?
+        let locals = try currentGame().gameSaveStates
+        var localByKey = [String: GameSaveState]()
+        for state in locals where !state.isDeleted { localByKey[Self.stateKey(state.name)] = state }
+        var remoteByKey = [String: RommState]()
+        for remote in states where remote.rom_id == link.romId && remote.missing_from_fs != true {
+            guard remote.file_name.hasSuffix(Self.stateFileSuffix), Self.safeFileName(remote.file_name) else { continue }
+            let key = Self.stateKey(remote.file_name)
+            if let existing = remoteByKey[key], (existing.updated_at ?? .distantPast) >= (remote.updated_at ?? .distantPast) { continue }
+            remoteByKey[key] = remote
+        }
+        let keys = uploading ? localByKey.keys.sorted() : remoteByKey.keys.sorted()
+        for key in keys where !key.isEmpty {
+            _ = try currentGame()
+            let local = localByKey[key]
+            guard local?.isInvalidated != true, local?.isDeleted != true else { continue }
+            let remote = remoteByKey[key]
+            guard let name = local?.name ?? remote.map({ Self.deriveStateName(from: $0.file_name) }),
+                  Self.safeFileName(name) else { continue }
+            let fileName = name.hasSuffix(Self.stateFileSuffix) ? name : name + Self.stateFileSuffix
+            let file = RommSyncFile(key: link.key(state: key), name: fileName, localURL: local?.stateData?.filePath,
+                                    coverURL: local?.stateCover?.filePath, remote: remote, isState: true)
+            do {
+                try await file.sync(client: client, romId: link.romId, uploading: uploading, conflicts: conflicts) { data, cover, date in
+                    let game = try currentGame()
+                    guard let remote, local?.isInvalidated != true, local?.isDeleted != true,
+                          game.gameSaveStates.first(where: { Self.stateKey($0.name) == key })?.name == local?.name else {
+                        throw CancellationError()
+                    }
+                    try self.installState(game: game, existing: local, name: Self.deriveStateName(from: remote.file_name),
+                                          date: date, data: data, cover: cover)
+                }
+            } catch {
+                try Task.checkCancellation()
+                failedState = error
+                Log.debug("[RomM] Cannot sync state \(name): \(error)")
+            }
+        }
+        guard uploading else { return }
+        let current = try currentGame()
+        let total = current.totalPlayDuration
+        let delta = Int(total - current.rommPlayDurationPushed)
+        if delta > 0 {
+            try await client.ingestPlaySession(romID: link.romId, durationMs: delta)
+            if let game = Database.realm.object(ofType: Game.self, forPrimaryKey: link.gameId), Link(game) == link {
+                game.rommPlayDurationPushed = total
+            }
+            try? await client.updateLastPlayed(romID: link.romId)
+        }
+        if let failedState { throw failedState }
+    }
+
+    /// Stage the bytes before changing Realm. A failed download must leave the old asset usable.
+    private func installState(game: Game, existing: GameSaveState?, name: String,
+                              date: Date, data: Data, cover: Data?) throws {
+        let realm = Database.realm
+        let state = existing ?? GameSaveState()
+        if existing == nil {
+            guard realm.object(ofType: GameSaveState.self, forPrimaryKey: name) == nil else { throw CancellationError() }
+            state.name = name
+            state.type = .manualSaveState
+        }
+        let asset = state.stateData ?? CreamAsset.reference(fileName: "\(state.name)_stateData")
+        try data.write(to: asset.filePath, options: .atomic)
+        try realm.write {
+            state.date = date
+            if state.stateData == nil { state.stateData = asset }
+            if let cover {
+                let image = state.stateCover ?? CreamAsset.reference(fileName: "\(state.name)_stateCover")
+                if (try? cover.write(to: image.filePath, options: .atomic)) != nil, state.stateCover == nil {
+                    state.stateCover = image
+                }
+            }
+            if existing == nil { game.gameSaveStates.append(state) }
+        }
+    }
+
+    /// Keep punctuation distinct so similarly named slots cannot overwrite each other.
+    private nonisolated static func stateKey(_ name: String) -> String {
+        deriveStateName(from: name).lowercased()
+    }
+
+    private nonisolated func recordSync(gameId: String, romId: Int, data: Data, state: String? = nil) async {
+        let link = await MainActor.run { Database.realm.object(ofType: Game.self, forPrimaryKey: gameId).flatMap(Link.init) }
+        guard !Task.isCancelled, let link, link.romId == romId else { return }
+        UserDefaults.standard.set(data.md5String, forKey: link.key(state: state.map(Self.stateKey)))
+    }
+}
+#endif

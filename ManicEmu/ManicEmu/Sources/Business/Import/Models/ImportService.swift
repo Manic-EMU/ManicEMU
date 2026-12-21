@@ -238,6 +238,14 @@ class ImportService: Object, ObjectUpdatable {
         return provider
     }
     
+#if SIDE_LOAD
+    /// Existing RomM connections default to syncing saves on launch and exit.
+    var rommAutoSyncEnabled: Bool {
+        get { (getExtra(key: ExtraKey.rommAutoSync.rawValue) as? Bool) ?? true }
+        set { updateExtra(key: ExtraKey.rommAutoSync.rawValue, value: newValue) }
+    }
+#endif
+
     func getExtra(key: String) -> Any? {
         if let extras {
             return Self.getExtra(extras: extras, key: key)
