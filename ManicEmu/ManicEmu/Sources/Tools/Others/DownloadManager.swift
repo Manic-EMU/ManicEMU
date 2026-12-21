@@ -12,6 +12,9 @@ import ZipArchive
 
 class DownloadManager {
     static let shared = DownloadManager()
+
+    // Register new tasks and prune unclaimed files on the same queue.
+    static let workspaceQueue = DispatchQueue(label: "DownloadManager.workspace", qos: .utility)
     
     var hasDownloadTask: Bool {
         sessionManager.tasks.filter({ $0.status == .running }).count > 0
@@ -73,7 +76,7 @@ class DownloadManager {
                 DispatchQueue.global().async {
                     for shader in shaders {
                         let desPath = shader.filePath.lastPathComponent == R.Strings.SlangShader ? R.Path.ShaderRetroArchSlang : R.Path.ShaderRetroArchGLSL
-                        SSZipArchive.unzipFile(atPath: shader.filePath, toDestination: desPath, overwrite: true, password: nil, progressHandler: nil) { _, isSuccess, error in
+                        let extracted = SSZipArchive.unzipFile(atPath: shader.filePath, toDestination: desPath, overwrite: true, password: nil, progressHandler: nil) { _, isSuccess, error in
                             DispatchQueue.main.async {
                                 if isSuccess {
                                     NotificationCenter.default.post(name: R.NotificationName.RetroArchShadersDownloadSuccess, object: nil)
@@ -82,8 +85,8 @@ class DownloadManager {
                                 }
                             }
                         }
+                        DownloadManager.finish(shader, in: manager, discardFile: extracted)
                     }
-                    shaders.forEach({ manager.remove($0.url) })
                 }
                 succeededTasks = succeededTasks.filter({
                     $0.filePath.lastPathComponent != R.Strings.SlangShader && $0.filePath.lastPathComponent != R.Strings.GLSLShader
@@ -91,8 +94,8 @@ class DownloadManager {
             }
             
             if succeededTasks.count > 0 {
-                FilesImporter.importFiles(urls: succeededTasks.map({ URL(fileURLWithPath: $0.filePath) }), in: nil) {
-                    succeededTasks.forEach { manager.remove($0.url) }
+                FilesImporter.importFiles(urls: succeededTasks.map({ URL(fileURLWithPath: $0.filePath) }), in: nil) { canDiscardSources in
+                    succeededTasks.forEach { DownloadManager.finish($0, in: manager, discardFile: canDiscardSources) }
                 }
             }
             
@@ -101,9 +104,25 @@ class DownloadManager {
         return manager
     }()
     
+    private static func finish(_ task: DownloadTask, in manager: SessionManager, discardFile: Bool) {
+        manager.remove(task) { removed in
+            guard discardFile else { return }
+            workspaceQueue.async {
+                let name = removed.fileName
+                guard !name.isEmpty, name != ".", name != "..", !name.contains("/"),
+                      !manager.tasks.contains(where: { $0.fileName.lowercased() == name.lowercased() }) else { return }
+                do {
+                    try FileManager.safeRemoveItem(at: URL(fileURLWithPath: removed.filePath))
+                } catch {
+                    Log.debug("Could not remove download (error \((error as NSError).code))")
+                }
+            }
+        }
+    }
+
     func downloads(urls: [URL], fileNames: [String], headers: [String: String]? = nil) {
         NotificationCenter.default.post(name: R.NotificationName.BeginDownload, object: nil)
-        DispatchQueue.global().async {
+        Self.workspaceQueue.async {
             self.sessionManager.multiDownload(urls, headersArray: headers == nil ? nil : urls.map({ _ in headers! }), fileNames: fileNames)
 //            for task in tasks {
 //                task.progress { task in

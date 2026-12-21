@@ -97,41 +97,36 @@ class GameListView: BaseView {
     
     private var coverSizes = [GameType: CGSize]()
     
-    ///选择模式
     var isSelectionMode: Bool { selectionMode != .normalMode }
     var selectionMode: SelectionChangeMode = .normalMode {
         didSet {
-            guard selectionMode != oldValue else { return }
-            for (gameTypeIndex, gameType) in self.sortDatasKeys().enumerated() {
-                if foldedGameTypes[gameType] ?? false {
-                    continue
-                }
-                if let games = (isSearchMode ? searchDatas : normalDatas)[gameType] {
-                    for (gameIndex, _) in games.enumerated() {
-                        switch selectionMode {
-                        case .normalMode, .selectionMode:
-                            if selectionMode == .normalMode {
-                                //退出选择模式的时候 进行复位一次
-                                collectionView.allowsSelection = false
-                                collectionView.allowsMultipleSelection = false
-                                collectionView.allowsSelection = true
-                                collectionView.allowsMultipleSelection = true
-                                UIView.springAnimate { self.bottomToolView.alpha = 0 }
-                            }
-                            if let cell = collectionView.cellForItem(at: IndexPath(row: gameIndex, section: gameTypeIndex)) as? GameCollectionViewCell {
-                                cell.updateViews(isSelect: selectionMode == .normalMode ? false : true)
-                            }
-                        case .selectAll:
-                            collectionView.selectItem(at: IndexPath(row: gameIndex, section: gameTypeIndex), animated: true, scrollPosition: [])
-                            UIView.springAnimate { self.bottomToolView.alpha = 1 }
-                        case .deSelectAll:
-                            collectionView.deselectItem(at: IndexPath(row: gameIndex, section: gameTypeIndex), animated: true)
-                            UIView.springAnimate { self.bottomToolView.alpha = 0 }
-                        }
-                    }
+            // The last search result may already be gone when selection ends.
+            if selectionMode == .normalMode || selectionMode == .deSelectAll {
+                for path in collectionView.indexPathsForSelectedItems ?? [] {
+                    collectionView.deselectItem(at: path, animated: false)
                 }
             }
+            switch selectionMode {
+            case .normalMode, .selectionMode:
+                for case let cell as GameCollectionViewCell in collectionView.visibleCells {
+                    cell.updateViews(isSelect: isSelectionMode)
+                }
+            case .selectAll:
+                for section in 0..<collectionView.numberOfSections {
+                    for item in 0..<collectionView.numberOfItems(inSection: section) {
+                        collectionView.selectItem(at: IndexPath(item: item, section: section), animated: false, scrollPosition: [])
+                    }
+                }
+            case .deSelectAll:
+                break
+            }
+            updateSelectionToolbar()
         }
+    }
+
+    private func updateSelectionToolbar() {
+        let show = isSelectionMode && collectionView.indexPathsForSelectedItems?.isEmpty == false
+        UIView.springAnimate { self.bottomToolView.alpha = show ? 1 : 0 }
     }
     ///选择item回调
     var didListViewSelectionChange: ((_ selectionType: SelectionType) -> Void)?
@@ -324,10 +319,12 @@ class GameListView: BaseView {
                     self.updateDatas()
                     self.collectionView.reloadData()
                     self.reloadIndexView()
-                    if !self.isGamesExist {
-                        UIView.springAnimate { self.bottomToolView.alpha = 0 }
-                        if self.isSelectionMode {
-                            self.selectionMode = .normalMode
+                    if self.isSelectionMode {
+                        if self.totalGamesCountForCurrentMode == 0 {
+                            self.needsUpdateToolViewSelection?()
+                        } else {
+                            self.didListViewSelectionChange?(.selectNone)
+                            self.updateSelectionToolbar()
                         }
                     }
                     self.needToStopManufacturerFilter?()
@@ -564,22 +561,13 @@ class GameListView: BaseView {
         }
     }
     
-    ///构造符合搜索UI展示的数据源
     private func updateSearchDatas() {
-        if let searchString = searchString {
-            searchDatas.removeAll()
-            for (gameTypeSection, gameType) in sortDatasKeys().enumerated() {
-                for game in getGames(at: gameTypeSection) {
-                    if ((game.displayName) + game.fileExtension).contains(searchString, caseSensitive: false) {
-                        var gamesList = searchDatas[gameType]
-                        if gamesList == nil {
-                            gamesList = []
-                            searchDatas[gameType] = gamesList
-                        }
-                        searchDatas[gameType]?.append(game)
-                    }
-                }
+        guard let searchString else { return }
+        searchDatas = normalDatas.compactMapValues { games in
+            let matches = games.filter {
+                ($0.displayName + $0.fileExtension).contains(searchString, caseSensitive: false)
             }
+            return matches.isEmpty ? nil : matches
         }
     }
     
@@ -672,62 +660,41 @@ class GameListView: BaseView {
     
     func searchDatas(string: String, forceSearch: Bool = false) {
         guard forceSearch || searchString != string else { return }
-        //开始搜索前获取已经选中的games
-        let games = collectionView.indexPathsForSelectedItems?.compactMap({ getGame(at: $0) })
-        isSearchMode = false
+        reloadSearchResults(for: string)
+    }
+
+    func stopSearch() {
+        guard isSearchMode else { return }
+        reloadSearchResults(for: nil)
+    }
+
+    private func reloadSearchResults(for string: String?) {
+        let selected = collectionView.indexPathsForSelectedItems?.compactMap { getGame(at: $0) } ?? []
         searchString = string
-        updateSearchDatas()
-        isSearchMode = true
+        isSearchMode = string != nil
+        if isSearchMode {
+            updateSearchDatas()
+        } else {
+            searchDatas.removeAll()
+        }
         collectionView.reloadData { [weak self] in
-            guard let self = self else { return }
-            if let games = games {
-                //重新选中搜索前选中的item
-                games.forEach {
-                    if let indexPath = self.getIndexPath(for: $0) {
-                        self.collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
-                    }
-                }
-                var mode: SelectionType = .selectNone
-                if games.count == self.totalGamesCountForCurrentMode, self.totalGamesCountForCurrentMode > 0 {
-                    mode = .selectAll
-                } else if games.count > 0 {
-                    mode = .selectSome(onlyOne: games.count == 1)
-                }
-                //通知外部 选择类型更新
-                if self.totalGamesCountForCurrentMode > 0 {
-                    self.didListViewSelectionChange?(mode)
+            guard let self, self.isSelectionMode, self.searchString == string else { return }
+            for game in selected where !game.isInvalidated && !game.isDeleted {
+                if let path = self.getIndexPath(for: game), self.foldedGameTypes[game.effectiveGameType] != true {
+                    self.collectionView.selectItem(at: path, animated: false, scrollPosition: [])
                 }
             }
+            let count = self.collectionView.indexPathsForSelectedItems?.count ?? 0
+            var mode: SelectionType = .selectNone
+            if count > 0 {
+                mode = count == self.totalGamesCountForCurrentMode ? .selectAll : .selectSome(onlyOne: count == 1)
+            }
+            self.didListViewSelectionChange?(mode)
+            self.updateSelectionToolbar()
         }
         reloadIndexView()
     }
-    
-    func stopSearch() {
-        if isSearchMode {
-            //停止搜索前获取已经选中的games
-            let games = collectionView.indexPathsForSelectedItems?.compactMap({ getGame(at: $0) })
-            isSearchMode = false
-            searchString = nil
-            searchDatas.removeAll()
-            collectionView.reloadData { [weak self] in
-                guard let self = self else { return }
-                if let games = games {
-                    //重新选中搜索前选中的item
-                    games.forEach { self.collectionView.selectItem(at: self.getIndexPath(for: $0), animated: false, scrollPosition: []) }
-                    var mode: SelectionType = .selectNone
-                    if games.count == self.totalGamesCountForCurrentMode {
-                        mode = .selectAll
-                    } else if games.count > 0 {
-                        mode = .selectSome(onlyOne: games.count == 1)
-                    }
-                    //通知外部 选择类型更新
-                    self.didListViewSelectionChange?(mode)
-                }
-            }
-            reloadIndexView()
-        }
-    }
-    
+
     private func reloadIndexView() {
         let datasCount = (isSearchMode ? searchDatas : normalDatas).count
         if datasCount == 0 {
@@ -866,6 +833,7 @@ extension GameListView: UICollectionViewDataSource {
     
     private func getGames(at section: Int) -> [Game] {
         let gameTypes = sortDatasKeys()
+        guard gameTypes.indices.contains(section) else { return [] }
         let gameType = gameTypes[section]
         if let results = (isSearchMode ? searchDatas : normalDatas)[gameType] {
             return results

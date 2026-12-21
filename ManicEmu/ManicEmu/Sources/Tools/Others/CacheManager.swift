@@ -9,66 +9,87 @@
 import Tiercel
 
 struct CacheManager {
-    static func clear(completion: (()->Void)? = nil) {
-        DispatchQueue.global().async {
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.PasteWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.UploadWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.ShareWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.SMBWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.SaveStateWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.ZipWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.DropWorkSpace))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.ThreeDSStateLoad))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.Screenshot))
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.Temp))
-            try? FileManager.default.createDirectory(atPath: R.Path.Temp, withIntermediateDirectories: true)
-            try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: R.Path.Document.appendingPathComponent("wpkdata")))
-            try? FileManager.default.createDirectory(atPath: R.Path.Screenshot, withIntermediateDirectories: true)
+    private static let workspaces = [
+        R.Path.PasteWorkSpace, R.Path.UploadWorkSpace, R.Path.ShareWorkSpace,
+        R.Path.SMBWorkSpace, R.Path.SaveStateWorkSpace, R.Path.ZipWorkSpace,
+        R.Path.DropWorkSpace, R.Path.ThreeDSStateLoad
+    ]
+
+    static func clear(completion: ((_ remaining: String?, _ failed: Bool) -> Void)? = nil) {
+        DownloadManager.workspaceQueue.async {
             let manager = DownloadManager.shared.sessionManager
-            manager.tasks.filter({ $0.status == .succeeded }).forEach { manager.remove($0.url) }
-            DispatchQueue.main.async {
-                completion?()
-            }
-        }
-    }
-    
-    static var totleSize: String? {
-        let size = folderSize(atPath: R.Path.PasteWorkSpace) +
-        folderSize(atPath: R.Path.UploadWorkSpace) +
-        folderSize(atPath: R.Path.ShareWorkSpace) +
-        folderSize(atPath: R.Path.DownloadWorkSpace) +
-        folderSize(atPath: R.Path.SMBWorkSpace) +
-        folderSize(atPath: R.Path.SaveStateWorkSpace) +
-        folderSize(atPath: R.Path.ZipWorkSpace) +
-        folderSize(atPath: R.Path.ThreeDSStateLoad)
-        return FileType.humanReadableFileSize(size)
-    }
-    
-    static func folderSize(atPath path: String) -> UInt64 {
-        let fileManager = FileManager.default
-        var totalSize: UInt64 = 0
-        
-        guard let contents = try? fileManager.contentsOfDirectory(atPath: path) else {
-            return totalSize
-        }
-        
-        for item in contents {
-            let itemPath = (path as NSString).appendingPathComponent(item)
-            var isDirectory: ObjCBool = false
-            
-            if fileManager.fileExists(atPath: itemPath, isDirectory: &isDirectory) {
-                if isDirectory.boolValue {
-                    // 递归获取子文件夹的大小
-                    totalSize += folderSize(atPath: itemPath)
-                } else {
-                    // 获取文件的大小
-                    if let attributes = try? fileManager.attributesOfItem(atPath: itemPath),
-                       let fileSize = attributes[.size] as? UInt64 {
-                        totalSize += fileSize
-                    }
+            let tasks = manager.tasks
+            var failed = false
+            func remove(_ url: URL) {
+                do {
+                    try FileManager.safeRemoveItem(at: url)
+                } catch {
+                    failed = true
                 }
             }
+
+            // Keep the shared tmp root for URLSession and the zip workspace for pending imports.
+            for path in workspaces where tasks.isEmpty || path != R.Path.ZipWorkSpace {
+                remove(URL(fileURLWithPath: path))
+            }
+            remove(URL(fileURLWithPath: R.Path.Document.appendingPathComponent("wpkdata")))
+            remove(URL(fileURLWithPath: R.Path.Screenshot))
+            do {
+                try FileManager.default.createDirectory(atPath: R.Path.Screenshot, withIntermediateDirectories: true)
+            } catch {
+                failed = true
+            }
+
+            // Completed tasks can still be importing. Leave their files and the task database in place.
+            let protectedNames = Set(tasks.map { $0.fileName.lowercased() })
+            var paths = [manager.cache.downloadFilePath]
+            if tasks.isEmpty {
+                paths.append(manager.cache.downloadTmpPath)
+            }
+            for path in paths {
+                let directory = URL(fileURLWithPath: path, isDirectory: true)
+                do {
+                    for url in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+                        if !protectedNames.contains(url.lastPathComponent.lowercased()) {
+                            remove(url)
+                        }
+                    }
+                } catch {
+                    failed = true
+                }
+            }
+            guard let completion else { return }
+            let remaining = totalSize
+            DispatchQueue.main.async { [failed] in
+                completion(remaining, failed)
+            }
         }
-        return totalSize
+    }
+
+    static func measure(completion: @escaping (String?) -> Void) {
+        DownloadManager.workspaceQueue.async {
+            let size = totalSize
+            DispatchQueue.main.async { completion(size) }
+        }
+    }
+
+    private static var totalSize: String? {
+        let cache = DownloadManager.shared.sessionManager.cache
+        let paths = workspaces + [cache.downloadFilePath, cache.downloadTmpPath]
+        return FileType.humanReadableFileSize(paths.reduce(0) { $0 + folderSize(atPath: $1) })
+    }
+
+    private static func folderSize(atPath path: String) -> UInt64 {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey]
+        guard let files = FileManager.default.enumerator(at: URL(fileURLWithPath: path),
+                                                         includingPropertiesForKeys: Array(keys)) else { return 0 }
+        var total: UInt64 = 0
+        for case let file as URL in files {
+            if let values = try? file.resourceValues(forKeys: keys), values.isRegularFile == true,
+               let size = values.fileSize, size > 0 {
+                total += UInt64(size)
+            }
+        }
+        return total
     }
 }

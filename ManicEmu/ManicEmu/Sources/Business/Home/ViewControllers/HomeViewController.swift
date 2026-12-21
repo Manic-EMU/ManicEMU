@@ -94,6 +94,7 @@ class HomeViewController: BaseViewController {
                 
             case .settings:
                 Log.debug("切换到设置")
+                settingsViewController.settingsListView.refreshCacheSize()
             }
             self.updateLandscapeBackgroundVisible()
             self.activateCurrentTabFocusContext()
@@ -152,6 +153,9 @@ class HomeViewController: BaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+#if SIDE_LOAD
+        RommLibrary.shared.startAutoSync()
+#endif
         view.backgroundColor = UIColor(.dm, light: .white, dark: .black)
         
         self.setupViews()

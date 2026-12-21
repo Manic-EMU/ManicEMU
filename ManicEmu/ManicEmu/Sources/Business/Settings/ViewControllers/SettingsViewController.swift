@@ -21,7 +21,7 @@ class SettingsViewController: BaseViewController {
         return view
     }()
     
-    private let settingsListView = SettingsListView()
+    let settingsListView = SettingsListView()
     
     private lazy var detailContentView: UIView = {
         let view = UIView()

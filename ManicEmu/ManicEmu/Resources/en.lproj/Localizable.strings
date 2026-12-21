@@ -1648,3 +1648,28 @@ Press the controller button to complete mapping...";
 "FigureFailed" = "Couldn’t update the figure. Check the file and try again.";
 "FigureInvalid" = "Some files couldn’t be imported. Check the figure type and file size.";
 "FigureDelete" = "Delete the selected files and their saved data from the figure library? This removes them from all linked games.";
+"PlayCoins" = "Play Coins";
+"PlayCoinsBalance" = "%@ / 300 coins · %@ / 10 today";
+"PlayCoinsDetail" = "Earn 1 coin per 100 steps at launch.";
+"PlayCoinsFileError" = "Couldn’t update Play Coins. Check the 3DS system data.";
+"PlayCoinsUnavailable" = "Step counting is unavailable on this device.";
+
+"RommAutoSyncSaves" = "Auto-Sync Saves";
+"RommServiceOptions" = "RomM Options";
+"ClearCacheFailed" = "Some cached files couldn’t be removed.";
+"SaveStateLoading" = "Loading save state…";
+"SaveStateRequestFailed" = "Couldn’t start loading this save state.";
+
+"ArmsDynamicEE" = "Dynamic EE Cycle Rate";
+"ArmsDynamicEEDetail" = "Temporarily lowers the emulated CPU clock when the game falls behind. Some games may slow down or have timing issues.";
+"ArmsIOPThread" = "Threaded IOP";
+"ArmsIOPThreadDetail" = "Runs the I/O processor on a separate thread on supported devices. Restart the game after changing this setting. Turn it off if a game stalls.";
+"Ps2Performance" = "Performance Overlay";
+"Ps2PerformanceDetail" = "Show emulation speed, video fields per second and CPU usage in the game view.";
+"ArmsSaveTips" = "In Files, open Manic EMU → ARMSX2 → memcards to manage ARMSX2 memory cards.";
+"ArmsUpscaler" = "Display Upscaling";
+"ArmsUpscalerDetail" = "MetalFX scales the final image to fit the screen on supported devices. It only runs when the output is larger than the rendered image.";
+"ArmsTextureScale" = "Texture Upscaling";
+"ArmsTextureScaleDetail" = "RAISR enlarges textures in the background using the CPU. This can slow down emulation. The 4× option uses 2× for larger textures.";
+"ArmsTexturePacks" = "Load Texture Packs";
+"ArmsTexturePacksDetail" = "In Files, put replacement textures in Manic EMU → ARMSX2 → textures → game serial → replacements. Use the game’s disc serial as the folder name.";

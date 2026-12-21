@@ -1,0 +1,6 @@
+framework module ARMSX2 {
+  umbrella header "ARMSX2.h"
+  export *
+
+  module * { export * }
+}

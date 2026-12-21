@@ -577,6 +577,11 @@ extension GameType {
     }
     
     var supportCores: [String] {
+#if (os(iOS) || os(tvOS)) && !SIMULATOR
+        if self == .ps2 {
+            return [EmulationCore.PCSX2.name, EmulationCore.ARMSX2.name]
+        }
+#endif
         if self == .nes {
             return [EmulationCore.Nestopia.name, EmulationCore.Bismuth.name]
         } else if self == .ss {

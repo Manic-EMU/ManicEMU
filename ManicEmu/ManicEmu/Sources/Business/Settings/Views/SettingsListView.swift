@@ -323,6 +323,19 @@ class SettingsListView: BaseView {
         listPageView?.updatePage(getListPage())
     }
     
+    func refreshCacheSize() {
+        CacheManager.measure { [weak self] size in
+            self?.updateCacheSize(size)
+        }
+    }
+
+    private func updateCacheSize(_ size: String?) {
+        guard let row = items[.others]?.firstIndex(where: { $0.type == .clearCache }) else { return }
+        let item = SettingItem(type: .clearCache, cacheSize: size)
+        items[.others]?[row] = item
+        reloadCell(for: item)
+    }
+
     private func reloadCell(for item: SettingItem) {
         var section: SectionIndex? = nil
         var row: Int? = nil
@@ -412,9 +425,12 @@ class SettingsListView: BaseView {
                             
                         case .clearCache:
                             UIView.makeLoading()
-                            CacheManager.clear { [weak self] in
-                                self?.listPageView?.updateCellData(cellData.updateNormalChevron(title: nil), indexPath: indexPath)
+                            CacheManager.clear { [weak self] remaining, failed in
+                                self?.updateCacheSize(remaining)
                                 UIView.hideLoading()
+                                if failed {
+                                    UIView.makeToast(message: R.string.localizable.clearCacheFailed())
+                                }
                             }
                             
                         case .resetTips:

@@ -167,7 +167,7 @@ class SaveStateListView: BaseView {
                                         Game.change { realm in
                                             self.game.gameSaveStates.append(state)
                                         }
-                                        state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.game.defaultCore)
+                                        state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.game.activeCoreIndex)
                                         group.leave()
                                     })
                                 }
@@ -246,12 +246,22 @@ class SaveStateListView: BaseView {
                 //load game with state
                 func loadState() {
                     let supportCores = self.game.gameType.supportCores
-                    let saveSateCore = state.getExtraInt(key: ExtraKey.saveStateCore.rawValue) ?? 0
+                    let saveStateCore = state.getExtraInt(key: ExtraKey.saveStateCore.rawValue) ?? 0
+                    if !game.matchesPS2Core(state) {
+                        let cores = [EmulationCore.PCSX2.name, EmulationCore.ARMSX2.name]
+                        guard cores.indices.contains(saveStateCore) else {
+                            UIView.makeToast(message: R.string.localizable.latestSaveStateUnCompatible())
+                            return
+                        }
+                        UIView.makeAlert(title: R.string.localizable.gameSaveUnCompatibleTitle(),
+                                         detail: R.string.localizable.saveStateCoreUnCompatible(cores[saveStateCore], cores[game.activeCoreIndex]))
+                        return
+                    }
                     if supportCores.count > 0,
-                       saveSateCore != game.defaultCore {
+                       saveStateCore != game.activeCoreIndex {
                         //由不同核心创建的state 需要提示
                         UIView.makeAlert(title: R.string.localizable.gameSaveUnCompatibleTitle(),
-                                         detail: R.string.localizable.saveStateCoreUnCompatible(supportCores[saveSateCore], supportCores[game.defaultCore]),
+                                         detail: R.string.localizable.saveStateCoreUnCompatible(supportCores[saveStateCore], supportCores[game.activeCoreIndex]),
                                          confirmTitle: R.string.localizable.gameSaveStateForceLoad(), confirmAction: {
                             
                             if PlayViewController.isGaming {

@@ -236,20 +236,21 @@ class ApplicationSceneDelegate: UIResponder, UIWindowSceneDelegate {
             let allSupportExtentions = FileType.allSupportFileExtension()
             let fileUrls = URLContexts.map({ $0.url }).filter { $0.scheme == "file" && allSupportExtentions.contains([$0.pathExtension]) }
             if fileUrls.count > 0 {
-                //先复制到本地 确保后续操作有足够权限
+                // Keep security-scoped copies in the same disposable workspace as dropped files.
+                let workspace = URL(fileURLWithPath: R.Path.DropWorkSpace).appendingPathComponent(UUID().uuidString)
                 var newFileUrls = [URL]()
                 for fileUrl in fileUrls {
-                    if #available(iOS 17.0, tvOS 17.0, *) {
-                        guard fileUrl.startAccessingSecurityScopedResource() else {
-                            DispatchQueue.main.async {
-                                UIView.makeToast(message: R.string.localizable.openFilePermissionsLimit(fileUrl.lastPathComponent))
-                            }
-                            continue
+                    let scoped = fileUrl.startAccessingSecurityScopedResource()
+                    if #available(iOS 17.0, tvOS 17.0, *), !scoped {
+                        DispatchQueue.main.async {
+                            UIView.makeToast(message: R.string.localizable.openFilePermissionsLimit(fileUrl.lastPathComponent))
                         }
-                    } else {
-                        let _ = fileUrl.startAccessingSecurityScopedResource()
+                        continue
                     }
-                    let newFileUrl = URL(fileURLWithPath: R.Path.Temp.appendingPathComponent(fileUrl.lastPathComponent))
+                    defer {
+                        if scoped { fileUrl.stopAccessingSecurityScopedResource() }
+                    }
+                    let newFileUrl = workspace.appendingPathComponent(fileUrl.lastPathComponent)
                     do {
                         try FileManager.safeCopyItem(at: fileUrl, to: newFileUrl, shouldReplace: true)
                         newFileUrls.append(newFileUrl)

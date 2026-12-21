@@ -569,7 +569,8 @@ extension _R {
         static let PCSX2DefaultConfig = Resource.appendingPathComponent("pcsx2.ini")
         static let AzaharConfig = Libretro.appendingPathComponent("config/Azahar/Azahar.opt")
         static let AzaharDefaultConfig = Resource.appendingPathComponent("Azahar.opt")
-        /// PCSX2 data root: memory cards, save states, caches and settings.
+        /// Separate memory cards, caches and settings for each native PS2 core.
+        static let ARMSX2 = Document.appendingPathComponent(EmulationCore.ARMSX2.name)
         static let PCSX2 = Document.appendingPathComponent(EmulationCore.PCSX2.name)
         static let MeloCafe = Document.appendingPathComponent(EmulationCore.MeloCafe.name)
         /// Vita3K data root. The emulated memory card lives in `<Vita3K>/vita`.
@@ -1425,11 +1426,14 @@ extension _R {
         static func GamehackingSearch(gameType: GameType, gameName: String) -> URL? {
             guard let searchSystem = gameType.gamehackingSystem else { return nil }
             
-            guard gameName.isEnglishLanguage() else {
-                return Gamehacking.appendingPathComponent("system/\(searchSystem)")
-            }
-            
-            return Gamehacking.appendingPathComponent("system/\(searchSystem)/\(gameName)")
+            let directory = Gamehacking.appendingPathComponent("system/\(searchSystem)")
+            // The site indexes titles separately from region, revision and dump tags.
+            let title = gameName.components(separatedBy: " (").first?
+                .components(separatedBy: " [").first?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !title.isEmpty, title.isEnglishLanguage(), !title.contains("/"),
+                  title != ".", title != ".." else { return directory }
+            return directory.appendingPathComponent(title)
         }
         
         static let SymbianSkinUrl = URL(fileURLWithPath: R.Path.Resource.appendingPathComponent("Symbian.manicskin"))

@@ -25,6 +25,9 @@ import MetalKit
 class PlayViewController: GameViewController {
     //游戏 业务层定义 注意和core里面定义的Game区分
     private let manicGame: Game
+#if SIDE_LOAD
+    private let playDurationAtLaunch: Double
+#endif
     //默认加载的即时存档
     private var loadSaveState: GameSaveState? = nil
     //MARK: 通知定义
@@ -259,6 +262,28 @@ class PlayViewController: GameViewController {
                     return
                 }
                 func launchGameByDismissOtherVC() {
+#if os(iOS) && !targetEnvironment(simulator)
+                    if game.gameType == ._3ds, !game.isAzaharArticBase, !game.isArticBaseHomeMenu, ThreeDSPlayCoins.enabled {
+                        ThreeDSPlayCoins.prepareForLaunch {
+                            guard !game.isInvalidated, !game.isDeleted,
+                                  saveState?.isInvalidated != true, saveState?.isDeleted != true,
+                                  !PlayViewController.isGaming else { return }
+                            syncBeforePlay()
+                        }
+                        return
+                    }
+#endif
+                    syncBeforePlay()
+                }
+                func syncBeforePlay() {
+#if SIDE_LOAD
+                    if RommLibrary.shared.prepareForPlay(game: game, completion: presentGame) { return }
+#endif
+                    presentGame()
+                }
+                func presentGame() {
+                    guard !game.isInvalidated, !game.isDeleted,
+                          saveState?.isInvalidated != true, saveState?.isDeleted != true else { return }
                     holdTabletopPause = true
                     if #available(iOS 27.1, tvOS 27.1, *) {
                         DuoTabletopKit.pauseTabletopForPlay()
@@ -394,6 +419,9 @@ class PlayViewController: GameViewController {
     
     private init(game: Game, saveState: GameSaveState? = nil) {
         manicGame = game
+#if SIDE_LOAD
+        playDurationAtLaunch = game.totalPlayDuration
+#endif
 #if !os(tvOS)
         shortcutsButtonContainer = ShortcutButtonContainerView(game: game)
 #endif
@@ -1028,6 +1056,11 @@ class PlayViewController: GameViewController {
         
         //发送结束游戏通知
         NotificationCenter.default.post(name: R.NotificationName.StopPlayGame, object: nil)
+#if SIDE_LOAD
+        if (isBeingDismissed || isMovingFromParent), !manicGame.isInvalidated {
+            RommLibrary.shared.autoPushAfterPlay(game: manicGame, durationAtLaunch: playDurationAtLaunch)
+        }
+#endif
         
         //取消静音监听
         muteSwitchMonitor.stopMonitoring()
@@ -1261,10 +1294,12 @@ extension PlayViewController {
             } else if let stateData {
                 state.stateData = CreamAsset.create(objectID: state.name, propName: "stateData", data: stateData)
             }
-            let autoSaveStates = self.manicGame.gameSaveStates.where({ $0.type == .autoSaveState }).sorted(by: \GameSaveState.date)
+            let autoSaveStates = self.manicGame.gameSaveStates.where({ $0.type == .autoSaveState && !$0.isDeleted })
+                .sorted(by: \GameSaveState.date)
+                .filter { self.manicGame.matchesPS2Core($0) }
             Game.change { realm in
                 //自动保存的数量最多只能保存AutoSaveGameCount个
-                if autoSaveStates.count >= R.Numbers.AutoSaveGameCount {
+                if (type == .autoSaveState || !self.manicGame.isPCSX2Core), autoSaveStates.count >= R.Numbers.AutoSaveGameCount {
                     let needToDeletes = autoSaveStates.prefix(autoSaveStates.count - R.Numbers.AutoSaveGameCount + 1)
                     CreamAsset.batchDeleteAndClean(assets: needToDeletes.compactMap({ $0.stateCover }), realm: realm)
                     CreamAsset.batchDeleteAndClean(assets: needToDeletes.compactMap({ $0.stateData }), realm: realm)
@@ -1276,7 +1311,7 @@ extension PlayViewController {
                 }
                 self.manicGame.gameSaveStates.append(state)
             }
-            state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.manicGame.defaultCore)
+            state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.manicGame.activeCoreIndex)
             if type == .manualSaveState {
                 self.lastSaveDate = Date.now
                 UIView.makeToast(message: R.string.localizable.gameSaveStateSuccess(), identifier: "gameSaveStateSuccess")
@@ -1354,26 +1389,32 @@ extension PlayViewController {
             return
         }
         
-        if let state = state ?? manicGame.gameSaveStates.last {
-            if manicGame.isCitra3DS {
-                if let citraCore {
-                    let slotFromName = UInt32(state.name.deletingPathExtension.pathExtension)
-                    let slotFromFile = state.stateData.flatMap {
-                        UInt32($0.filePath.lastPathComponent.deletingPathExtension.pathExtension)
-                    }
-                    let slot = slotFromName ?? slotFromFile ?? 1
-                    // Copy into Citra's `{titleId}.{slot:02d}.cst` before the core loads that slot.
-                    if let fileUrl = state.stateData?.filePath {
-                        citraCore.addSaveState(fileUrl: fileUrl, slot: slot)
-                    }
-                    citraCore.loadState(slot)
-                    UIView.makeToast(message: R.string.localizable.gameSaveStateLoadSuccess())
-                    lastLoadDate = Date.now
-                    updateCheatCodes()
-                } else {
+        if let state = state ?? manicGame.latestSaveState(manualOnly: false) {
+            guard !state.isInvalidated, !state.isDeleted else {
+                UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
+                return
+            }
+            if manicGame.gameType == ._3ds {
+                guard let url = state.stateData?.filePath,
+                      let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                      values.isRegularFile == true, (values.fileSize ?? 0) > 0 else {
                     UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
+                    return
                 }
-                
+            }
+            if manicGame.isCitra3DS {
+                let slot = UInt32(state.name.deletingPathExtension.pathExtension)
+                    ?? state.stateData.flatMap { UInt32($0.filePath.lastPathComponent.deletingPathExtension.pathExtension) }
+                    ?? 1
+                guard let fileURL = state.stateData?.filePath,
+                      citraCore?.loadState(from: fileURL, slot: slot) == true else {
+                    UIView.makeToast(message: R.string.localizable.saveStateRequestFailed())
+                    return
+                }
+                // Citra accepts a signal and Azahar queues a task. Neither confirms completion here.
+                UIView.makeToast(message: R.string.localizable.saveStateLoading())
+                lastLoadDate = Date.now
+                updateCheatCodes()
             } else if manicGame.isLibretroType {
                 if let statePath = state.stateData?.filePath.path,
                    LibretroCore.sharedInstance().loadState(statePath) {
@@ -1383,7 +1424,9 @@ extension PlayViewController {
                         UIView.makeToast(message: R.string.localizable.latestSaveStateUnCompatible())
                     } else {
                         resumeEmulationAndHandleAudio()
-                        UIView.makeToast(message: R.string.localizable.gameSaveStateLoadSuccess())
+                        UIView.makeToast(message: manicGame.isAzahar3DS
+                                         ? R.string.localizable.saveStateLoading()
+                                         : R.string.localizable.gameSaveStateLoadSuccess())
                         lastLoadDate = Date.now
                         updateCheatCodes()
                     }
@@ -1412,6 +1455,10 @@ extension PlayViewController {
             } else if let pcsx2Core {
                 guard !isHardcoreMode else {
                     UIView.makeToast(message: R.string.localizable.notAllowHardcore())
+                    return
+                }
+                guard manicGame.matchesPS2Core(state) else {
+                    UIView.makeToast(message: R.string.localizable.latestSaveStateUnCompatible())
                     return
                 }
                 guard let stateUrl = state.stateData?.filePath else {
@@ -1857,7 +1904,8 @@ extension PlayViewController {
     private func updateCheatCodes(firstInit: Bool = false) {
         guard !manicGame.safeMode else { return }
         if manicGame.isPCSX2Core {
-            PS2CheatFile.sync(game: manicGame)
+            // PS2CoreSettings already synced before boot. Scanning again during VM initialization can close the active disc.
+            if !firstInit { PS2CheatFile.sync(game: manicGame) }
             return
         }
         guard !isWFCConnect else { return }
@@ -2707,6 +2755,7 @@ extension PlayViewController {
         skinSwitchBindDatas["toggleControlls"] = manicGame.forceFullSkin
 
         if manicGame.isPCSX2Core {
+            pcsx2Core?.selectCore(for: manicGame)
             PS2CoreSettings.applyBeforeStart(game: manicGame)
             if enableAchievements, manicGame.supportRetroAchievements, let user = AchievementsUser.getUser() {
                 pcsx2Core?.applyRetroAchievements(enabled: true, hardcore: isHardcoreMode, username: user.username, token: user.token)
@@ -2714,6 +2763,7 @@ extension PlayViewController {
                 setupAchievementProgressView()
                 setupAchievementChallengeView()
             } else {
+                isHardcoreMode = false
                 pcsx2Core?.applyRetroAchievements(enabled: false, hardcore: false, username: "", token: "")
             }
         }
@@ -3580,7 +3630,7 @@ extension PlayViewController {
     private func startPCSX2IfNeeded() {
         guard !didStartPCSX2, let pcsx2Core, let gameMetalView, gameMetalView.window != nil else { return }
         view.layoutIfNeeded()
-        // The JIT path stays wired for the VIF/GS recompilers but only opens once PS2 is listed in `supportJit`.
+        // ARMSX2 rechecks the JIT grant before starting its CPU backends.
         let jit = manicGame.supportJit && manicGame.jit && LibretroCore.jitAvailable() && !manicGame.safeMode
         let started = pcsx2Core.start(withGameURL: manicGame.romUrl,
                                       view: gameMetalView,

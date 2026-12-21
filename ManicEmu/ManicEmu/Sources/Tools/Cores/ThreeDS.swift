@@ -701,14 +701,20 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
 #endif
     }
     
-    func addSaveState(fileUrl: URL, slot: UInt32) {
+    func loadState(from fileURL: URL, slot: UInt32) -> Bool {
 #if !SIMULATOR && !os(tvOS)
-        if let path = citraCore.saveStatePathForRunningGame(slot: slot) {
-            try? FileManager.safeCopyItem(at: fileUrl, to: URL(fileURLWithPath: path), shouldReplace: true)
+        guard let path = citraCore.saveStatePathForRunningGame(slot: slot) else { return false }
+        do {
+            try FileManager.safeCopyItem(at: fileURL, to: URL(fileURLWithPath: path), shouldReplace: true)
+            return loadState(slot)
+        } catch {
+            return false
         }
+#else
+        return false
 #endif
     }
-    
+
     func saveState() -> (isSuccess: Bool, path: String) {
 #if !SIMULATOR && !os(tvOS)
         let state = citraCore.saveState()

@@ -332,6 +332,15 @@ extension ImportServiceListView: UICollectionViewDataSource {
             let cell = collectionView.dequeueReusableCell(withClass: ImportServiceListCollectionViewCell.self, for: indexPath)
             let service = services[indexPath.row]
             cell.setData(service: service)
+#if os(tvOS)
+            // The built-in RomM tile adds an account and has no linked games.
+            cell.focusCommands = service.type == .romm && service.realm != nil ? [
+                FocusCommand(key: .a, pressType: .longPress, title: R.string.localizable.rommServiceOptions()) { [weak self] in
+                    guard !service.isInvalidated, !service.isDeleted else { return }
+                    self?.presentServiceLongPressMenu(service)
+                }
+            ] : []
+#endif
             if service.type == .wifi {
                 let enableSelectedEffect = WebServer.shard.isRunning ? true : false
                 cell.enablePressEffect = enableSelectedEffect
@@ -517,25 +526,52 @@ extension ImportServiceListView: UICollectionViewDelegate {
     
     private func presentServiceLongPressMenu(_ service: ImportService) {
         if service.type == .romm {
-            ChevronSheetView.show(cellOptions: [
+            var cells: [ASListPage.Cell] = [
                 .iconTitleChevronCell(icon: .symbol(.arrowDown),
                                       title: R.string.localizable.rommPullFromService()),
                 .iconTitleChevronCell(icon: .symbol(.arrowUp),
-                                      title: R.string.localizable.rommPushToService()),
-                .iconTitleChevronCell(icon: .symbolImage(R.image.delete_iconSymbols(), colors: [R.Color.Red]),
-                                      title: R.string.localizable.importServiceDelete(),
-                                      titleColor: R.Color.Red)
-            ], completion: { [weak self] index in
-                guard let self, let index else { return }
-                switch index {
-                case 0:
-                    self.confirmRommTransfer(service: service, pull: true)
-                case 1:
-                    self.confirmRommTransfer(service: service, pull: false)
-                case 2:
-                    self.deleteImportService(service)
-                default:
-                    break
+                                      title: R.string.localizable.rommPushToService())
+            ]
+#if SIDE_LOAD
+            let autoSyncIndex = cells.count
+            cells.append(.iconTitleDetailSwitchCell(icon: .symbol(.arrowTriangle2Circlepath),
+                                                    title: R.string.localizable.rommAutoSyncSaves(),
+                                                    state: service.rommAutoSyncEnabled ? .on : .off,
+                                                    enablePressEffect: false))
+#endif
+            let deleteIndex = cells.count
+            cells.append(.iconTitleChevronCell(icon: .symbolImage(R.image.delete_iconSymbols(), colors: [R.Color.Red]),
+                                               title: R.string.localizable.importServiceDelete(),
+                                               titleColor: R.Color.Red))
+            func sheetStyle() -> ASSheet.Style {
+                .simpleList(icon: .symbolImage(R.image.ellipsis_iconSymbols()),
+                            title: R.string.localizable.moreSettingTitle(),
+                            options: cells.map { [$0] })
+            }
+            ASSheetView.show(.init(style: sheetStyle()), action: { [weak self] action, update in
+                guard !service.isInvalidated, !service.isDeleted,
+                      let item = action.listPageValue?.normalItemValue else { return .dismiss() }
+                let index = item.indexPath.section
+#if SIDE_LOAD
+                if index == autoSyncIndex {
+                    guard let enabled = item.subActions?.extraValue as? Bool else { return .none }
+                    service.rommAutoSyncEnabled = enabled
+                    if !enabled { RommLibrary.shared.cancelAutoSync(service: service) }
+                    cells[index] = item.cellData.updateNormalSwitch(state: enabled ? .on : .off)
+                    update?(sheetStyle())
+                    return .none
+                }
+#endif
+                return .dismiss { [weak self] in
+                    guard let self, !service.isInvalidated, !service.isDeleted else { return }
+                    switch index {
+                    case 0, 1:
+                        self.confirmRommTransfer(service: service, pull: index == 0)
+                    case deleteIndex:
+                        self.deleteImportService(service)
+                    default:
+                        break
+                    }
                 }
             })
         } else {
@@ -551,6 +587,9 @@ extension ImportServiceListView: UICollectionViewDelegate {
     }
     
     private func deleteImportService(_ service: ImportService) {
+#if SIDE_LOAD
+        if service.type == .romm { RommLibrary.shared.cancelAutoSync(service: service) }
+#endif
         ImportService.change { realm in
             if Settings.defalut.iCloudSyncEnable {
                 service.isDeleted = true
