@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import RealmSwift
+import CryptoKit
 
 /// Device-local lifetime record. Removing a cartridge or signing out of RA keeps it intact.
 final class LocalAchievementRecord: Object {
@@ -21,14 +22,18 @@ final class LocalAchievements {
 
     // MARK: - Cartridge registry
 
+    private static let baseURL = URL(string: "https://games.manicemu.site/achievements/")!
+
     private struct Configuration {
-        init(platform: GameType, consoleID: UInt32 = 5, setID: String, sizes: Set<Int>, md5: Set<String>, manifest: URL? = nil) {
+        init(platform: GameType, consoleID: UInt32 = 5, setID: String, sizes: Set<Int>,
+             md5: Set<String>, version: Int = 0, manifest: URL? = nil) {
             self.platform = platform
             self.consoleID = consoleID
             self.setID = setID
             self.sizes = sizes
-            self.md5 = Set(md5.map { $0.lowercased() })
-            self.manifest = manifest ?? URL(string: "https://games.manicemu.site/achievements/")!
+            self.md5 = md5
+            self.version = version
+            self.manifest = manifest ?? baseURL
                 .appendingPathComponent(setID).appendingPathComponent("manifest.json")
         }
 
@@ -37,6 +42,7 @@ final class LocalAchievements {
         let setID: String
         let sizes: Set<Int>
         let md5: Set<String>
+        let version: Int
         let manifest: URL
 
         func asset(_ name: String) throws -> URL {
@@ -48,57 +54,243 @@ final class LocalAchievements {
         }
     }
 
-    private static let games: [Configuration] = [
+    private static let bundled: [Configuration] = [
         .init(platform: .gba, setID: "ChromaHop", sizes: [176_348],
-              md5: ["bd5606e068dd8087e20b1f51d29308a4"]),
+              md5: ["bd5606e068dd8087e20b1f51d29308a4"], version: 1),
         .init(platform: .gba, setID: "FlipChef", sizes: [50_412],
-              md5: ["e777b83533fe23effa715715ab2baff6"]),
+              md5: ["e777b83533fe23effa715715ab2baff6"], version: 1),
         .init(platform: .gba, setID: "motto-demo", sizes: [21_302_132, 21_597_856, 21_598_108],
               md5: ["e6133a522acb2d08d21862f3759320cb", "7bcb1f8798e92265fbb12c6e8e44aa87",
-                    "fedad44d48a7c32145d19e9569915800"]),
+                    "fedad44d48a7c32145d19e9569915800"], version: 3),
         .init(platform: .gba, setID: "motto", sizes: [33_375_580],
               md5: ["773891fe3de1a84d70aace1171a0ad25", "d8b622b29293474c76ecd647fce1020e",
                     "82e5adf58240208f38f43a595a64d662", "7134474b9e02b552dded5b96c55b26a6",
                     "22abcb43b11dbc4d63f4335ad71761c1", "a83138012877e693fe2d044c389903c2",
-                    "d33fa0c8f5e143a9709b7b19638526bd", "1b206a3945c67054da53b1c5f7e050d4"]),
-        // Earlier cartridges use different RAM layouts but share the full game's unlocks.
-        .init(platform: .gba, setID: "motto", sizes: [29_859_404, 29_860_172, 33_300_604, 33_301_420],
-              md5: ["51ca1b12b74ed91ed89086dde3309990", "d5eaf81f5b8751cffa01ef2f4eb1a1aa",
-                    "dceba9dfc50674f0d864e3563301e43a", "d18a04d1f00dc4215fc631b43d9477f5"],
-              manifest: URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/MottoExclusive/manifest.json")!)
+                    "d33fa0c8f5e143a9709b7b19638526bd", "1b206a3945c67054da53b1c5f7e050d4"], version: 2)
     ]
+
+    // Earlier cartridges use different RAM layouts but share the full game's unlocks.
+    private static let legacy = Configuration(
+        platform: .gba, setID: "motto", sizes: [29_859_404, 29_860_172, 33_300_604, 33_301_420],
+        md5: ["51ca1b12b74ed91ed89086dde3309990", "d5eaf81f5b8751cffa01ef2f4eb1a1aa",
+              "dceba9dfc50674f0d864e3563301e43a", "d18a04d1f00dc4215fc631b43d9477f5"],
+        manifest: URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/MottoExclusive/manifest.json")!)
+
+    // MARK: - Signed game index
+
+    private static let platforms: [String: (GameType, UInt32)] = [
+        "gba": (.gba, 5), "gb": (.gb, 4), "gbc": (.gbc, 6),
+        "nes": (.nes, 7), "snes": (.snes, 3), "md": (.md, 1)
+    ]
+
+    private struct GameIndex: Codable {
+        struct Entry: Codable {
+            let platform, setID: String
+            let manifestVersion: Int
+            let sizes: [Int]
+            let md5: [String]
+        }
+
+        let schemaVersion, version: Int
+        let games: [Entry]
+        var signature: String?
+
+        // The publisher signs compact, sorted JSON containing only ASCII identifiers and integers.
+        func verified() throws -> [Configuration] {
+            guard schemaVersion == 1, version > 0, (1...4096).contains(games.count),
+                  let signature, let bytes = Data(base64Encoded: signature),
+                  let key = Data(base64Encoded: "nmOm+W62/WudAvl7ey2w/aOInentRMveqNYTnzI19HE=") else {
+                throw ResourceError.invalid
+            }
+            var payload = self
+            payload.signature = nil
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys]
+            let signer = try Curve25519.Signing.PublicKey(rawRepresentation: key)
+            guard try signer.isValidSignature(bytes, for: encoder.encode(payload)) else { throw ResourceError.invalid }
+
+            var ids = Set<String>()
+            var hashes = legacy.md5
+            let result = try games.map { game -> Configuration in
+                guard let (platform, consoleID) = platforms[game.platform],
+                      game.setID.range(of: #"^[a-zA-Z0-9_-]{1,80}\z"#, options: .regularExpression) != nil,
+                      ids.insert(game.setID).inserted, game.manifestVersion > 0,
+                      game.sizes.allSatisfy({ $0 > 0 }), !game.md5.isEmpty else { throw ResourceError.invalid }
+                for hash in game.md5 {
+                    guard hash.utf8.count == 32, hash.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+                          hashes.insert(hash).inserted else { throw ResourceError.invalid }
+                }
+                let hints = bundled.first { $0.setID == game.setID }?.sizes ?? []
+                return Configuration(platform: platform, consoleID: consoleID, setID: game.setID,
+                                     sizes: hints.union(game.sizes), md5: Set(game.md5), version: game.manifestVersion)
+            }
+            return result + [legacy]
+        }
+    }
+
+    private struct CachedIndex: Codable {
+        let index: GameIndex
+        let etag: String?
+        let checked: Date
+    }
+
+    private static var games = bundled + [legacy]
+    // Game settings can query support outside the main thread.
+    private static let registryLock = NSLock()
+    private static var registered = lookup(games)
+    private static var byHash: [String: Configuration] {
+        get {
+            registryLock.lock()
+            defer { registryLock.unlock() }
+            return registered
+        }
+        set {
+            registryLock.lock()
+            registered = newValue
+            registryLock.unlock()
+        }
+    }
+
+    private static func lookup(_ games: [Configuration]) -> [String: Configuration] {
+        Dictionary(uniqueKeysWithValues: games.flatMap { game in game.md5.map { ($0, game) } })
+    }
+
+    private var cachedIndex: CachedIndex?
+    private var deferredGames: [Configuration]?
+    private static let checkInterval: TimeInterval = 2 * 60 * 60
+    private var checking = false
+    private var monitoring = false
+    private var lastAttempt: Date?
+
+    private func monitorIndex() {
+        guard !monitoring else { return }
+        monitoring = true
+        if let data = try? Data(contentsOf: Self.cacheURL("index")) {
+            do {
+                let cache = try JSONDecoder().decode(CachedIndex.self, from: data)
+                let games = try cache.index.verified()
+                try Self.validateUpgrade(games)
+                cachedIndex = cache
+                Self.games = games
+                Self.byHash = Self.lookup(games)
+                Log.debug("[LocalAchievements] Cached index v\(cache.index.version)")
+            } catch {
+                Log.debug("[LocalAchievements] Invalid cached index, using bundled games")
+            }
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                               object: nil, queue: .main) { _ in self.refreshIndex() }
+        NotificationCenter.default.addObserver(forName: R.NotificationName.StopPlayGame,
+                                               object: nil, queue: .main) { _ in self.applyDeferredIndex() }
+        refreshIndex()
+    }
+
+    // Published hashes cannot change ownership or lose access to existing progress.
+    private static func validateUpgrade(_ games: [Configuration]) throws {
+        let next = lookup(games)
+        for (hash, current) in byHash {
+            guard let candidate = next[hash], candidate.setID == current.setID,
+                  candidate.platform == current.platform, candidate.version >= current.version else {
+                throw ResourceError.invalid
+            }
+        }
+    }
+
+    private func refreshIndex() {
+        guard !checking else { return }
+        if let checked = cachedIndex?.checked, (0..<Self.checkInterval).contains(Date().timeIntervalSince(checked)) {
+            return
+        }
+        if let lastAttempt, (0..<300).contains(Date().timeIntervalSince(lastAttempt)) { return }
+        lastAttempt = Date()
+        checking = true
+        let cache = cachedIndex
+        Task { @MainActor in
+            defer { checking = false }
+            do {
+                let url = Self.baseURL.appendingPathComponent("index.json")
+                var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+                request.setValue(cache?.etag, forHTTPHeaderField: "If-None-Match")
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard let http = response as? HTTPURLResponse, http.url == url else { throw ResourceError.invalid }
+                let updated: CachedIndex
+                var changes: [Configuration]?
+                if http.statusCode == 304, let cache, cache.etag != nil {
+                    updated = CachedIndex(index: cache.index, etag: cache.etag, checked: Date())
+                } else {
+                    guard http.statusCode == 200, data.count <= 2_097_152 else { throw ResourceError.invalid }
+                    let (index, games) = try await Task.detached {
+                        let index = try JSONDecoder().decode(GameIndex.self, from: data)
+                        return (index, try index.verified())
+                    }.value
+                    guard index.version >= (cache?.index.version ?? 0),
+                          index.version != cache?.index.version || index.signature == cache?.index.signature else {
+                        throw ResourceError.invalid
+                    }
+                    try Self.validateUpgrade(games)
+                    if index.version != cache?.index.version { changes = games }
+                    updated = CachedIndex(index: index, etag: http.value(forHTTPHeaderField: "ETag"), checked: Date())
+                }
+                try Self.writeCache(updated, to: Self.cacheURL("index"))
+                cachedIndex = updated
+                Log.debug("[LocalAchievements] Index HTTP \(http.statusCode) v\(updated.index.version), \(updated.index.games.count) sets")
+                if let changes {
+                    deferredGames = changes
+                    applyDeferredIndex()
+                }
+            } catch {
+                Log.debug("[LocalAchievements] Keeping current index: \(error)")
+            }
+        }
+    }
+
+    private func applyDeferredIndex() {
+        guard let next = deferredGames, !PlayViewController.isGaming else { return }
+        deferredGames = nil
+        let previous = Self.byHash
+        Self.games = next
+        Self.byHash = Self.lookup(next)
+        let changed = next.filter { game in
+            game.md5.contains { previous[$0]?.version != game.version || previous[$0]?.sizes != game.sizes }
+        }
+        Self.scan(changed, updating: true)
+    }
 
     private static let worker = DispatchQueue(label: "com.aoshuang.manicemu.local-achievements", qos: .userInitiated)
     private static func key(_ id: String) -> String { "LocalAchievements.rom." + id }
 
     /// Cells only query the local index. Launch and list entry verify the current file.
     private func digest(_ game: Game) -> String? {
-        guard Self.games.contains(where: { $0.platform == game.gameType }),
-              let value = UserDefaults.standard.string(forKey: Self.key(game.id)),
-              Self.games.contains(where: { $0.platform == game.gameType && $0.md5.contains(value) }) else { return nil }
+        guard let value = UserDefaults.standard.string(forKey: Self.key(game.id)),
+              Self.byHash[value]?.platform == game.gameType, game.isLibretroType else { return nil }
         return value
     }
 
     func supports(_ game: Game) -> Bool { digest(game) != nil }
 
-    private static func index(_ game: Game, libraryScan: Bool = false, completion: (() -> Void)? = nil) {
-        let candidates = games.filter { $0.platform == game.gameType }
-        guard !candidates.isEmpty else { completion?(); return }
+    private static func index(_ game: Game, candidates: [Configuration]? = nil, updating: Bool = false,
+                              completion: (() -> Void)? = nil) {
+        let platform = game.gameType
+        guard candidates != nil || games.contains(where: { $0.platform == platform }) else { completion?(); return }
         let id = game.id, url = game.romUrl
         worker.async {
-            // Sizes are hints for background scans. Variant manifests only guarantee MD5.
-            let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
-            let indexed = UserDefaults.standard.string(forKey: key(id)) != nil
-            if let size, !libraryScan || indexed || candidates.contains(where: { $0.sizes.contains(size) }) {
-                let hash = BitBopKit.fileDigest(at: url)?.map { String(format: "%02x", $0) }.joined()
-                if let hash, candidates.contains(where: { $0.md5.contains(hash) }) {
-                    UserDefaults.standard.set(hash, forKey: key(id))
-                } else if indexed {
-                    UserDefaults.standard.removeObject(forKey: key(id))
-                }
+            if let candidates {
+                let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+                let hash = UserDefaults.standard.string(forKey: key(id))
+                guard candidates.contains(where: { entry in
+                    if let hash { return entry.md5.contains(hash) }
+                    // Unknown variant sizes get a one-time scan when a new set arrives.
+                    return (updating && entry.md5.count > entry.sizes.count) || size.map(entry.sizes.contains) == true
+                }) else { return }
             }
+            let hash = BitBopKit.fileDigest(at: url)?.map { String(format: "%02x", $0) }.joined()
             DispatchQueue.main.async {
                 guard !game.isInvalidated, !game.isDeleted else { return }
+                if let hash, byHash[hash]?.platform == platform {
+                    UserDefaults.standard.set(hash, forKey: key(id))
+                } else if UserDefaults.standard.object(forKey: key(id)) != nil {
+                    UserDefaults.standard.removeObject(forKey: key(id))
+                }
                 if let completion { completion() }
                 else if shared.supports(game), !game.safeMode, game.enableAchievements { shared.prepare(game) {} }
             }
@@ -106,8 +298,8 @@ final class LocalAchievements {
     }
 
     static func indexImportedGame(_ game: Game) {
-        guard games.contains(where: { $0.platform == game.gameType }) else { return }
-        // The main Realm may still be on a version from before the import committed.
+        // Resolve after the importing Realm commits. The registry is owned by the main thread.
+        guard platforms.values.contains(where: { $0.0 == game.gameType }) else { return }
         let reference = ThreadSafeReference(to: game)
         DispatchQueue.main.async {
             if let game = Database.realm.resolve(reference), !game.isDeleted { index(game) }
@@ -115,9 +307,14 @@ final class LocalAchievements {
     }
 
     static func indexLibrary() {
-        for platform in Set(games.map(\.platform)) {
+        shared.monitorIndex()
+        scan(games)
+    }
+
+    private static func scan(_ entries: [Configuration], updating: Bool = false) {
+        for (platform, candidates) in Dictionary(grouping: entries, by: { $0.platform }) {
             for game in Database.realm.objects(Game.self).where({ !$0.isDeleted && $0.gameType == platform }) {
-                index(game, libraryScan: true)
+                index(game, candidates: candidates, updating: updating)
             }
         }
     }
@@ -214,6 +411,8 @@ final class LocalAchievements {
 
     /// Resolve candidates before any RA login, metadata request or core configuration.
     func resolve(_ game: Game, forPlay: Bool = false, completion: @escaping () -> Void) {
+        applyDeferredIndex()
+        if monitoring { refreshIndex() }
         Self.index(game) {
             guard self.supports(game), !forPlay || (!game.safeMode && game.enableAchievements),
                   self.pack(for: game) == nil else { completion(); return }
@@ -227,25 +426,37 @@ final class LocalAchievements {
     }
 
     private func prepare(_ game: Game, completion: @escaping () -> Void) {
-        guard let hash = digest(game), let config = Self.games.first(where: { $0.md5.contains(hash) }) else {
+        guard let hash = digest(game), let config = Self.byHash[hash] else {
             completion()
             return
         }
-        if packs[hash] != nil { completion(); return }
+        if let pack = packs[hash], pack.version >= config.version || pending[hash] != nil {
+            completion()
+            return
+        }
         if pending[hash] != nil { pending[hash]?.append(completion); return }
         pending[hash] = [completion]
         Task { @MainActor in
+            defer {
+                self.pending[hash] = nil
+                if let current = Self.byHash[hash], current.version > config.version,
+                   !game.isInvalidated, !game.isDeleted {
+                    self.prepare(game) {}
+                }
+            }
             let cache = Self.cacheURL(hash)
             let cached = await Task.detached {
                 try? Pack(JSONDecoder().decode(Resources.self, from: Data(contentsOf: cache)), config: config, hash: hash)
             }.value
             if let cached {
                 self.finish(hash, pack: cached)
+                if config.version > 0, cached.version >= config.version { return }
             }
             let updated = await Task.detached { () -> (Pack, Resources)? in
                 do {
                     let manifest: Manifest = try await Self.fetch(config.manifest)
                     let (set, variant) = try manifest.match(hash)
+                    guard set.id == config.setID, manifest.version >= config.version else { throw ResourceError.invalid }
                     if let cached {
                         guard manifest.version > cached.version, set.id == cached.set.id else { return nil }
                     }
@@ -268,10 +479,14 @@ final class LocalAchievements {
         }
     }
 
+    private static func writeCache(_ value: some Encodable, to url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(value).write(to: url, options: .atomic)
+    }
+
     private static func save(_ resources: Resources, to url: URL) {
         do {
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(resources).write(to: url, options: .atomic)
+            try writeCache(resources, to: url)
         } catch {
             Log.error("[LocalAchievements] Cannot cache resources: \(error)")
         }
@@ -279,7 +494,8 @@ final class LocalAchievements {
 
     private func finish(_ hash: String, pack: Pack?) {
         packs[hash] = pack
-        let callbacks = pending.removeValue(forKey: hash) ?? []
+        let callbacks = pending[hash] ?? []
+        pending[hash] = []
         callbacks.forEach { $0() }
     }
 
