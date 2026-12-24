@@ -22,16 +22,19 @@ final class LocalAchievements {
     // MARK: - Cartridge registry
 
     private struct Configuration {
-        init(platform: GameType, consoleID: UInt32 = 5, sizes: Set<Int> = [], md5: Set<String>, manifest: URL) {
+        init(platform: GameType, consoleID: UInt32 = 5, setID: String, sizes: Set<Int>, md5: Set<String>, manifest: URL? = nil) {
             self.platform = platform
             self.consoleID = consoleID
+            self.setID = setID
             self.sizes = sizes
             self.md5 = Set(md5.map { $0.lowercased() })
-            self.manifest = manifest
+            self.manifest = manifest ?? URL(string: "https://games.manicemu.site/achievements/")!
+                .appendingPathComponent(setID).appendingPathComponent("manifest.json")
         }
 
         let platform: GameType
         let consoleID: UInt32
+        let setID: String
         let sizes: Set<Int>
         let md5: Set<String>
         let manifest: URL
@@ -46,11 +49,22 @@ final class LocalAchievements {
     }
 
     private static let games: [Configuration] = [
-        .init(platform: .gba, consoleID: 5,
-              sizes: [29_859_404, 29_860_172, 33_300_604, 33_301_420, 21_302_132, 21_597_856],
+        .init(platform: .gba, setID: "ChromaHop", sizes: [176_348],
+              md5: ["bd5606e068dd8087e20b1f51d29308a4"]),
+        .init(platform: .gba, setID: "FlipChef", sizes: [50_412],
+              md5: ["e777b83533fe23effa715715ab2baff6"]),
+        .init(platform: .gba, setID: "motto-demo", sizes: [21_302_132, 21_597_856, 21_598_108],
+              md5: ["e6133a522acb2d08d21862f3759320cb", "7bcb1f8798e92265fbb12c6e8e44aa87",
+                    "fedad44d48a7c32145d19e9569915800"]),
+        .init(platform: .gba, setID: "motto", sizes: [33_375_580],
+              md5: ["773891fe3de1a84d70aace1171a0ad25", "d8b622b29293474c76ecd647fce1020e",
+                    "82e5adf58240208f38f43a595a64d662", "7134474b9e02b552dded5b96c55b26a6",
+                    "22abcb43b11dbc4d63f4335ad71761c1", "a83138012877e693fe2d044c389903c2",
+                    "d33fa0c8f5e143a9709b7b19638526bd", "1b206a3945c67054da53b1c5f7e050d4"]),
+        // Earlier cartridges use different RAM layouts but share the full game's unlocks.
+        .init(platform: .gba, setID: "motto", sizes: [29_859_404, 29_860_172, 33_300_604, 33_301_420],
               md5: ["51ca1b12b74ed91ed89086dde3309990", "d5eaf81f5b8751cffa01ef2f4eb1a1aa",
-                    "dceba9dfc50674f0d864e3563301e43a", "d18a04d1f00dc4215fc631b43d9477f5",
-                    "e6133a522acb2d08d21862f3759320cb", "7bcb1f8798e92265fbb12c6e8e44aa87"],
+                    "dceba9dfc50674f0d864e3563301e43a", "d18a04d1f00dc4215fc631b43d9477f5"],
               manifest: URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/MottoExclusive/manifest.json")!)
     ]
 
@@ -67,18 +81,20 @@ final class LocalAchievements {
 
     func supports(_ game: Game) -> Bool { digest(game) != nil }
 
-    private static func index(_ game: Game, completion: (() -> Void)? = nil) {
+    private static func index(_ game: Game, libraryScan: Bool = false, completion: (() -> Void)? = nil) {
         let candidates = games.filter { $0.platform == game.gameType }
         guard !candidates.isEmpty else { completion?(); return }
         let id = game.id, url = game.romUrl
         worker.async {
-            if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-                let possible = candidates.filter { $0.sizes.isEmpty || $0.sizes.contains(size) }
-                if possible.isEmpty {
-                    if UserDefaults.standard.object(forKey: key(id)) != nil { UserDefaults.standard.removeObject(forKey: key(id)) }
-                } else if let hash = BitBopKit.fileDigest(at: url)?.map({ String(format: "%02x", $0) }).joined() {
-                    let supported = possible.contains { $0.md5.contains(hash) }
-                    UserDefaults.standard.set(supported ? hash : nil, forKey: key(id))
+            // Sizes are hints for background scans. Variant manifests only guarantee MD5.
+            let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            let indexed = UserDefaults.standard.string(forKey: key(id)) != nil
+            if let size, !libraryScan || indexed || candidates.contains(where: { $0.sizes.contains(size) }) {
+                let hash = BitBopKit.fileDigest(at: url)?.map { String(format: "%02x", $0) }.joined()
+                if let hash, candidates.contains(where: { $0.md5.contains(hash) }) {
+                    UserDefaults.standard.set(hash, forKey: key(id))
+                } else if indexed {
+                    UserDefaults.standard.removeObject(forKey: key(id))
                 }
             }
             DispatchQueue.main.async {
@@ -91,16 +107,17 @@ final class LocalAchievements {
 
     static func indexImportedGame(_ game: Game) {
         guard games.contains(where: { $0.platform == game.gameType }) else { return }
-        let id = game.id
+        // The main Realm may still be on a version from before the import committed.
+        let reference = ThreadSafeReference(to: game)
         DispatchQueue.main.async {
-            if let game = Database.realm.object(ofType: Game.self, forPrimaryKey: id) { index(game) }
+            if let game = Database.realm.resolve(reference), !game.isDeleted { index(game) }
         }
     }
 
     static func indexLibrary() {
         for platform in Set(games.map(\.platform)) {
             for game in Database.realm.objects(Game.self).where({ !$0.isDeleted && $0.gameType == platform }) {
-                index(game)
+                index(game, libraryScan: true)
             }
         }
     }
@@ -166,7 +183,7 @@ final class LocalAchievements {
             let (set, _) = try data.manifest.match(hash)
             let rules = data.rules.achievements
             let ids = Set(data.catalog.map(\.id))
-            guard data.manifest.platform == config.platform.rawValue.components(separatedBy: ".").last,
+            guard set.id == config.setID, data.manifest.platform == config.platform.rawValue.components(separatedBy: ".").last,
                   !ids.isEmpty, ids.count <= 512, ids.count == data.catalog.count,
                   rules.count == ids.count, Set(rules.map(\.id)) == ids,
                   data.catalog.allSatisfy({ (1...Int(UInt32.max)).contains($0.id) &&
@@ -381,7 +398,9 @@ final class LocalAchievements {
         item.hardcoreDate = record?.hardcoreDate
         item.softcoreDate = record?.softcoreDate
         item.selectMode(hardcore: session?.hardcore ?? false)
-        item.isProgression = award.category == "progression"
+        // The shared badge UI combines both flags for a win condition.
+        item.isProgression = award.category == "progression" || award.category == "win_condition"
+        item.isMissable = award.category == "missable" || award.category == "win_condition"
         if let session, session.pack.set.id == pack.set.id, let (value, target) = session.measured[award.id] {
             item.measuredProgress = "\(value)/\(target)"
             item.measuredPercent = CGFloat(value) * 100 / CGFloat(target)
