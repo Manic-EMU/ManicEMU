@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "games": [
+    {
+      "platform": "gba",
+      "setID": "motto",
+      "manifestVersion": 0,
+      "manifestFolders": [
+        "GBA",
+        "Motto - Quest for Adventure",
+        "MottoExclusive"
+      ],
+      "sizes": [
+        29859404,
+        29860172,
+        33300604,
+        33301420
+      ],
+      "md5": [
+        "51ca1b12b74ed91ed89086dde3309990",
+        "d18a04d1f00dc4215fc631b43d9477f5",
+        "d5eaf81f5b8751cffa01ef2f4eb1a1aa",
+        "dceba9dfc50674f0d864e3563301e43a"
+      ]
+    },
+    {
+      "platform": "gba",
+      "setID": "motto-demo",
+      "manifestVersion": 3,
+      "sizes": [
+        21597856
+      ],
+      "md5": [
+        "7bcb1f8798e92265fbb12c6e8e44aa87"
+      ]
+    }
+  ],
+  "signature": "phhtTq0EhgQRIOkMnNdIyZT9ySkDX/fYo8xPj+6j7gvWXuT1zhk+Nn9hg179mvz8JHoi8QyOq4Nfgnt8KmWcCw=="
+}
