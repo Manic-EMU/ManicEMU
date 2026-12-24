@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import RealmSwift
 import CryptoKit
+import ZIPFoundation
 
 /// Device-local lifetime record. Removing a cartridge or signing out of RA keeps it intact.
 final class LocalAchievementRecord: Object {
@@ -25,18 +26,6 @@ final class LocalAchievements {
     private static let baseURL = URL(string: "https://games.manicemu.site/achievements/")!
 
     private struct Configuration {
-        init(platform: GameType, consoleID: UInt32 = 5, setID: String, sizes: Set<Int>,
-             md5: Set<String>, version: Int = 0, manifest: URL? = nil) {
-            self.platform = platform
-            self.consoleID = consoleID
-            self.setID = setID
-            self.sizes = sizes
-            self.md5 = md5
-            self.version = version
-            self.manifest = manifest ?? baseURL
-                .appendingPathComponent(setID).appendingPathComponent("manifest.json")
-        }
-
         let platform: GameType
         let consoleID: UInt32
         let setID: String
@@ -54,28 +43,6 @@ final class LocalAchievements {
         }
     }
 
-    private static let bundled: [Configuration] = [
-        .init(platform: .gba, setID: "ChromaHop", sizes: [176_348],
-              md5: ["bd5606e068dd8087e20b1f51d29308a4"], version: 1),
-        .init(platform: .gba, setID: "FlipChef", sizes: [50_412],
-              md5: ["e777b83533fe23effa715715ab2baff6"], version: 1),
-        .init(platform: .gba, setID: "motto-demo", sizes: [21_302_132, 21_597_856, 21_598_108],
-              md5: ["e6133a522acb2d08d21862f3759320cb", "7bcb1f8798e92265fbb12c6e8e44aa87",
-                    "fedad44d48a7c32145d19e9569915800"], version: 3),
-        .init(platform: .gba, setID: "motto", sizes: [33_375_580],
-              md5: ["773891fe3de1a84d70aace1171a0ad25", "d8b622b29293474c76ecd647fce1020e",
-                    "82e5adf58240208f38f43a595a64d662", "7134474b9e02b552dded5b96c55b26a6",
-                    "22abcb43b11dbc4d63f4335ad71761c1", "a83138012877e693fe2d044c389903c2",
-                    "d33fa0c8f5e143a9709b7b19638526bd", "1b206a3945c67054da53b1c5f7e050d4"], version: 2)
-    ]
-
-    // Earlier cartridges use different RAM layouts but share the full game's unlocks.
-    private static let legacy = Configuration(
-        platform: .gba, setID: "motto", sizes: [29_859_404, 29_860_172, 33_300_604, 33_301_420],
-        md5: ["51ca1b12b74ed91ed89086dde3309990", "d5eaf81f5b8751cffa01ef2f4eb1a1aa",
-              "dceba9dfc50674f0d864e3563301e43a", "d18a04d1f00dc4215fc631b43d9477f5"],
-        manifest: URL(string: "https://games.manicemu.site/GBA/Motto%20-%20Quest%20for%20Adventure/MottoExclusive/manifest.json")!)
-
     // MARK: - Signed game index
 
     private static let platforms: [String: (GameType, UInt32)] = [
@@ -87,6 +54,7 @@ final class LocalAchievements {
         struct Entry: Codable {
             let platform, setID: String
             let manifestVersion: Int
+            let manifestFolders: [String]?
             let sizes: [Int]
             let md5: [String]
         }
@@ -96,7 +64,7 @@ final class LocalAchievements {
         var signature: String?
 
         // The publisher signs compact, sorted JSON containing only ASCII identifiers and integers.
-        func verified() throws -> [Configuration] {
+        func verified(allowLegacyPaths: Bool = false) throws -> [Configuration] {
             guard schemaVersion == 1, version > 0, (1...4096).contains(games.count),
                   let signature, let bytes = Data(base64Encoded: signature),
                   let key = Data(base64Encoded: "nmOm+W62/WudAvl7ey2w/aOInentRMveqNYTnzI19HE=") else {
@@ -110,21 +78,60 @@ final class LocalAchievements {
             guard try signer.isValidSignature(bytes, for: encoder.encode(payload)) else { throw ResourceError.invalid }
 
             var ids = Set<String>()
-            var hashes = legacy.md5
-            let result = try games.map { game -> Configuration in
+            var hashes = Set<String>()
+            return try games.map { game -> Configuration in
                 guard let (platform, consoleID) = platforms[game.platform],
                       game.setID.range(of: #"^[a-zA-Z0-9_-]{1,80}\z"#, options: .regularExpression) != nil,
-                      ids.insert(game.setID).inserted, game.manifestVersion > 0,
+                      ids.insert(game.setID).inserted,
                       game.sizes.allSatisfy({ $0 > 0 }), !game.md5.isEmpty else { throw ResourceError.invalid }
                 for hash in game.md5 {
                     guard hash.utf8.count == 32, hash.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
                           hashes.insert(hash).inserted else { throw ResourceError.invalid }
                 }
-                let hints = bundled.first { $0.setID == game.setID }?.sizes ?? []
+                let directory: URL
+                if let folders = game.manifestFolders {
+                    guard allowLegacyPaths, game.manifestVersion == 0, !folders.isEmpty,
+                          folders.allSatisfy({ $0.range(of: #"^[a-zA-Z0-9 _-]{1,128}\z"#, options: .regularExpression) != nil })
+                    else { throw ResourceError.invalid }
+                    directory = folders.reduce(baseURL.deletingLastPathComponent()) { $0.appendingPathComponent($1) }
+                } else {
+                    guard game.manifestVersion > 0 else { throw ResourceError.invalid }
+                    directory = baseURL.appendingPathComponent(game.setID)
+                }
                 return Configuration(platform: platform, consoleID: consoleID, setID: game.setID,
-                                     sizes: hints.union(game.sizes), md5: Set(game.md5), version: game.manifestVersion)
+                                     sizes: Set(game.sizes), md5: Set(game.md5), version: game.manifestVersion,
+                                     manifest: directory.appendingPathComponent("manifest.json"))
             }
-            return result + [legacy]
+        }
+    }
+
+    private static func bundledData(_ name: String) throws -> Data {
+        let path = "LocalAchievements/\(name)"
+        let file = URL(fileURLWithPath: R.Path.Resource).appendingPathComponent(path)
+        #if !os(tvOS)
+        // Same-build installs may still have an older unpacked System.bundle.
+        if !FileManager.default.fileExists(atPath: file.path),
+           let url = Bundle.main.url(forResource: "System", withExtension: "core") {
+            let archive = try Archive(url: url, accessMode: .read)
+            guard let entry = archive[path], entry.uncompressedSize <= 2_097_152 else { throw ResourceError.invalid }
+            var data = Data()
+            _ = try archive.extract(entry) { data.append($0) }
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: file, options: .atomic)
+            return data
+        }
+        #endif
+        return try Data(contentsOf: file)
+    }
+
+    private static func bundledIndex(_ name: String) -> (version: Int, games: [Configuration]) {
+        do {
+            let data = try bundledData(name)
+            let index = try JSONDecoder().decode(GameIndex.self, from: data)
+            return (index.version, try index.verified(allowLegacyPaths: name == "legacy.json"))
+        } catch {
+            Log.error("[LocalAchievements] Cannot load \(name): \(error)")
+            return (0, [])
         }
     }
 
@@ -134,7 +141,11 @@ final class LocalAchievements {
         let checked: Date
     }
 
-    private static var games = bundled + [legacy]
+    // Loaded after ResourcesKit has installed System.core. A broken resource must not block recovery.
+    private static let bundled = bundledIndex("index.json")
+    private static let legacy = bundledIndex("legacy.json").games
+    private static var games = bundled.games
+
     // Game settings can query support outside the main thread.
     private static let registryLock = NSLock()
     private static var registered = lookup(games)
@@ -152,7 +163,12 @@ final class LocalAchievements {
     }
 
     private static func lookup(_ games: [Configuration]) -> [String: Configuration] {
-        Dictionary(uniqueKeysWithValues: games.flatMap { game in game.md5.map { ($0, game) } })
+        // A current entry takes precedence over an overlapping legacy size hint.
+        var result = Dictionary(uniqueKeysWithValues: legacy.flatMap { game in game.md5.map { ($0, game) } })
+        for game in games {
+            for hash in game.md5 { result[hash] = game }
+        }
+        return result
     }
 
     private var cachedIndex: CachedIndex?
@@ -165,9 +181,11 @@ final class LocalAchievements {
     private func monitorIndex() {
         guard !monitoring else { return }
         monitoring = true
+        Log.debug("[LocalAchievements] Bundled index v\(Self.bundled.version), \(Self.byHash.count) ROMs")
         if let data = try? Data(contentsOf: Self.cacheURL("index")) {
             do {
                 let cache = try JSONDecoder().decode(CachedIndex.self, from: data)
+                guard cache.index.version >= Self.bundled.version else { throw ResourceError.invalid }
                 let games = try cache.index.verified()
                 try Self.validateUpgrade(games)
                 cachedIndex = cache
@@ -223,7 +241,7 @@ final class LocalAchievements {
                         let index = try JSONDecoder().decode(GameIndex.self, from: data)
                         return (index, try index.verified())
                     }.value
-                    guard index.version >= (cache?.index.version ?? 0),
+                    guard index.version >= (cache?.index.version ?? Self.bundled.version),
                           index.version != cache?.index.version || index.signature == cache?.index.signature else {
                         throw ResourceError.invalid
                     }
@@ -271,7 +289,8 @@ final class LocalAchievements {
     private static func index(_ game: Game, candidates: [Configuration]? = nil, updating: Bool = false,
                               completion: (() -> Void)? = nil) {
         let platform = game.gameType
-        guard candidates != nil || games.contains(where: { $0.platform == platform }) else { completion?(); return }
+        guard candidates != nil || games.contains(where: { $0.platform == platform })
+                || legacy.contains(where: { $0.platform == platform }) else { completion?(); return }
         let id = game.id, url = game.romUrl
         worker.async {
             if let candidates {
@@ -308,7 +327,7 @@ final class LocalAchievements {
 
     static func indexLibrary() {
         shared.monitorIndex()
-        scan(games)
+        scan(games + legacy)
     }
 
     private static func scan(_ entries: [Configuration], updating: Bool = false) {

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "games": [
+    {
+      "platform": "gba",
+      "setID": "ChromaHop",
+      "manifestVersion": 1,
+      "sizes": [
+        176348
+      ],
+      "md5": [
+        "bd5606e068dd8087e20b1f51d29308a4"
+      ]
+    },
+    {
+      "platform": "gba",
+      "setID": "FlipChef",
+      "manifestVersion": 1,
+      "sizes": [
+        50412
+      ],
+      "md5": [
+        "e777b83533fe23effa715715ab2baff6"
+      ]
+    },
+    {
+      "platform": "gba",
+      "setID": "motto",
+      "manifestVersion": 2,
+      "sizes": [
+        33375580
+      ],
+      "md5": [
+        "1b206a3945c67054da53b1c5f7e050d4",
+        "22abcb43b11dbc4d63f4335ad71761c1",
+        "7134474b9e02b552dded5b96c55b26a6",
+        "773891fe3de1a84d70aace1171a0ad25",
+        "82e5adf58240208f38f43a595a64d662",
+        "a83138012877e693fe2d044c389903c2",
+        "d33fa0c8f5e143a9709b7b19638526bd",
+        "d8b622b29293474c76ecd647fce1020e"
+      ]
+    },
+    {
+      "platform": "gba",
+      "setID": "motto-demo",
+      "manifestVersion": 3,
+      "sizes": [
+        21302132,
+        21598108
+      ],
+      "md5": [
+        "7bcb1f8798e92265fbb12c6e8e44aa87",
+        "e6133a522acb2d08d21862f3759320cb",
+        "fedad44d48a7c32145d19e9569915800"
+      ]
+    }
+  ],
+  "signature": "97MwxjO9jxjmluL+HZssW9ql0zTvI3VH2rmd3U//2yzRTgXIa/F7p6g6HWLFnMwR+s8eysEd22ByJ7J9B6t1AA=="
+}
