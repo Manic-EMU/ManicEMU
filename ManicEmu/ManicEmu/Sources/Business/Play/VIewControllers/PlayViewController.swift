@@ -139,6 +139,10 @@ class PlayViewController: GameViewController {
     private weak var flexButton: UIView? = nil
     ///PscxReArmed init device
     private var pscxReArmedDeviceType = R.Strings.PSXController
+#if !os(tvOS)
+    /// Present only while a PS1 game has a mouse plugged in.
+    private var ps1MouseTrackpadView: PS1MouseTrackpadView?
+#endif
     
     //数据库变化通知
     private var gameUpdateToken: Any? = nil
@@ -3104,6 +3108,8 @@ extension PlayViewController {
         } else if manicGame.libretroCore == .Bismuth {
             // Taps that miss a skin button reach the core as a pointer: Bismuth fires the Zapper there.
             controllerView.allowTapThroughIfButtonNotHit = true
+        } else if manicGame.gameType == .ps1 {
+            updatePS1MouseInput()
         }
         
         if let gameMetalView {
@@ -3246,7 +3252,7 @@ extension PlayViewController {
                         self.updateAirPlay()
                         self.updateScreenScaling()
                         if self.manicGame.gameType == .ps1 && manicGame.defaultCore == 0 {
-                            self.updateAnalogMode(toastAllow: false, toggle: false)
+                            self.updateAnalogMode(toastAllow: false)
                         } else if manicGame.gameType == .ds {
                             if manicGame.defaultCore == 0 {
                                 LibretroCore.sharedInstance().startWFCStatusMonitor()
@@ -4301,30 +4307,61 @@ extension PlayViewController {
                                                    value: option, reload: reload)
     }
     
-    private func updateAnalogMode(toastAllow: Bool, toggle: Bool) {
+    /// Routes touches outside the skin buttons to the PlayStation Mouse, or restores normal input.
+    private func updatePS1MouseInput() {
+        guard manicGame.gameType == .ps1 else { return }
+        let mousePort = manicGame.defaultCore == 0 ? manicGame.ps1ControllerMode.mousePort : nil
+        PS1EmulatorBridge.shared.isMouseOnFirstPort = mousePort == 0
+#if !os(tvOS)
+        controllerView.allowTapThroughIfButtonNotHit = mousePort != nil
+        guard mousePort != nil else {
+            ps1MouseTrackpadView?.removeFromSuperview()
+            ps1MouseTrackpadView = nil
+            return
+        }
+        let trackpadView = ps1MouseTrackpadView ?? PS1MouseTrackpadView()
+        if ps1MouseTrackpadView == nil {
+            ps1MouseTrackpadView = trackpadView
+            view.addSubview(trackpadView)
+            trackpadView.snp.makeConstraints { make in
+                make.edges.equalToSuperview()
+            }
+        }
+        // The full-screen tap recognizer on `view` would otherwise cancel the touch and swallow the click.
+        // Repeat every time: at launch the trackpad is created before that recognizer is added.
+        view.gestureRecognizers?.forEach { $0.cancelsTouchesInView = false }
+        // Reorder every time: the game view is inserted right below `controllerView` after the first call.
+        if isFullScreen {
+            // The hidden skin buttons still claim touches, so cover them all except the menu and flex buttons on show.
+            view.insertSubview(trackpadView, aboveSubview: controllerView)
+            trackpadView.isPassthrough = { [weak self, weak trackpadView] point in
+                guard let self, let trackpadView else { return false }
+                return [self.flexMenuButton, self.flexButton].contains { button in
+                    guard let button, !button.isHidden else { return false }
+                    return button.bounds.contains(button.convert(point, from: trackpadView))
+                }
+            }
+        } else {
+            view.insertSubview(trackpadView, belowSubview: controllerView)
+            trackpadView.isPassthrough = nil
+        }
+#endif
+    }
+    
+    private func updateAnalogMode(toastAllow: Bool) {
         guard manicGame.gameType == .ps1 else { return }
         if manicGame.defaultCore == 0 {
-            var deviceType = R.Strings.PSXController
-            if var isAnalog = manicGame.getExtra(key: ExtraKey.isAnalog.rawValue) as? Bool {
-                isAnalog = toggle ? !isAnalog : isAnalog
-                LibretroCore.sharedInstance().setPSXAnalog(isAnalog)
-                if toggle {
-                    manicGame.updateExtra(key: ExtraKey.isAnalog.rawValue, value: isAnalog)
-                }
-                if isAnalog {
-                    deviceType = R.Strings.PSXDualShock
-                }
-                skinSwitchBindDatas["toggleAnalog"] = isAnalog
-                Log.debug("读取数据库 使用\(deviceType)")
+            let mode = manicGame.ps1ControllerMode
+            if let mousePort = mode.mousePort {
+                LibretroCore.sharedInstance().setPSXMouseOnPort(UInt32(mousePort))
             } else {
-                //默认使用DualShock
-                LibretroCore.sharedInstance().setPSXAnalog(true)
-                manicGame.updateExtra(key: ExtraKey.isAnalog.rawValue, value: true)
-                skinSwitchBindDatas["toggleAnalog"] = true
-                Log.debug("加载默认值 使用\(R.Strings.PSXDualShock)")
+                LibretroCore.sharedInstance().setPSXAnalog(mode == .dualShock)
             }
+            skinSwitchBindDatas["toggleAnalog"] = mode != .digital
+            updatePS1MouseInput()
+            Log.debug("PS1 controller mode: \(mode.title)")
             if toastAllow {
-                UIView.makeToast(message: R.string.localizable.analogModeChange(deviceType))
+                UIView.makeToast(message: R.string.localizable.analogModeChange(mode.title))
             }
         } else {
             LibretroCore.sharedInstance().press(.L1, playerIndex: 0)
@@ -5182,7 +5219,7 @@ extension PlayViewController {
     
     static func updateAnalogMode() {
         if let currentPlayViewController {
-            currentPlayViewController.updateAnalogMode(toastAllow: true, toggle: true)
+            currentPlayViewController.updateAnalogMode(toastAllow: true)
         }
     }
     

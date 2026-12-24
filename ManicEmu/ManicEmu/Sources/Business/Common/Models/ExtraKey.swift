@@ -11,6 +11,8 @@ enum ExtraKey: String {
     case ndsSystemMode
     case wfc
     case isAnalog
+    /// PS1 port (0 or 1) holding a PlayStation Mouse. Any other value means no mouse.
+    case psxMousePort
     case rdpPlugin
     case deadZone
     case psxRenderer

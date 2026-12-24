@@ -1632,7 +1632,7 @@ extension GameOption {
         } else if self == .pspRenderer {
             options = ["Automatic", "OpenGL", "Vulkan"]
         } else if self == .ps1ControllerMode {
-            options = [R.Strings.PSXDualShock, R.Strings.PSXController]
+            options = PS1ControllerMode.allCases.map({ $0.title })
             detail = R.string.localizable.analogModeDesc()
         } else if self == .ps1Renderer {
             options = ["Hardware", "Software"]
@@ -1758,16 +1758,17 @@ extension GameOption {
                         $0.updateExtra(key: ExtraKey.pspRenderer.rawValue, value: index)
                     })
                 } else if self == .ps1ControllerMode {
+                    guard let mode = PS1ControllerMode(rawValue: index) else { return }
+                    let isChanged = firstGame.ps1ControllerMode != mode
+                    games.forEach({
+                        $0.ps1ControllerMode = mode
+                    })
                     if PlayViewController.isGaming {
-                        let isAnalog = firstGame.getExtraBool(key: ExtraKey.isAnalog.rawValue) ?? true
-                        if (isAnalog && index == 1) || (!isAnalog && index == 0) {
+                        if isChanged {
                             PlayViewController.updateAnalogMode()
                         }
                         resumeEmulationIfNeed()
                     }
-                    games.forEach({
-                        $0.updateExtra(key: ExtraKey.isAnalog.rawValue, value: index == 0)
-                    })
                 } else if self == .ps1Renderer {
                     games.forEach({
                         $0.updateExtra(key: ExtraKey.psxRenderer.rawValue, value: index == 0)
