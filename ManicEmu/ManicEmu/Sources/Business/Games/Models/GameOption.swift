@@ -822,12 +822,9 @@ enum GameOption: Int, CaseIterable {
             }
             
         case .ps1ControllerMode:
-            let extraKey = ExtraKey.isAnalog.rawValue
-            let firstGameValue = firstGame.getExtraBool(key: extraKey) ?? true
-            if games.allSatisfy({
-                ($0.getExtraBool(key: extraKey) ?? true) == firstGameValue
-            }) {
-                return .chevron(firstGameValue ? R.Strings.PSXDualShock : R.Strings.PSXController)
+            let firstGameValue = firstGame.ps1ControllerMode
+            if games.allSatisfy({ $0.ps1ControllerMode == firstGameValue }) {
+                return .chevron(firstGameValue.title)
             }
             
         case .ps1Renderer:

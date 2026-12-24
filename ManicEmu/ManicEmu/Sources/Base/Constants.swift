@@ -733,6 +733,8 @@ extension _R {
         static let ManicScheme = "manicemu"
         static var PSXController = "PlayStation Controller"
         static var PSXDualShock = "DualShock"
+        static let PSXMouse = "PlayStation Mouse"
+        static let PSXControllerAndMouse = "PlayStation Controller + Mouse"
         static var ThreeDSHomeMenuRegions = ["JPN", "USA", "EUR", "AUS", "CHN", "KOR", "TWN"]
         static let MAMEBiosTitle = "MAME BIOS"
         static let GLSLShader = "shaders_glsl.zip"
