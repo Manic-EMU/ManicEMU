@@ -264,6 +264,9 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
         for url in urls where url.pathExtension.lowercased() == "pup" {
             do {
                 _ = try Vita3KCore.shared.installFile(atPath: url.path, zRIF: nil, progress: nil)
+                for partition in PSVTitle.firmware {
+                    FilesSyncManager.shared.noteLocalChange(at: PSVTitle.directory(partition))
+                }
             } catch {
                 errors.append(error.localizedDescription)
             }
@@ -302,13 +305,24 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
 #endif
     }
     
-    static func deleteApps(_ titleIDs: [String]) {
+    static let installationLock = NSRecursiveLock()
+
+    static func deleteApps(_ titleIDs: [String]) -> Bool {
 #if !SIMULATOR
         prepare()
-        for titleID in titleIDs where !titleID.isEmpty {
-            Vita3KCore.shared.deleteApp(withTitleID: titleID)
+        installationLock.lock()
+        defer { installationLock.unlock() }
+        let core = Vita3KCore.shared
+        guard core.state == .stopped else { return false }
+        core.refreshInstalledApps()
+        for titleID in Set(titleIDs) where !titleID.isEmpty {
+            if !core.deleteApp(withTitleID: titleID),
+               FileManager.default.fileExists(atPath: vitaRoot.appendingPathComponent("ux0/app/").appendingPathComponent(titleID).path) {
+                return false
+            }
         }
 #endif
+        return true
     }
     
     /// A .pkg that already has a license, or is a theme and does not need one.
@@ -329,10 +343,12 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
 #endif
     }
     
-    /// Installs a .pup, .pkg, .vpk, .zip or .vci. An empty list means firmware, a patch, or DLC.
+    /// Installs a package or a staged Vita content folder.
     static func installFile(at url: URL, zrif: String?) throws -> [PSVInstalledApp] {
 #if !SIMULATOR
         prepare()
+        installationLock.lock()
+        defer { installationLock.unlock() }
         let apps = try Vita3KCore.shared.installFile(atPath: url.path, zRIF: zrif, progress: nil)
         return apps.map { PSVInstalledApp(titleID: $0.titleID, title: $0.title, iconPath: $0.iconPath) }
 #else
@@ -354,9 +370,15 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
                view: UIView,
                mute: Bool,
                jit: Bool,
+               simulatePSNSignIn: Bool,
                onStarted: @escaping () -> Void,
                onError: @escaping (String) -> Void) -> Bool {
 #if !SIMULATOR
+        guard Self.installationLock.try() else {
+            onError(FolderROM.Failure.busy.localizedDescription)
+            return false
+        }
+        defer { Self.installationLock.unlock() }
         guard let metalView = view as? Vita3KMetalView else {
             onError(R.string.localizable.psvViewNotReady())
             return false
@@ -367,7 +389,10 @@ class PSVEmulatorBridge : EmulatorBridgeBase {
         core.enableLog = false
 #endif
         Self.prepare()
+        core.refreshInstalledApps()
         Self.applyRuntimeSettings()
+        // Vita3K persists this integer globally, so reset it even for games with no override.
+        _ = core.setSettingValue(simulatePSNSignIn ? "1" : "0", forKey: "psn-signed-in")
         resetInputs()
         core.cpuBackend = jit ? .JIT : .interpreter
         listeningVolume = Self.outputVolume()
@@ -840,8 +865,7 @@ extension PSVEmulatorBridge {
     }
     
     static func savedataID(titleID: String) -> String {
-        let fromSFO = sfoValue("SAVEDATA", titleID: titleID, preferPatch: false)
-        return fromSFO.isEmpty ? titleID : fromSFO
+        PSVTitle(id: titleID)?.savedata ?? titleID
     }
     
     static func exportSave(titleID: String) throws -> URL {
@@ -1184,16 +1208,25 @@ private extension PSVEmulatorBridge {
     }
     
     static func sfoValue(_ key: String, in url: URL) -> String? {
-        guard let data = try? Data(contentsOf: url), data.count >= 20 else { return nil }
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return sfoValue(key, in: data)
+    }
+}
+
+extension PSVEmulatorBridge {
+    static func sfoValue(_ key: String, in data: Data) -> String? {
+        guard data.count >= 20 else { return nil }
         func le32(_ offset: Int) -> Int? {
             guard data.count >= offset + 4 else { return nil }
-            return Int(data.subdata(in: offset..<(offset + 4)).withUnsafeBytes { UInt32(littleEndian: $0.load(as: UInt32.self)) })
+            return Int(data.subdata(in: offset..<(offset + 4)).withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(as: UInt32.self)) })
         }
         func le16(_ offset: Int) -> Int? {
             guard data.count >= offset + 2 else { return nil }
-            return Int(data.subdata(in: offset..<(offset + 2)).withUnsafeBytes { UInt16(littleEndian: $0.load(as: UInt16.self)) })
+            return Int(data.subdata(in: offset..<(offset + 2)).withUnsafeBytes { UInt16(littleEndian: $0.loadUnaligned(as: UInt16.self)) })
         }
-        guard le32(0) == 0x46535000, let keyTable = le32(8), let dataTable = le32(12), let count = le32(16) else { return nil }
+        guard le32(0) == 0x46535000, let keyTable = le32(8), let dataTable = le32(12), let count = le32(16),
+              count <= (data.count - 20) / 16, keyTable >= 20 + count * 16, keyTable <= dataTable,
+              dataTable <= data.count else { return nil }
         for entry in 0..<count {
             let base = 20 + entry * 16
             guard let keyOffset = le16(base), let length = le32(base + 4), let valueOffset = le32(base + 12) else { return nil }
@@ -1210,6 +1243,9 @@ private extension PSVEmulatorBridge {
         return nil
     }
     
+}
+
+private extension PSVEmulatorBridge {
     static func versionsEqual(_ a: String, _ b: String) -> Bool {
         func parts(_ version: String) -> [Int]? {
             var values = [Int]()

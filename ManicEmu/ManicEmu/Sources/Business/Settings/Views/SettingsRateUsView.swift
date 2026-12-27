@@ -14,9 +14,6 @@ class SettingsRateUsView: BaseView {
         
         let containerView = UIView()
         containerView.layerCornerRadius = R.Size.CornerRadiusLarge
-        containerView.addTapGesture { gesture in
-            UIApplication.shared.open(R.URLs.AppReview)
-        }
         addSubview(containerView)
         containerView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -54,6 +51,18 @@ class SettingsRateUsView: BaseView {
             make.top.equalTo(rateUsLabel.snp.bottom).offset(R.Size.ContentSpaceMicro)
             make.centerX.equalToSuperview()
         }
+        let button = UIButton(type: .custom)
+        button.accessibilityLabel = R.string.localizable.rateUs()
+        button.addAction(UIAction { _ in
+            UIApplication.shared.open(R.URLs.AppReview, options: [:]) { opened in
+                if !opened {
+                    UIApplication.shared.open(R.URLs.AppStoreUrl)
+                }
+            }
+        }, for: .primaryActionTriggered)
+        containerView.accessibilityElementsHidden = true
+        addSubview(button)
+        button.snp.makeConstraints { $0.edges.equalToSuperview() }
     }
     
     @MainActor required init?(coder: NSCoder) {

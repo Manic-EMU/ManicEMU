@@ -9,7 +9,7 @@
 class ASListCustomCollectionCell: UICollectionViewCell {
     
     override init(frame: CGRect) {
-        super.init(frame: .zero)
+        super.init(frame: frame)
     }
     
     required init?(coder: NSCoder) {
@@ -17,9 +17,9 @@ class ASListCustomCollectionCell: UICollectionViewCell {
     }
     
     func setData(customView: UIView) {
-        subviews.forEach({ $0.removeFromSuperview() })
+        contentView.subviews.forEach { $0.removeFromSuperview() }
         customView.removeFromSuperview()
-        addSubview(customView)
+        contentView.addSubview(customView)
         customView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }

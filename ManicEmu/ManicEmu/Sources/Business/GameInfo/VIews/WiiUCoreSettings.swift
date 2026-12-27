@@ -4,7 +4,7 @@ import Foundation
 struct WiiUCoreSettings {
     enum Key: String {
         case cpu, fixes, language, motion, governor, cache, scale, asyncShaders, fetch, upscale, downscale
-        case tvVolume, padVolume, players, controller, bootSound, scaling, gamma, channels
+        case tvVolume, padVolume, players, firstController, controller, bootSound, scaling, gamma, channels
         case overlay, fps, cpuMode, cpuUsage, ram, drawCalls, shaderProgress
     }
 
@@ -72,8 +72,10 @@ struct WiiUCoreSettings {
                 option(.drawCalls, R.string.localizable.cafeDrawCalls(), 0, toggle),
                 option(.shaderProgress, R.string.localizable.psvShowShaderProgress(), 0, toggle)
             ]),
-            .init(title: R.string.localizable.cafeControllers(), info: R.string.localizable.cafeControllersInfo(), options: [
+            .init(title: R.string.localizable.gameSettingControllerSetting(), info: R.string.localizable.cafePlayerControlsInfo(), options: [
                 option(.players, R.string.localizable.cafePlayers(), 1, (1...8).map(String.init), values: Array(1...8)),
+                option(.firstController, R.string.localizable.controllersPlayerIndex(1), 0, ["Wii U GamePad", "Wii Remote"],
+                       values: [0, 3], detail: R.string.localizable.cafeFirstControllerInfo()),
                 option(.controller, R.string.localizable.cafeControllers(), 1, ["Wii U Pro Controller", "Classic Controller", "Wii Remote"],
                        values: [1, 2, 3])
             ])

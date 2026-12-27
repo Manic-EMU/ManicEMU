@@ -696,17 +696,25 @@ final class WalkerStore: ObservableObject {
 
     private func poll() {
         guard let unit = active else { return }
-        switch MWEvent(unit.handle) {
+        let event = MWEvent(unit.handle)
+        switch event {
         case 8:
             unit.record.checkpoint = UUID()
             unit.record.resetBackup = nil
             unit.refresh(gameSaved: true)
+            if unit.problem == R.string.localizable.walkerPairingMismatch() { unit.problem = nil }
             lastQuery = Date()
             guard unit.backup(.committed), unit.persist() else { return }
             if unit.record.temporary { finishVisit(unit) }
             else { settle(unit) }
-        case 5:
+        case 5, MWEventStrollRefused:
             unit.refresh()
+            // A walker already carrying a Pokémon can also be refused. Keep its pairing intact.
+            if event == MWEventStrollRefused, let status = unit.status, status.pokemon == nil {
+                let message = R.string.localizable.walkerPairingMismatch()
+                unit.problem = message
+                UIView.makeToast(message: message, identifier: "WalkerPairingMismatch", duration: 7)
+            }
             if unit.record.temporary { finishVisit(unit) }
         case 9:
             if unit.record.phase == .remote {

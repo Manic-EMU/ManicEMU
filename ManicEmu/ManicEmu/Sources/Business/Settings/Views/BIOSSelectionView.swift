@@ -138,6 +138,10 @@ class BIOSSelectionView: BaseView {
             if gameType == .wiiu, let index = items.firstIndex(where: { $0.fileName == WiiU.discKeysFileName }) {
                 items[index].required = true
             }
+            if gameType == .pce, let card = parameters.compactMap({ $0 as? String }).first,
+               let index = items.firstIndex(where: { $0.fileName == card }) {
+                items[index].required = true
+            }
             self.biosItemMaps = [gameType: items]
         } else {
             self.biosItemMaps = SectionIndex.allCases.reduce([GameType: [BIOSItem]](), {

@@ -90,6 +90,7 @@ class JGenesisView: BaseView {
     var romPath: String? = nil
     
     private(set) var isPaused: Bool = false
+    private var pauseRequest = 0
     
     private lazy var webView: WKWebView = {
         let configuration = WKWebViewConfiguration()
@@ -664,37 +665,34 @@ extension JGenesisView {
     
     /// 暂停模拟器
     func pause() {
-        let script = "window.jgenesisAPI.pause();"
-        webView.evaluateJavaScript(script) { [weak self] _, error in
-            guard let self else { return }
-            if let error = error {
-                print("❌ 暂停失败: \(error)")
-            } else {
-                print("⏸️ 模拟器已暂停")
-                self.isPaused = true
-            }
-        }
+        setPaused(true)
     }
     
     /// 恢复模拟器
     func resume() {
-        let script = "window.jgenesisAPI.resume();"
+        setPaused(false)
+    }
+
+    private func setPaused(_ paused: Bool) {
+        // PlayViewController routes controller input immediately after this call.
+        let previous = isPaused
+        isPaused = paused
+        pauseRequest += 1
+        let request = pauseRequest
+        let script = paused ? "window.jgenesisAPI.pause();" : "window.jgenesisAPI.resume();"
         webView.evaluateJavaScript(script) { [weak self] _, error in
-            guard let self else { return }
-            if let error = error {
-                print("❌ 恢复失败: \(error)")
-            } else {
-                print("▶️ 模拟器已恢复")
-                self.isPaused = false
+            guard let self, let error, self.pauseRequest == request else { return }
+            self.isPaused = previous
+            if PlayViewController.jGenesisView === self {
+                PlayViewController.refreshExternalInputSink()
             }
+            Log.debug("[JGenesis] Failed to change pause state: \(error)")
         }
     }
     
     /// 切换暂停状态
     func togglePause() {
-        let script = "window.jgenesisAPI.togglePause();"
-        webView.evaluateJavaScript(script)
-        isPaused.toggle()
+        setPaused(!isPaused)
     }
     
     /// 获取当前暂停状态

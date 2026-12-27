@@ -285,7 +285,7 @@ final class VMUManagementView: BaseView, ShowableView {
             }
             sections.append(.init(cells: cells, header: .texts([.smallText(strings.vmuHelp(), numberOfLines: 0)], pin: false)))
             if cells.isEmpty {
-                blank = .init(icon: .image(R.image.dc_group_brand()), title: strings.vmuEmpty(),
+                blank = .init(title: strings.vmuEmpty(),
                               layoutInsets: .insets(bottom: R.Size.ContentInsetBottom(window: hostingWindow) + R.Size.ButtonExtraLarge))
             }
         }

@@ -64,6 +64,7 @@ private struct WatchWalkerDevice: View {
     let hasOtherDevices: Bool
 
     var body: some View {
+        let showingScreen = unit.local && unit.handle != nil
         VStack(spacing: 0) {
             HStack {
                 Button { WatchLibrary.shared.showWalker = false } label: {
@@ -76,9 +77,11 @@ private struct WatchWalkerDevice: View {
                 }
                 Spacer()
             }
-            .buttonStyle(WalkerButton(diameter: 32, inverted: true))
+            .buttonStyle(WalkerButton.toolbar)
             .padding(.leading, 18)
-            if unit.local, unit.handle != nil {
+            // Keep the controls above the crown's focusable surface.
+            .zIndex(1)
+            if showingScreen {
                 WalkerScreen(unit: unit, showingSettings: options) { WalkerLink.shared.send(unit, temporary: true) }
             } else {
                 ViewThatFits(in: .vertical) {
@@ -89,7 +92,11 @@ private struct WatchWalkerDevice: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 12)
             }
-        }.ignoresSafeArea()
+        }
+        .background {
+            if showingScreen { WalkerShell.redPanel }
+        }
+        .ignoresSafeArea()
     }
 
     private var connectionStatus: some View {

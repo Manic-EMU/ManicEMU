@@ -10,7 +10,7 @@
 // (missing tvOS APIs or features that tvOS does not ship) and never reach the TV build.
 // Membership is maintained in the Xcode project, not generated.
 
-#include "Config-Base.xcconfig"
+#include "Config-App.xcconfig"
 
 PRODUCT_MODULE_NAME = ManicEmu
 SWIFT_OBJC_BRIDGING_HEADER = $(SRCROOT)/ManicEmu/Sources/Base/Bridging-Header.h

@@ -10,6 +10,7 @@ void MWClose(ManicWalker *device);
 void MWBind(ManicWalker *device);
 bool MWDetachIfIdle(ManicWalker *device);
 char *MWStatus(ManicWalker *device);
+static const int MWEventStrollRefused = 11;
 int MWEvent(ManicWalker *device);
 bool MWSteps(ManicWalker *device, uint32_t count, int daysAgo);
 bool MWReset(ManicWalker *device);

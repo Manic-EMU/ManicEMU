@@ -27,7 +27,7 @@ extension GameType {
         case "cue":
             return [.ps1, .mcd, .ss, .dc, .dos, .pce, .amiga, .ps2]
         case "m3u":
-            return [.ps1, .mcd, .ss, .dc, .dos, .pce, .c64, .amiga, .ngc]
+            return [.ps1, .mcd, .ss, .dc, .dos, .pce, .c64, .amiga, .ngc, .ps2]
         case "pbp":
             return [.ps1, .psp]
         case "ccd":
@@ -577,11 +577,12 @@ extension GameType {
     }
     
     var supportCores: [String] {
-#if (os(iOS) || os(tvOS)) && !SIMULATOR
-        if self == .ps2 {
-            return [EmulationCore.PCSX2.name, EmulationCore.ARMSX2.name]
-        }
-#endif
+//2.1.1 Let's hold off on releasing the ARMSX2 core for now
+//#if (os(iOS) || os(tvOS)) && !SIMULATOR
+//        if self == .ps2 {
+//            return [EmulationCore.PCSX2.name, EmulationCore.ARMSX2.name]
+//        }
+//#endif
         if self == .nes {
             return [EmulationCore.Nestopia.name, EmulationCore.Bismuth.name]
         } else if self == .ss {
@@ -614,22 +615,22 @@ extension GameType {
 #else
             return [EmulationCore.Citra.name, EmulationCore.Azahar.name]
 #endif
-        } else if self == ._32x {
+        } else if self == ._32x || self == .mcd {
+            // Keep persisted core indices stable. JGenesis needs WebKit.
 #if SIDE_LOAD
-            return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name, EmulationCore.BlastEm.name]
+            let picoDrive = EmulationCore.PicoDrive.name
 #else
-            return ["", EmulationCore.JGenesis.name, EmulationCore.BlastEm.name]
+            let picoDrive = ""
 #endif
-        } else if self == .mcd {
-#if SIDE_LOAD
-            return [EmulationCore.PicoDrive.name, EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
-#else
 #if os(tvOS)
-            return ["", "", EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
+            let jGenesis = ""
 #else
-            return ["", EmulationCore.JGenesis.name, EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
+            let jGenesis = EmulationCore.JGenesis.name
 #endif
-#endif
+            if self == ._32x {
+                return [picoDrive, jGenesis, EmulationCore.BlastEm.name]
+            }
+            return [picoDrive, jGenesis, EmulationCore.ClownMDEmu.name, EmulationCore.BlastEm.name]
         } else if self == .ds {
             return [EmulationCore.melonDSDS.name, EmulationCore.DeSmuME.name, EmulationCore.PokeDaisyDS.name]
         } else if self == .j2me {

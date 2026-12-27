@@ -204,3 +204,9 @@ PCSX2_EXPORT
 @end
 
 NS_ASSUME_NONNULL_END
+
+@interface PCSX2Core (ManicDisc)
+/// Changes discs on the VM thread and reports the result on the main queue.
+- (void)changeDiscAtPath:(NSString * _Nonnull)path completion:(void (^ _Nonnull)(BOOL))completion
+    NS_SWIFT_NAME(changeDisc(atPath:completion:));
+@end

@@ -621,9 +621,10 @@ class CheatCodeListView: BaseView {
 
     private func importPNACH(urls: [URL]) {
         guard let gameCheats else { return }
+        let crc = PS2CheatFile.gameCRC(game)
         var newCheats: [GameCheat] = []
         var index = 0
-        for url in urls {
+        for url in urls where PS2CheatFile.matches(url, crc: crc) {
             let text = (try? String(contentsOf: url, encoding: .utf8))
                 ?? (try? String(contentsOf: url, encoding: .isoLatin1))
             guard let text else { continue }

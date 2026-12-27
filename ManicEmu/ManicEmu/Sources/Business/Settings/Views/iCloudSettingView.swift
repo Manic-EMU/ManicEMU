@@ -100,7 +100,7 @@ class ICloudSettingView: BaseView {
                                footer: .texts([.smallText(R.string.localizable.iCloudDesc(), numberOfLines: 0)], pin: false))
         ]
         if isSyncEnabled {
-            var progressSection = ASListPage.Section(cells: [progressCell(FilesSyncManager.shared.progress)])
+            var progressSection = ASListPage.Section(cells: [progressCell(FilesSyncManager.shared.displayProgress)])
             progressSection.itemLayout = .fixedHeight(R.Size.ItemHeightExtraLarge)
             sections.append(progressSection)
             kinds.append(.progress)
@@ -271,7 +271,7 @@ class ICloudSettingView: BaseView {
     
     private func handleProgressNotification(_ notification: Notification) {
         guard isSyncEnabled else { return }
-        let progress = (notification.object as? FilesSyncProgress) ?? FilesSyncManager.shared.progress
+        let progress = FilesSyncManager.shared.displayProgress
         guard let section = sectionKinds.firstIndex(of: .progress), section < listPageView.sections.count else {
             reloadList()
             return

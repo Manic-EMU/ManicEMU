@@ -658,6 +658,7 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func stop() {
+        pendingSave = nil
 #if !SIMULATOR && !os(tvOS)
         citraCore.stop()
 #endif
@@ -715,15 +716,40 @@ class ThreeDSEmulatorBridge : EmulatorBridgeBase {
 #endif
     }
 
-    func saveState() -> (isSuccess: Bool, path: String) {
+    private var pendingSave: UUID?
+
+    // Citra acknowledges the request before serializing and compressing the state.
+    func saveState(completion: @escaping (String?) -> Void) {
 #if !SIMULATOR && !os(tvOS)
+        guard pendingSave == nil else { return completion(nil) }
+        let requested = Date()
         let state = citraCore.saveState()
-        return (state.isSuccess, state.path)
+        guard state.isSuccess, !state.path.isEmpty else { return completion(nil) }
+        let request = UUID()
+        pendingSave = request
+        func waitForFile(_ attempts: Int, previousSize: Int) {
+            guard self.pendingSave == request else { return }
+            let url = URL(fileURLWithPath: state.path)
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+            let size = values?.fileSize ?? 0
+            if size > 256, size == previousSize, let modified = values?.contentModificationDate, modified >= requested {
+                self.pendingSave = nil
+                completion(state.path)
+            } else if attempts > 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    waitForFile(attempts - 1, previousSize: size)
+                }
+            } else {
+                self.pendingSave = nil
+                completion(nil)
+            }
+        }
+        waitForFile(60, previousSize: 0)
 #else
-        return (false, "")
+        completion(nil)
 #endif
     }
-    
+
     @discardableResult func loadState(_ slot: UInt32? = nil) -> Bool {
 #if !SIMULATOR && !os(tvOS)
         if let slot {

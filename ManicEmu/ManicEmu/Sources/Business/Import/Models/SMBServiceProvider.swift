@@ -185,6 +185,15 @@ class SMBServiceProvider: CloudServiceProvider {
     }
     
     #if os(tvOS)
+    func recoveryFolder(share: String, path: String, user: String?, password: String?) async throws -> CloudItem {
+        guard let smbClient else { throw ImportError.lanServiceInitFailed(serviceName: name) }
+        try await smbClient.login(username: user, password: password)
+        try await smbClient.connectShare(share)
+        connectedShare = share
+        return CloudItem(id: path, name: path.lastPathComponent, path: path, isDirectory: true,
+                         json: [SMBFileTypeKey: SMBFileType.files])
+    }
+
     /// Re-download files for local-mode recovery: sign in, open `share`, then download `paths` inside it.
     func recover(share: String, paths: [String], completion: @escaping (_ urls: [URL], _ falures: [String]) -> Void) {
         guard let smbClient = smbClient else {

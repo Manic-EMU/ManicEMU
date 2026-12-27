@@ -1853,3 +1853,11 @@ extension ASListPageView: UIGestureRecognizerDelegate {
         return false
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+extension ASListPageView {
+    func debugCanLongPress(_ path: IndexPath) -> Bool {
+        listPage.enableLongPress && (allowsItemLongPress?(path) ?? true)
+    }
+}
+#endif

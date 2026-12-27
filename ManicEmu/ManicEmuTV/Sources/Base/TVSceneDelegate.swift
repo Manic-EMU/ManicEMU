@@ -104,6 +104,7 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
             ThemeManager.shared.setup()
             switch mode {
             case .local:
+                if activation.wasPurged { TVStorage.shared.restoreFolderServices() }
                 TVStorage.shared.startTrackingLocalRecovery()
                 
                 // 3DS system files. Copy only when missing so an iCloud download is not replaced by the bundle.
@@ -271,7 +272,8 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Re-importing while CloudKit is about to restore the same games would create duplicates.
     /// This path runs only when sync is off or the account is known to be unavailable.
     private static func offerLocalRecovery() {
-        if !TVStorage.shared.recoverableEntries.isEmpty {
+        let entries = TVStorage.shared.recoveryEntries
+        if entries.contains(where: { $0.serviceId != nil && $0.sourcePath != nil }) {
             UIView.makeAlert(title: R.string.localizable.tvCachePurgedTitle(),
                              detail: R.string.localizable.tvCachePurgedLocalDetail(),
                              cancelTitle: R.string.localizable.cancelTitle(),
@@ -279,6 +281,8 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
                              confirmAction: {
                 TVLocalRecovery.start()
             })
+        } else if entries.contains(where: { $0.folder != nil }) {
+            TVLocalRecovery.start()
         } else {
             UIView.makeToast(message: R.string.localizable.tvCachePurgedTitle())
         }

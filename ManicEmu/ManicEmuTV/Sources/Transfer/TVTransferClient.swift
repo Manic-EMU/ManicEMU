@@ -521,6 +521,8 @@ final class TVTransferClient {
         local.beginWrite()
         // Rows linked before the copy. `create` may replace them; cleanup runs only after the new links are bound.
         let previouslyLinked = Self.linkedCreamAssets(in: local)
+        let previousFolders = Array(local.objects(Game.self).compactMap { $0.folderROM })
+        let previousVita = PSVTitle.live(in: local)
         for game in remote.objects(Game.self) where allowedTypes.contains(game.gameType) {
             local.create(Game.self, value: game, update: .modified)
             keptGames.insert(game.id)
@@ -546,6 +548,35 @@ final class TVTransferClient {
             local.delete(asset)
         }
         try local.commitWrite(withoutNotifying: notificationTokens)
+        if !previousVita.isEmpty {
+            let current = PSVTitle.live(in: local)
+            let retained = Set(current.flatMap { $0.roots + [$0.save] })
+            let removed = Set(previousVita.flatMap { $0.roots + [$0.save] }).subtracting(retained)
+            do { try PSVTitle.remove(removed) }
+            catch { Log.error("TV Vita cache cleanup failed: \(error)") }
+            preparedGameIds = preparedGameIds.filter { id in
+                guard let game = local.object(ofType: Game.self, forPrimaryKey: id), !game.isDeleted else { return false }
+                return game.gameType != .psv
+            }
+        }
+        // The host owns ROM content. Evict only this mode's stale game or detached add-ons.
+        for old in previousFolders {
+            let game = local.object(ofType: Game.self, forPrimaryKey: old.id)
+            let current = game?.isDeleted == false ? game?.folderROM : nil
+            guard current != old else { continue }
+            preparedGameIds.remove(old.id)
+            let stale = current == nil ? [old.root] : old.parts.compactMap {
+                current?.part($0.role) == nil ? old.directory($0.role) : nil
+            }
+            for url in stale {
+                do {
+                    try FolderROM.checkPath(url, under: URL(fileURLWithPath: R.Path.Document))
+                    if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+                } catch {
+                    Log.error("TV folder cache cleanup failed: \(error)")
+                }
+            }
+        }
         NotificationCenter.default.post(name: ManicTransferProtocol.libraryDidMerge, object: nil)
     }
     
@@ -797,10 +828,14 @@ final class TVTransferClient {
     
     func prepare(game: Game, completion: @escaping (Bool) -> Void) {
         guard currentHost != nil else {
-            completion(game.isRomExtsts)
+            finishOfflinePrepare(gameId: game.id, completion: completion)
             return
         }
         let gameId = game.id
+        let folder = game.folderROM
+        let vita = PSVTitle(game: game)
+        if game.gameType == .psv && vita == nil { completion(false); return }
+        let transferSession = sessionID
         let coreName = Self.coreDirectoryName(for: game)
         // PSV and Symbian install into the core directory. romUrl is not a file that can be fetched.
         let installedInCore = Self.installsIntoCoreDirectory(game)
@@ -837,19 +872,31 @@ final class TVTransferClient {
             guard let host = await self.reconnectForInteraction() else {
                 await MainActor.run {
                     UIView.hideLoading()
+                    guard transferSession == self.sessionID else { completion(false); return }
                     self.finishOfflinePrepare(gameId: gameId, completion: completion)
                 }
                 return
             }
             var failed = false
             do {
+                if let vita {
+                    try await self.prepareVita(vita, host: host, session: transferSession, pending: pendingFiles)
+                }
                 if let coreName {
                     try await self.pullDocumentsTree(host: host, root: coreName)
                 }
                 if let multiRoot {
                     try await self.pullDocumentsTree(host: host, root: multiRoot)
                 }
-                if let romPath {
+                if let folder {
+                    try await folder.prepare { url, hash in
+                        guard await self.isSession(transferSession),
+                              let wire = ManicTransferProtocol.wirePath(forLocalPath: url.path) else { throw SessionEnded() }
+                        _ = try await self.download(host: host, wirePath: wire, expectedHash: hash, transferSession: transferSession)
+                    }
+                    guard await self.isSession(transferSession) else { throw SessionEnded() }
+                    try folder.pruneTransferCache()
+                } else if let romPath {
                     try await self.pullFile(host: host, localPath: romPath, required: true)
                 }
                 // A save not yet written back is newer than the host copy.
@@ -869,8 +916,14 @@ final class TVTransferClient {
             }
             await MainActor.run {
                 UIView.hideLoading()
-                let romExists = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId)?.isRomExtsts ?? false
-                let romOptional = romPath == nil
+                let current = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId)
+                guard transferSession == self.sessionID, let current, !current.isDeleted, current.folderROM == folder,
+                      vita?.matches(current) ?? (current.gameType != .psv) else {
+                    completion(false)
+                    return
+                }
+                let romExists = folder != nil || vita != nil || current.isRomExtsts
+                let romOptional = romPath == nil && vita == nil
                 if !failed && (romOptional || romExists) {
                     // Bytes may already be in CreamAsset while stateData is still nil from the first insert.
                     self.repairSaveStateLinks(gameId: gameId)
@@ -885,9 +938,29 @@ final class TVTransferClient {
     }
     
     /// The host did not answer. Play a ROM that is already on disk, otherwise tell the user.
-    private func finishOfflinePrepare(gameId: String, completion: (Bool) -> Void) {
+    private func verifyOfflineVita(_ title: PSVTitle, gameID: String, completion: @escaping (Bool) -> Void) {
+        let session = sessionID
+        Task {
+            let verified = (try? await title.prepare { _, _ in throw TransferError.unreachable }) != nil
+            await MainActor.run {
+                let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameID)
+                let ready = session == self.sessionID && verified && game?.isDeleted == false
+                    && game.map({ title.matches($0) }) == true
+                if ready { self.preparedGameIds.insert(gameID) }
+                else { UIView.makeToast(message: R.string.localizable.tvTransferErrorUnreachable()) }
+                completion(ready)
+            }
+        }
+    }
+
+    private func finishOfflinePrepare(gameId: String, completion: @escaping (Bool) -> Void) {
         repairSaveStateLinks(gameId: gameId)
-        let ready = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId)?.isRomExtsts ?? false
+        let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId)
+        if let game, !game.isDeleted, let title = PSVTitle(game: game) {
+            verifyOfflineVita(title, gameID: gameId, completion: completion)
+            return
+        }
+        let ready = game?.isDeleted == false && game?.isRomExtsts == true
         if ready {
             preparedGameIds.insert(gameId)
         } else {
@@ -924,13 +997,13 @@ final class TVTransferClient {
         }
     }
     
-    /// Queue a single-file battery save. Directory saves (PSP, 3DS) and installed cores (PSV, Symbian) go out with `pushGameFiles`.
+    /// Keep native folder saves pending too, so reconnecting cannot replace offline progress.
     private func enqueueSaveFile(gameId: String) {
         var isDirectory: ObjCBool = false
         guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId),
-              !Self.installsIntoCoreDirectory(game),
+              !game.isDeleted, game.gameType != .symbian,
               FileManager.default.fileExists(atPath: game.gameSaveUrl.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue,
+              !isDirectory.boolValue || game.isFolderROM || game.gameType == .psv,
               let wirePath = ManicTransferProtocol.wirePath(forLocalPath: game.gameSaveUrl.path),
               !pending.files.contains(wirePath) else { return }
         pending.files.append(wirePath)
@@ -995,6 +1068,12 @@ final class TVTransferClient {
                     continue
                 }
                 if isDirectory.boolValue {
+                    if let path = ManicTransferProtocol.documentsRelative(forLocalPath: localPath),
+                       path.hasPrefix(PSVTitle.saves + "/") {
+                        try await pushDocumentsTree(host: snapshot.host, root: path)
+                        sentFiles.append(wirePath)
+                        continue
+                    }
                     for child in Self.fileWirePaths(under: localPath) {
                         guard let childPath = ManicTransferProtocol.localPath(for: child) else { continue }
                         try await upload(host: snapshot.host, fileURL: URL(fileURLWithPath: childPath), wirePath: child)
@@ -1146,12 +1225,13 @@ final class TVTransferClient {
     
     /// GET with `If-None-Match`; replaces the local file atomically. Returns the local path.
     @discardableResult
-    private func download(host: HostRecord, wirePath: String, allowMissing: Bool = false) async throws -> String? {
+    private func download(host: HostRecord, wirePath: String, allowMissing: Bool = false,
+                          expectedHash: String? = nil, transferSession: Int? = nil) async throws -> String? {
         guard let localPath = ManicTransferProtocol.localPath(for: wirePath) else { return nil }
         let exists = FileManager.default.fileExists(atPath: localPath)
         var request = request(host: host, path: ManicTransferProtocol.Endpoint.file,
                               query: [URLQueryItem(name: ManicTransferProtocol.pathQueryKey, value: wirePath)])
-        if exists, let etag = await MainActor.run(body: { self.etags[wirePath] }) {
+        if expectedHash == nil, exists, let etag = await MainActor.run(body: { self.etags[wirePath] }) {
             request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         }
         let (tempURL, response) = try await session.download(for: request)
@@ -1160,6 +1240,10 @@ final class TVTransferClient {
         if status == 304 { return localPath }
         if status == 404, allowMissing { return nil }
         try Self.check(response)
+        if let expectedHash {
+            guard TransferHashCache.sha256(ofFileAt: tempURL.path) == expectedHash else { throw TransferError.invalidResponse }
+        }
+        if let transferSession, !(await isSession(transferSession)) { throw SessionEnded() }
         try FileManager.default.createDirectory(atPath: localPath.deletingLastPathComponent, withIntermediateDirectories: true)
         let stagingPath = localPath.deletingLastPathComponent.appendingPathComponent(".\(UUID().uuidString).download")
         try FileManager.default.moveItem(atPath: tempURL.path, toPath: stagingPath)
@@ -1167,7 +1251,7 @@ final class TVTransferClient {
             try? FileManager.default.removeItem(atPath: stagingPath)
             throw TransferError.invalidResponse
         }
-        if let etag = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "ETag") {
+        if expectedHash == nil, let etag = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "ETag") {
             await MainActor.run {
                 self.etags[wirePath] = etag
                 self.saveEtags()
@@ -1560,6 +1644,76 @@ extension TVTransferClient {
         }
     }
     
+    private func prepareVita(_ title: PSVTitle, host: HostRecord, session: Int, pending: Set<String>) async throws {
+        let documents = URL(fileURLWithPath: R.Path.Document)
+        for root in PSVTitle.firmware {
+            _ = try await pullVitaTree(host: host, root: root, session: session)
+        }
+        var keep = Set<String>()
+        if title.hash != nil {
+            try await title.prepare { url, hash in
+                guard let wire = ManicTransferProtocol.wirePath(forLocalPath: url.path),
+                      await self.isSession(session) else { throw SessionEnded() }
+                _ = try await self.download(host: host, wirePath: wire, expectedHash: hash, transferSession: session)
+            }
+            keep = Set(try title.inventory().map(\.path))
+        } else {
+            // Older installations have no manifest. Resolve shared IDs from the host's SFO first.
+            let app = try await pullVitaTree(host: host, root: title.app, session: session)
+            guard title.hasBase, let installed = PSVTitle(id: title.id) else { throw FolderROM.Failure.missingBase }
+            guard app?.contains(title.app + "/eboot.bin") != false else { throw FolderROM.Failure.missingBase }
+            keep.formUnion(app ?? [])
+            for root in installed.content.dropFirst() {
+                if let paths = try await pullVitaTree(host: host, root: root, session: session) {
+                    keep.formUnion(paths)
+                }
+            }
+        }
+        guard await isSession(session) else { throw SessionEnded() }
+        let installed = title.hash == nil ? (PSVTitle(id: title.id) ?? title) : title
+        let shared = try await MainActor.run { () throws -> Set<String> in
+            let live = PSVTitle.live(in: Database.realm)
+            guard session == self.sessionID, live.contains(installed) else { throw SessionEnded() }
+            return Set(live.filter { $0.id != installed.id }.flatMap(\.roots))
+        }
+        // Only host-owned ROM files are pruned. Saves and shared DLC are never swept.
+        if keep.contains(installed.app + "/eboot.bin") {
+            for root in installed.content where !shared.contains(root) {
+                let directory = PSVTitle.directory(root)
+                try FolderROM.checkPath(directory, under: documents)
+                guard FileManager.default.fileExists(atPath: directory.path) else { continue }
+                var local = [String: URL]()
+                try FolderROMImporter.collectFiles(directory, prefix: root, files: &local)
+                for (path, url) in local where !keep.contains(path) {
+                    guard await isSession(session) else { throw SessionEnded() }
+                    try FolderROM.checkPath(url, under: documents)
+                    try FileManager.default.removeItem(at: url)
+                    PSVTitle.pruneEmptyParents(of: url, root: root)
+                }
+            }
+        }
+        if let wire = ManicTransferProtocol.documentsWirePath(root: installed.save, relative: ""), !pending.contains(wire) {
+            _ = try await pullVitaTree(host: host, root: installed.save, session: session)
+        }
+    }
+
+    private func pullVitaTree(host: HostRecord, root: String, session: Int) async throws -> Set<String>? {
+        guard await isSession(session) else { throw SessionEnded() }
+        let directory = PSVTitle.directory(root)
+        let documents = URL(fileURLWithPath: R.Path.Document)
+        try FolderROM.checkPath(directory, under: documents)
+        let entries = TransferHashCache.shared.entries(inDirectory: directory.path)
+        let delta = try await diffResponse(host: host, root: root, intent: .pull, entries: entries)
+        let hashes = Dictionary((delta.inventory ?? []).map { ($0.path, $0.sha256) }, uniquingKeysWith: { _, last in last })
+        for path in delta.paths {
+            guard FolderROM.safePath(path), let wire = ManicTransferProtocol.documentsWirePath(root: root, relative: path),
+                  delta.inventory == nil || hashes[path] != nil else { throw TransferError.invalidResponse }
+            try FolderROM.checkPath(directory.appendingPathComponent(path), under: documents)
+            _ = try await download(host: host, wirePath: wire, expectedHash: hashes[path], transferSession: session)
+        }
+        return delta.inventory.map { Set($0.map { root + "/" + $0.path }) }
+    }
+
     fileprivate func pullDocumentsTree(host: HostRecord, root: String) async throws {
         guard let directory = ManicTransferProtocol.documentsDirectory(relativeRoot: root) else { return }
         let entries = TransferHashCache.shared.entries(inDirectory: directory)
@@ -1623,15 +1777,14 @@ extension TVTransferClient {
         game.gameType == .psv || game.gameType == .symbian
     }
     
-    /// `Documents/<core name>`. 3DS always uses `Documents/3DS`. PSV is not a libretro core, so it uses Vita3K.
+    /// Vita games use per-title inventories. Never diff the whole console on launch or exit.
     /// Symbian's libretro core name is already the EKA2L1 directory.
     private static func coreDirectoryName(for game: Game) -> String? {
         if game.gameType == ._3ds {
             return ManicTransferProtocol.documentsRelative(forLocalPath: R.Path.ThreeDS) ?? "3DS"
         }
-        if game.gameType == .psv {
-            return ManicTransferProtocol.documentsRelative(forLocalPath: R.Path.Vita3K) ?? EmulationCore.Vita3K.name
-        }
+        if game.gameType == .psv { return nil }
+        if game.isFolderROM { return nil }
         return game.libretroCore?.name
     }
     
@@ -1639,7 +1792,8 @@ extension TVTransferClient {
         let paths: (core: String?, save: String?)? = await MainActor.run {
             guard let game = Database.realm.object(ofType: Game.self, forPrimaryKey: gameId) else { return nil }
             // Installed titles keep saves inside the core directory pushed below.
-            let save = Self.installsIntoCoreDirectory(game) ? nil : (game.gameSaveUrl.isFileURL ? game.gameSaveUrl.path : nil)
+            // Folder ROM saves already went through the persistent queue, including offline changes.
+            let save = Self.installsIntoCoreDirectory(game) || game.isFolderROM ? nil : (game.gameSaveUrl.isFileURL ? game.gameSaveUrl.path : nil)
             return (Self.coreDirectoryName(for: game), save)
         }
         guard let paths else { return false }
@@ -1661,6 +1815,12 @@ extension TVTransferClient {
     }
     
     private func diff(host: HostRecord, root: String, intent: ManicTransferProtocol.DiffIntent, entries: [ManicTransferProtocol.FileEntry]) async throws -> [String] {
+        let result = try await diffResponse(host: host, root: root, intent: intent, entries: entries)
+        return result.paths
+    }
+
+    private func diffResponse(host: HostRecord, root: String, intent: ManicTransferProtocol.DiffIntent,
+                              entries: [ManicTransferProtocol.FileEntry]) async throws -> ManicTransferProtocol.DiffResponse {
         var request = request(host: host, path: ManicTransferProtocol.Endpoint.diff)
         request.httpMethod = "POST"
         request.httpBody = try JSONEncoder().encode(ManicTransferProtocol.DiffRequest(root: root, intent: intent, entries: entries))
@@ -1668,7 +1828,7 @@ extension TVTransferClient {
         request.timeoutInterval = 60
         let (data, response) = try await session.data(for: request)
         try Self.check(response)
-        return try JSONDecoder().decode(ManicTransferProtocol.DiffResponse.self, from: data).paths
+        return try JSONDecoder().decode(ManicTransferProtocol.DiffResponse.self, from: data)
     }
     
     private func stat(host: HostRecord, path: String) async throws -> ManicTransferProtocol.StatResponse {

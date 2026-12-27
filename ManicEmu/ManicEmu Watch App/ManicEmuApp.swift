@@ -12,6 +12,9 @@ import WatchConnectivity
 @main
 struct ManicEmu_Watch_AppApp: App {
     init() {
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        ManicDebugBridge.shared.start()
+#endif
         WatchSyncClient.shared.activate()
     }
 

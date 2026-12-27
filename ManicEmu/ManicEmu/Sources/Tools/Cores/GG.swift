@@ -58,7 +58,7 @@ struct GG: DeltaCoreProtocol {
     
     var gameType: GameType { GameType.gg }
     var gameInputType: Input.Type { GGGameInput.self }
-    var allInputs: [Input] { PSPGameInput.allCases }
+    var allInputs: [Input] { GGGameInput.allCases }
     var gameSaveFileExtension: String { "srm" }
         
     

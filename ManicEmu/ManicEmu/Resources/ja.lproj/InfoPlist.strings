@@ -14,3 +14,6 @@
 "NSCameraUsageDescription" = "Manic EMUがカメラへのアクセスを必要としています。ゲームカバー画像の撮影機能が利用可能になります";
 
 "NSLocalNetworkUsageDescription" = "Manic EMUはローカルネットワークを使用して、お使いのiPhone、iPad、Apple TVを接続し、ネットワーク共有にアクセスし、オンラインゲームでほかのプレイヤーを探します。";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMUはBluetoothを使用して、一部のゲームで通信機能を有効にします。";
+"NSMotionUsageDescription" = "Manic EMUは歩数を使用して、ポケウォーカーのワットと3DSのプレイコインを獲得します。";

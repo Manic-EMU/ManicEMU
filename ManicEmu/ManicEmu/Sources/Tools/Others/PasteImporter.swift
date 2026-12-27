@@ -44,6 +44,7 @@ struct PasteImporter {
             }
             
             let handleDataGroup = DispatchGroup()
+            let copyQueue = DispatchQueue(label: "ManicEmu.PasteImporter.copy")
             if urls.count == 0 {
                 //试试看粘贴板中有没有data数据
                 let supportIdentifiers = UTType.allTypes.reduce("") { partialResult, type in
@@ -64,21 +65,24 @@ struct PasteImporter {
                             let extens = utType.tags[.filenameExtension]?.first,
                             let suggestedName = itemProvider.suggestedName {
                             //获取到文件名
-                            let fileName = suggestedName + "." + extens
-                            //将粘贴板的内容先复制到缓存目录中
+                            let name = (suggestedName as NSString).lastPathComponent
+                            guard !name.isEmpty else { continue }
+                            let fileName = name.lowercased().hasSuffix("." + extens.lowercased()) ? name : name + "." + extens
                             let dstUrl = URL(fileURLWithPath: R.Path.PasteWorkSpace.appendingPathComponent(fileName))
                             handleDataGroup.enter()
                             itemProvider.loadFileRepresentation(forTypeIdentifier: supportIdentifier) { url, error in
-                                if let url = url {
+                                defer { handleDataGroup.leave() }
+                                // Provider URLs expire on return. Serialize copies and their results.
+                                copyQueue.sync {
+                                    guard let url, error == nil else {
+                                        errors.append(.badCopy(fileName: fileName))
+                                        return
+                                    }
                                     do {
                                         try FileManager.safeCopyItem(at: url, to: dstUrl, shouldReplace: true)
-                                        //复制成功
                                         urls.append(dstUrl)
-                                        handleDataGroup.leave()
                                     } catch {
-                                        //复制失败
                                         errors.append(.badCopy(fileName: fileName))
-                                        handleDataGroup.leave()
                                     }
                                 }
                             }

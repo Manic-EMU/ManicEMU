@@ -9,7 +9,8 @@
 import AVFoundation
 #if !SIMULATOR
 import PCSX2
-import ARMSX2
+// ARMSX2 is deferred beyond 2.1.1.
+// import ARMSX2
 
 protocol PS2Backend: AnyObject {
     var dataDirectory: String { get set }
@@ -26,6 +27,7 @@ protocol PS2Backend: AnyObject {
     func setSettingValues(_ values: [String: String])
     func setSettingValue(_ value: String?, section: String, key: String)
     func gameCRC(forPath path: String) -> UInt32
+    func changeDisc(atPath path: String, completion: @escaping @Sendable (Bool) -> Void)
     func applyCheatsEnabled(_ enabled: Bool, names: [String])
     func pause()
     func resume()
@@ -40,6 +42,61 @@ protocol PS2Backend: AnyObject {
 
 extension PCSX2Core: PS2Backend {}
 
+extension PS2Backend {
+    // ARMSX2 reads CUE sheets itself. PCSX2 needs the same image path for boot and CRC lookup.
+    func imageURL(for url: URL) -> URL? {
+        guard self is PCSX2Core, url.pathExtension.lowercased() == "cue" else { return url }
+        guard let sheet = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+              sheet.isRegularFile == true, let size = sheet.fileSize, size <= 65536,
+              let text = try? String(contentsOf: url, encoding: .utf8), !text.contains("\0") else { return nil }
+
+        // A flat image cannot represent multiple tracks, gaps or a nonzero start.
+        let lines = text.split(whereSeparator: \.isNewline).compactMap { line -> String? in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty, trimmed.prefix(while: { !$0.isWhitespace }).uppercased() != "REM" else { return nil }
+            return trimmed
+        }
+        guard lines.count == 3 else { return nil }
+        let track = lines[1].uppercased().split(whereSeparator: \.isWhitespace)
+        let index = lines[2].uppercased().split(whereSeparator: \.isWhitespace)
+        guard index == ["INDEX", "01", "00:00:00"] else { return nil }
+        let sectorSize: Int
+        if track == ["TRACK", "01", "MODE2/2352"] {
+            sectorSize = 2352
+        } else if track == ["TRACK", "01", "MODE1/2048"] {
+            sectorSize = 2048
+        } else {
+            return nil
+        }
+
+        let file = lines[0] as NSString
+        let pattern = #"^FILE[ \t]+(?:"([^"]+)"|'([^']+)'|(\S+))[ \t]+BINARY$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+              let match = regex.firstMatch(in: lines[0], range: NSRange(location: 0, length: file.length)),
+              let range = (1...3).map({ match.range(at: $0) }).first(where: { $0.location != NSNotFound }) else { return nil }
+        let name = file.substring(with: range)
+        guard name.rangeOfCharacter(from: CharacterSet(charactersIn: "/\\:\"")) == nil else { return nil }
+        let image = url.deletingLastPathComponent().appendingPathComponent(name, isDirectory: false)
+        guard ["bin", "iso"].contains(image.pathExtension.lowercased()),
+              let values = try? image.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+              values.isRegularFile == true, values.isSymbolicLink == false,
+              let bytes = values.fileSize, bytes >= 17 * sectorSize, bytes % sectorSize == 0 else { return nil }
+        return image
+    }
+
+    func gameCRC(for game: Game) -> UInt32 {
+        var url = game.romUrl
+        if game.isPS2Playlist {
+            let playlist = PS2EmulatorBridge.shared.playlist(for: game) ?? PS2Playlist(game: game)
+            guard let disc = playlist?.current else { return 0 }
+            url = disc
+        }
+        guard let image = imageURL(for: url) else { return 0 }
+        return gameCRC(forPath: image.path)
+    }
+}
+
+/*
 extension ARMSX2Core: PS2Backend {
     func setButton(_ button: PCSX2Button, pressed: Bool, port: Int) {
         // Both frameworks use the DualShock 2 bind indices.
@@ -47,6 +104,7 @@ extension ARMSX2Core: PS2Backend {
         setButton(bind, pressed: pressed, port: port)
     }
 }
+*/
 #endif
 
 extension GameType
@@ -151,6 +209,86 @@ struct PS2: DeltaCoreProtocol {
 }
 
 
+/// Keep the M3U as the library identity. Only the mounted image goes to the VM.
+final class PS2Playlist {
+    let url: URL
+    let discs: [URL]
+    private(set) var index: Int
+    private(set) var changing = false
+    var current: URL { discs[index] }
+
+    init?(game: Game, preferredDisc: String? = nil) {
+        guard game.isPS2Playlist else { return nil }
+        let playlist = game.romUrl
+        guard let info = try? playlist.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+              info.isRegularFile == true, info.isSymbolicLink == false, let size = info.fileSize, size <= 65536,
+              let text = try? String(contentsOf: playlist, encoding: .utf8) else { return nil }
+        let names = FilesImporter.playlistEntries(in: text)
+        guard !names.isEmpty else { return nil }
+        var images = [URL]()
+        for name in names {
+            // The importer stores each image alongside the playlist. Never follow external paths.
+            guard name.rangeOfCharacter(from: CharacterSet(charactersIn: "/\\:\0")) == nil else { return nil }
+            let disc = playlist.deletingLastPathComponent().appendingPathComponent(name, isDirectory: false)
+            guard Self.isDisc(disc) else { return nil }
+            images.append(disc)
+        }
+        url = playlist
+        discs = images
+        let selected = preferredDisc ?? game.getExtraString(key: ExtraKey.ps2DiscName.rawValue)
+        index = names.firstIndex(where: { $0 == selected }) ?? 0
+    }
+
+    private static func isDisc(_ url: URL) -> Bool {
+        guard ["iso", "chd", "cue", "bin", "img", "cso", "zso", "gz"].contains(url.pathExtension.lowercased()),
+              let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]) else { return false }
+        return values.isRegularFile == true && values.isSymbolicLink == false && (values.fileSize ?? 0) > 0
+    }
+
+    var diskInfo: LibretroDisk {
+        let info = LibretroDisk()
+        info.diskCount = discs.count
+        info.currentDiskIndex = index
+        info.diskPaths = discs.map(\.path)
+        info.diskLabels = discs.map(\.lastPathComponent)
+        return info
+    }
+
+    func change(to next: Int, game: Game, completion: @escaping (Bool) -> Void) {
+#if !SIMULATOR
+        let bridge = PS2EmulatorBridge.shared
+        guard !changing, discs.indices.contains(next), !game.isInvalidated, !game.isDeleted,
+              bridge.playlist(for: game) === self, bridge.core.isRunning,
+              Self.isDisc(discs[next]), let image = bridge.core.imageURL(for: discs[next]) else {
+            completion(false)
+            return
+        }
+        let finish: @MainActor (Bool) -> Void = { [weak self] success in
+            guard let self else { return }
+            self.changing = false
+            guard !game.isInvalidated, !game.isDeleted, bridge.playlist(for: game) === self else { return }
+            if success {
+                self.index = next
+                if game.getExtraString(key: ExtraKey.ps2DiscName.rawValue) != self.current.lastPathComponent {
+                    game.updateExtra(key: ExtraKey.ps2DiscName.rawValue, value: self.current.lastPathComponent)
+                }
+            }
+            completion(success)
+        }
+        guard next != index else {
+            MainActor.assumeIsolated { finish(true) }
+            return
+        }
+        changing = true
+        bridge.core.changeDisc(atPath: image.path) { success in
+            MainActor.assumeIsolated { finish(success) }
+        }
+#else
+        completion(false)
+#endif
+    }
+}
+
 class PS2EmulatorBridge : EmulatorBridgeBase {
     static let shared = PS2EmulatorBridge()
     
@@ -162,15 +300,23 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     
 #if !SIMULATOR
     static func backend(armsx2: Bool) -> PS2Backend {
-        if armsx2 { return ARMSX2Core.shared }
+        // if armsx2 { return ARMSX2Core.shared }
         return PCSX2Core.shared
     }
 
     private(set) var core: PS2Backend = PCSX2Core.shared
 #endif
 
-    func selectCore(for game: Game) {
+    private var playlist: PS2Playlist?
+
+    func playlist(for game: Game) -> PS2Playlist? {
+        guard game.isPS2Playlist, playlist?.url == game.romUrl else { return nil }
+        return playlist
+    }
+
+    func selectCore(for game: Game, preferredDisc: String?) {
 #if !SIMULATOR
+        playlist = PS2Playlist(game: game, preferredDisc: preferredDisc)
         core = Self.backend(armsx2: game.isARMSX2Core)
         core.dataDirectory = game.ps2DataDirectory
 #endif
@@ -182,7 +328,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     /// Render target for the selected PS2 core. PlayViewController pins it to the skin's game view.
     func makeGameView() -> UIView {
 #if !SIMULATOR
-        if core is ARMSX2Core { return ARMSX2MetalView(frame: .zero) }
+        // if core is ARMSX2Core { return ARMSX2MetalView(frame: .zero) }
         return PCSX2MetalView(frame: .zero)
 #else
         return UIView()
@@ -228,16 +374,27 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
         core.errorHandler = onError
         core.achievementEventHandler = Self.postAchievementEvent
         do {
-            let path = Self.bootPath(for: gameURL)
+            if gameURL.pathExtension.lowercased() == "m3u", playlist?.url != gameURL {
+                onError(R.string.localizable.ps2InvalidPlaylist())
+                return false
+            }
+            guard let image = core.imageURL(for: playlist?.current ?? gameURL) else {
+                onError(R.string.localizable.ps2InvalidCue())
+                return false
+            }
+            let path = Self.bootPath(for: image)
+            /*
             if let core = core as? ARMSX2Core, let view = view as? ARMSX2MetalView {
                 core.stateHandler = { if $0 == .running { started() } }
                 try core.start(withGamePath: path, view: view)
                 return true
             }
+            */
             guard let core = core as? PCSX2Core, let view = view as? PCSX2MetalView else {
                 onError(R.string.localizable.ps2ViewNotReady())
                 return false
             }
+            activateAudioSession()
             core.stateHandler = { if $0 == .running { started() } }
             try core.start(withGamePath: path, view: view)
             return true
@@ -253,11 +410,12 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     
     override func stop() {
         paused = false
+        playlist = nil
 #if !SIMULATOR
         core.errorHandler = nil
         (core as? PCSX2Core)?.stateHandler = nil
         core.achievementEventHandler = nil
-        (core as? ARMSX2Core)?.stateHandler = nil
+        // (core as? ARMSX2Core)?.stateHandler = nil
         core.stop()
 #endif
     }
@@ -298,7 +456,25 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
     override func resume() {
         paused = false
 #if !SIMULATOR
+        if core.isRunning { activateAudioSession() }
         core.resume()
+#endif
+    }
+
+    /// PCSX2 leaves the session category to the host when it starts RemoteIO.
+    private func activateAudioSession() {
+#if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        do {
+            if Settings.defalut.respectSilentMode {
+                try session.setCategory(.ambient, mode: .default)
+            } else {
+                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            }
+            try session.setActive(true)
+        } catch {
+            Log.error("[PS2] Failed to activate audio session: \(error)")
+        }
 #endif
     }
     
@@ -335,8 +511,24 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
 #endif
     }
     
+    func loadState(from url: URL, game: Game, discName: String?, completion: @escaping (Bool) -> Void) {
+        guard let playlist = playlist(for: game), let discName else {
+            loadState(from: url, completion: completion)
+            return
+        }
+        guard let index = playlist.discs.firstIndex(where: { $0.lastPathComponent == discName }) else {
+            completion(false)
+            return
+        }
+        // The VM expects the saved disc to be mounted before restoring the CDVD state.
+        playlist.change(to: index, game: game) { success in
+            guard success else { completion(false); return }
+            self.loadState(from: url, completion: completion)
+        }
+    }
+
     /// Restores a save state off the main thread. `completion` runs on the main queue.
-    func loadState(from url: URL, completion: @escaping (Bool) -> Void) {
+    private func loadState(from url: URL, completion: @escaping (Bool) -> Void) {
 #if !SIMULATOR
         let core = self.core
         DispatchQueue.global(qos: .userInitiated).async {
@@ -467,6 +659,7 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
 #if os(iOS)
     /// Use the VM's live client when the list belongs to the running disc.
     func achievementSnapshot(for game: Game) -> CheevosGame? {
+        /*
         guard game.isARMSX2Core, gameURL?.path == game.romUrl.path,
               let snapshot = (core as? ARMSX2Core)?.achievementSnapshot() else { return nil }
         let info = CheevosGame()
@@ -499,6 +692,8 @@ class PS2EmulatorBridge : EmulatorBridgeBase {
             return achievement
         }
         return info
+        */
+        return nil
     }
 #endif
 

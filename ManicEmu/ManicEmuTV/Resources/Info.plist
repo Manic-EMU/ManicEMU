@@ -576,6 +576,8 @@
 	</array>
 	<key>GCSupportsMultipleMicroGamepads</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSSupportsGameMode</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>

@@ -105,8 +105,8 @@ class MCDEmulatorBridge : EmulatorBridgeBase {
                     Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
 #endif
             if MCD.isJGenesisCore {
-                if let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
-                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: true, player: playerIndex-1)
+                if playerIndex < 2, let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
+                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: true, player: playerIndex + 1)
                 }
             } else {
                 if let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
@@ -175,10 +175,11 @@ class MCDEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0 else { return }
         if let gameInput = MCDGameInput(rawValue: input) {
             if MCD.isJGenesisCore {
-                if let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
-                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: false, player: playerIndex-1)
+                if playerIndex < 2, let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
+                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: false, player: playerIndex + 1)
                 }
             } else {
                 if let libretroButton = gameInputToCoreInput(gameInput: gameInput) {

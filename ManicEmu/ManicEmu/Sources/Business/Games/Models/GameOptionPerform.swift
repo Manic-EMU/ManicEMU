@@ -21,6 +21,12 @@ private final class WatchFirmwarePrompt {
 }
 
 extension GameOption {
+    private func needsTrayDelay(_ game: Game) -> Bool {
+        // Flycast HLE can shut down on an empty tray instead of opening the BIOS menu.
+        game.gameType == .ps1 || (game.gameType == .dc &&
+            FileManager.default.fileExists(atPath: R.Path.Flycast.appendingPathComponent("dc/dc_boot.bin")))
+    }
+
     func performAction(with games: [Game],
                        in scene: UIWindowScene?,
                        performImmediately: Bool = false,
@@ -123,18 +129,55 @@ extension GameOption {
             ShareManager.shareFiles(games: games, shareFileType: .save, in: scene)
             
         case .delete:
+            if !performImmediately, games.count == 1, let folder = firstGame.folderROM, folder.parts.count > 1 {
+                let addons = folder.parts.filter { $0.role != .base }
+                let options = [R.string.localizable.gamesDelete()] + addons.map {
+                    $0.role == .update ? R.string.localizable.removeGameUpdate() : R.string.localizable.removeGameDLC()
+                }
+                ChevronSheetView.show(title: firstGame.displayName, stringOptions: options) { index in
+                    guard let index, !firstGame.isInvalidated, firstGame.folderROM == folder else { return }
+                    if index == 0 {
+                        GameOption.delete.performAction(with: games, in: scene, performImmediately: true)
+                        return
+                    }
+                    UIView.makeAlert(title: options[index], detail: firstGame.displayName,
+                                     confirmTitle: R.string.localizable.confirmDelte(), confirmAction: {
+                        guard !firstGame.isInvalidated, firstGame.folderROM == folder else { return }
+                        do {
+                            try FolderROMImporter.remove(addons[index - 1].role, from: firstGame)
+                            reloadAll?()
+                        } catch {
+                            UIView.makeToast(message: error.localizedDescription)
+                        }
+                    })
+                }
+                return
+            }
             let onlyVMUHome = games.count == 1 && firstGame.isVMUHome
             UIView.makeAlert(title: onlyVMUHome ? firstGame.displayName : R.string.localizable.gamesDelete(),
-                             detail: onlyVMUHome ? R.string.localizable.vmuRemoveHome() : R.string.localizable.deleteGameAlertDetail(),
+                             detail: onlyVMUHome ? R.string.localizable.vmuRemoveHome() :
+                                (games.contains(where: { $0.isFolderROM }) ? R.string.localizable.removeFolderROMDetail() :
+                                    R.string.localizable.deleteGameAlertDetail()),
                              confirmTitle: R.string.localizable.confirmDelte(),
                              confirmAction: {
                 let sisUninstallJobs: [(uid: Int, index: Int)] = games.flatMap { game -> [(uid: Int, index: Int)] in
                     guard game.gameType == .symbian, game.ngageRelativeFiles.isEmpty else { return [] }
                     return game.symbianInstallPackages
                 }
-                let psvTitleIDs = games.filter { $0.gameType == .psv }.map { $0.psvTitleID }
+                // Capture aliases before the core deletes param.sfo. Another edition can own the same DLC or save.
+                let titles = games.compactMap { PSVTitle(game: $0) }
+                let selected = Set(games.map(\.id))
+                let retained: [PSVTitle] = titles.isEmpty ? [] : Database.realm.objects(Game.self).where {
+                    !$0.isDeleted && $0.gameType == .psv
+                }.compactMap { selected.contains($0.id) ? nil : PSVTitle(game: $0) }
+                let keep = Set(retained.flatMap { $0.roots + [$0.save] })
+                let removed = Set(titles.flatMap { $0.roots + [$0.save] }).subtracting(keep)
+                let native = titles.filter { title in
+                    !title.roots.contains(where: keep.contains) && !keep.contains(title.save) && title.hasBase
+                }.map(\.id)
                 let performDelete = {
-                    Game.change { realm in
+                    let folders = games.compactMap { $0.folderROM }
+                    let write: (Realm) throws -> Void = { realm in
                         for game in games {
 #if os(iOS)
                             if game.isVMUHome {
@@ -143,7 +186,7 @@ extension GameOption {
                             }
 #endif
                             // Evict Drive copies even if ROM sync was turned off and the cloud file was kept.
-                            FilesSyncManager.shared.noteGameROMRemoval(for: game)
+                            if !game.isFolderROM && game.gameType != .psv { FilesSyncManager.shared.noteGameROMRemoval(for: game) }
                             if game.gameType == .symbian {
                                 // SIS packages were already uninstalled off the main thread.
                                 if !game.ngageRelativeFiles.isEmpty {
@@ -151,7 +194,7 @@ extension GameOption {
                                 }
                             } else if game.gameType == .psv {
                                 // The installed app is removed from ux0 before this write.
-                            } else if !game.isUrlGame, game.isRomExtsts {
+                            } else if !game.isFolderROM, !game.isUrlGame, game.isRomExtsts {
                                 if game.gameType == ._3ds, game.fileExtension.lowercased() == "app", let range = game.romUrl.path.range(of: "/content/") {
                                     let gamePath = String(game.romUrl.path[...range.lowerBound])
                                     try FileManager.safeRemoveItem(at: URL(fileURLWithPath: gamePath))
@@ -185,7 +228,8 @@ extension GameOption {
                             } else if game.gameType == .dos {
                                 game.deleteDosFiles()
                             } else {
-                                if game.isSaveExtsts {
+                                // Different editions share the same native Wii U save by title ID.
+                                if !game.isFolderROM, game.gameType != .psv, game.isSaveExtsts {
                                     if game.gameType == .psp, let code = game.gameCodeForPSP {
                                         // PSP saves may span multiple folders.
                                         try? FileManager.default.contentsOfDirectory(atPath: R.Path.PSPSave).filter({ $0.hasPrefix(code)}).forEach { savePath in
@@ -221,11 +265,22 @@ extension GameOption {
                             }
                         }
                     }
+                    if folders.isEmpty && removed.isEmpty {
+                        Game.change(action: write)
+                    } else {
+                        do {
+                            try FolderROMImporter.removeGames(folders, installedRoots: removed.map(PSVTitle.directory), write: write)
+                        } catch {
+                            UIView.makeToast(message: error.localizedDescription)
+                            return
+                        }
+                    }
 #if os(tvOS)
+                    TVStorage.shared.removeRecovery(gameIds: Array(selected))
                     TVTopShelfPublisher.shared.publish()
 #endif
                 }
-                if sisUninstallJobs.isEmpty && psvTitleIDs.isEmpty {
+                if sisUninstallJobs.isEmpty && titles.isEmpty {
                     performDelete()
                     return
                 }
@@ -234,10 +289,14 @@ extension GameOption {
                     for job in sisUninstallJobs {
                         LibretroCore.uninstallSymbianGame(withUid: job.uid, index: job.index)
                     }
-                    PSVEmulatorBridge.deleteApps(psvTitleIDs)
+                    let deleted = titles.isEmpty || PSVEmulatorBridge.deleteApps(native)
                     DispatchQueue.main.async {
-                        performDelete()
                         UIView.hideLoading()
+                        guard deleted else {
+                            UIView.makeToast(message: FolderROM.Failure.busy.localizedDescription)
+                            return
+                        }
+                        performDelete()
                     }
                 }
             })
@@ -403,7 +462,7 @@ extension GameOption {
                     FilesImporter.shared.presentImportController(supportedTypes: [UTType.pdf],
                                                                  allowsMultipleSelection: false,
                                                                  manualHandle: { urls in
-                        if let pdfUrl = urls.first {
+                        if let pdfUrl = urls.first, GameplayManualsView.validateManual(at: pdfUrl) {
                             do {
                                 let pdfName = pdfUrl.lastPathComponent
                                 try FileManager.safeCopyItem(at: pdfUrl, to: URL(fileURLWithPath: R.Path.GameplayManuals.appendingPathComponent(pdfName)), shouldReplace: true)
@@ -646,6 +705,18 @@ extension GameOption {
             performStringAction(with: games, in: scene, accessoryChange: accessoryChange)
             
         case .ndsGbaSlot:
+            func insertCartridge(rom: URL, save: URL?) {
+                do {
+                    try FileManager.safeCopyItem(at: rom, to: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.gba"), shouldReplace: true)
+                    if let save {
+                        try FileManager.safeCopyItem(at: save, to: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.sav"), shouldReplace: true)
+                    }
+                    UIView.makeToast(message: R.string.localizable.alertImportFilesSuccess())
+                } catch {
+                    UIView.makeToast(message: R.string.localizable.gbaSlotImportError())
+                }
+                accessoryChange?()
+            }
             let options = [
                 R.string.localizable.transferPakFromLibrary(),
                 R.string.localizable.transferPakFromFiles(),
@@ -669,9 +740,7 @@ extension GameOption {
                                                     showGames: games,
                                                     completion: { selectedGame in
                                 if let selectedGame, selectedGame.isRomExtsts {
-                                    try? FileManager.safeCopyItem(at: selectedGame.romUrl, to: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.gba"), shouldReplace: true)
-                                    try? FileManager.safeCopyItem(at: selectedGame.gameSaveUrl, to: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.sav"), shouldReplace: true)
-                                    UIView.makeToast(message: R.string.localizable.alertImportFilesSuccess())
+                                    insertCartridge(rom: selectedGame.romUrl, save: selectedGame.isSaveExtsts ? selectedGame.gameSaveUrl : nil)
                                 }
                             })
                         } else {
@@ -724,11 +793,7 @@ extension GameOption {
                                         }
                                     }
                                 }
-                                try? FileManager.safeCopyItem(at: URL(fileURLWithPath: romPath), to: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.gba"), shouldReplace: true)
-                                if !savePath.isEmpty {
-                                    try? FileManager.safeCopyItem(at: URL(fileURLWithPath: savePath), to: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.sav"), shouldReplace: true)
-                                }
-                                UIView.makeToast(message: R.string.localizable.alertImportFilesSuccess())
+                                insertCartridge(rom: URL(fileURLWithPath: romPath), save: savePath.isEmpty ? nil : URL(fileURLWithPath: savePath))
                             }, in: scene)
                         }
                         
@@ -736,8 +801,8 @@ extension GameOption {
                         //turn off
                         try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.gba"))
                         try? FileManager.safeRemoveItem(at: URL(fileURLWithPath: firstGame.romUrl.path + ".slot.sav"))
+                        accessoryChange?()
                     }
-                    accessoryChange?()
                 }
             })
             
@@ -1105,6 +1170,21 @@ extension GameOption {
 
         case .insertDisc:
             pauseEmulationIfNeed()
+            func insertDisc(_ url: URL) {
+                let core = LibretroCore.sharedInstance()
+                guard !["m3u", "m3u8"].contains(url.pathExtension.lowercased()),
+                      core.insertDisk(url.path),
+                      let disk = firstGame.diskInfo,
+                      disk.currentDiskIndex >= 0, disk.currentDiskIndex < disk.diskCount else {
+                    UIView.makeToast(message: R.string.localizable.insertDiscFailed())
+                    return
+                }
+                // PS1 and Dreamcast games poll the lid state while running.
+                if needsTrayDelay(firstGame) {
+                    core.setDiskIndex(UInt32(disk.currentDiskIndex), delay: true)
+                }
+                UIView.makeToast(message: R.string.localizable.discInsert(disk.currentDiskIndex + 1))
+            }
             UIView.makeAlert(title: R.string.localizable.insertDisc(),
                              detail: R.string.localizable.insertDiscAlert(),
                              cancelTitle: R.string.localizable.transferPakFromLibrary(),
@@ -1117,14 +1197,8 @@ extension GameOption {
                     GamesSelectionView.show(title: R.string.localizable.insertDisc(),
                                             showGames: games,
                                             completion: { game in
-                        if let path = game?.romUrl.path {
-                            if LibretroCore.sharedInstance().insertDisk(path) {
-                                UIView.makeToast(message: R.string.localizable.discInsert(firstGame.diskInfo?.currentDiskIndex ?? 0))
-                            } else {
-                                UIView.makeToast(message: R.string.localizable.insertDiscFailed())
-                            }
-                        } else {
-                            UIView.makeToast(message: R.string.localizable.transferPakNoGames())
+                        if let url = game?.romUrl {
+                            insertDisc(url)
                         }
                         resumeEmulationIfNeed()
                     })
@@ -1139,17 +1213,13 @@ extension GameOption {
                                                                  allowsMultipleSelection: false,
                                                                  manualHandle: { urls in
                         if let url = urls.first {
-                            let toCachePath = R.Path.Cache.appendingPathComponent(url.lastPathComponent)
-                            if !FileManager.default.fileExists(atPath: toCachePath) {
-                                UIView.makeLoading()
-                                try? FileManager.safeCopyItem(at: url, to: URL(fileURLWithPath: toCachePath))
-                                DispatchQueue.main.async {
-                                    UIView.hideLoading()
-                                }
-                            }
-                            if LibretroCore.sharedInstance().insertDisk(toCachePath) {
-                                UIView.makeToast(message: R.string.localizable.discInsert(firstGame.diskInfo?.currentDiskIndex ?? 0))
-                            } else {
+                            let target = URL(fileURLWithPath: R.Path.Cache)
+                                .appendingPathComponent(UUID().uuidString, isDirectory: true)
+                                .appendingPathComponent(url.lastPathComponent)
+                            do {
+                                try FileManager.safeCopyItem(at: url, to: target)
+                                insertDisc(target)
+                            } catch {
                                 UIView.makeToast(message: R.string.localizable.insertDiscFailed())
                             }
                         }
@@ -1264,6 +1334,10 @@ extension GameOption {
 #endif
         case .psvEnableRearTouch:
             performSwitchAction(with: games, accessoryChange: accessoryChange)
+        case .psvSimulatePSNSignIn:
+            guard games.count == 1, firstGame.isPSVCore, !PlayViewController.isPlaying(firstGame) else { return }
+            firstGame.psvSimulatePSNSignIn.toggle()
+            accessoryChange?()
         case .psvUpdate:
             updatePSVCommunityContent()
         case .psvPatch:
@@ -1740,7 +1814,7 @@ extension GameOption {
                 options = [R.string.localizable.diskSideChange(), R.string.localizable.ejectDisk()]
             } else {
                 if let diskInfo = firstGame.diskInfo {
-                    options = (0..<diskInfo.diskCount).map({ "Disc \($0)" })
+                    options = (0..<diskInfo.diskCount).map({ "Disc \($0 + 1)" })
                 }
             }
         } else if self == .airPlayScaling {
@@ -1783,9 +1857,13 @@ extension GameOption {
         guard options.count > 0 else { return }
         
         var selectedIndex: Int? = nil
-        if let accessory = accessory(for: games).chevronValue,
-           let accessoryString = accessory.string,
-           let index = options.firstIndex(where: { $0 == accessoryString }) {
+        if self == .swapDisk, firstGame.gameType != .fds {
+            if let index = firstGame.diskInfo?.currentDiskIndex, options.indices.contains(index) {
+                selectedIndex = index
+            }
+        } else if let accessory = accessory(for: games).chevronValue,
+                  let accessoryString = accessory.string,
+                  let index = options.firstIndex(where: { $0 == accessoryString }) {
             selectedIndex = index
         }
         pauseEmulationIfNeed()
@@ -1911,6 +1989,23 @@ extension GameOption {
                     }
                     
                 } else if self == .swapDisk {
+                    if firstGame.isPCSX2Core {
+                        guard let playlist = PS2EmulatorBridge.shared.playlist(for: firstGame) else {
+                            UIView.makeToast(message: R.string.localizable.insertDiscFailed())
+                            resumeEmulationIfNeed()
+                            return
+                        }
+                        playlist.change(to: index, game: firstGame) { success in
+                            if success {
+                                accessoryChange?()
+                                UIView.makeToast(message: R.string.localizable.discInsert(index + 1))
+                            } else {
+                                UIView.makeToast(message: R.string.localizable.insertDiscFailed())
+                            }
+                            resumeEmulationIfNeed()
+                        }
+                        return
+                    }
                     if firstGame.gameType == .fds {
                         if index == 0 {
                             //(FDS) Disk Side Change
@@ -1933,8 +2028,8 @@ extension GameOption {
                         }
                         hideSheetInGaming()
                     } else {
-                        LibretroCore.sharedInstance().setDiskIndex(UInt32(index), delay: firstGame.gameType == .ps1 ? true : false)
-                        UIView.makeToast(message: R.string.localizable.discInsert(index))
+                        LibretroCore.sharedInstance().setDiskIndex(UInt32(index), delay: needsTrayDelay(firstGame))
+                        UIView.makeToast(message: R.string.localizable.discInsert(index + 1))
                     }
                     resumeEmulationIfNeed()
                     
@@ -2063,12 +2158,8 @@ extension GameOption {
                              cancelTitle: R.string.localizable.resetSpeed(),
                              confirmTitle: R.string.localizable.goToUpgrade(),
                              confirmAutoHide: false, cancelAction: {
-                PlayViewController.updateFastforward(speed: .one)
-                Game.change { realm in
-                    games.forEach({ $0.speed = .one })
-                }
+                performFastForward(games: games, speed: .one, in: scene)
                 resumeEmulationIfNeed()
-                UIView.makeToast(message: R.string.localizable.gameSettingFastForwardResume())
             }, confirmAction: {
                 topViewController(in: scene)?.present(PurchaseViewController(), animated: true)
             }, hideAction: { type in
@@ -2077,6 +2168,16 @@ extension GameOption {
                 }
             })
         } else {
+            let slowKey = ExtraKey.slowMotionSpeed.rawValue
+            Game.change { _ in
+                for game in games {
+                    game.speed = speed
+                    if let extras = game.extras, (game.getExtraInt(key: slowKey) ?? 0) != 0,
+                       let updated = Game.updateExtra(extras: extras, key: slowKey, value: GameOption.SlowMotionSpeed.off.rawValue) {
+                        game.extras = updated
+                    }
+                }
+            }
             if PlayViewController.isGaming {
                 if firstGame.gameType == .ps1, firstGame.defaultCore == 0 {
                     pauseEmulationIfNeed()
@@ -2085,15 +2186,6 @@ extension GameOption {
                 if firstGame.gameType == .ps1, firstGame.defaultCore == 0 {
                     resumeEmulationIfNeed()
                 }
-            }
-            Game.change { realm in
-                games.forEach({
-                    if $0.speed == 0 || $0.speed != speed {
-                        $0.speed = speed
-                    }
-                })
-            }
-            if PlayViewController.isGaming {
                 UIView.makeToast(message: speed == .one ? R.string.localizable.gameSettingFastForwardResume() : speed.title, identifier: "gameSpeed")
             }
         }
@@ -2267,13 +2359,8 @@ extension GameOption {
                              cancelTitle: R.string.localizable.resetSpeed(),
                              confirmTitle: R.string.localizable.goToUpgrade(),
                              confirmAutoHide: false, cancelAction: {
-                PlayViewController.updateSlowMotion(speed: .off)
-                games.forEach({
-                    $0.updateExtra(key: ExtraKey.slowMotionSpeed.rawValue,
-                                   value: GameOption.SlowMotionSpeed.off.rawValue)
-                })
+                performSlowMotion(games: games, speed: .off, in: scene)
                 resumeEmulationIfNeed()
-                UIView.makeToast(message: R.string.localizable.gameSettingFastForwardResume())
             }, confirmAction: {
                 topViewController(in: scene)?.present(PurchaseViewController(), animated: true)
             }, hideAction: { type in
@@ -2282,12 +2369,15 @@ extension GameOption {
                 }
             })
         } else {
+            Game.change { _ in
+                games.forEach { $0.speed = .one }
+            }
             games.forEach({
                 $0.updateExtra(key: ExtraKey.slowMotionSpeed.rawValue,
                                value: speed.rawValue)
             })
             if PlayViewController.isGaming {
-                PlayViewController.updateSlowMotion(speed: speed)
+                PlayViewController.updateFastforward(speed: .one)
                 UIView.makeToast(message: speed == .off ? R.string.localizable.gameSettingFastForwardResume() : speed.title, identifier: "gameSpeed")
             }
         }

@@ -166,7 +166,7 @@ class SettingsListView: BaseView {
                                   .init(type: .language),
                                   .init(type: .userAgreement),
                                   .init(type: .privacyPolicy),
-                                  .init(type: .featuredItems)]
+                                  .init(type: .featuredPartners)]
                 
             }
         }
@@ -531,8 +531,29 @@ class SettingsListView: BaseView {
                                 ShaderListView.show(initType: .normal)
                             }
                             
-                        case .featuredItems:
-                            UIApplication.shared.open(R.URLs.PlayCasePromo)
+                        case .featuredPartners:
+                            let partners: [(name: String, icon: ASIcon, detail: String, url: URL)] = [
+                                ("PlayCase", .image(R.image.partner_playcase(), color: .label),
+                                 R.string.localizable.playCasePartnerDetail(), R.URLs.PlayCasePromo),
+                                ("MeloCafe", .image(R.image.partner_melocafe()),
+                                 R.string.localizable.meloCafePartnerDetail(), R.URLs.MeloCafeWebsite),
+                                ("ARMSX2", .image(R.image.partner_armsx2(), cornerStyle: .radius(R.Size.CornerRadiusTiny)),
+                                 R.string.localizable.armsx2PartnerDetail(), R.URLs.ARMSX2Website),
+                                ("PokeDaisy", .image(R.image.partner_pokedaisy(), cornerStyle: .radius(R.Size.CornerRadiusTiny)),
+                                 R.string.localizable.pokeDaisyPartnerDetail(), R.URLs.PokeDaisyWebsite)
+                            ]
+                            let cells = partners.map { partner in
+                                ASListPage.Cell.normal([
+                                    .icon(partner.icon, iconSize: .fixSize(CGSize(R.Size.ButtonSmall))),
+                                    .title(.largeText(partner.name)),
+                                    .detail(.smallText(partner.detail, numberOfLines: 0)),
+                                    .chevron(.init())
+                                ])
+                            }
+                            ChevronSheetView.show(icon: item.icon, title: item.title, cellOptions: cells) { index in
+                                guard let index, partners.indices.contains(index) else { return }
+                                UIApplication.shared.open(partners[index].url)
+                            }
                             
                         case .globalCoreSwitch:
                             if isWindowHasEnoughSpaceforIpadMultiColumnLayout {
@@ -714,13 +735,27 @@ private final class SettingsBitBopPromoView: BaseView {
             make.height.equalTo(24)
         }
         
-        addTapGesture { _ in
+        let button = UIButton(type: .custom)
+        button.accessibilityLabel = R.string.localizable.bitBopPromoTitle()
+        button.addAction(UIAction { _ in
             UIDevice.generateHaptic()
             BitBopKit.openBitBop()
-        }
+        }, for: .primaryActionTriggered)
+        addSubview(button)
+        button.snp.makeConstraints { $0.edges.equalToSuperview() }
     }
     
     @MainActor required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+extension SettingsListView {
+    func debugSettingID(_ page: ASListPageView, _ path: IndexPath) -> String? {
+        guard page === listPageView, let section = SectionIndex(rawValue: path.section),
+              let rows = items[section], rows.indices.contains(path.item) else { return nil }
+        return "settings." + rows[path.item].type.rawValue
+    }
+}
+#endif

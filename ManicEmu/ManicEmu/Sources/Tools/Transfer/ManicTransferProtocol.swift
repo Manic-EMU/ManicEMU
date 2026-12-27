@@ -165,6 +165,8 @@ enum ManicTransferProtocol {
     struct DiffResponse: Codable {
         /// Relative paths to download (`pull`) or upload (`push`). Neither side deletes the other side's extras.
         let paths: [String]
+        /// New hosts describe Vita trees so a client can verify downloads and retire stale add-ons.
+        var inventory: [FileEntry]? = nil
     }
     
     struct StatRequest: Codable {
@@ -343,6 +345,7 @@ final class TransferHashCache {
     private struct Record: Codable {
         var size: Int64
         var mtime: Int64
+        var inode: UInt64?
         var sha256: String
     }
     
@@ -367,8 +370,9 @@ final class TransferHashCache {
               let date = attributes[.modificationDate] as? Date else { return nil }
         let mtime = Int64(date.timeIntervalSince1970 * 1000)
         let sizeValue = size.int64Value
+        let inode = (attributes[.systemFileNumber] as? NSNumber)?.uint64Value
         lock.lock()
-        if let cached = records[standard], cached.size == sizeValue, cached.mtime == mtime {
+        if let cached = records[standard], cached.size == sizeValue, cached.mtime == mtime, cached.inode == inode {
             let digest = cached.sha256
             lock.unlock()
             return (sizeValue, digest)
@@ -376,7 +380,7 @@ final class TransferHashCache {
         lock.unlock()
         guard let digest = Self.sha256(ofFileAt: standard) else { return nil }
         lock.lock()
-        records[standard] = Record(size: sizeValue, mtime: mtime, sha256: digest)
+        records[standard] = Record(size: sizeValue, mtime: mtime, inode: inode, sha256: digest)
         lock.unlock()
         return (sizeValue, digest)
     }
@@ -422,15 +426,7 @@ final class TransferHashCache {
         return digest.map { String(format: "%02x", Int($0)) }.joined()
     }
     
-    private static func sha256(ofFileAt path: String) -> String? {
-        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
-        defer { try? handle.close() }
-        var hasher = SHA256()
-        while true {
-            let chunk = handle.readData(ofLength: 1024 * 1024)
-            if chunk.isEmpty { break }
-            hasher.update(data: chunk)
-        }
-        return hasher.finalize().map { String(format: "%02x", Int($0)) }.joined()
+    static func sha256(ofFileAt path: String) -> String? {
+        try? FilesSyncHasher.sha256(of: URL(fileURLWithPath: path))
     }
 }

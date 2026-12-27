@@ -259,6 +259,8 @@ class GamesToolView: BaseView {
         manufacturerCategoryView.deselectAll()
     }
     
+    var searchText: String? { searchTextField.text }
+
     func foldKeyboard() {
         if searchTextField.isFirstResponder {
             searchTextField.resignFirstResponder()

@@ -412,8 +412,7 @@ extension ImportServiceListView: UICollectionViewDelegate {
             return
         }
         if indexPath.section == 0, indexPath.row == 1 {
-            //files
-            FilesImporter.shared.presentImportController(in: hostingWindowScene)
+            FilesImporter.shared.presentLibraryImport(in: hostingWindowScene)
             return
         }
         

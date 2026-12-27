@@ -198,10 +198,11 @@ class GamesViewController: BaseViewController {
             })
         } else {
             //横→竖：必须在旋转布局把宽度压到竖屏之前卸掉横屏视图
+            let manufacturer = gameListLandscapeView?.selectedManufacturer
             removeLandscapeListIfNeeded()
             coordinator.animate(alongsideTransition: { [weak self] _ in
                 //必须在alongsideTransition中进行更新，因为这个时候window size才是正确的，否则可能布局错误
-                self?.updateViews(isLandscape: false)
+                self?.updateViews(isLandscape: false, manufacturer: manufacturer)
             })
         }
     }
@@ -287,11 +288,15 @@ class GamesViewController: BaseViewController {
     }
     
     ///按目标方向交接横竖屏列表 先挂上新视图再卸掉旧视图 避免露出底层背景
-    private func updateViews(isLandscape: Bool) {
+    private func updateViews(isLandscape: Bool, manufacturer: Manufacturer? = nil) {
         if isLandscape {
             if gameListLandscapeView?.superview != nil { return }
             
+            if gamesListView != nil {
+                gamesToolView.foldKeyboard()
+            }
             let landscapeListView = ensureGameListLandscapeView()
+            landscapeListView.restoreManufacturer(gamesListView?.filteredManufacturer)
             view.addSubview(landscapeListView)
             landscapeListView.snp.remakeConstraints { make in
                 make.edges.equalToSuperview()
@@ -319,9 +324,6 @@ class GamesViewController: BaseViewController {
                 make.height.equalTo(R.Size.ItemHeightMedium)
             }
             
-            if Theme.defalut.enableManufacturerFilter {
-                gamesToolView.stopFilterManufacturer()
-            }
             gamesToolView.isHidden = false
             if gamesToolView.superview == nil {
                 view.addSubview(gamesToolView)
@@ -333,6 +335,13 @@ class GamesViewController: BaseViewController {
             }
             
             let portraitListView = ensureGameListView()
+            if Theme.defalut.enableManufacturerFilter {
+                portraitListView.filteredManufacturer = manufacturer
+                gamesToolView.manufacturerCategoryView.restoreSelection(manufacturer)
+            }
+            if let text = gamesToolView.searchText, !text.isEmpty {
+                portraitListView.searchDatas(string: text)
+            }
             let gamesToolViewIsHidden = !portraitListView.isGamesExist
             if portraitListView.superview == nil {
                 view.addSubview(portraitListView)

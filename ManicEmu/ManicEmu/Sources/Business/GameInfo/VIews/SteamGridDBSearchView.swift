@@ -136,7 +136,8 @@ class SteamGridDBSearchView: BaseView {
         if text.isEnglishLanguage() {
             performSearch(query: text)
         } else {
-            OnlineCoverManager.translateGameName(text, gameID: game.id) { [weak self] translated in
+            OnlineCoverManager.translateGameName(text, gameType: game.effectiveGameType,
+                                                 gameID: text == game.displayName ? game.id : nil) { [weak self] translated in
                 self?.performSearch(query: translated)
             }
         }

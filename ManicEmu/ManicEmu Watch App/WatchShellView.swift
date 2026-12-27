@@ -207,6 +207,9 @@ struct WatchHomePage: View {
     /// Stays on through the filter fade, so the carousel is enabled only after the list is gone.
     @State private var coverScrollLocked = false
     /// New carousel after the list leaves. A scroll view that was disabled does not take the crown back.
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+    @State private var debugScrollID: String?
+#endif
     @State private var coverEpoch = 0
     /// Card kept on screen while the new carousel scrolls to it. Not a scroll-position binding.
     @State private var coverRestoreID: String?
@@ -288,6 +291,9 @@ struct WatchHomePage: View {
         .onChange(of: coverTaskID, initial: true) { _, _ in
             coverArt = loadCoverArt()
         }
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        .manicDebugPage(1) { debugHome() }
+#endif
     }
 
     private var coverTaskID: String {
@@ -377,6 +383,13 @@ struct WatchHomePage: View {
                     restingCovers(games, scale: scale, side: side, gap: gap, inset: inset, width: width)
                 }
             }
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+            .onChange(of: debugScrollID) { _, target in
+                guard let target else { return }
+                proxy.scrollTo(target, anchor: .center)
+                debugScrollID = nil
+            }
+#endif
             .onChange(of: coverEpoch) { _, epoch in
                 guard epoch > 0, let id = coverRestoreID else { return }
                 DispatchQueue.main.async {
@@ -919,3 +932,74 @@ enum WatchTint {
                      blue: Double(value & 0xff) / 255)
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+private extension WatchHomePage {
+    func debugHome() -> ManicDebugUI.Screen {
+        if showVMU { return ManicDebugUI.Screen("vmu") }
+        if showFilter {
+            let page = ManicDebugUI.Screen("filter")
+            page.key = { key in
+                guard key == "b" else { return false }
+                showFilter = false
+                return true
+            }
+            page.controls.append(.init("filter.all", String(localized: "WatchAllGames"), "choice",
+                                       value: String(library.excludedSystems.isEmpty), actions: ["tap", "select"]) { _ in
+                library.setExcluded([])
+                showFilter = false
+                return true
+            })
+            for system in library.systemsInLibrary {
+                let excluded = Set(library.systemsInLibrary).subtracting([system])
+                page.controls.append(.init("filter." + system, WatchSyncSystems.displayName(for: system), "choice",
+                                           value: String(!excluded.isEmpty && library.excludedSystems == excluded),
+                                           actions: ["tap", "select"]) { _ in
+                    library.setExcluded(excluded)
+                    showFilter = false
+                    return true
+                })
+            }
+            return page
+        }
+        let page = ManicDebugUI.Screen("library")
+        page.ready = playingID == nil && !coverScrollLocked && coverRestoreID == nil
+        page.key = { key in
+            let games = library.visibleGames
+            guard let index = games.firstIndex(where: { $0.id == stableCoverID }) else { return false }
+            if key == "a" {
+                let game = games[index]
+                guard game.id == WatchLibrary.walkerID || game.record.system == "dc" ||
+                        FileManager.default.fileExists(atPath: library.romURL(for: game).path) else { return false }
+                open(game)
+                return true
+            }
+            guard key == "left" || key == "right" else { return false }
+            let next = index + (key == "right" ? 1 : -1)
+            guard games.indices.contains(next) else { return false }
+            debugScrollID = games[next].id
+            return true
+        }
+        page.controls.append(.init("library.filter", String(localized: "WatchFilter"), "button", value: scopeTitle) { _ in
+            showFilter = true
+            return true
+        })
+        for game in library.visibleGames {
+            let available = game.id == WatchLibrary.walkerID || game.record.system == "dc" ||
+                FileManager.default.fileExists(atPath: library.romURL(for: game).path)
+            page.controls.append(.init("game." + game.id, game.record.title, "game",
+                                       visible: game.id == stableCoverID, enabled: available,
+                                       focused: game.id == stableCoverID, actions: ["tap", "focus", "scroll"]) { step in
+                if step.action != "tap" {
+                    debugScrollID = game.id
+                    return true
+                }
+                guard available else { return false }
+                open(game)
+                return true
+            })
+        }
+        return page
+    }
+}
+#endif

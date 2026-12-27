@@ -51,7 +51,15 @@
         splashScreen: false,
         letterbox: "on",
         contextMenu: "off",
-        preferredRenderer: "webgl"
+        // Let Ruffle select a renderer with BitmapData.draw support.
+        // Fit the entire stage inside the skin even if the movie requests noScale.
+        forceScale: true,
+        scale: "showAll",
+        // Ruffle only upgrades HTTP on HTTPS pages. Our player runs on localhost.
+        urlRewriteRules: [[
+            "http://agi.armorgames.com/assets/agi/AGI.swf",
+            "https://agi.armorgames.com/assets/agi/AGI.swf"
+        ]]
     };
     </script>
     <script src="./ruffle.js"></script>

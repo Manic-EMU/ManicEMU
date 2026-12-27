@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+#include "Config-Base.xcconfig"
+
+// Only the iOS and tvOS apps link the prebuilt cores and SQLCipher.
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(PROJECT_DIR)/../Cores
+OTHER_LDFLAGS = $(inherited) -framework SQLCipher

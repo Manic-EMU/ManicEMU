@@ -15,3 +15,6 @@
 "NSCameraUsageDescription" = "Izinkan akses kamera untuk Manic EMU agar dapat memotong sampul permainan!";
 
 "NSLocalNetworkUsageDescription" = "Manic EMU menggunakan jaringan lokal Anda untuk menghubungkan iPhone, iPad, dan Apple TV, mengakses berbagi jaringan, dan menemukan pemain lain untuk permainan online.";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU menggunakan Bluetooth untuk mengaktifkan fitur komunikasi di permainan tertentu.";
+"NSMotionUsageDescription" = "Manic EMU menggunakan langkah Anda untuk mendapatkan Watts Pokéwalker dan koin bermain 3DS.";

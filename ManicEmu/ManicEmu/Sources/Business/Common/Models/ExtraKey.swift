@@ -20,6 +20,7 @@ enum ExtraKey: String {
     case enableAchievements
     case achievementsHardcore
     case saveStateCore
+    case ps2DiscName
     case rumble
     case gameSortType
     case gameSortOrder
@@ -135,10 +136,13 @@ enum ExtraKey: String {
     //Used to mark whether a PS2 game was imported from ARMSX2
     case isExternalPS2
     case isExternalWiiU
+    case folderROM
     /// Title ID of an installed PS Vita app.
     case psvTitleID
+    case psvInstallation
     /// When true, touches on the PSV game picture go to the rear touchpad.
     case psvEnableRearTouch
+    case psvSimulatePSNSignIn
     case figureSlots
     /// TV Controller platform and skin IDs by platform and orientation.
     case tvControllerSkins

@@ -7,6 +7,7 @@
 //
 import CloudServiceKit
 import Tiercel
+import struct _Concurrency.Task
 
 typealias FileBrowserPage = (page: any Hashable, items: [CloudItem])
 
@@ -14,17 +15,20 @@ class FileBrowserView: BaseView {
     /// Optional download result. Nil keeps the original import path.
     final class DownloadSession {
         let allowsMultipleSelection: Bool
+        let allowsGameFolders: Bool
         let allowedExtensions: Set<String>
         let directory: String
         let completion: ([URL]) -> Void
         let cancel: () -> Void
         
         init(allowsMultipleSelection: Bool,
+             allowsGameFolders: Bool = false,
              allowedExtensions: [String],
              directory: String,
              completion: @escaping ([URL]) -> Void,
              cancel: @escaping () -> Void) {
             self.allowsMultipleSelection = allowsMultipleSelection
+            self.allowsGameFolders = allowsGameFolders
             self.allowedExtensions = Set(allowedExtensions.map { $0.lowercased() })
             self.directory = directory
             self.completion = completion
@@ -64,6 +68,10 @@ class FileBrowserView: BaseView {
     private let readOnlyFiles: [ReadOnlyFile]
     private let downloadSession: DownloadSession?
     private var sessionDidFinish = false
+#if os(tvOS)
+    private var folderDownload: Task<Void, Never>?
+    private var pendingBatch: TVFolderDownload?
+#endif
     private var pendingImportedURLs: [URL]?
     /// Keeps a custom import session alive until the sheet dismiss callback runs.
     private static var sessionBrowser: FileBrowserView?
@@ -104,16 +112,30 @@ class FileBrowserView: BaseView {
             }
         }
     }
+    private var allowsGameFolders: Bool {
+#if os(tvOS)
+        guard TVStorage.shared.currentMode == .local, downloadSession?.allowsGameFolders != false else { return false }
+        if let smb = provider as? SMBServiceProvider { return smb.connectedShare != nil && pages.count > 1 }
+        return provider is WebDavServiceProvider
+#else
+        return false
+#endif
+    }
+
+    private func canSelect(_ item: CloudItem) -> Bool {
+        !item.isDirectory || allowsGameFolders
+    }
+
     private var isSelectedAll: Bool {
         get {
             if currentPageItems.count > 0 {
-                return selectedItems.count == currentPageItems.filter({ !$0.isDirectory }).count
+                return selectedItems.count == currentPageItems.filter(canSelect).count
             }
             return false
         }
         set {
             if newValue {
-                selectedItems = Set(currentPageItems.enumerated().filter({ !$1.isDirectory }).map({ $0.offset }))
+                selectedItems = Set(currentPageItems.enumerated().filter({ canSelect($1) }).map({ $0.offset }))
             } else {
                 selectedItems.removeAll()
             }
@@ -346,6 +368,7 @@ class FileBrowserView: BaseView {
             
         } else if let index = action.normalItemValue?.indexPath.section {
             if isEditMode {
+                guard canSelect(currentPageItems[index]) else { return }
                 if selectedItems.contains(index) {
                     //deselected save state
                     selectedItems.remove(index)
@@ -375,7 +398,7 @@ class FileBrowserView: BaseView {
             guard allowsEditing, !isEditMode else { return }
             if downloadSession?.allowsMultipleSelection == false { return }
             let item = currentPageItems[index]
-            guard !item.isDirectory else { return }
+            guard canSelect(item) else { return }
             isEditMode = true
             selectedItems.insert(index)
         }
@@ -394,7 +417,7 @@ class FileBrowserView: BaseView {
     /// Batch edit stays available unless this browser is a single-file import session.
     private var showsBatchSelection: Bool {
         guard allowsEditing else { return false }
-        let hasFiles = currentPageItems.contains(where: { !$0.isDirectory })
+        let hasFiles = currentPageItems.contains(where: canSelect)
         let allowsBatchSelection = downloadSession?.allowsMultipleSelection ?? true
         return hasFiles && allowsBatchSelection
     }
@@ -458,13 +481,13 @@ class FileBrowserView: BaseView {
             let sizeString = FileType.humanReadableFileSize(item.size > 0 ? UInt64(item.size) : 0) ?? ""
             let detail = dateString + (!dateString.isEmpty && !sizeString.isEmpty ? "   " : "") + sizeString
             if isEditMode {
-                if item.isDirectory {
+                if !canSelect(item) {
                     cells.append(.iconTitleDetailCell(icon: .image(R.image.file_browser_folder()),
                                                       title: item.name,
                                                       detail: detail,
                                                       enablePressEffect: false))
                 } else {
-                    cells.append(.iconTitleDetailCheckCell(icon: .image(R.image.file_browser_document()),
+                    cells.append(.iconTitleDetailCheckCell(icon: .image(item.isDirectory ? R.image.file_browser_folder() : R.image.file_browser_document()),
                                                            title: item.name,
                                                            detail: detail,
                                                            isSelected: selectedItems.contains(index)))
@@ -517,6 +540,34 @@ class FileBrowserView: BaseView {
     private func downloadFiles(items: [CloudItem]) {
         guard !items.isEmpty else { return }
         #if os(tvOS)
+        if items.contains(where: { $0.isDirectory }) {
+            guard allowsGameFolders, let provider, folderDownload == nil else { return }
+            UIView.makeLoading()
+            folderDownload = Task { @MainActor [weak self] in
+                defer { self?.folderDownload = nil }
+                do {
+                    let batch = try await TVFolderDownload.fetch(items, from: provider)
+                    UIView.hideLoading()
+                    guard let self, !Task.isCancelled, !sessionDidFinish else {
+                        batch.discard()
+                        return
+                    }
+                    noteImportSources(items: items)
+                    if downloadSession != nil {
+                        pendingBatch = batch
+                        handleSessionResult(urls: batch.urls, failures: [])
+                    } else {
+                        isSelectedAll = false
+                        TVFilesImporter.importLibrary(batch.urls, scene: hostingWindowScene, batch: batch)
+                    }
+                } catch {
+                    UIView.hideLoading()
+                    guard !Task.isCancelled else { return }
+                    UIView.makeToast(message: R.string.localizable.importDownloadError(error.localizedDescription))
+                }
+            }
+            return
+        }
         noteImportSources(items: items)
         #endif
         
@@ -679,6 +730,9 @@ class FileBrowserView: BaseView {
 
 extension FileBrowserView: ShowableView {
     func didHide() {
+#if os(tvOS)
+        folderDownload?.cancel()
+#endif
         defer {
             if FileBrowserView.sessionBrowser === self {
                 FileBrowserView.sessionBrowser = nil
@@ -686,6 +740,16 @@ extension FileBrowserView: ShowableView {
         }
         if let urls = pendingImportedURLs {
             pendingImportedURLs = nil
+#if os(tvOS)
+            if let pendingBatch {
+                self.pendingBatch = nil
+                let scene = hostingWindowScene
+                DispatchQueue.main.async {
+                    TVFilesImporter.importLibrary(urls, scene: scene, batch: pendingBatch)
+                }
+                return
+            }
+#endif
             let completion = downloadSession?.completion
             // Let this sheet finish dismissing before the import flow presents the next UI.
             DispatchQueue.main.async {

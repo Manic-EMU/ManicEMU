@@ -374,8 +374,22 @@ final class TVHostServer {
         guard let wirePath = request.query?[ManicTransferProtocol.pathQueryKey],
               let parsed = ManicTransferProtocol.parse(path: wirePath),
               parsed.root.isWritable,
+              parsed.root != .documents || FolderROM.rootPath(containing: parsed.relativePath) == nil,
               let localPath = ManicTransferProtocol.localPath(for: wirePath) else {
             return Self.error(.forbidden)
+        }
+        if parsed.root == .documents, parsed.relativePath.lowercased().hasPrefix(PSVTitle.core.lowercased() + "/") {
+            // A disconnected or older TV must never push a stale installation back to the phone.
+            guard parsed.relativePath.hasPrefix(PSVTitle.saves + "/"),
+                  FolderROM.safePath(parsed.relativePath),
+                  (try? FolderROM.checkPath(URL(fileURLWithPath: localPath), under: URL(fileURLWithPath: R.Path.Document))) != nil else {
+                return Self.error(.forbidden)
+            }
+            let titles = PSVTitle.live(in: Database.realm)
+            guard titles.contains(where: { parsed.relativePath.hasPrefix($0.save + "/") }) else {
+                // Acknowledge a stale queued save without resurrecting a deleted title.
+                return GCDWebServerResponse(statusCode: 200)
+            }
         }
         let fileManager = FileManager.default
         var destinationIsDirectory: ObjCBool = false
@@ -472,7 +486,11 @@ final class TVHostServer {
             // The TV uploads new files and files whose contents differ. Host-only files stay.
             paths = body.entries.compactMap { serverMap[$0.path] == $0.sha256 ? nil : $0.path }
         }
-        return Self.json(ManicTransferProtocol.DiffResponse(paths: paths))
+        var response = ManicTransferProtocol.DiffResponse(paths: paths)
+        if body.intent == .pull && body.root.hasPrefix(PSVTitle.core + "/") {
+            response.inventory = serverEntries
+        }
+        return Self.json(response)
     }
     
     private func makeStat(_ body: ManicTransferProtocol.StatRequest) -> GCDWebServerResponse? {

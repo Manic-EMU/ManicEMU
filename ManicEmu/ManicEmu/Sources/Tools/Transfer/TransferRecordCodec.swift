@@ -125,6 +125,28 @@ enum TransferRecordCodec {
                       let name = entry[Key.name] as? String,
                       let fields = entry[Key.fields] as? [String: Any],
                       let object = makeObject(type: type, name: name, fields: fields, assetDirectory: assetDirectory, realm: realm) else { continue }
+                // A delayed TV write-back must not resurrect a deleted game or revert the host's DLC list.
+                var payload = fields
+                if let game = object as? Game, game.gameType == .psv {
+                    guard let host = realm.object(ofType: Game.self, forPrimaryKey: game.id),
+                          !host.isDeleted, host.gameType == .psv, host.psvTitleID == game.psvTitleID else { continue }
+                    var merged = fields["extras"] as? Data ?? host.extras ?? Data("{}".utf8)
+                    for key in [ExtraKey.psvTitleID, .psvInstallation, .iCloudSyncROM] {
+                        merged = Game.updateExtra(extras: merged, key: key.rawValue, value: host.getExtra(key: key.rawValue)) ?? host.extras ?? merged
+                    }
+                    game.extras = merged
+                    payload["extras"] = merged
+                }
+                if let game = object as? Game, game.isFolderROM {
+                    guard let host = realm.object(ofType: Game.self, forPrimaryKey: game.id),
+                          !host.isDeleted, host.folderROM != nil, let extras = host.extras else { continue }
+                    var merged = fields["extras"] as? Data ?? extras
+                    for key in [ExtraKey.folderROM, .iCloudSyncROM, .isExternalWiiU] {
+                        merged = Game.updateExtra(extras: merged, key: key.rawValue, value: host.getExtra(key: key.rawValue)) ?? extras
+                    }
+                    game.extras = merged
+                    payload["extras"] = merged
+                }
                 preserveLocalState(of: object, in: realm)
                 ignoreIncomingDeletion(of: object, in: realm)
                 realm.add(object, update: .modified)
@@ -132,7 +154,7 @@ enum TransferRecordCodec {
                 // as changed. Write those columns onto the live row from the payload.
                 // CreamAsset has no primary key, so the same update can also drop the link or its file name.
                 if let managed = existingObject(matching: object, in: realm) {
-                    writeDataFields(fields, to: managed)
+                    writeDataFields(payload, to: managed)
                     CreamAssetLinks.bind(from: object, to: managed)
                 }
                 count += 1

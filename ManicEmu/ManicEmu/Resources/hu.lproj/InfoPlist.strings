@@ -15,3 +15,6 @@
 "NSCameraUsageDescription" = "A kamera használatának engedélyezése szükséges a Manic EMU számára, hogy játékborítókat készíthessen!";
 
 "NSLocalNetworkUsageDescription" = "A Manic EMU a helyi hálózatot használja az iPhone, az iPad és az Apple TV összekapcsolásához, a hálózati megosztások eléréséhez, valamint más játékosok megtalálásához az online játékhoz.";
+
+"NSBluetoothAlwaysUsageDescription" = "A Manic EMU Bluetooth-t használ, hogy bizonyos játékokban engedélyezze a kommunikációs funkciókat.";
+"NSMotionUsageDescription" = "A Manic EMU a lépéseit használja Pokéwalker Watts és 3DS-játékérmék gyűjtéséhez.";

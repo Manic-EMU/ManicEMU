@@ -353,15 +353,19 @@ extension UIView {
         SheetIdentifiers.removeAll { removes.contains($0) }
     }
     
-    ///能隐藏所有Alert
+    /// Dismiss all sheets and wait for each one to finish once.
     static func hideAllAlert(completion: (() -> Void)? = nil) {
         let group = DispatchGroup()
-        SheetProvider.findAll().forEach({
+        for sheet in SheetProvider.findAll() {
             group.enter()
-            $0.pop {
+            // Overlapping dismissals can deliver the same animation completion twice.
+            var didFinish = false
+            sheet.pop {
+                guard !didFinish else { return }
+                didFinish = true
                 group.leave()
             }
-        })
+        }
         SheetIdentifiers.removeAll()
         group.notify(queue: .main) {
             completion?()

@@ -15,3 +15,6 @@
 "NSCameraUsageDescription" = "Oyun kapağı çekmek için kamera erişim iznini Manic EMU'ya vermelisiniz!";
 
 "NSLocalNetworkUsageDescription" = "Manic EMU, iPhone, iPad ve Apple TV'nizi bağlamak, ağ paylaşımlarına ulaşmak ve çevrimiçi oyunlarda başka oyuncular bulmak için yerel ağınızı kullanır.";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU, bazı oyunlarda iletişim özelliklerini etkinleştirmek için Bluetooth kullanır.";
+"NSMotionUsageDescription" = "Manic EMU, Pokéwalker Watts ve 3DS oyun paraları kazanmak için adımlarınızı kullanır.";

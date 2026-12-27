@@ -72,6 +72,7 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
     private var titleIDs = [String: UInt64]()
 
     func titleID(for game: Game) -> UInt64 {
+        if let rom = game.folderROM { return UInt64(rom.titleID, radix: 16) ?? 0 }
         if let cached = titleIDs[game.id] { return cached }
         do {
             if !core.isSetUp {
@@ -102,6 +103,8 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
 
     private var settings: WiiUCoreSettings?
     private var installedFixes = Set<String>()
+    private var controllers = [CemuControllerType]()
+    private var sidewaysRemote = false
     private var sticks = [[WiiUGameInput: Float]]()
 #if os(iOS)
     private let motion = CMMotionManager()
@@ -133,7 +136,9 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
     func start(game: Game, tv: UIView, pad: UIView, onStarted: @escaping () -> Void, onError: @escaping (String) -> Void) {
 #if !SIMULATOR
         let options = WiiUCoreSettings(game: game)
-        gameURL = game.romUrl
+        let folder = game.folderROM
+        let launchURL = folder.flatMap { rom in rom.part(.base).map { rom.launchURL($0) } } ?? game.romUrl
+        gameURL = launchURL
         settings = options
         isPaused = false
         core.errorHandler = { title, message in onError("\(title)\n\(message)") }
@@ -184,10 +189,28 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
             core.tvView?.renderScale = CGFloat(options[.scale]) / 100
             core.gamePadView?.renderScale = CGFloat(options[.scale]) / 100
             setMute(!game.volume)
-            sticks = Array(repeating: [:], count: options[.players])
+            let players = options[.players]
+            sticks = Array(repeating: [:], count: players)
+            let first = CemuControllerType(rawValue: options[.firstController]) ?? .gamePad
             let extra = CemuControllerType(rawValue: options[.controller]) ?? .pro
-            for port in sticks.indices {
-                core.connectController(atPort: port, type: port == 0 ? .gamePad : extra)
+            controllers = [first] + Array(repeating: extra, count: players - 1)
+            if first == .wiimote {
+                // Keep the GamePad touchscreen available. Cemu supports at most seven WPADs.
+                controllers = Array(controllers.prefix(7)) + [.gamePad]
+            }
+            if controllers.contains(.wiimote) {
+                // New Super Mario Bros. U and New Super Luigi U expect a sideways remote.
+                switch titleID(for: game) {
+                case 0x00050000_10101C00, 0x00050000_10101D00, 0x00050000_10101E00,
+                     0x00050000_10142200, 0x00050000_10142300, 0x00050000_10142400,
+                     0x00050000_1014B700, 0x00050000_1014B800:
+                    sidewaysRemote = true
+                default:
+                    sidewaysRemote = false
+                }
+            }
+            for (port, controller) in controllers.enumerated() {
+                core.connectController(atPort: port, type: controller)
             }
 #if os(iOS)
             core.rumbleHandler = { port, active in
@@ -198,7 +221,16 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
             }
 #endif
             prepareFigures(for: game, config: config)
-            try core.start(withGamePath: game.romUrl.path)
+            if let folder {
+                // Register only this edition. A path launch by itself won't discover sibling packages.
+                let expected = UInt64(folder.titleID, radix: 16) ?? 0
+                for part in folder.parts {
+                    guard expected != 0, core.titleId(forGamePath: folder.launchURL(part).path) == expected else {
+                        throw FolderROM.Failure.invalid
+                    }
+                }
+            }
+            try core.start(withGamePath: launchURL.path)
             startMotion()
         } catch {
             stop()
@@ -270,7 +302,8 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
 
     private func startMotion() {
 #if os(iOS)
-        guard settings?[.motion] == 1, motion.isDeviceMotionAvailable else { return }
+        guard settings?[.motion] == 1, motion.isDeviceMotionAvailable,
+              let port = controllers.firstIndex(of: .gamePad) else { return }
         motion.deviceMotionUpdateInterval = 1.0 / 60
         motion.startDeviceMotionUpdates(to: .main) { [weak self] sample, _ in
             guard let self, let sample else { return }
@@ -279,7 +312,7 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
             let g = sample.rotationRate
             self.core.setMotionAccelerationX(Float(a.x + gravity.x), y: Float(a.y + gravity.y), z: Float(a.z + gravity.z),
                                              rotationRateX: Float(g.x), y: Float(g.y), z: Float(g.z),
-                                             timestamp: sample.timestamp, port: 0)
+                                             timestamp: sample.timestamp, port: port)
         }
 #endif
     }
@@ -330,8 +363,12 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
         core.errorHandler = nil
         core.rumbleHandler = nil
         core.stop()
+        // Remove transient path registrations before another edition or a changed DLC is launched.
+        if core.isSetUp { core.refreshGameList() }
         CemuEmulatedUSBDevices.endSession()
-        for port in sticks.indices { core.disconnectController(atPort: port) }
+        for port in controllers.indices { core.disconnectController(atPort: port) }
+        controllers.removeAll()
+        sidewaysRemote = false
         sticks.removeAll()
         settings = nil
         core.tvView = nil
@@ -350,7 +387,16 @@ final class WiiUEmulatorBridge: EmulatorBridgeBase {
                                y: axis[.leftThumbstickUp, default: 0] - axis[.leftThumbstickDown, default: 0], port: playerIndex)
             core.setRightStickX(axis[.rightThumbstickRight, default: 0] - axis[.rightThumbstickLeft, default: 0],
                                 y: axis[.rightThumbstickUp, default: 0] - axis[.rightThumbstickDown, default: 0], port: playerIndex)
-        } else if let button = CemuButton(rawValue: input) {
+        } else if var button = CemuButton(rawValue: input) {
+            if sidewaysRemote, controllers[playerIndex] == .wiimote {
+                switch key {
+                case .up: button = .right
+                case .down: button = .left
+                case .left: button = .up
+                case .right: button = .down
+                default: break
+                }
+            }
             core.setButton(button, pressed: value > 0, port: playerIndex)
         }
 #endif

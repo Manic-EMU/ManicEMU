@@ -27,7 +27,7 @@ class TriggerProPreviewController: BaseViewController {
         let realm = Database.realm
         let skins = realm.objects(Skin.self).where({ $0.gameType == self.skin.gameType })
         let controllerSkins = skins.compactMap({
-            if let cs = ControllerSkin(fileURL: $0.fileURL), cs.supports(self.traits) {
+            if let cs = $0.makeControllerSkin(), cs.supports(self.traits) {
                 return cs
             }
             return nil
@@ -195,7 +195,7 @@ class TriggerProPreviewController: BaseViewController {
         self.defaultSkin = ControllerSkin.standardControllerSkin(for: gameType)!
         if let preferredSkinID,
             let preferredSkin = realm.objects(Skin.self).where({ $0.id == preferredSkinID}).first,
-            let preferredControllerSkin = ControllerSkin(fileURL: preferredSkin.fileURL) {
+            let preferredControllerSkin = preferredSkin.makeControllerSkin() {
             self.skin = preferredControllerSkin
         } else {
             self.skin = self.defaultSkin

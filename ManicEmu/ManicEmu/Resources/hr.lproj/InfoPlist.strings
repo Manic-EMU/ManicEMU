@@ -15,3 +15,6 @@
 "NSCameraUsageDescription" = "Manic EMU treba dopuštenje za pristup kameri kako bi se mogle snimati naslovnice igara!";
 
 "NSLocalNetworkUsageDescription" = "Manic EMU koristi vašu lokalnu mrežu za povezivanje iPhonea, iPada i Apple TV-a, pristup mrežnim dijeljenjima i pronalaženje drugih igrača za online igranje.";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU koristi Bluetooth za uključivanje komunikacijskih značajki u određenim igrama.";
+"NSMotionUsageDescription" = "Manic EMU koristi vaše korake za zarađivanje Watta Pokéwalkera i novčića za igru 3DS.";

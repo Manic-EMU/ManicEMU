@@ -590,6 +590,7 @@ extension _R {
         static let PicoDrive = Document.appendingPathComponent(EmulationCore.PicoDrive.name)
         static let Gearsystem = Document.appendingPathComponent(EmulationCore.Gearsystem.name)
         static let ClownMDEmu = Document.appendingPathComponent(EmulationCore.ClownMDEmu.name)
+        static let BlastEm = Document.appendingPathComponent(EmulationCore.BlastEm.name)
         static let Yabause = Document.appendingPathComponent(EmulationCore.Yabause.name)
         static let BeetleSaturn = Document.appendingPathComponent(EmulationCore.BeetleSaturn.name)
         static let Mupen64PlushNext = Document.appendingPathComponent(EmulationCore.Mupen64PlushNext.name)
@@ -1308,10 +1309,10 @@ extension _R {
         static let ManicEMU = "https://manicemu.site/"
 #endif
         static let ManicHome = URL(string: ManicEMU)!
-        static let CoverTranslate = URL(string: "https://cover.manicemu.site/v1/cover-translate")!
+        static let CoverTranslate = URL(string: "https://cover.manicemu.site/v2/cover-translate")!
         static let CoverMatch = URL(string: "https://cover.manicemu.site/v1/cover-match")!
         static let CoverBoxart = URL(string: "https://cover.manicemu.site/v1/boxart")!
-        static let AppReview = URL(string: "itms-apps://itunes.apple.com/app/id6743335790?action=write-review")!
+        static let AppReview = URL(string: "https://apps.apple.com/app/id6743335790?action=write-review")!
         static let AppStoreUrl = URL(string: "https://apps.apple.com/app/id6743335790")!
         static let TermsOfUse = URL(string: ManicEMU + "terms-of-use")!
         static let PrivacyPolicy = URL(string: ManicEMU + "privacy-policy")!
@@ -1393,6 +1394,9 @@ extension _R {
         static let GLSLShaders = URL(string: "https://buildbot.libretro.com/assets/frontend/shaders_glsl.zip")!
         static let SlangShaders = URL(string: "https://buildbot.libretro.com/assets/frontend/shaders_slang.zip")!
         static let PlayCasePromo = URL(string: "https://playcase.gg/playmanic")!
+        static let MeloCafeWebsite = URL(string: "https://melo.cafe/")!
+        static let ARMSX2Website = URL(string: "https://armsx2.net/")!
+        static let PokeDaisyWebsite = URL(string: "https://pokedaisy.com/")!
         static let FetchMeloNXGames = URL(string: "\(R.Strings.MeloNXScheme)://gameInfo?scheme=manicemu")!
         static func MeloNXGameLaunch(gameId: String) -> URL { URL(string: "\(R.Strings.MeloNXScheme)://game?id=\(gameId)")! }
         static let FetchXeniOSGames = URL(string: "\(R.Strings.XeniOSScheme)://gameInfo?scheme=manicemu")!
@@ -1644,6 +1648,8 @@ extension _R {
             BIOSItem(fileName: "syscard3.pce", imported: false, desc: "Super CD-ROM2 System V3.xx", required: false),
             BIOSItem(fileName: "syscard2.pce", imported: false, desc: "CD-ROM System V2.xx", required: false),
             BIOSItem(fileName: "syscard1.pce", imported: false, desc: "CD-ROM System V1.xx", required: false),
+            BIOSItem(fileName: "syscard3u.pce", imported: false, desc: "System Card 3 US", required: false),
+            BIOSItem(fileName: "syscard2u.pce", imported: false, desc: "System Card 2 US", required: false),
             BIOSItem(fileName: "gexpress.pce", imported: false, desc: "Game Express CD Card", required: false)
         ]
         

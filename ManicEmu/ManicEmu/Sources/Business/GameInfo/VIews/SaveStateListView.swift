@@ -8,6 +8,7 @@
 import RealmSwift
 import UniformTypeIdentifiers
 import IceCream
+import zlib
 
 class SaveStateListView: BaseView {
     
@@ -152,7 +153,12 @@ class SaveStateListView: BaseView {
                             FilesImporter.shared.presentImportController(supportedTypes: [utype], manualHandle: { [weak self] urls in
                                 guard let self else { return }
                                 let group = DispatchGroup()
+                                var rejected = false
                                 for url in urls {
+                                    guard self.canImportState(at: url) else {
+                                        rejected = true
+                                        continue
+                                    }
                                     group.enter()
                                     let now = Date.now
                                     let state = GameSaveState()
@@ -160,16 +166,23 @@ class SaveStateListView: BaseView {
                                     state.type = .manualSaveState
                                     state.date = now
                                     self.game.getCoverImage(completion: { image in
+                                        defer { group.leave() }
+                                        guard let data = CreamAsset.create(objectID: state.name, propName: "stateData", url: url) else {
+                                            UIView.makeToast(message: R.string.localizable.psvSaveImportFailed())
+                                            return
+                                        }
+                                        state.stateData = data
                                         if let imageData = image?.scaled(toHeight: 150)?.jpegData(compressionQuality: 0.7) {
                                             state.stateCover = CreamAsset.create(objectID: state.name, propName: "stateCover", data: imageData)
                                         }
-                                        state.stateData = CreamAsset.create(objectID: state.name, propName: "stateData", url: url)
                                         Game.change { realm in
                                             self.game.gameSaveStates.append(state)
                                         }
                                         state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.game.activeCoreIndex)
-                                        group.leave()
                                     })
+                                }
+                                if rejected {
+                                    UIView.makeToast(message: R.string.localizable.psvSaveImportFailed())
                                 }
                                 if urls.count > 0 {
                                     group.notify(queue: .main, execute: { [weak self] in
@@ -311,6 +324,72 @@ class SaveStateListView: BaseView {
         }
     }
     
+    // Native cores also accept raw states. Only enforce a signature for known formats.
+    private func canImportState(at url: URL) -> Bool {
+        guard let file = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? file.close() }
+        guard let header = try? file.read(upToCount: 20), header.count == 20 else { return false }
+        let nestopia = game.gameType == .fds || (game.gameType == .nes && game.activeCoreIndex == 0)
+        let gambatte = game.libretroCore == .Gambatte
+        var prefix = Data()
+        if !header.starts(with: "#RZIP".utf8) {
+            if gambatte, let data = try? Data(contentsOf: url, options: .alwaysMapped) {
+                return matchesCartridge(Data(data.prefix(32768)))
+            }
+            return !nestopia || header.starts(with: "RASTATE".utf8) || header.starts(with: [0x4e, 0x53, 0x54, 0x1a])
+        }
+        guard header.starts(with: [35, 82, 90, 73, 80, 118, 1, 35]) else { return false }
+        let chunkSize = header.withUnsafeBytes { Int($0.loadUnaligned(fromByteOffset: 8, as: UInt32.self)) }
+        var remaining = header.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 12, as: UInt64.self) }
+        guard (1...1048576).contains(chunkSize), remaining > 0 else { return false }
+        // Reject truncated chunks before the importer creates a Realm row or cover.
+        guard let length = try? file.seekToEnd() else { return false }
+        var offset: UInt64 = 20
+        while remaining > 0 {
+            guard (try? file.seek(toOffset: offset)) != nil,
+                  let size = try? file.read(upToCount: 4), size.count == 4 else { return false }
+            let bytes = size.withUnsafeBytes { Int($0.loadUnaligned(as: UInt32.self)) }
+            offset += UInt64(4 + bytes)
+            guard bytes > 0, bytes <= compressBound(UInt(chunkSize)), offset <= length else { return false }
+            let count = Int(min(UInt64(chunkSize), remaining))
+            if nestopia || (gambatte && prefix.count < 32768) {
+                guard let data = try? file.read(upToCount: bytes), data.count == bytes else { return false }
+                var output = [UInt8](repeating: 0, count: count)
+                var actual = uLongf(count)
+                let status = data.withUnsafeBytes {
+                    uncompress(&output, &actual, $0.bindMemory(to: Bytef.self).baseAddress, uLong(bytes))
+                }
+                guard status == Z_OK, actual == count else { return false }
+                if gambatte { prefix.append(contentsOf: output.prefix(32768 - prefix.count)) }
+                if nestopia, offset == 24 + UInt64(bytes), !output.starts(with: "RASTATE".utf8),
+                   !output.starts(with: [0x4e, 0x53, 0x54, 0x1a]) { return false }
+            }
+            remaining -= UInt64(count)
+        }
+        return offset == length && (!gambatte || matchesCartridge(prefix))
+    }
+
+    // Legacy Gambatte states have no ROM ID. Reject known SRAM layout mismatches.
+    private func matchesCartridge(_ prefix: Data) -> Bool {
+        let base = prefix.starts(with: "RASTATE".utf8) ? 16 : 0
+        guard base == 0 || prefix.dropFirst(8).starts(with: "MEM ".utf8),
+              prefix.dropFirst(base).starts(with: [0, 1, 0, 0, 0]),
+              let rom = try? FileHandle(forReadingFrom: game.romUrl) else { return true }
+        defer { try? rom.close() }
+        guard let header = try? rom.read(upToCount: 0x150), header.count == 0x150,
+              [0x00, 0x01, 0x02, 0x03, 0x08, 0x09, 0x0f, 0x10, 0x11, 0x12, 0x13,
+               0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e].contains(Int(header[0x147])),
+              let expected = [0: 0, 2: 8192, 3: 32768, 4: 131072, 5: 65536][Int(header[0x149])]
+        else { return true }
+        var cursor = base + 5
+        while cursor < prefix.count, let end = prefix[cursor...].firstIndex(of: 0), end + 4 <= prefix.count {
+            let count = Int(prefix[end + 1]) << 16 | Int(prefix[end + 2]) << 8 | Int(prefix[end + 3])
+            if prefix[cursor..<end].elementsEqual("sram".utf8) { return count == expected }
+            cursor = end + 4 + count
+        }
+        return true
+    }
+
     /// Citra load reads the slot from `name.deletingPathExtension.pathExtension`.
     /// Native files are `{titleId}.{slot:02d}.cst`; keep that stem so in-game load can copy into the slot.
     private func importedSaveStateName(url: URL, timestamp: Date) -> String {

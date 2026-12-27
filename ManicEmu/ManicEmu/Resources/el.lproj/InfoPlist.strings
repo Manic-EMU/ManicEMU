@@ -14,3 +14,6 @@
 "NSCameraUsageDescription" = "Απαιτείται η άδεια πρόσβασης στο άλμπουμ για τη λήψη φωτογραφιών εξωφύλλων παιχνιδιών!";
 
 "NSLocalNetworkUsageDescription" = "Το Manic EMU χρησιμοποιεί το τοπικό σας δίκτυο για να συνδέσει το iPhone, το iPad και το Apple TV, να αποκτήσει πρόσβαση σε κοινόχρηστους φακέλους δικτύου και να βρει άλλους παίκτες για διαδικτυακά παιχνίδια.";
+
+"NSBluetoothAlwaysUsageDescription" = "Το Manic EMU χρησιμοποιεί Bluetooth για να ενεργοποιήσει λειτουργίες επικοινωνίας σε ορισμένα παιχνίδια.";
+"NSMotionUsageDescription" = "Το Manic EMU χρησιμοποιεί τα βήματά σας για να κερδίσετε Watts του Pokéwalker και νομίσματα παιχνιδιού 3DS.";

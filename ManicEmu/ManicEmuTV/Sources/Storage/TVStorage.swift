@@ -8,6 +8,7 @@
 
 import UIKit
 import IceCream
+import KeychainAccess
 import CloudServiceKit
 import RealmSwift
 
@@ -437,6 +438,7 @@ extension TVStorage {
         let serviceId: Int?
         /// Path of the file inside that service.
         let sourcePath: String?
+        var folder: FolderROMImporter.Component?
     }
     
     var recoveryEntries: [RecoveryEntry] {
@@ -445,9 +447,23 @@ extension TVStorage {
         return entries
     }
     
-    /// Recoverable entries, i.e. those that still have a source service.
-    var recoverableEntries: [RecoveryEntry] {
-        recoveryEntries.filter { $0.serviceId != nil && $0.sourcePath != nil }
+    /// Each component keeps its own network source. Vita DLCs share a title ID, but not a content ID.
+    func recordFolder(game: Game, origin: FolderROMImporter.Origin?, component: FolderROMImporter.Component) {
+        guard currentMode == .local else { return }
+        var entries = recoveryEntries.filter { entry in
+            guard entry.gameId == game.id else { return true }
+            guard let old = entry.folder else { return component.role != .base }
+            return old.role != component.role || (old.role == .dlc && old.contentID != component.contentID)
+        }
+        entries.append(RecoveryEntry(gameId: game.id, name: game.name, gameType: game.gameType.localizedShortName,
+                                     fileName: game.fileName, serviceId: origin?.service, sourcePath: origin?.path,
+                                     folder: component))
+        saveRecovery(entries)
+    }
+
+    func removeFolder(gameID: String, role: FolderROM.Role) {
+        guard currentMode == .local else { return }
+        saveRecovery(recoveryEntries.filter { $0.gameId != gameID || $0.folder?.role != role })
     }
     
     func recordRecovery(_ entry: RecoveryEntry) {
@@ -469,6 +485,7 @@ extension TVStorage {
             return
         }
         UserDefaults.standard.set(data, forKey: DefaultKey.recoveryIndex)
+        saveFolderServices(entries)
     }
     
     /// Sources of files being downloaded, keyed by downloaded file name until the import creates the game.
@@ -513,15 +530,17 @@ enum TVLocalRecovery {
     
     static func start() {
         let realm = Database.realm
-        let missing = TVStorage.shared.recoverableEntries.filter { entry in
+        let missing = TVStorage.shared.recoveryEntries.filter { entry in
             guard let game = realm.object(ofType: Game.self, forPrimaryKey: entry.gameId), !game.isInvalidated else { return true }
-            return !FileManager.default.fileExists(atPath: game.romUrl.path)
+            return !game.isDeleted && !game.isRomExtsts
         }
         guard !missing.isEmpty else {
             UIView.makeToast(message: R.string.localizable.tvRecoverNothing())
             return
         }
-        let groups = Dictionary(grouping: missing) { $0.serviceId ?? -1 }
+        let folders = missing.filter { $0.folder != nil }
+        if !folders.isEmpty { recoverFolders(folders) }
+        let groups = Dictionary(grouping: missing.filter { $0.folder == nil }) { $0.serviceId ?? -1 }
         var unavailable: [String] = []
         for (serviceId, entries) in groups {
             guard let service = realm.object(ofType: ImportService.self, forPrimaryKey: serviceId), !service.isDeleted else {
@@ -541,6 +560,7 @@ enum TVLocalRecovery {
                 unavailable.append(contentsOf: entries.map(\.name))
             }
         }
+        if groups.isEmpty { return }
         if unavailable.isEmpty {
             UIView.makeToast(message: R.string.localizable.tvRecoverStarted(missing.count))
         } else {
@@ -550,6 +570,84 @@ enum TVLocalRecovery {
         }
     }
     
+    /// Called only after local validation and any available iCloud repair have failed.
+    static func offerRepair(_ game: Game) -> Bool {
+        guard TVStorage.shared.currentMode == .local, !game.isDeleted else { return false }
+        let entries = TVStorage.shared.recoveryEntries.filter { $0.gameId == game.id && $0.folder != nil }
+        guard !entries.isEmpty else { return false }
+        if entries.contains(where: { $0.serviceId != nil }) {
+            UIView.makeAlert(title: R.string.localizable.tvCachePurgedTitle(),
+                             detail: R.string.localizable.tvCachePurgedLocalDetail(),
+                             cancelTitle: R.string.localizable.cancelTitle(),
+                             confirmTitle: R.string.localizable.tvRecoverFromSource(),
+                             confirmAction: { recoverFolders(entries) })
+        } else {
+            UIView.makeAlert(title: R.string.localizable.tvCachePurgedTitle(),
+                             detail: R.string.localizable.tvFolderReupload(),
+                             cancelTitle: R.string.localizable.confirmTitle())
+        }
+        return true
+    }
+
+    /// Collect all sources before installing. A base and its updates can live on different servers.
+    private static func recoverFolders(_ entries: [TVStorage.RecoveryEntry]) {
+        let generation = TVStorage.shared.generation
+        Task { @MainActor in
+            UIView.makeLoading()
+            var batches = [TVFolderDownload]()
+            var failures = Set<String>()
+            var origins = [String: FolderROMImporter.Origin]()
+            for entry in entries {
+                guard generation == TVStorage.shared.generation else { break }
+                guard let id = entry.serviceId, let path = entry.sourcePath,
+                      let service = Database.realm.object(ofType: ImportService.self, forPrimaryKey: id),
+                      !service.isDeleted else {
+                    failures.insert(entry.name)
+                    continue
+                }
+                do {
+                    let provider: CloudServiceProvider
+                    let root: CloudItem
+                    switch service.type {
+                    case .samba:
+                        guard let source = TVStorage.splitSMBSourcePath(path) else { throw FolderROM.Failure.invalid }
+                        let smb = SMBServiceProvider(service: service)
+                        provider = smb
+                        root = try await smb.recoveryFolder(share: source.share, path: source.path,
+                                                            user: service.user, password: service.password)
+                    case .webdav:
+                        provider = WebDavServiceProvider(service: service)
+                        root = CloudItem(id: path, name: path.lastPathComponent, path: path, isDirectory: true)
+                    default:
+                        throw FolderROM.Failure.invalid
+                    }
+                    let batch = try await TVFolderDownload.fetch([root], from: provider, recovery: entry)
+                    batches.append(batch)
+                    origins.merge(batch.origins) { _, new in new }
+                } catch {
+                    failures.insert(entry.name)
+                }
+            }
+            UIView.hideLoading()
+            let downloads = batches
+            let urls = downloads.flatMap(\.urls)
+            guard generation == TVStorage.shared.generation else {
+                downloads.forEach { $0.discard() }
+                return
+            }
+            if !urls.isEmpty {
+                FolderROMImporter.start(urls, scene: nil, origins: origins) {
+                    downloads.forEach { $0.discard() }
+                }
+            }
+            if !failures.isEmpty {
+                UIView.makeAlert(title: R.string.localizable.tvRecoverPartialTitle(),
+                                 detail: R.string.localizable.tvRecoverPartialDetail(failures.sorted().joined(separator: "\n")),
+                                 cancelTitle: R.string.localizable.confirmTitle())
+            }
+        }
+    }
+
     private static func recoverSMB(service: ImportService, entries: [TVStorage.RecoveryEntry]) {
         let byShare = Dictionary(grouping: entries.compactMap { entry -> (share: String, path: String)? in
             entry.sourcePath.flatMap(TVStorage.splitSMBSourcePath)
@@ -590,21 +688,89 @@ enum TVLocalRecovery {
 
 extension TVStorage {
     private static var gamesToken: NotificationToken?
+    private static var servicesToken: NotificationToken?
+
+    // Realm lives in Caches too. Only retain the connections required for a folder restore,
+    // in the device keychain, never in the recovery index or an iCloud-synced preference.
+    private struct Connection: Codable {
+        let id: Int
+        let type: Int
+        let scheme: String?
+        let host: String
+        let port: Int?
+        let path: String?
+        let user: String?
+        let password: String?
+    }
+    private static let keychain = Keychain(service: R.Config.AppIdentifier + ".tv.folder-recovery")
+        .accessibility(.afterFirstUnlockThisDeviceOnly)
+
+    private func saveFolderServices(_ entries: [RecoveryEntry]) {
+        let ids = Set(entries.compactMap { $0.folder == nil ? nil : $0.serviceId })
+        let services = Database.realm.objects(ImportService.self).compactMap { service -> Connection? in
+            guard ids.contains(service.id), !service.isDeleted, let host = service.host,
+                  service.type == .samba || service.type == .webdav else { return nil }
+            return Connection(id: service.id, type: service.type.rawValue, scheme: service.scheme, host: host,
+                              port: service.port, path: service.path, user: service.user, password: service.password)
+        }
+        do {
+            if services.isEmpty { try Self.keychain.remove("services") }
+            else { try Self.keychain.set(JSONEncoder().encode(Array(services)), key: "services") }
+        } catch {
+            Log.error("Failed to save local folder recovery services")
+        }
+    }
+
+    func restoreFolderServices() {
+        let ids = Set(recoveryEntries.compactMap { $0.folder == nil ? nil : $0.serviceId })
+        guard !ids.isEmpty, let data = try? Self.keychain.getData("services"),
+              let connections = try? JSONDecoder().decode([Connection].self, from: data) else { return }
+        let realm = Database.realm
+        do {
+            try realm.write {
+                for item in connections where ids.contains(item.id) {
+                    guard let type = ImportServiceType(rawValue: item.type), type == .samba || type == .webdav,
+                          realm.object(ofType: ImportService.self, forPrimaryKey: item.id) == nil else { continue }
+                    let service = ImportService.genLanService(type: type, host: item.host, user: item.user, password: item.password)
+                    service.id = item.id
+                    service.scheme = item.scheme
+                    service.port = item.port
+                    service.path = item.path
+                    realm.add(service)
+                }
+            }
+        } catch {
+            Log.error("Failed to restore local folder recovery services")
+        }
+    }
     
     /// Local mode: drop recovery entries for games the user deleted, so a later recovery does not bring them back.
     func startTrackingLocalRecovery() {
         stopTrackingLocalRecovery()
         guard currentMode == .local else { return }
-        // Only deletions prune, so a recovery that is still re-importing (insertions only) keeps the remaining entries.
-        Self.gamesToken = Database.realm.objects(Game.self).observe { [weak self] change in
-            guard let self, case .update(let games, let deletions, _, _) = change, !deletions.isEmpty else { return }
-            let remaining = Set(games.map(\.id))
-            self.removeRecovery(gameIds: self.recoveryEntries.map(\.gameId).filter { !remaining.contains($0) })
+        var previous = [String]()
+        Self.gamesToken = Database.realm.objects(Game.self).where { !$0.isDeleted }.observe { [weak self] change in
+            switch change {
+            case .initial(let games):
+                previous = games.map(\.id)
+            case .update(let games, let deletions, _, _):
+                guard !deletions.isEmpty else { previous = games.map(\.id); return }
+                let removed = deletions.compactMap { previous.indices.contains($0) ? previous[$0] : nil }
+                previous = games.map(\.id)
+                self?.removeRecovery(gameIds: removed.filter { !previous.contains($0) })
+            case .error: break
+            }
+        }
+        Self.servicesToken = Database.realm.objects(ImportService.self).observe { [weak self] change in
+            guard let self, case .update = change else { return }
+            saveFolderServices(recoveryEntries)
         }
     }
-    
+
     func stopTrackingLocalRecovery() {
         Self.gamesToken?.invalidate()
         Self.gamesToken = nil
+        Self.servicesToken?.invalidate()
+        Self.servicesToken = nil
     }
 }

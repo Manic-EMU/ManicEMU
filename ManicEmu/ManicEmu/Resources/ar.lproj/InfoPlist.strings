@@ -14,3 +14,6 @@
 "NSCameraUsageDescription" = "يجب منح Manic EMU صلاحية الوصول إلى الكاميرا لالتقاط صور كأغلفة للألعاب!";
 
 "NSLocalNetworkUsageDescription" = "يستخدم Manic EMU شبكتك المحلية لربط iPhone وiPad وApple TV، والوصول إلى مشاركات الشبكة، والعثور على لاعبين آخرين للألعاب عبر الإنترنت.";
+
+"NSBluetoothAlwaysUsageDescription" = "يستخدم Manic EMU تقنية Bluetooth لتفعيل ميزات الاتصال في بعض الألعاب.";
+"NSMotionUsageDescription" = "يستخدم Manic EMU خطواتك لكسب Watts الخاصة بـ Pokéwalker وعملات اللعب الخاصة بـ 3DS.";

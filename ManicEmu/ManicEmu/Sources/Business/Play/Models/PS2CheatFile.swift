@@ -52,6 +52,23 @@ enum PS2CheatFile {
         return groups
     }
 
+    static func gameCRC(_ game: Game) -> UInt32 {
+#if !SIMULATOR
+        return PS2EmulatorBridge.backend(armsx2: game.isARMSX2Core).gameCRC(for: game)
+#else
+        return 0
+#endif
+    }
+
+    // PCSX2 uses CRC.pnach and SERIAL_CRC.pnach. Custom names carry no identity.
+    static func matches(_ url: URL, crc: UInt32) -> Bool {
+        let stem = url.deletingPathExtension().lastPathComponent
+        let suffix = stem.split(separator: "_").last ?? ""
+        guard suffix.count == 8, suffix.allSatisfy({ $0.isHexDigit }),
+              let expected = UInt32(suffix, radix: 16) else { return true }
+        return crc != 0 && expected == crc
+    }
+
     /// Rewrites `<CRC>.pnach` from enabled cheats and updates the core's cheat switch.
     static func sync(game: Game) {
         guard game.fileExtension.lowercased() != "elf" else { return }
@@ -61,7 +78,7 @@ enum PS2CheatFile {
         let body = enabled.map(\.code).joined(separator: "\n")
 #if !SIMULATOR
         let core = PS2EmulatorBridge.backend(armsx2: game.isARMSX2Core)
-        let crc = core.gameCRC(forPath: game.romUrl.path)
+        let crc = core.gameCRC(for: game)
         // A zero CRC while a VM is running means this is not the booted game, or the ELF is not loaded yet.
         if core.isRunning && crc == 0 {
             return

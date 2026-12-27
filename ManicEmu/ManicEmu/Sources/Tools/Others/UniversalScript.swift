@@ -101,6 +101,29 @@ func setupUniversalScript(gameType: GameType) {
     
     var script: String? = nil
     switch gameType {
+    #if os(iOS)
+    case .ngc, .wii:
+        let external = StikJITHostCoordinator.shared.activeDebugger == .external
+        setenv("MANIC_DOLPHIN_STIKDEBUG", external ? "1" : "0", 1)
+        guard external else { return }
+        // StikDebug 3.4 serializes only nine address digits in its batch helper.
+        // Keep the fast path for low addresses and the built-in debugger.
+        script = """
+          (() => {
+            const prepare = prepare_memory_region;
+            prepare_memory_region = (address, length) => {
+              const end = address + length;
+              if (end <= 0x1000000000n) return prepare(address, length);
+              const pageSize = 0x4000n;
+              for (let page = address; page < end; page += pageSize) {
+                const result = send_command("M" + page.toString(16) + ",1:69");
+                if (result !== "OK") return result;
+              }
+              return "OK";
+            };
+          })();
+        """
+    #endif
     case ._3ds:
         script = """
           legacyCommands[0x70] = function(b) {};

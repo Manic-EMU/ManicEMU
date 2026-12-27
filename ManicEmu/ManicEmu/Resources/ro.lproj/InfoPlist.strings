@@ -15,3 +15,6 @@
 
 
 "NSLocalNetworkUsageDescription" = "Manic EMU folosește rețeaua locală pentru a conecta iPhone-ul, iPad-ul și Apple TV, a accesa partajările de rețea și a găsi alți jucători pentru jocuri online.";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU folosește Bluetooth pentru a activa funcțiile de comunicare în anumite jocuri.";
+"NSMotionUsageDescription" = "Manic EMU folosește pașii dumneavoastră pentru a câștiga Watts Pokéwalker și monede de joc 3DS.";

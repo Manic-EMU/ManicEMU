@@ -138,7 +138,9 @@ class Game: Object, ObjectUpdatable {
     
     /// ROM file exists locally. URL games have no ROM file but still count as present.
     var isRomExtsts: Bool {
-        if isVMUHome || isUrlGame || isAzaharArticBase || gameType == .symbian || gameType == .psv || isExternalWiiU {
+        if gameType == .psv { return PSVTitle(game: self)?.isPresent == true }
+        if isFolderROM { return folderROM?.isPresent == true }
+        if isVMUHome || isUrlGame || isAzaharArticBase || gameType == .symbian || isExternalWiiU {
             return true
         }
         return FileManager.default.fileExists(atPath: romUrl.path)
@@ -179,6 +181,7 @@ class Game: Object, ObjectUpdatable {
     
     // ROM file path
     var romUrl: URL {
+        if let folderROM { return folderROM.root }
         if isMultiFileGame {
             return URL(fileURLWithPath: R.Path.Data.appendingPathComponent(fileName.deletingPathExtension).appendingPathComponent(fileName))
         }
@@ -241,6 +244,8 @@ class Game: Object, ObjectUpdatable {
     }
     //游戏自带存档路径
     var gameSaveUrl: URL {
+        if let title = PSVTitle(game: self) { return PSVTitle.directory(title.save) }
+        if let folderROM, let save = folderROM.saveURL { return save }
         if gameType == ._3ds {
 #if !SIMULATOR
             //存档 sdmc/Nintendo 3DS/000...0/000...0/title/[game-TID-high]/[game-TID-low]/data/00000001/
@@ -273,6 +278,9 @@ class Game: Object, ObjectUpdatable {
             return URL(fileURLWithPath: R.Path.PicoDrive.appendingPathComponent("\(name).srm"))
         } else if isClownMDEmuCore {
             return URL(fileURLWithPath: R.Path.ClownMDEmu.appendingPathComponent("\(name).srm"))
+        } else if isBlastEmCore && gameType != .mcd {
+            // Libretro stores cartridge SRAM under the core name. CD backup RAM is separate.
+            return URL(fileURLWithPath: R.Path.BlastEm.appendingPathComponent("\(name).srm"))
         } else if isGearSystemCore {
             return URL(fileURLWithPath: R.Path.Gearsystem.appendingPathComponent("\(name).srm"))
         } else if gameType == .n64 {
@@ -383,14 +391,16 @@ class Game: Object, ObjectUpdatable {
         return id
     }
     
+    var coverTranslationV2: String? {
+        guard let item = getExtra(key: "coverTranslationV2") as? [String: String],
+              item["source"] == displayName,
+              item["platform"] == effectiveGameType.coverTranslationPlatform else { return nil }
+        return item["name"]
+    }
+
+    /// Keep previously saved titles available for offline MobyGames lookups.
     var translatedName: String? {
-        if let extras,
-           let extraInfos = try? extras.jsonObject() as? [String: Any],
-           let name = extraInfos["translatedName"] as? String {
-            return name
-        } else {
-            return nil
-        }
+        coverTranslationV2 ?? getExtraString(key: "translatedName")
     }
     
     func setExtras(_ extras: [AnyHashable: Any]) {
@@ -399,6 +409,23 @@ class Game: Object, ObjectUpdatable {
         }
     }
     
+    /// Only optical media need the system card selected by Beetle PCE.
+    var pceDiscBIOS: String? {
+        guard gameType == .pce, ["chd", "cue", "ccd", "toc", "m3u"].contains(fileExtension.lowercased()) else { return nil }
+        let name = EmulationCore.BeetlePCE.name
+        let path = R.Path.Libretro.appendingPathComponent("config/\(name)/\(name).opt")
+        let options = try? String(contentsOfFile: path, encoding: .utf8)
+        let line = options?.split(separator: "\n").first { $0.hasPrefix("pce_cdbios ") }
+        switch line?.split(separator: "\"").dropFirst().first {
+        case "System Card 1": return "syscard1.pce"
+        case "System Card 2": return "syscard2.pce"
+        case "System Card 2 US": return "syscard2u.pce"
+        case "System Card 3 US": return "syscard3u.pce"
+        case "Games Express": return "gexpress.pce"
+        default: return "syscard3.pce"
+        }
+    }
+
     func isBIOSMissing(required: Bool = true) -> Bool {
 #if SIMULATOR
         return false
@@ -413,7 +440,9 @@ class Game: Object, ObjectUpdatable {
                 WiiU.importedFile(named: WiiU.discKeysFileName) == nil
         }
         let requireBIOS: [BIOSItem]
-        if gameType == .mcd {
+        if let card = pceDiscBIOS {
+            requireBIOS = R.BIOS.PCEBios.filter { $0.fileName == card }
+        } else if gameType == .mcd {
             if defaultCore == 2 {
                 // ClownMDEmu does not need BIOS.
                 return false
@@ -451,6 +480,7 @@ class Game: Object, ObjectUpdatable {
                 continue
             } else if fileManager.fileExists(atPath: biosInDoc) {
                 try? FileManager.safeCopyItem(at: URL(fileURLWithPath: biosInDoc), to: URL(fileURLWithPath: biosInLib))
+                if gameType == .pce, !fileManager.fileExists(atPath: biosInLib) { return true }
                 continue
             } else {
                 return true
@@ -871,6 +901,7 @@ class Game: Object, ObjectUpdatable {
     }
     
     var supportSwapDisc: Bool {
+        if isPCSX2Core { return isPS2Playlist }
         if fileExtension.lowercased() == "m3u" || fileExtension.lowercased() == "pbp" {
             return true
         } else if gameType == .dos, let diskCount = diskInfo?.diskCount, diskCount > 0 {
@@ -1091,11 +1122,9 @@ class Game: Object, ObjectUpdatable {
     }
 
     func latestSaveState(manualOnly: Bool) -> GameSaveState? {
-        if gameType != .ps2 {
-            return manualOnly ? gameSaveStates.last(where: { $0.type == .manualSaveState }) : gameSaveStates.last
-        }
         return gameSaveStates.last { state in
-            !state.isDeleted && (!manualOnly || state.type == .manualSaveState) && matchesPS2Core(state)
+            !state.isDeleted && (!isCitra3DS || state.stateData != nil) &&
+                (!manualOnly || state.type == .manualSaveState) && matchesPS2Core(state)
         }
     }
 
@@ -1106,13 +1135,19 @@ class Game: Object, ObjectUpdatable {
     var isExternalPS2: Bool {
         isPCSX2Core && (getExtraBool(key: ExtraKey.isExternalPS2.rawValue) ?? false)
     }
+
+    var isPS2Playlist: Bool {
+        isPCSX2Core && !isExternalPS2 && fileExtension.lowercased() == "m3u"
+    }
     
     var isExternalWiiU: Bool {
-        guard gameType == .wiiu else { return false }
-        if let external = getExtraBool(key: ExtraKey.isExternalWiiU.rawValue) { return external }
-        // Legacy entries use a Cafe title ID. Local ROM hashes are also decimal.
-        guard let titleID = UInt64(id) else { return false }
-        return titleID >> 48 == 0x0005 && !FileManager.default.fileExists(atPath: romUrl.path)
+        guard gameType == .wiiu, !isFolderROM else { return false }
+        let external = getExtraBool(key: ExtraKey.isExternalWiiU.rawValue)
+        if external == false { return false }
+        // Older migrations marked local ROM hashes as external too. Preserve explicit Cafe title IDs.
+        let isTitleID: Bool = ((UInt64(id) ?? 0) >> 48) == 0x0005
+        if external == true && isTitleID { return true }
+        return (external ?? isTitleID) && !FileManager.default.fileExists(atPath: romUrl.path)
     }
 
     var isMeloCafeCore: Bool {
@@ -1121,6 +1156,11 @@ class Game: Object, ObjectUpdatable {
 
     var isPSVCore: Bool {
         return gameType == .psv
+    }
+
+    var psvSimulatePSNSignIn: Bool {
+        get { getExtraBool(key: ExtraKey.psvSimulatePSNSignIn.rawValue) ?? false }
+        set { updateExtra(key: ExtraKey.psvSimulatePSNSignIn.rawValue, value: newValue) }
     }
     
     /// Installed Vita title. Direct imports use this as the primary key; zip imports store it beside the original id.
@@ -1144,6 +1184,8 @@ class Game: Object, ObjectUpdatable {
     
     /// Normalize the imported DS save before any observer or cloud sync sees it.
     func installSave(from url: URL, replace: Bool) throws {
+        // Never replace an entire native save directory with a single imported save file.
+        if isFolderROM { throw CocoaError(.fileWriteNoPermission) }
         if gameType == .ds {
             if !replace && isSaveExtsts { throw CocoaError(.fileWriteFileExists) }
             try NDSSaveConverter.write(from: url, to: gameSaveUrl, coreIndex: defaultCore)
@@ -1240,7 +1282,10 @@ class Game: Object, ObjectUpdatable {
         return nil
     }
     
-    var diskInfo: LibretroDisk? { LibretroCore.sharedInstance().getDiskInfo() }
+    var diskInfo: LibretroDisk? {
+        if isPCSX2Core { return PS2EmulatorBridge.shared.playlist(for: self)?.diskInfo }
+        return LibretroCore.sharedInstance().getDiskInfo()
+    }
     
     func deleteDosFiles() {
         var fileUrls = [URL]()
@@ -1927,6 +1972,16 @@ class Game: Object, ObjectUpdatable {
         isNaomiGame || isAtomiswaveGame || isSegaSPGame
     }
     
+    var pokeDaisySkinIdentifier: String? {
+        guard isPokeDaisyCore else { return nil }
+        switch gameType {
+        case .gb: return R.Strings.PokeDaisyGBSkinIdentifier
+        case .gbc: return R.Strings.PokeDaisyGBCSkinIdentifier
+        case .gba: return R.Strings.PokeDaisyGBASkinIdentifier
+        default: return nil
+        }
+    }
+
     var isPokeDaisyCore: Bool {
         if ((gameType == .gb || gameType == .gbc) && defaultCore == 4) ||
             (gameType == .gba && defaultCore == 3) ||

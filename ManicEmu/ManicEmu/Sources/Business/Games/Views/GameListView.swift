@@ -527,8 +527,8 @@ class GameListView: BaseView {
                 return game1.name > game2.name
             }
         case .latestPlayed:
-            let game1LatestPlayTime = (game1.latestPlayDate ?? Date(timeIntervalSince1970: 0)).timeIntervalSinceNow
-            let game2LatestPlayTime = (game2.latestPlayDate ?? Date(timeIntervalSince1970: 0)).timeIntervalSinceNow
+            let game1LatestPlayTime = game1.latestPlayDate ?? .distantPast
+            let game2LatestPlayTime = game2.latestPlayDate ?? .distantPast
             if sortOrder == .ascending {
                 if game1LatestPlayTime == game2LatestPlayTime {
                     return game1.name < game2.name
@@ -541,11 +541,7 @@ class GameListView: BaseView {
                 return game1LatestPlayTime > game2LatestPlayTime
             }
         case .addTime:
-            if sortOrder == .ascending {
-                return game1.importDate.timeIntervalSinceNow > game2.importDate.timeIntervalSinceNow
-            } else {
-                return game1.importDate.timeIntervalSinceNow < game2.importDate.timeIntervalSinceNow
-            }
+            return sortOrder == .ascending ? game1.importDate < game2.importDate : game1.importDate > game2.importDate
         case .playTime:
             if sortOrder == .ascending {
                 if game1.totalPlayDuration == game2.totalPlayDuration {
@@ -1326,3 +1322,20 @@ extension GameListView: UIGestureRecognizerDelegate {
         return false
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+extension GameListView {
+    func debugGame(at path: IndexPath) -> Game? {
+        guard path.section < collectionView.numberOfSections,
+              path.item < collectionView.numberOfItems(inSection: path.section),
+              let game = getGame(at: path), !game.isInvalidated else { return nil }
+        return game
+    }
+
+    func debugLongPress(_ path: IndexPath) -> Bool {
+        guard !isSelectionMode, let game = debugGame(at: path) else { return false }
+        showGameEditSheet(game: game)
+        return true
+    }
+}
+#endif

@@ -186,6 +186,11 @@ class PlayViewController: GameViewController {
     private var skinSwitchBindDatas = [String: Bool]()
     
     static func startGame(game: Game, saveState: GameSaveState? = nil, in scene: UIWindowScene?) {
+        startGame(game: game, saveState: saveState, in: scene, verifiedFolder: nil)
+    }
+
+    private static func startGame(game: Game, saveState: GameSaveState?, in scene: UIWindowScene?, verifiedFolder: FolderROM?, verifiedPSV: PSVTitle? = nil) {
+        guard !game.isInvalidated, !game.isDeleted else { return }
 #if os(iOS)
         if game.isVMUHome { VMUManagementView.presentList(); return }
 #endif
@@ -220,6 +225,62 @@ class PlayViewController: GameViewController {
             return
         }
 #endif
+        if game.gameType == .psv {
+            guard let title = PSVTitle(game: game) else {
+                UIView.makeToast(message: R.string.localizable.loadGameErrorRomNotExist())
+                return
+            }
+#if os(tvOS)
+            let needsCheck = TVStorage.shared.currentMode?.isTransfer != true
+#else
+            let needsCheck = true
+#endif
+            if needsCheck && verifiedPSV != title {
+                UIView.makeLoading()
+                FilesSyncManager.shared.ensureROM(for: game) { error in
+                    UIView.hideLoading()
+                    guard !game.isInvalidated, title.matches(game) else { return }
+                    guard error == nil else {
+#if os(tvOS)
+                        if TVLocalRecovery.offerRepair(game) { return }
+#endif
+                        UIView.makeToast(message: R.string.localizable.loadGameErrorRomNotExist())
+                        return
+                    }
+                    startGame(game: game, saveState: saveState, in: scene, verifiedFolder: nil, verifiedPSV: title)
+                }
+                return
+            }
+        }
+        if game.isFolderROM {
+            guard let folder = game.folderROM else {
+                UIView.makeToast(message: R.string.localizable.unrecognizedGameFolder())
+                return
+            }
+            if verifiedFolder != folder {
+                UIView.makeLoading()
+                FilesSyncManager.shared.ensureROM(for: game) { error in
+                    UIView.hideLoading()
+                    guard !game.isInvalidated, !game.isDeleted, game.folderROM == folder else { return }
+                    guard error == nil else {
+#if os(tvOS)
+                        if TVLocalRecovery.offerRepair(game) { return }
+#endif
+                        UIView.makeToast(message: R.string.localizable.loadGameErrorRomNotExist())
+                        return
+                    }
+                    startGame(game: game, saveState: saveState, in: scene, verifiedFolder: folder)
+                }
+                return
+            }
+        }
+        // A local restore or a host transfer can supply a different build's core after setup.
+        let cores = game.gameType.supportCores
+        if let first = cores.firstIndex(where: { !$0.isEmpty }),
+           !cores.indices.contains(game.defaultCore) || cores[game.defaultCore].isEmpty {
+            let replacement = GlobalCoreSwitch.getConfig().getUsingCoreIndex(gameType: game.gameType) ?? first
+            Game.change { _ in game.defaultCore = replacement }
+        }
         if game.gameType == .ns ||
             game.gameType == .xbox360 ||
             game.gameType == .xbox ||
@@ -244,7 +305,7 @@ class PlayViewController: GameViewController {
         }
         
         game.ensurePS1BinCueSheet()
-        if game.isRomExtsts || game.isNDSHomeMenuGame || game.isDOSHomeMenuGame {
+        if verifiedFolder != nil || verifiedPSV != nil || game.isRomExtsts || game.isNDSHomeMenuGame || game.isDOSHomeMenuGame {
             func showPlayView() {
                 if game.gameType == ._3ds, ThreeDS.isEncryptedROM(at: game.romUrl) {
                     if !ThreeDS.hasAesKeys {
@@ -253,8 +314,11 @@ class PlayViewController: GameViewController {
                     }
                 }
                 if game.isBIOSMissing() {
-                    //检查是否缺失BIOS
-                    BIOSSelectionView.show(gameType: game.gameType)
+                    if let card = game.pceDiscBIOS {
+                        BIOSSelectionView.show(parameters: game.gameType, card)
+                    } else {
+                        BIOSSelectionView.show(gameType: game.gameType)
+                    }
                     return
                 }
                 if game.gameType == .unknown {
@@ -1234,7 +1298,7 @@ class PlayViewController: GameViewController {
             } else if mappingKey == .rewind {
                 LibretroCore.sharedInstance().setRewind(false)
             } else if mappingKey == .slowMotion {
-                updateSlowMotion(speed: .off)
+                updateFastforward(speed: manicGame.speed)
             }
         }
     }
@@ -1279,20 +1343,25 @@ extension PlayViewController {
         func persistentSaveState(stateName: String,
                                  image: UIImage?,
                                  statePath: String?,
-                                 stateData: Data?) {
+                                 stateData: Data?,
+                                 discName: String? = nil) {
             guard statePath != nil || stateData != nil else { return }
             let now = Date.now
             let state = GameSaveState()
             state.name = "\(now.string(withFormat: R.Strings.FileNameTimeFormat))_" + stateName
             state.type = type
             state.date = now
-            if let imageData = image?.scaled(toHeight: 150)?.jpegData(compressionQuality: 0.7) {
-                state.stateCover = CreamAsset.create(objectID: state.name, propName: "stateCover", data: imageData)
-            }
             if let statePath {
                 state.stateData = CreamAsset.create(objectID: state.name, propName: "stateData", url: URL(fileURLWithPath: statePath))
             } else if let stateData {
                 state.stateData = CreamAsset.create(objectID: state.name, propName: "stateData", data: stateData)
+            }
+            guard state.stateData != nil else {
+                if type == .manualSaveState { UIView.makeToast(message: R.string.localizable.toastFailed()) }
+                return
+            }
+            if let imageData = image?.scaled(toHeight: 150)?.jpegData(compressionQuality: 0.7) {
+                state.stateCover = CreamAsset.create(objectID: state.name, propName: "stateCover", data: imageData)
             }
             let autoSaveStates = self.manicGame.gameSaveStates.where({ $0.type == .autoSaveState && !$0.isDeleted })
                 .sorted(by: \GameSaveState.date)
@@ -1312,6 +1381,9 @@ extension PlayViewController {
                 self.manicGame.gameSaveStates.append(state)
             }
             state.updateExtra(key: ExtraKey.saveStateCore.rawValue, value: self.manicGame.activeCoreIndex)
+            if let discName {
+                state.updateExtra(key: ExtraKey.ps2DiscName.rawValue, value: discName)
+            }
             if type == .manualSaveState {
                 self.lastSaveDate = Date.now
                 UIView.makeToast(message: R.string.localizable.gameSaveStateSuccess(), identifier: "gameSaveStateSuccess")
@@ -1319,19 +1391,16 @@ extension PlayViewController {
         }
         
         if manicGame.isCitra3DS {
-            if let citraCore {
-                let result = citraCore.saveState()
-                if result.isSuccess {
-                    DispatchQueue.main.asyncAfter(delay: 2) { [weak self] in
-                        guard let self else { return }
-                        persistentSaveState(stateName: result.path.lastPathComponent,
-                                            image: self.snapShotFor3DS(topOnly: true)?.first,
-                                            statePath: result.path,
-                                            stateData: nil)
-                    }
+            citraCore?.saveState { [weak self] path in
+                guard let self else { return }
+                guard let path else {
+                    UIView.makeToast(message: R.string.localizable.toastFailed())
+                    return
                 }
+                persistentSaveState(stateName: path.lastPathComponent,
+                                    image: self.snapShotFor3DS(topOnly: true)?.first,
+                                    statePath: path, stateData: nil)
             }
-            
         } else if manicGame.isLibretroType {
             LibretroCore.sharedInstance().snapshot { [weak self] snapshot in
                 guard let self else { return }
@@ -1361,6 +1430,12 @@ extension PlayViewController {
                 }
             }
         } else if let pcsx2Core {
+            let playlist = pcsx2Core.playlist(for: manicGame)
+            guard playlist?.changing != true else {
+                UIView.makeToast(message: R.string.localizable.saveStateRequestFailed())
+                return
+            }
+            let discName = playlist?.current.lastPathComponent
             let image = gameMetalView?.asImage()
             let statePath = R.Path.Temp.appendingPathComponent("\(UUID().uuidString).p2s")
             pcsx2Core.saveState(to: URL(fileURLWithPath: statePath)) { [weak self] isSuccess in
@@ -1369,7 +1444,8 @@ extension PlayViewController {
                 persistentSaveState(stateName: self.manicGame.fileName,
                                     image: image,
                                     statePath: statePath,
-                                    stateData: nil)
+                                    stateData: nil,
+                                    discName: discName)
             }
         }
     }
@@ -1465,7 +1541,8 @@ extension PlayViewController {
                     UIView.makeToast(message: R.string.localizable.loadSaveStateFailed())
                     return
                 }
-                pcsx2Core.loadState(from: stateUrl) { [weak self] isSuccess in
+                let discName = state.getExtraString(key: ExtraKey.ps2DiscName.rawValue)
+                pcsx2Core.loadState(from: stateUrl, game: manicGame, discName: discName) { [weak self] isSuccess in
                     guard let self else { return }
                     if isSuccess {
                         self.resumeEmulationAndHandleAudio()
@@ -2758,7 +2835,7 @@ extension PlayViewController {
         skinSwitchBindDatas["toggleControlls"] = manicGame.forceFullSkin
 
         if manicGame.isPCSX2Core {
-            pcsx2Core?.selectCore(for: manicGame)
+            pcsx2Core?.selectCore(for: manicGame, preferredDisc: loadSaveState?.getExtraString(key: ExtraKey.ps2DiscName.rawValue))
             PS2CoreSettings.applyBeforeStart(game: manicGame)
             if enableAchievements, manicGame.supportRetroAchievements, let user = AchievementsUser.getUser() {
                 pcsx2Core?.applyRetroAchievements(enabled: true, hardcore: isHardcoreMode, username: user.username, token: user.token)
@@ -2789,7 +2866,7 @@ extension PlayViewController {
                                                                bestEfforts: true),
                let skinId = result.skinValue?.skinId,
                let skin = Database.realm.object(ofType: Skin.self, forPrimaryKey: skinId),
-               var controllerSkin = ControllerSkin(fileURL: skin.fileURL, initGameType: initGameType, supportGameTypes: supportGameTypes) {
+               var controllerSkin = skin.makeControllerSkin(initGameType: initGameType, supportGameTypes: supportGameTypes) {
                 if manicGame.supportSwapScreen {
                     controllerSkin.isSwapScreen = manicGame.swapScreen
                 }
@@ -2807,21 +2884,10 @@ extension PlayViewController {
                    let wiimoteControllerSkin = wiimoteSkin.controllerSkin {
                     //If the user has set up a Wiimote controller and hasn't specifically picked a preferred skin, then assign the Wiimote skin to them.
                     controllerView.controllerSkin = wiimoteControllerSkin
-                } else if manicGame.isPokeDaisyCore && manicGame.gameType != .ds {
-                    if let pokeDaisySkin = Database.realm.objects(Skin.self).where({
-                        if manicGame.gameType == .gb {
-                            return $0.identifier == R.Strings.PokeDaisyGBSkinIdentifier
-                        } else if manicGame.gameType == .gbc {
-                            return $0.identifier == R.Strings.PokeDaisyGBCSkinIdentifier
-                        } else {
-                            return $0.identifier == R.Strings.PokeDaisyGBASkinIdentifier
-                        }
-                    }).first,
-                       let pokeDaisyControllerSkin = pokeDaisySkin.controllerSkin {
-                        controllerView.controllerSkin = pokeDaisyControllerSkin
-                    } else {
-                        controllerView.controllerSkin = controllerSkin
-                    }
+                } else if let identifier = manicGame.pokeDaisySkinIdentifier,
+                          let skin = Database.realm.objects(Skin.self).where({ $0.identifier == identifier }).first,
+                          let pokeDaisyControllerSkin = skin.controllerSkin {
+                    controllerView.controllerSkin = pokeDaisyControllerSkin
                 } else {
                     controllerView.controllerSkin = controllerSkin
                 }
@@ -3694,6 +3760,7 @@ extension PlayViewController {
                                     view: gameMetalView,
                                     mute: !manicGame.volume,
                                     jit: jit,
+                                    simulatePSNSignIn: manicGame.psvSimulatePSNSignIn,
                                     onStarted: { [weak self] in
             self?.updateAudio()
         },                                     onError: { [weak self] message in
@@ -4017,8 +4084,16 @@ extension PlayViewController {
             var layout = ""
             let absX = abs(skinframe.minX - libretroViewFrame.minX)
             let absY = abs(skinframe.minY - libretroViewFrame.minY)
-            var scale = manicGame.isPokeDaisyCore ? 1 : (isOriginalShader ? hostingWindow.screen.scale : 1.25)
-            let scaleTransform = CGAffineTransform(scaleX: scale, y: scale)
+            let scale = manicGame.isPokeDaisyCore ? 1 : (isOriginalShader ? hostingWindow.screen.scale : 1.25)
+            var scaleTransform = CGAffineTransform(scaleX: scale, y: scale)
+            // Keep game pixels integral. The companion lays out its controls inside the resulting second panel.
+            if controllerSkin.identifier == manicGame.pokeDaisySkinIdentifier,
+               let native = emulatorCore?.deltaCore.videoFormat.dimensions,
+               native.width > 0, native.height > 0, topFrame.width > 0, topFrame.height > 0 {
+                let multiplier: CGFloat = manicGame.gameType == .gba && UIDevice.isStandardPhone ? 4 : 3
+                scaleTransform = CGAffineTransform(scaleX: multiplier * native.width / topFrame.width,
+                                                   y: multiplier * native.height / topFrame.height)
+            }
             var touchGameViewFrame = CGRect.zero
             if var bottomFrame = frames.touchGameViewFrame {
                 //双屏幕
@@ -4844,7 +4919,11 @@ extension PlayViewController {
             case .five:
                 LibretroCore.sharedInstance().fastForward(7)
             }
-            trySlowMotionIfNeed()
+            if speed == .one {
+                trySlowMotionIfNeed()
+            } else {
+                updateSlowMotion(speed: .off)
+            }
             
         } else if manicGame.isJGenesisCore {
             switch speed {
@@ -5628,3 +5707,14 @@ extension PlayViewController {
         }
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+extension PlayViewController {
+    func debugOpenMenu() -> Bool {
+        guard !isPaused, !isWFCConnect, !isHardcoreMode, !LibretroNetplaySession.shared.isNetplay,
+              !GameOptionsView.hasShownInstance else { return false }
+        handleGameInput("menu")
+        return true
+    }
+}
+#endif

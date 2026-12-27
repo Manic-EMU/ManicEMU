@@ -31,6 +31,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E51F173430B551A300936206"
                BuildableName = "ManicEmuTVTopShelf.appex"
+               BlueprintName = "ManicEmuTVTopShelf"
                ReferencedContainer = "container:ManicEmu.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>

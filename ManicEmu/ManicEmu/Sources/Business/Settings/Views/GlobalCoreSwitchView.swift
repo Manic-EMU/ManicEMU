@@ -18,7 +18,7 @@ class GlobalCoreSwitchView: BaseView {
                                                                  titleIcon: GameOption.switchCore.icon)
         navigation.enableClose = showClose
         var sections = gameTypes.map({
-            let chevronTitle = globalCoreConfig.getUsingCoreName(gameType: $0) ?? $0.supportCores.first
+            let chevronTitle = globalCoreConfig.getUsingCoreName(gameType: $0) ?? $0.supportCores.first(where: { !$0.isEmpty })
             return ASListPage.Section(cells: [.iconTitleChevronCell(title: $0.localizedName,
                                                                     chevronTitle: chevronTitle)])
         })
@@ -38,7 +38,7 @@ class GlobalCoreSwitchView: BaseView {
                 let gameType = gameTypes[listAndexPath.section]
                 let supportCores = gameType.supportCores.filter({ !$0.isEmpty })
                 var selectedIndexPath: Int? = nil
-                if let currentCoreName = self.globalCoreConfig.getUsingCoreName(gameType: gameType) ?? gameType.supportCores.first,
+                if let currentCoreName = self.globalCoreConfig.getUsingCoreName(gameType: gameType) ?? supportCores.first,
                    let currentIndex = supportCores.firstIndex(where: { $0 == currentCoreName }) {
                     selectedIndexPath = currentIndex
                 }

@@ -687,16 +687,18 @@ class SkinSettingsView: BaseView {
             landscapeUsingIndex = getUsingSkinIndex(isLandScape: true)
         }
         
-        #if !os(tvOS)
-        if portraitUsingIndex == nil, currentGames.count <= 1 {
-            portraitUsingIndex = 0
+        if currentGames.count <= 1 {
+            let identifier = currentGames.first?.pokeDaisySkinIdentifier
+            #if !os(tvOS)
+            if portraitUsingIndex == nil {
+                portraitUsingIndex = portraitSkins.firstIndex { $0.identifier == identifier } ?? 0
+            }
+            #endif
+            if landscapeUsingIndex == nil {
+                landscapeUsingIndex = landscapeSkins.firstIndex { $0.identifier == identifier } ?? 0
+            }
         }
-        #endif
-        
-        if landscapeUsingIndex == nil, currentGames.count <= 1 {
-            landscapeUsingIndex = 0
-        }
-        
+
         collectionView.reloadData()
     }
     
@@ -1051,12 +1053,8 @@ extension SkinSettingsView: UICollectionViewDelegate {
             #endif
         }
         
-        landscapeUsingIndex = 0
-        #if !os(tvOS)
-        portraitUsingIndex = 0
-        #endif
-        collectionView.reloadData()
-        
+        updateDatas()
+
         if PlayViewController.isGaming {
             if let gameType {
                 if PlayViewController.currentGameType == gameType {

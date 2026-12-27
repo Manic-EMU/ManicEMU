@@ -14,3 +14,6 @@
 "NSCameraUsageDescription" = "Manic EMU benötigt Kamerazugriff für die Aufnahme von Spiel-Covers!";
 
 "NSLocalNetworkUsageDescription" = "Manic EMU verwendet Ihr lokales Netzwerk, um Ihr iPhone, iPad und Apple TV zu verbinden, auf Netzwerkfreigaben zuzugreifen und andere Spieler für Online-Spiele zu finden.";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU verwendet Bluetooth, um Kommunikationsfunktionen in bestimmten Spielen zu aktivieren.";
+"NSMotionUsageDescription" = "Manic EMU verwendet Ihre Schritte, um Pokéwalker-Watt und 3DS-Spielmünzen zu verdienen.";

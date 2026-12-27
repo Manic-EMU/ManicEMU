@@ -137,6 +137,11 @@ class ManufacturerCategoryView: BaseView {
         return layout
     }
     
+    func restoreSelection(_ manufacturer: Manufacturer?) {
+        let indexPath = manufacturer.flatMap { manufacturers.firstIndex(of: $0) }.map { IndexPath(item: $0, section: 0) }
+        collectionView.selectItem(at: indexPath, animated: false, scrollPosition: .centeredHorizontally)
+    }
+
     func deselectAll() {
         if let indexPaths = collectionView.indexPathsForSelectedItems {
             for indexPath in indexPaths {

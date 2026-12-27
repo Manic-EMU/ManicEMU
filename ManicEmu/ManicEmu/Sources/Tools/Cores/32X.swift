@@ -105,8 +105,8 @@ class S2XEmulatorBridge : EmulatorBridgeBase {
             Log.debug("🎮 \(objectInfo(self)) 点击了:\(gameInput)")
 #endif
             if S2X.isJGenesisCore {
-                if let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
-                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: true, player: playerIndex-1)
+                if playerIndex < 2, let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
+                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: true, player: playerIndex + 1)
                 }
             } else {
                 if let libretroButton = gameInputToCoreInput(gameInput: gameInput) {
@@ -175,10 +175,11 @@ class S2XEmulatorBridge : EmulatorBridgeBase {
     }
     
     override func deactivateInput(_ input: Int, playerIndex: Int) {
+        guard playerIndex >= 0 else { return }
         if let gameInput = S2XGameInput(rawValue: input) {
             if S2X.isJGenesisCore {
-                if let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
-                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: false, player: playerIndex-1)
+                if playerIndex < 2, let jGenesisButton = gameInputToJGenesisCoreInput(gameInput: gameInput) {
+                    PlayViewController.jGenesisView?.pressButton(jGenesisButton, pressed: false, player: playerIndex + 1)
                 }
             } else {
                 if let libretroButton = gameInputToCoreInput(gameInput: gameInput) {

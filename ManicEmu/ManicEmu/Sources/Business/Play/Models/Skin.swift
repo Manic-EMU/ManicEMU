@@ -49,10 +49,14 @@ class Skin: Object, ObjectUpdatable {
     var fileURL: URL {
         if skinType == .default, let core = gameType.manicEmuCore {
             #if os(tvOS)
-            return core.resourceBundle.url(forResource: core.name + "_TV", withExtension: "manicskin")!
+            let name = core.name + "_TV"
             #else
-            return core.resourceBundle.url(forResource: core.name, withExtension: "manicskin")!
+            let name = core.name
             #endif
+            // A synced platform may have no bundled skin on this device. Keep the missing path checkable.
+            let bundle = core.resourceBundle
+            return bundle.url(forResource: name, withExtension: "manicskin")
+                ?? bundle.bundleURL.appendingPathComponent(name + ".manicskin")
         } else if let filePath = skinData?.filePath {
             return filePath
         }
@@ -86,9 +90,11 @@ class Skin: Object, ObjectUpdatable {
         return true
     }
     
-    lazy var controllerSkin: ControllerSkin? = {
-        ControllerSkin(fileURL: fileURL)
-    }()
+    lazy var controllerSkin: ControllerSkin? = makeControllerSkin()
+
+    func makeControllerSkin(initGameType: GameType? = nil, supportGameTypes: [GameType]? = nil) -> ControllerSkin? {
+        ControllerSkin(fileURL: fileURL, initGameType: initGameType, supportGameTypes: supportGameTypes, originalFilename: fileName)
+    }
     
     var isFlexSkin: Bool {
         return fileName.contains("_FLEX.manicskin")

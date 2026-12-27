@@ -236,7 +236,8 @@ final class WalkerPanel: BaseView, ShowableView {
             UIView.makeAlert(title: title, detail: detail, confirmTitle: title, confirmTitleColor: R.Color.Red,
                              confirmAction: { [weak self] in self?.unit.recover(kind) })
         case .reset:
-            UIView.makeAlert(title: strings.walkerReset(), detail: strings.walkerConfirm(), confirmTitle: strings.walkerReset(),
+            let detail = strings.walkerConfirm() + "\n\n" + strings.walkerResetGamePairing()
+            UIView.makeAlert(title: strings.walkerReset(), detail: detail, confirmTitle: strings.walkerReset(),
                              confirmTitleColor: R.Color.Red, confirmAction: { [weak self] in self?.unit.reset() })
         default: break
         }

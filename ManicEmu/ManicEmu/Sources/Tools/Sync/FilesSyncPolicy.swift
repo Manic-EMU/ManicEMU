@@ -17,23 +17,68 @@ struct FilesSyncROMExclusion {
     /// limits apply without touching saves, skins and other small data.
     var romFiles: Set<String> = []
     var romPrefixes: Set<String> = []
+    var folderSizes: [String: Int64] = [:]
+    var activeFolderParts: Set<String> = []
+    var vitaSizes = [String: Int64]()
+    var vitaEnabled = Set<String>()
+    var vitaHashes = [String: String]()
+    var indexedRoots = Set<String>()
+
+    mutating func include(_ title: PSVTitle, enabled: Bool) {
+        let size = title.hash == nil ? title.legacySize() : title.size
+        for root in title.roots {
+            if enabled {
+                vitaSizes[root] = vitaEnabled.contains(root) ? min(vitaSizes[root] ?? size, size) : size
+                vitaEnabled.insert(root)
+            } else if vitaSizes[root] == nil {
+                vitaSizes[root] = size
+            }
+        }
+        if let hash = title.hash {
+            vitaHashes[title.manifest] = hash
+            indexedRoots.formUnion(title.roots)
+            if let files = try? title.inventory() {
+                for file in files where enabled || vitaHashes[file.path] == nil {
+                    vitaHashes[file.path] = file.sha256
+                }
+            }
+        }
+    }
+
+    func transferSize(_ path: String, fallback: Int64) -> Int64 {
+        if let root = PSVTitle.root(of: path) { return vitaSizes[root] ?? Int64.max }
+        guard let root = FolderROM.rootPath(containing: path) else { return fallback }
+        return folderSizes[root] ?? Int64.max
+    }
     
     /// ROM sync is off for this path, so uploads and downloads are skipped.
     func contains(_ relativePath: String) -> Bool {
-        Self.matches(relativePath, files: files, prefixes: prefixes)
+        if let root = PSVTitle.root(of: relativePath) {
+            return !vitaEnabled.contains(root) || (indexedRoots.contains(root) && vitaHashes[relativePath] == nil)
+        }
+        // The file inventory and game metadata arrive independently. Orphans must not be restored.
+        if let root = FolderROM.rootPath(containing: relativePath), folderSizes[root] == nil { return true }
+        return Self.matches(relativePath, files: files, prefixes: prefixes)
     }
     
     /// The path belongs to a game's ROM payload rather than to small app data.
     func isROM(_ relativePath: String) -> Bool {
+        if PSVTitle.root(of: relativePath) != nil { return true }
         if FilesSyncPolicy.isROMContentTree(relativePath: relativePath) { return true }
         return Self.matches(relativePath, files: romFiles, prefixes: romPrefixes)
     }
     
     /// The path is a ROM of a game that is still in the library (not deleted).
     func belongsToLiveGame(_ relativePath: String) -> Bool {
-        Self.matches(relativePath, files: romFiles, prefixes: romPrefixes)
+        if let root = PSVTitle.root(of: relativePath) { return vitaSizes[root] != nil }
+        if let root = FolderROM.rootPath(containing: relativePath) {
+            // A TV cache eviction keeps the game and role. Removing an add-on drops only that role.
+            let role = relativePath.dropFirst(root.count + 1).prefix { $0 != "/" }
+            return activeFolderParts.contains(root + "/" + String(role))
+        }
+        return Self.matches(relativePath, files: romFiles, prefixes: romPrefixes)
     }
-    
+
     private static func matches(_ relativePath: String, files: Set<String>, prefixes: Set<String>) -> Bool {
         if files.contains(relativePath) { return true }
         for prefix in prefixes {
@@ -98,6 +143,11 @@ enum FilesSyncPolicy {
         .exact("MeloCafe/title_list_cache.xml"),
         .exact("MeloCafe/title_list_cache.xml__tmp"),
         .exact("MeloCafe/log.txt"),
+        .prefix("Vita3K/cache"),
+        .prefix("Vita3K/shaderlog"),
+        .prefix("Vita3K/texturelog"),
+        .prefix("Vita3K/logs"),
+        .exact("Vita3K/vita3k.log"),
         .prefix("SYSTEM/CACHE"),
         .prefix("PPSSPP/PSP/SYSTEM/CACHE"),
         .prefix("dolphin-emu/User/Cache"),
@@ -219,7 +269,7 @@ enum FilesSyncPolicy {
     /// Save-only scans skip cartridge ROMs. Installed 3DS title trees stay in the scan
     /// because they also hold save data.
     static func shouldSkipOnSaveScan(relativePath: String) -> Bool {
-        isROMContentTree(relativePath: relativePath)
+        isROMContentTree(relativePath: relativePath) || PSVTitle.root(of: relativePath) != nil
     }
     
     static func configurableROMGameTypes() -> [GameType] {
@@ -341,6 +391,17 @@ enum FilesSyncPolicy {
 #else
         let games = Database.realm.objects(Game.self).where { !$0.isDeleted }
         for game in games {
+            if game.gameType == .psv {
+                if let title = PSVTitle(game: game) { snapshot.include(title, enabled: shouldSyncROM(game)) }
+                continue
+            }
+            if let folder = game.folderROM {
+                snapshot.folderSizes[folder.relativePath] = folder.size
+                for part in folder.parts { snapshot.activeFolderParts.insert(folder.relativePath + "/" + part.role.rawValue) }
+                for role in FolderROM.Role.allCases where folder.part(role) == nil {
+                    snapshot.prefixes.insert(folder.relativePath + "/" + role.rawValue)
+                }
+            }
             collectROMPaths(game: game, files: &snapshot.romFiles, prefixes: &snapshot.romPrefixes)
             guard !shouldSyncROM(game) else { continue }
             collectROMPaths(game: game, files: &snapshot.files, prefixes: &snapshot.prefixes)
@@ -429,6 +490,13 @@ enum FilesSyncPolicy {
         FilesSyncROMTransferLimits(wifiOnly: isROMWiFiOnly, sizeLimit: romSizeLimit)
     }
     
+    static func ownsFolderFile(_ relative: String, folder: FolderROM) -> Bool {
+        guard relative.hasPrefix(folder.relativePath + "/"),
+              let game = Database.realm.object(ofType: Game.self, forPrimaryKey: folder.id),
+              !game.isDeleted, game.folderROM == folder else { return false }
+        return folder.parts.contains { relative.hasPrefix(folder.relativePath + "/" + $0.role.rawValue + "/") }
+    }
+
     static func collectROMPaths(game: Game, files: inout Set<String>, prefixes: inout Set<String>) {
         for url in game.iCloudROMFileURLs {
             guard let relative = documentsRelativePath(from: url) else { continue }
@@ -447,6 +515,8 @@ enum FilesSyncPolicy {
 extension Game {
     /// Local ROM files/directories that belong to this game for iCloud include/exclude.
     var iCloudROMFileURLs: [URL] {
+        if gameType == .psv { return PSVTitle(game: self)?.urls ?? [] }
+        if isFolderROM { return folderROM.map { [$0.root] } ?? [] }
         if isUrlGame || isAzaharArticBase || gameType == .symbian {
             return []
         }

@@ -85,6 +85,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Before the first catalog image: intrinsic point size follows sizeScale.
         TVAssetImageScaler.install()
         #endif
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        ManicDebugBridge.shared.start()
+#endif
         // Rewrite Libretro cover hosts for every Kingfisher download, including saved URLs.
         OnlineCoverManager.installCoverProxy()
         // Logging

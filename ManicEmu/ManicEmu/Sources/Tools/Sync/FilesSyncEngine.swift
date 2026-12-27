@@ -479,6 +479,27 @@ final class FilesSyncEngine {
         }
     }
     
+    /// Explicit imports may replace an older cloud version even with identical timestamps.
+    func noteVitaInstall(_ title: PSVTitle) {
+        enqueueWork("vitaInstall") { [weak self] in
+            guard let self, self.isBootstrapped else { return }
+            self.refreshROMExclusion()
+            let paths = self.withLock { self.romExclusion.vitaHashes }
+            guard paths[title.manifest] == title.hash else { return }
+            for (path, hash) in paths where title.roots.contains(where: { path.hasPrefix($0 + "/") }) {
+                if FilesSyncCloudMirror.entry(for: path)?.sha256 != hash { self.enqueueChange(relativePath: path) }
+            }
+        }
+    }
+
+    func requestVitaReconcile() {
+        enqueueWork("vitaReconcile") { [weak self] in
+            guard let self, self.isBootstrapped else { return }
+            let paths = Set(FilesSyncCloudMirror.entries.keys.filter { PSVTitle.root(of: $0) != nil })
+            self.decideCloudChanges(paths)
+        }
+    }
+
     func noteLocalChange(at url: URL) {
         if !isStarted {
             withLock { pendingLocalNotes.append(url) }
@@ -901,6 +922,25 @@ final class FilesSyncEngine {
             return .skip
         }
         
+        // A merged patch can retain the original timestamp. The installed inventory
+        // is authoritative even while CloudKit delivers the records out of order.
+        if let expected = withLock({ romExclusion.vitaHashes[relativePath] }) {
+            let matches = local.map { _ in
+                TransferHashCache.shared.hash(ofFile: FilesSyncPolicy.localURL(relativePath: relativePath).path)?.sha256 == expected
+            } ?? false
+            if matches {
+                // Wait for the corresponding Realm descriptor instead of uploading a stale local build.
+                if let cloud {
+                    if cloud.sha256 == expected { return .skip }
+                    guard cloud.sha256 == ledgerEntry?.fingerprint.hash else { return .skip }
+                }
+                enqueue(FilesSyncOp(relativePath: relativePath, kind: .upload, tombstoneReason: nil, payloadBytes: local?.size ?? 0))
+                return .upload
+            }
+            guard let cloud, cloud.hasPayload, cloud.sha256 == expected else { return .skip }
+            enqueue(FilesSyncOp(relativePath: relativePath, kind: .download, tombstoneReason: nil, payloadBytes: cloud.size))
+            return .download
+        }
         if let cloud {
             if let local {
                 return compareReplicas(relativePath: relativePath, local: local, cloud: cloud, ledger: ledgerEntry?.fingerprint)
@@ -1003,6 +1043,12 @@ final class FilesSyncEngine {
         let ledgerHits = FilesSyncIndex.store.files.keys.filter { $0 == relative || $0.hasPrefix(relative + "/") }
         let cloudHits = FilesSyncCloudMirror.presentPaths(matchingPrefix: relative)
         var paths = Set(ledgerHits).union(cloudHits)
+        if PSVTitle.root(of: relative) != nil {
+            // Exclusion removed the payload, but other devices may still have local copies.
+            for (path, entry) in FilesSyncCloudMirror.entries where entry.state == .excluded && (path == relative || path.hasPrefix(relative + "/")) {
+                paths.insert(path)
+            }
+        }
         #if os(tvOS)
         // A missing ROM of a game that is still in the library was evicted with the cache, not deleted.
         // Only a real game deletion may write a tombstone that removes it on every device.
@@ -1058,6 +1104,27 @@ final class FilesSyncEngine {
     
     // MARK: - On-demand download
     
+    /// Repair a partial directory even when the file exists but belongs to an older package.
+    func fetchFolderFile(_ url: URL, sha256: String, owns: (String) -> Bool) async throws {
+        guard isStarted, let relative = FilesSyncPolicy.documentsRelativePath(from: url),
+              !FilesSyncPolicy.shouldNeverSync(relativePath: relative) else { throw Self.syncDisabledError }
+        await waitForCloudReady(timeout: Self.ensureLocalCloudWait)
+        guard let entry = FilesSyncCloudMirror.entry(for: relative), entry.hasPayload,
+              entry.sha256 == sha256 else { throw FolderROM.Failure.invalid }
+        guard entry.isSupported else { throw Self.needsAppUpdateError }
+        let staging = FilesSyncStaging.makeURL(suffix: "-folder")
+        defer { try? FileManager.default.removeItem(at: staging) }
+        var options = FilesSyncTransferOptions()
+        options.userInitiated = true
+        try await transfer.download(entry, to: staging, options: options)
+        guard isStarted, FilesSyncCloudMirror.entry(for: relative)?.sha256 == sha256,
+              owns(relative) else {
+            throw FolderROM.Failure.busy
+        }
+        try FolderROM.checkPath(url, under: URL(fileURLWithPath: R.Path.Document))
+        try install(staging, entry: entry, at: url, isConflict: false)
+    }
+
     private func performEnsureLocal(_ url: URL, ignoringROMSyncSwitch: Bool = false) async -> Error? {
         guard let relative = FilesSyncPolicy.documentsRelativePath(from: url) else { return nil }
         refreshROMExclusion()
@@ -1067,7 +1134,8 @@ final class FilesSyncEngine {
             Log.debug("[iCloud Sync] ensureLocal skipped (ROM excluded): \(relative)")
             return Self.syncDisabledError
         }
-        if FileManager.default.fileExists(atPath: url.path) {
+        let vitaTree = PSVTitle.root(of: relative) != nil || PSVTitle.firmware.contains(relative) || relative.hasPrefix(PSVTitle.saves + "/")
+        if FileManager.default.fileExists(atPath: url.path), !vitaTree {
             Log.debug("[iCloud Sync] ensureLocal already local: \(relative)")
             return nil
         }
@@ -1107,6 +1175,15 @@ final class FilesSyncEngine {
                             $0.bytesTotal = entry.size
                         }
                     }
+                    if vitaTree {
+                        if !PSVTitle.firmware.contains(relative),
+                           !PSVTitle.live(in: Database.realm).contains(where: { $0.roots.contains(relative) || $0.save == relative }) {
+                            return FolderROM.Failure.busy
+                        }
+                        guard entry.path.hasPrefix(relative + "/") else { return FolderROM.Failure.invalid }
+                        try FolderROM.checkPath(localURL, under: URL(fileURLWithPath: R.Path.Document))
+                        if FileManager.default.fileExists(atPath: localURL.path) { continue }
+                    }
                     try install(staging, entry: entry, at: localURL, isConflict: false)
                 } catch {
                     Log.debug("[iCloud Sync] ensureLocal failed \(entry.path): \(error)")
@@ -1119,6 +1196,7 @@ final class FilesSyncEngine {
             FilesSyncIndex.save()
             return nil
         }
+        if vitaTree && FileManager.default.fileExists(atPath: url.path) { return nil }
         // Files only older versions have uploaded still live in iCloud Drive.
         if FilesSyncLegacyDrive.isActive, await io.fileExists(relativePath: relative) {
             do {
@@ -1549,6 +1627,7 @@ final class FilesSyncEngine {
     /// Nil to proceed; otherwise the op's result without running it.
     private func precheck(_ op: FilesSyncOp) -> Bool? {
         guard isTransfer(op) else { return nil }
+        if PSVTitle.root(of: op.relativePath) != nil && isROMExcluded(op.relativePath) { return true }
         if withLock({ pausedForGameplay }) {
             Log.debug("[iCloud Sync] run deferred (gameplay) \(op.kind) \(op.relativePath)")
             return false
@@ -1645,9 +1724,17 @@ final class FilesSyncEngine {
         } catch {
             return .failed(error)
         }
-        guard let sha256 = FilesSyncIndex.hash(relativePath: op.relativePath, local: snapshot.fingerprint, url: snapshot.url) else {
+        // Package updates can replace a file with another of the same size and source timestamp.
+        let digest = FolderROM.rootPath(containing: op.relativePath) == nil && PSVTitle.root(of: op.relativePath) == nil
+            ? FilesSyncIndex.hash(relativePath: op.relativePath, local: snapshot.fingerprint, url: snapshot.url)
+            : (try? FilesSyncHasher.sha256(of: snapshot.url))
+        guard let sha256 = digest else {
             try? FileManager.default.removeItem(at: snapshot.url)
             return .failed(CocoaError(.fileReadUnknown))
+        }
+        if let expected = withLock({ romExclusion.vitaHashes[op.relativePath] }), expected != sha256 {
+            try? FileManager.default.removeItem(at: snapshot.url)
+            return .done
         }
         let current = FilesSyncCloudMirror.entry(for: op.relativePath)
         if let current, !current.isSupported {
@@ -1825,7 +1912,21 @@ final class FilesSyncEngine {
             try await transfer.download(entry, to: staging, options: transferOptions(for: [op])) { [weak self] received in
                 self?.publish { $0.bytesTransferred = received }
             }
+            if FolderROM.rootPath(containing: op.relativePath) != nil || PSVTitle.root(of: op.relativePath) != nil {
+                guard isStarted, !isROMExcluded(op.relativePath),
+                      FilesSyncCloudMirror.entry(for: op.relativePath)?.sha256 == entry.sha256 else { return true }
+                try FolderROM.checkPath(localURL, under: URL(fileURLWithPath: R.Path.Document))
+            }
+            if let root = PSVTitle.root(of: op.relativePath) {
+                guard PSVTitle.live(in: Database.realm).contains(where: { $0.roots.contains(root) }) else { return true }
+                if let expected = withLock({ romExclusion.vitaHashes[op.relativePath] }), expected != entry.sha256 { return true }
+            }
             try install(staging, entry: entry, at: localURL, isConflict: op.isConflict)
+            if op.relativePath.hasPrefix(PSVTitle.core + "/ManicTitles/") ||
+                (op.relativePath.hasPrefix(PSVTitle.ux + "/app/") && op.relativePath.hasSuffix("/sce_sys/param.sfo")
+                    && withLock({ romExclusion.vitaHashes[op.relativePath] == nil })) {
+                requestVitaReconcile()
+            }
             noteCloudSuccess()
             Log.debug("[iCloud Sync] Downloaded \(op.relativePath) gen=\(entry.generation)")
             return true
@@ -1865,7 +1966,14 @@ final class FilesSyncEngine {
         // The record may have come back since the decision; never delete a live file.
         if let entry, entry.state != .deleted { return true }
         let localURL = FilesSyncPolicy.localURL(relativePath: op.relativePath)
+        if FolderROM.rootPath(containing: op.relativePath) != nil || PSVTitle.root(of: op.relativePath) != nil {
+            do { try FolderROM.checkPath(localURL, under: URL(fileURLWithPath: R.Path.Document)) }
+            catch { return false }
+        }
         try? FileManager.safeRemoveItem(at: localURL)
+        if let root = PSVTitle.root(of: op.relativePath) {
+            PSVTitle.pruneEmptyParents(of: localURL, root: root)
+        }
         FilesSyncIndex.removeFile(op.relativePath)
         if let entry {
             FilesSyncIndex.setAppliedGeneration(op.relativePath, entry.generation)
@@ -2233,7 +2341,7 @@ final class FilesSyncEngine {
         guard exclusion.isROM(op.relativePath) else { return nil }
         if limits.wifiOnly, !unmetered { return .metered }
         guard limits.sizeLimit > 0 else { return nil }
-        return limits.exceedsSize(payloadBytes(for: op)) ? .sizeLimit : nil
+        return limits.exceedsSize(exclusion.transferSize(op.relativePath, fallback: payloadBytes(for: op))) ? .sizeLimit : nil
     }
     
     private func payloadBytes(for op: FilesSyncOp) -> Int64 {
@@ -2348,7 +2456,7 @@ final class FilesSyncEngine {
         let (exclusion, limits) = withLock { (romExclusion, romLimits) }
         guard limits.sizeLimit > 0, exclusion.isROM(op.relativePath) else { return false }
         let bytes = op.payloadBytes > 0 ? op.payloadBytes : localSize(op.relativePath)
-        return limits.exceedsSize(bytes)
+        return limits.exceedsSize(exclusion.transferSize(op.relativePath, fallback: bytes))
     }
     
     private func enqueueWork(_ name: String, _ body: @escaping () async -> Void) {

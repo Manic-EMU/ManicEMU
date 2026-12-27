@@ -103,7 +103,8 @@ enum GameOption: Int, CaseIterable {
          shakeAction,
          vmuManagement,
          pokewalker,
-         playCoins
+         playCoins,
+         psvSimulatePSNSignIn
         
     //When adding a new option, make sure to add it at the end; otherwise, it might affect the existing Prefference configurations
 
@@ -305,6 +306,8 @@ enum GameOption: Int, CaseIterable {
                 .symbol(.applewatch)
         case .psvEnableRearTouch:
                 .symbol(.handDrawFill)
+        case .psvSimulatePSNSignIn:
+                .symbol(.personCropCircleBadgeCheckmark)
         case .psvUpdate:
                 .symbol(.arrowDownCircle)
         case .psvPatch:
@@ -494,6 +497,8 @@ enum GameOption: Int, CaseIterable {
             R.string.localizable.playOnWatch()
         case .psvEnableRearTouch:
             R.string.localizable.psvEnableRearTouch()
+        case .psvSimulatePSNSignIn:
+            R.string.localizable.psvSimulatePSNSignIn()
         case .psvUpdate:
             R.string.localizable.psvUpdatePatches()
         case .psvPatch:
@@ -573,6 +578,8 @@ enum GameOption: Int, CaseIterable {
             return R.string.localizable.consoleLanguageDesc()
         case .psvEnableRearTouch:
             return R.string.localizable.psvEnableRearTouchDetail()
+        case .psvSimulatePSNSignIn:
+            return R.string.localizable.psvSimulatePSNSignInDetail()
         default:
             return nil
         }
@@ -608,6 +615,7 @@ enum GameOption: Int, CaseIterable {
         .ndsLidToggle,
         .toggleCompanion,
         .psvEnableRearTouch,
+        .psvSimulatePSNSignIn,
         .psvUpdate,
         .psvPatch,
         .psvMod,
@@ -673,6 +681,7 @@ enum GameOption: Int, CaseIterable {
             .toggleCompanion,
             .skinButtonBinding,
             .psvEnableRearTouch,
+            .psvSimulatePSNSignIn,
             .psvUpdate,
             .psvPatch,
             .psvMod,
@@ -996,11 +1005,12 @@ enum GameOption: Int, CaseIterable {
             }
             
         case .swapDisk:
-            if firstGame.gameType == .fds {
+            guard firstGame.gameType != .fds, let info = firstGame.diskInfo,
+                  info.currentDiskIndex >= 0, info.currentDiskIndex < info.diskCount else {
                 return .chevron(nil)
-            } else {
-                return .chevron("\nDisc \(firstGame.diskInfo?.currentDiskIndex ?? 0)")
             }
+            if firstGame.isPS2Playlist { return .chevron("\(info.currentDiskIndex + 1)/\(info.diskCount)") }
+            return .chevron("\nDisc \(info.currentDiskIndex + 1)")
             
         case .airPlayScaling:
             return .chevron(Settings.defalut.airPlayScaling.title)
@@ -1200,6 +1210,9 @@ enum GameOption: Int, CaseIterable {
                 return .chevron(firstGameValue ? R.string.localizable.on() : R.string.localizable.off())
             }
             
+        case .psvSimulatePSNSignIn:
+            return .switch(firstGame.psvSimulatePSNSignIn ? .on : .off)
+
         case .psvEnableRearTouch:
             let extraKey = ExtraKey.psvEnableRearTouch.rawValue
             let firstGameValue = firstGame.getExtraBool(key: extraKey) ?? false
@@ -1316,6 +1329,7 @@ enum GameOption: Int, CaseIterable {
                 .dolphinCpuCore,
                 .bitbop,
                 .playOnWatch,
+                .psvSimulatePSNSignIn,
                 .psvUpdate,
                 .psvPatch,
                 .psvMod
@@ -1403,7 +1417,7 @@ enum GameOption: Int, CaseIterable {
         }
         
         if game.isNDSHomeMenuGame {
-            return [.delete]
+            return scene == .gaming ? [.swapScreen, .volume, .screenShot, .quit] : [.delete]
         }
         
         if game.gameType == .unknown {
@@ -1511,7 +1525,7 @@ enum GameOption: Int, CaseIterable {
             allOptions.subtract([.ndsSystemType, .ndsGbaSlot, .ndsMicrophone])
         }
         
-        if game.gameType != .md || (game.gameType == .md && game.defaultCore != 0) {
+        if !game.isClownMDEmuCore {
             allOptions.remove(.clownMDTvStandard)
         }
         
@@ -1656,9 +1670,12 @@ enum GameOption: Int, CaseIterable {
             if scene == .gaming {
                 allOptions.subtract([.cheatCode, .coreSettings])
             }
+            if PlayViewController.isPlaying(game) {
+                allOptions.remove(.psvSimulatePSNSignIn)
+            }
             allOptions.subtract([.shareRom, .reload])
         } else {
-            allOptions.remove(.psvEnableRearTouch)
+            allOptions.subtract([.psvEnableRearTouch, .psvSimulatePSNSignIn])
             allOptions.subtract([.psvUpdate, .psvPatch, .psvMod, .psvTrophy])
         }
         

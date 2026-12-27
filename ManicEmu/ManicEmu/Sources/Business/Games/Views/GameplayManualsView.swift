@@ -11,6 +11,15 @@ import UniformTypeIdentifiers
 class GameplayManualsView: BaseView {
     private var game: Game
     private var hideCompletion: (() -> Void)? = nil
+
+    static func validateManual(at url: URL) -> Bool {
+        guard let document = PDFDocument(url: url),
+              document.isLocked || (document.pageCount > 0 && document.page(at: 0) != nil) else {
+            UIView.makeToast(message: CocoaError(.fileReadCorruptFile).localizedDescription)
+            return false
+        }
+        return true
+    }
     
     private lazy var navigationView: ASNavigationView = {
         let view = ASNavigationView(.defaultNavigation(title: game.displayName,
@@ -48,7 +57,7 @@ class GameplayManualsView: BaseView {
                                                              allowsMultipleSelection: false,
                                                              manualHandle: { [weak self] urls in
                     guard let self else { return }
-                    if let pdfUrl = urls.first {
+                    if let pdfUrl = urls.first, Self.validateManual(at: pdfUrl) {
                         do {
                             let pdfName = pdfUrl.lastPathComponent
                             let manualsPath = URL(fileURLWithPath: R.Path.GameplayManuals.appendingPathComponent(pdfName))

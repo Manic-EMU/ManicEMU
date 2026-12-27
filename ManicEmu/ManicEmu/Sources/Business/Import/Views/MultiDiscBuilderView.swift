@@ -198,22 +198,16 @@ class MultiDiscBuilderView: BaseView {
     
     
     private func generateM3uFile() -> URL? {
-        guard self.datas.count > 0 else {
+        guard let first = datas.first else { return nil }
+        let m3uContent = datas.map { $0.url.lastPathComponent }.joined(separator: "\n")
+        let name = first.url.lastPathComponent.deletingPathExtension + ".m3u"
+        let m3uUrl = URL(fileURLWithPath: R.Path.Temp.appendingPathComponent(name))
+        do {
+            try m3uContent.writeWithCompletePath(to: m3uUrl)
+            return m3uUrl
+        } catch {
             return nil
         }
-        
-        let m3uContent = self.datas.reduce("") { partialResult, item in
-            if partialResult.isEmpty {
-                return partialResult + item.url.lastPathComponent
-            } else {
-                return partialResult + "\n" + item.url.lastPathComponent
-            }
-        }
-        let name = self.datas.first!.url.lastPathComponent.deletingPathExtension + ".m3u"
-        let m3uUrl = URL(fileURLWithPath: R.Path.Temp.appendingPathComponent(name))
-        try? FileManager.safeRemoveItem(at: m3uUrl)
-        try? m3uContent.writeWithCompletePath(to: m3uUrl)
-        return m3uUrl
     }
     
     private func importGame() {
@@ -277,14 +271,32 @@ class MultiDiscBuilderView: BaseView {
         return types
     }
     
-    private func copyToTemp(_ url: URL) -> URL {
+    private func copyToTemp(_ url: URL) throws -> URL {
         let dest = URL(fileURLWithPath: R.Path.Temp.appendingPathComponent(url.lastPathComponent))
-        try? FileManager.safeCopyItem(at: url, to: dest, shouldReplace: true)
+        if url.standardizedFileURL != dest.standardizedFileURL {
+            try FileManager.safeCopyItem(at: url, to: dest, shouldReplace: true)
+        }
         return dest
     }
     
-    private func appendDiscItems(_ items: [DiscItem]) {
+    private func stageDiscs(_ items: [DiscItem]) {
         guard !items.isEmpty else { return }
+        var names = Set(datas.flatMap { [$0.url] + $0.files }.map { $0.lastPathComponent.lowercased() })
+        for file in items.flatMap({ [$0.url] + $0.files }) {
+            guard names.insert(file.lastPathComponent.lowercased()).inserted else {
+                UIView.makeToast(message: R.string.localizable.filesImporterErrorFileExist(file.lastPathComponent))
+                return
+            }
+        }
+        var staged = [DiscItem]()
+        for item in items {
+            do {
+                staged.append(DiscItem(url: try copyToTemp(item.url), files: try item.files.map(copyToTemp)))
+            } catch {
+                UIView.makeToast(message: R.string.localizable.filesImporterErrorBadCopy(item.url.lastPathComponent))
+                return
+            }
+        }
         let format: PlaylistFormat
         if let ext = items.first?.url.pathExtension.lowercased(), !ext.isEmpty {
             format = PlaylistFormat.from(fileExtension: ext)
@@ -292,11 +304,7 @@ class MultiDiscBuilderView: BaseView {
             format = .undetermined
         }
         addItemText = R.string.localizable.multiDiscAddFile(format.addButtonSuffix)
-        var next = datas
-        for item in items {
-            next.append(item)
-        }
-        datas = next
+        datas.append(contentsOf: staged)
     }
 }
 
@@ -344,7 +352,8 @@ extension MultiDiscBuilderView: UICollectionViewDelegate {
             guard !supportedTypes.isEmpty else { return }
             FilesImporter.shared.presentImportController(supportedTypes: supportedTypes, manualHandle: { [weak self] urls in
                 guard let self else { return }
-                let urls = urls.sorted(by: { $0.path < $1.path })
+                // Document picker copies can have unrelated temporary parent directories.
+                let urls = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
                 let selectedExts = Set(urls.map { $0.pathExtension.lowercased() }.filter { !$0.isEmpty })
                 let hasCue = selectedExts.contains("cue")
                 let hasGdi = selectedExts.contains("gdi")
@@ -386,22 +395,20 @@ extension MultiDiscBuilderView: UICollectionViewDelegate {
                     if errors.count > 0 {
                         UIView.makeAlert(detail: errors.reduce("", { $0 + $1.localizedDescription + "\n"}))
                     }
-                    let discs = companionItems.map { item in
-                        DiscItem(url: self.copyToTemp(item.url), files: item.files.map { self.copyToTemp($0) })
-                    }
+                    let discs = companionItems.map { DiscItem(url: $0.url, files: $0.files) }
                     if discs.isEmpty {
                         if errors.isEmpty {
                             UIView.makeToast(message: R.string.localizable.multiDiscImportErrorMissing())
                         }
                         return
                     }
-                    self.appendDiscItems(discs)
+                    self.stageDiscs(discs)
                 } else if let ext = standaloneExt {
                     let discs = urls.compactMap { url -> DiscItem? in
                         guard url.pathExtension.lowercased() == ext else { return nil }
-                        return DiscItem(url: self.copyToTemp(url), files: [])
+                        return DiscItem(url: url, files: [])
                     }
-                    self.appendDiscItems(discs)
+                    self.stageDiscs(discs)
                 } else {
                     UIView.makeToast(message: R.string.localizable.multiDiscImportErrorMissing())
                 }

@@ -8,8 +8,11 @@ import AudioToolbox
 #endif
 
 struct WalkerButton: ButtonStyle {
+    static let toolbar = WalkerButton(diameter: 32, inverted: true)
     let diameter: CGFloat
     var inverted = false
+    private var minimumHeight: CGFloat { inverted ? 38 : 42 }
+    var verticalInset: CGFloat { max(0, (minimumHeight - diameter) / 2) }
 
     func makeBody(configuration: Configuration) -> some View {
         let face = inverted ? [Color(white: 0.98), Color(white: 0.68)] : [Color(white: 0.37), Color(white: 0.09)]
@@ -21,20 +24,31 @@ struct WalkerButton: ButtonStyle {
             .overlay(Circle().strokeBorder((inverted ? Color.white : .black).opacity(0.7), lineWidth: 1.2))
             .shadow(color: .black.opacity(0.48), radius: configuration.isPressed ? 0 : 2, y: configuration.isPressed ? 0 : 2)
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .frame(minWidth: inverted ? 44 : 42, minHeight: inverted ? 38 : 42).contentShape(Rectangle())
+            .frame(minWidth: inverted ? 44 : 42, minHeight: minimumHeight).contentShape(Rectangle())
     }
 }
 
 struct WalkerShell: View {
+    static let redPanel = LinearGradient(
+        colors: [Color(red: 1, green: 0.28, blue: 0.23), Color(red: 0.77, green: 0.035, blue: 0.07)],
+        startPoint: .topLeading, endPoint: .bottomTrailing
+    )
+
+    static func buttonPanel(shellHeight: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Color(white: 0.105).frame(height: shellHeight * 0.05)
+            LinearGradient(colors: [Color(white: 0.98), Color(white: 0.75)], startPoint: .top, endPoint: .bottomTrailing)
+        }
+        .frame(height: shellHeight * 0.38)
+    }
+
     var body: some View {
         GeometryReader { proxy in
             let h = proxy.size.height
             ZStack {
                 VStack(spacing: 0) {
-                    LinearGradient(colors: [Color(red: 1, green: 0.28, blue: 0.23), Color(red: 0.77, green: 0.035, blue: 0.07)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .frame(height: h * 0.62)
-                    Color(white: 0.105).frame(height: h * 0.05)
-                    LinearGradient(colors: [Color(white: 0.98), Color(white: 0.75)], startPoint: .top, endPoint: .bottomTrailing)
+                    Self.redPanel.frame(height: h * 0.62)
+                    Self.buttonPanel(shellHeight: h)
                 }
                 RoundedRectangle(cornerRadius: h * 0.19, style: .continuous)
                     .strokeBorder(LinearGradient(colors: [.white.opacity(0.32), .black.opacity(0.21)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2)
@@ -47,6 +61,9 @@ struct WalkerScreen: View {
     @ObservedObject var unit: WalkerUnit
 #if os(watchOS)
     let showingSettings: Bool
+    @State private var crown = 0.0
+    @State private var lastCrownPress: (button: Int, time: ContinuousClock.Instant)?
+    @FocusState private var crownActive: Bool
 #endif
     var connect: () -> Void
     @Environment(\.scenePhase) private var phase
@@ -56,7 +73,6 @@ struct WalkerScreen: View {
     @State private var lastInput = Date()
     @State private var lastQuery = Date.distantPast
     @State private var connecting = false
-    @State private var crown: Double = 0
     private let clock = Timer.publish(every: 1.0/12, on: .main, in: .common).autoconnect()
 
     private var colors: [Color] {
@@ -69,7 +85,7 @@ struct WalkerScreen: View {
         return [pair.0,pair.1.opacity(0.31),pair.1.opacity(0.62),pair.1.opacity(min(1, 0.75 + Double(shade)*0.05))]
     }
 
-    private var display: some View {
+    private func display(scale: CGFloat = 1) -> some View {
         let palette = colors
         let pixels = frame
         return Canvas { context, size in
@@ -100,9 +116,9 @@ struct WalkerScreen: View {
 #endif
             }
         })
-        .padding(4).background(palette[0]).cornerRadius(5)
-        .padding(5).background(Color(white: 0.14)).cornerRadius(10)
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.black.opacity(0.7), lineWidth: 1.3))
+        .padding(4 * scale).background(palette[0]).cornerRadius(5 * scale)
+        .padding(5 * scale).background(Color(white: 0.14)).cornerRadius(10 * scale)
+        .overlay(RoundedRectangle(cornerRadius: 10 * scale).strokeBorder(.black.opacity(0.7), lineWidth: 1.3 * scale))
         .shadow(color: .black.opacity(0.4), radius: 2, y: 2)
         .accessibilityLabel(unit.status?.pokemon?.name ?? "Pokéwalker")
     }
@@ -110,12 +126,26 @@ struct WalkerScreen: View {
     var body: some View {
         GeometryReader { proxy in
             let s = min(proxy.size.width / 187, proxy.size.height / 191)
-            ZStack {
+            ZStack(alignment: .bottom) {
+#if os(watchOS)
+                WalkerShell.buttonPanel(shellHeight: proxy.size.height)
+#else
                 WalkerShell()
+#endif
                 VStack(spacing: 0) {
+#if os(watchOS)
+                    let margin = (proxy.size.width * 0.065).rounded()
+                    let width = proxy.size.width - 2 * margin
+                    // Measure from the visible button edge, excluding its extra hit area.
+                    display(scale: width / 148)
+                        .frame(width: width)
+                        .padding(.top, max(0, margin - WalkerButton.toolbar.verticalInset))
+                    Spacer(minLength: 0)
+#else
                     Spacer()
-                    display.frame(width: 148*s)
+                    display().frame(width: 148*s)
                     Spacer().frame(height: 7*s)
+#endif
                     HStack(spacing: 6*s) {
                         ForEach(0..<3) { key in
                             Button { press(key) } label: {
@@ -125,25 +155,43 @@ struct WalkerScreen: View {
                     }.frame(height: 48*s)
                     Spacer().frame(height: 7*s)
                 }
-            }.frame(width: 187*s,height: 191*s)
-                .position(x: proxy.size.width/2, y: proxy.size.height/2)
-        }
-        .aspectRatio(187.0/191.0, contentMode: .fit)
+            }
 #if os(watchOS)
-        .focusable().digitalCrownRotation($crown, from: -10000, through: 10000, by: 1, sensitivity: .low, isContinuous: true, isHapticFeedbackEnabled: false)
-        .onChange(of: crown) { old, now in
-            if !showingSettings { press(now > old ? 2 : 0) }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
+#else
+            .frame(width: 187*s,height: 191*s)
+                .position(x: proxy.size.width/2, y: proxy.size.height/2)
+#endif
+        }
+#if os(watchOS)
+        .focusable()
+        .focused($crownActive)
+        .digitalCrownRotation($crown, from: -10000, through: 10000, by: 1, sensitivity: .low, isContinuous: true, isHapticFeedbackEnabled: false)
+        .onChange(of: crown) { old, new in
+            guard !showingSettings, phase == .active else { return }
+            // Turning toward 12 o'clock selects the previous item.
+            let button = new > old ? 0 : 2
+            let now = ContinuousClock.now
+            // Limit repeats without delaying the first step or a change of direction.
+            if let lastCrownPress, lastCrownPress.button == button,
+               now - lastCrownPress.time < .milliseconds(200) { return }
+            lastCrownPress = (button, now)
+            press(button)
         }
         .onChange(of: showingSettings) { _, showing in
+            crownActive = !showing
             guard !showing, unit.local else { return }
             lastInput = Date()
             sleeping = false
             update()
         }
+#else
+        .aspectRatio(187.0/191.0, contentMode: .fit)
 #endif
         .onAppear {
             unit.record.lastUsed = Date()
 #if os(watchOS)
+            crownActive = !showingSettings
             WatchActivityPublisher.publish()
 #endif
             MWPress(unit.handle,-1,-1)

@@ -15,3 +15,6 @@
 "NSCameraUsageDescription" = "Pro pořizování herních obalů je třeba povolit přístup k fotoaparátu pro Manic EMU!";
 
 "NSLocalNetworkUsageDescription" = "Manic EMU používá vaši místní síť k propojení iPhonu, iPadu a Apple TV, k přístupu ke sdíleným síťovým složkám a k nalezení dalších hráčů pro online hraní.";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU používá Bluetooth k zapnutí komunikačních funkcí v některých hrách.";
+"NSMotionUsageDescription" = "Manic EMU používá vaše kroky k získávání Wattů Pokéwalker a herních mincí 3DS.";

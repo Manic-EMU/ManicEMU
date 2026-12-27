@@ -14,7 +14,10 @@ struct GlobalCoreSwitch: SmartCodable, Equatable {
     private var globalCoreConfigs = [String: String]()
     
     func getUsingCoreName(gameType: GameType) -> String? {
-        return globalCoreConfigs[gameType.localizedShortName]
+        guard let name = globalCoreConfigs[gameType.localizedShortName] else { return nil }
+        let cores = gameType.supportCores
+        if !name.isEmpty, cores.contains(name) { return name }
+        return cores.first(where: { !$0.isEmpty })
     }
     
     func getUsingCoreIndex(gameType: GameType) -> Int? {

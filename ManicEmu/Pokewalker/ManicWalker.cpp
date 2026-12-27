@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "ManicWalker.h"
+#include "PwProtocol.h"
 #include "WalkerDevice.h"
+#include <algorithm>
 #include <chrono>
 #include <mutex>
 #include <cstring>
@@ -36,6 +38,19 @@ static std::mutex gate;
 static ManicWalker *current;
 static uint32_t cartCode;
 static bool requested;
+// The refusal dialog interrupts polling before the same CONNECT screen resumes.
+// Count emulated frames so pausing or fast-forwarding cannot bypass the hold.
+static constexpr int refusalDialogFrames = 6 * 60;
+static constexpr int pollSilenceFrames = 60;
+static int retryHoldFrames;
+
+static bool isRefusal(const uint8_t *data, int count) {
+    if (!data || count < int(HeaderSize)) return false;
+    const auto command = data[0] ^ AirXor;
+    return command == cmd::NoComplete || command == cmd::NoCompleteAlias1 ||
+           command == cmd::NoCompleteAlias2 || command == cmd::NoCompleteAlias3;
+}
+
 #define LOCK std::lock_guard<std::mutex> guard(gate)
 ManicWalker *MWOpen(const char *path, uint32_t gameCode) {
     auto d = new ManicWalker(gameCode);
@@ -116,6 +131,15 @@ void MWPress(ManicWalker *d, int button, int y) {
 int MWExchange(int event, uint8_t *data, int count) {
     LOCK;
     if (event == 3) cartCode = uint32_t(count);
+    if (event == 3 || event == 5 || event == 6) retryHoldFrames = 0;
+    // Keep the hold on the cartridge even if a temporary walker returns to Watch.
+    if (retryHoldFrames > 0) {
+        if (event == 1) {
+            retryHoldFrames = std::max(retryHoldFrames, pollSilenceFrames);
+            return 0;
+        }
+        if (event == 7) --retryHoldFrames;
+    }
     auto d = current;
     if (!d || cartCode != d->code) {
         if (event == 1) requested = true;
@@ -126,15 +150,23 @@ int MWExchange(int event, uint8_t *data, int count) {
     case 1:
         if (m.SessionActive()) d->packet = ticks();
         return m.OnGamePoll(data, count);
-    case 2:
+    case 2: {
         d->packet = ticks();
+        const bool refusing = m.SessionActive() && isRefusal(data, count);
         m.OnGameSend(data,count);
-        if (m.SessionActive() && !d->pending) {
+        // Only a validated refusal ends the session. No game save will follow.
+        if (refusing && !m.SessionActive()) {
+            retryHoldFrames = refusalDialogFrames;
+            d->pending = false;
+            d->written = 0;
+            d->event = (data[0] ^ AirXor) == cmd::NoCompleteAlias1 ? MWEventStrollRefused : 5;
+        } else if (m.SessionActive() && !d->pending) {
             d->pending = true;
             d->written = 0;
             d->event = 1;
         }
         break;
+    }
     case 4:
         if (d->pending) d->written = ticks();
         break;

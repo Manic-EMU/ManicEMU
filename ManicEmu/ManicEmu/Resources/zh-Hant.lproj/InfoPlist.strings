@@ -14,3 +14,6 @@
 "NSCameraUsageDescription" = "需要將相機權限授予 Manic EMU 才能進行遊戲封面拍攝！";
 
 "NSLocalNetworkUsageDescription" = "Manic EMU 會使用您的本地網路，連接您的 iPhone、iPad 與 Apple TV，存取網路共享，並尋找其他玩家進行線上遊戲。";
+
+"NSBluetoothAlwaysUsageDescription" = "Manic EMU 會使用藍牙，以便部分遊戲啟用通訊功能。";
+"NSMotionUsageDescription" = "Manic EMU 會使用您的步數，用於取得寶可計步器瓦特和 3DS 遊戲幣。";

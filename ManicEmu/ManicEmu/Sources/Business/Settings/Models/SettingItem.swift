@@ -39,7 +39,7 @@ struct SettingItem {
              language,
              userAgreement,
              privacyPolicy,
-             featuredItems,
+             featuredPartners,
              coverScraping,
              resetTips,
              /// tvOS: switch between Transfer and the on-device library. iCloud sync is a setting of that library.
@@ -138,7 +138,7 @@ struct SettingItem {
         switch type {
         case .appearance, .respectSilentMode, .globalCoreSwitch, .discord, .privacyPolicy:
             [R.Color.Purple]
-        case .theme, .onlinePlay, .FAQ, .featuredItems:
+        case .theme, .onlinePlay, .FAQ, .featuredPartners:
             [R.Color.Orange]
         case .autoSaveState, .rumble, .feedback, .resetTips:
             [R.Color.Green]
@@ -213,8 +213,8 @@ struct SettingItem {
             ASIcon.symbolImage(R.image.jit_iconSymbols(), colors: iconColors)
         case .shaders:
             ASIcon.symbolImage(R.image.shaders_iconSymbols(), colors: iconColors)
-        case .featuredItems:
-            ASIcon.symbolImage(R.image.featureditems_iconSymbols(), colors: iconColors)
+        case .featuredPartners:
+            ASIcon.symbol(.person2Fill, colors: iconColors)
         case .skinSound:
             ASIcon.symbolImage(R.image.skin_iconSymbols(), colors: iconColors)
         case .globalCoreSwitch:
@@ -290,8 +290,8 @@ struct SettingItem {
             "JIT"
         case .shaders:
             R.string.localizable.shaders()
-        case .featuredItems:
-            R.string.localizable.featuredItems()
+        case .featuredPartners:
+            R.string.localizable.featuredPartners()
         case .skinSound:
             R.string.localizable.skinSoundEffects()
         case .globalCoreSwitch:
@@ -337,7 +337,10 @@ struct SettingItem {
             if !Settings.defalut.iCloudSyncEnable {
                 return R.string.localizable.iCloudNotEnable()
             }
-            let progress = FilesSyncManager.shared.progress
+            let progress = FilesSyncManager.shared.displayProgress
+            if progress.blockedReason == .network {
+                return R.string.localizable.iCloudSyncWaitingNetwork()
+            }
             switch progress.phase {
             case .idle:
                 return R.string.localizable.iCloudSynced()

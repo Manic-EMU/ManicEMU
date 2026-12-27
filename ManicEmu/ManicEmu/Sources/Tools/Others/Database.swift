@@ -372,10 +372,14 @@ struct Database {
                 
                 if systemCoreVersionNumber < 211 {
                     let games = realm.objects(Game.self).where({ $0.gameType == .wiiu })
-                    games.forEach({ $0.updateExtra(key: ExtraKey.isExternalWiiU.rawValue, value: true) })
+                    for game in games where game.getExtraBool(key: ExtraKey.isExternalWiiU.rawValue) == nil {
+                        game.updateExtra(key: ExtraKey.isExternalWiiU.rawValue, value: game.isExternalWiiU)
+                    }
                 }
             }
             
+            try repairUnavailableCores(realm: realm)
+
             // After data migrations so Game.portraitSkin still points at live Skin objects.
             syncDefaultSkins(realm: realm)
             addEmbedSkins()
@@ -393,6 +397,25 @@ struct Database {
         completion?()
     }
     
+    // Core indices stay stable across builds. A missing backend leaves an empty slot.
+    private static func repairUnavailableCores(realm: Realm) throws {
+        let preferences = GlobalCoreSwitch.getConfig(realm: realm)
+        let games = realm.objects(Game.self).where { !$0.isDeleted }
+        for type in System.allCases.map(\.gameType) {
+            let cores = type.supportCores
+            let valid = cores.indices.filter { !cores[$0].isEmpty }
+            guard let first = valid.first else { continue }
+            let invalid = games.where { $0.gameType == type }.filter { !valid.contains($0.defaultCore) }
+            guard !invalid.isEmpty else { continue }
+            let replacement = preferences.getUsingCoreIndex(gameType: type) ?? first
+            try realm.write {
+                for game in invalid {
+                    game.defaultCore = replacement
+                }
+            }
+        }
+    }
+
     #if os(tvOS)
     /// Drop live Realm objects before `TVStorage` renames `Runtime`.
     /// The cache key is the path string, which does not change across modes, so an instance

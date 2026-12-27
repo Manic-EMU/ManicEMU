@@ -1,7 +1,7 @@
-Glyphs in shared_font_tw.bin were rasterized from Noto Sans CJK TC
-(SIL Open Font License 1.1).
+shared_font_tw.bin uses Noto Sans CJK TC, Noto Sans and original pictograms.
 Copyright 2014-2021 Adobe, with Reserved Font Name Source.
-Noto Sans CJK is released under the SIL Open Font License 1.1.
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+Distributed under the SIL Open Font License 1.1.
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

@@ -255,6 +255,10 @@ class GameOptionsView: BaseView {
                                  in: hostingWindowScene,
                                  accessoryChange: { [weak self] in
                 guard let self, !shouldHide else { return }
+                if option == .fastForward || option == .slowMotion {
+                    self.updateContents()
+                    return
+                }
                 self.listPageView.updateCellData(self.getCell(option: option), indexPath: indexPath)
             }, reloadAll: { [weak self] in
                 guard let self, !shouldHide else { return }
@@ -333,3 +337,14 @@ extension GameOptionsView: ShowableView {
         return R.Size.SheetWindowMaxSize.height
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+extension GameOptionsView {
+    func debugOptionID(_ page: ASListPageView, _ path: IndexPath) -> String? {
+        guard page === listPageView else { return nil }
+        let section = path.section - (page.sections.count - optionGroups.count)
+        guard optionGroups.indices.contains(section), optionGroups[section].indices.contains(path.item) else { return nil }
+        return "option." + String(describing: optionGroups[section][path.item])
+    }
+}
+#endif

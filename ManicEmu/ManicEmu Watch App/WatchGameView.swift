@@ -486,12 +486,196 @@ private nonisolated final class WatchGBACore: @unchecked Sendable {
     }
 }
 
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+import Accelerate
+
+/// Compare software frames on the play queue. Only control messages cross threads.
+final class WatchDebugVision {
+    private let lock = NSLock()
+    private var rule = [Int]()
+    private var image = [UInt8](repeating: 0, count: 160 * 90)
+    private var sampled = false
+    private var scaled = [UInt8](repeating: 0, count: 160 * 90 * 4)
+    private var plane = [Float](repeating: 0, count: 160 * 90)
+    private var baseline = [Float](repeating: 0, count: 160 * 90)
+    private var stats = [String: Int]()
+    private var start = 0
+    private var matchedAt = 0
+    private var hits = 0
+    private var remaining = 0
+    private var pressed = false
+    private var completed = false
+    private var origin = DispatchTime.now().uptimeNanoseconds
+    private var now: Int { Int((DispatchTime.now().uptimeNanoseconds - origin) / 1000) }
+    var busy: Bool { lock.withLock { !rule.isEmpty } }
+
+    func arm(_ words: [UInt32]) {
+        lock.withLock {
+            rule = words.map { Int($0) }
+            sampled = false
+            stats = [:]
+            origin = DispatchTime.now().uptimeNanoseconds
+            start = now
+            hits = 0
+            remaining = 0
+            completed = false
+        }
+    }
+
+    func cancel() {
+        lock.withLock {
+            rule.removeAll()
+            remaining = 0
+            pressed = false
+        }
+    }
+
+    func result() -> [String: Any] {
+        lock.withLock {
+            var result: [String: Any] = stats
+            result["completed"] = completed
+            if sampled { result["gray"] = Data(image).base64EncodedString() }
+            return result
+        }
+    }
+
+    /// Set keys just before the next emulation step. No calls into the core under the lock.
+    func next() -> UInt32? {
+        lock.withLock {
+            guard !rule.isEmpty else { return nil }
+            if now - start > (rule[9] + 3) * 1000000 {
+                rule.removeAll()
+                pressed = false
+                return 0
+            }
+            if remaining > 0 {
+                remaining -= 1
+                guard !pressed else { return nil }
+                pressed = true
+                stats["inputUS"] = now - matchedAt
+                return UInt32(rule[5])
+            }
+            if pressed {
+                pressed = false
+                completed = true
+                rule.removeAll()
+                return 0
+            }
+            return nil
+        }
+    }
+
+    func observe(_ rgba: UnsafePointer<UInt8>, _ width: Int, _ height: Int, _ pitch: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !rule.isEmpty, !pressed, remaining == 0 else { return }
+        let sample = now
+        guard width > 0, height > 0, width <= 16384, height <= 16384,
+              pitch >= width * 4, pitch <= 1048576, sample - start < rule[9] * 1000000,
+              !sampled || (stats["width"] == width && stats["height"] == height) else {
+            rule.removeAll()
+            return
+        }
+        let x = rule[0], y = rule[1], w = rule[2], h = rule[3]
+        let initial = !sampled
+        // Resize and convert RGBA in bulk. Core-owned bytes never leave this callback.
+        var source = vImage_Buffer(data: UnsafeMutableRawPointer(mutating: rgba), height: vImagePixelCount(height),
+                                   width: vImagePixelCount(width), rowBytes: pitch)
+        let ok = scaled.withUnsafeMutableBytes { rgbaBytes in
+            image.withUnsafeMutableBytes { grayBytes in
+                var color = vImage_Buffer(data: rgbaBytes.baseAddress, height: 90, width: 160, rowBytes: 640)
+                var gray = vImage_Buffer(data: grayBytes.baseAddress, height: 90, width: 160, rowBytes: 160)
+                let flags = vImage_Flags(kvImageDoNotTile)
+                guard vImageScale_ARGB8888(&source, &color, nil, flags) == kvImageNoError else { return false }
+                let weights: [Int16] = [77, 150, 29, 0]
+                return vImageMatrixMultiply_ARGB8888ToPlanar8(&color, &gray, weights, 256, nil, 0, flags) == kvImageNoError
+            }
+        }
+        guard ok else { rule.removeAll(); return }
+        let n = vDSP_Length(160 * 90)
+        var difference = 0
+        vDSP_vfltu8(image, 1, &plane, 1, n)
+        if initial {
+            sampled = true
+            baseline = plane
+        } else {
+            plane.withUnsafeMutableBufferPointer { values in
+                guard let ptr = values.baseAddress else { return }
+                vDSP_vsub(baseline, 1, ptr, 1, ptr, 1, n)
+                for row in y..<(y + h) {
+                    var total: Float = 0
+                    vDSP_svemg(ptr.advanced(by: row * 160 + x), 1, &total, vDSP_Length(w))
+                    difference += Int(total)
+                }
+            }
+            let changed = difference > w * h * rule[4]
+            hits = changed == (rule[7] != 0) ? hits + 1 : 0
+        }
+        stats["width"] = width
+        stats["height"] = height
+        stats["samples", default: 0] += 1
+        stats["sampleUS"] = sample - start
+        stats["difference100"] = difference * 100 / (w * h)
+        stats["computeUS"] = now - sample
+        guard rule[5] == 0 || hits >= rule[8] else { return }
+        matchedAt = sample
+        stats["decisionUS"] = now - start
+        stats["matchUS"] = now - sample
+        stats["mask"] = rule[5]
+        if rule[5] == 0 {
+            completed = true
+            rule.removeAll()
+        } else {
+            remaining = rule[6]
+        }
+    }
+}
+#endif
+
 final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
     let core = AresCore()
     /// Set for Game Boy Advance. Every other system keeps using `core`.
     private var gba: WatchGBACore?
     /// Latest pad mask, so a press that arrives while GBA is still loading is not lost.
     private var heldButtons: AresButton = []
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+    let debugVision = WatchDebugVision()
+    private var debugButtons: AresButton = []
+    private(set) var debugReady = false
+    private(set) var debugPaused = false
+
+    func setDebugMask(_ mask: UInt32) {
+        queue.async { [weak self] in
+            guard let self, !self.stop else { return }
+            self.debugButtons = AresButton(rawValue: mask)
+            let buttons = self.heldButtons.union(self.debugButtons)
+            self.core.setButtons(buttons, player: 0)
+            self.gba?.setKeys(buttons)
+        }
+    }
+
+    func debugRestore(_ data: Data, done: @escaping (Bool) -> Void) {
+        queue.async { [weak self] in
+            guard let self, !self.stop else {
+                DispatchQueue.main.async { done(false) }
+                return
+            }
+            let success: Bool
+            if let gba = self.gba {
+                success = gba.loadState(data)
+            } else {
+                do {
+                    try self.core.loadState(data)
+                    success = true
+                } catch {
+                    success = false
+                }
+            }
+            if success { self.ring.discard() }
+            DispatchQueue.main.async { done(success) }
+        }
+    }
+#endif
     /// User-interactive so the emulator is scheduled like the UI and its short sleeps are not stretched
     /// by timer coalescing.
     private let queue = DispatchQueue(label: "dev.ares.watch.play", qos: .userInteractive)
@@ -586,6 +770,9 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
                 return
             }
             self.looping = true
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+            DispatchQueue.main.async { self.debugReady = true }
+#endif
             self.startLoop()
         }
     }
@@ -626,12 +813,23 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
         queue.async { [weak self] in
             guard let self else { return }
             self.heldButtons = mask
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+            if !self.debugButtons.isEmpty {
+                let combined = mask.union(self.debugButtons)
+                self.core.setButtons(combined, player: 0)
+                self.gba?.setKeys(combined)
+                return
+            }
+#endif
             self.core.setButtons(mask, player: 0)
             self.gba?.setKeys(mask)
         }
     }
 
     func setPaused(_ paused: Bool) {
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        debugPaused = paused
+#endif
         queue.async { [weak self] in
             guard let self else { return }
             self.core.paused = paused
@@ -748,6 +946,14 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
         } else if now < nextFrameTime {
             Thread.sleep(forTimeInterval: nextFrameTime - now)
         }
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        if let mask = debugVision.next() {
+            debugButtons = AresButton(rawValue: mask)
+            let buttons = heldButtons.union(debugButtons)
+            core.setButtons(buttons, player: 0)
+            gba?.setKeys(buttons)
+        }
+#endif
         let queued = ring.available
         producedFrames = 0
         if let gba {
@@ -901,6 +1107,9 @@ final class WatchPlaySession: NSObject, ObservableObject, AresCoreDelegate {
     }
 
     func aresCore(_ core: AresCore, didRenderFrame rgba: UnsafePointer<UInt8>, width: Int, height: Int, pitch: Int) {
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        debugVision.observe(rgba, width, height, pitch)
+#endif
         paintLock.lock()
         let busy = painting
         if !busy { painting = true }
@@ -1004,8 +1213,14 @@ struct WatchGameScreen: View {
         .onChange(of: stick) { _, _ in publishButtons() }
         .onAppear(perform: appear)
         .onDisappear(perform: leave)
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        .manicDebugPage(2) { debugGamePage() }
+#endif
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { session.resumeAfterInterruption() }
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+            if phase != .active { ManicDebugBridge.shared.watchInactive() }
+#endif
         }
         .onChange(of: showGuide) { _, showing in
             if !showing { crownActive = true }
@@ -1166,6 +1381,9 @@ struct WatchGameScreen: View {
             return
         }
         WatchSyncClient.shared.setPlaying(gameID)
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        ManicDebugBridge.shared.attach(session, game: gameID, system: game.record.system)
+#endif
 #if DEBUG
         showGuide = true
 #else
@@ -1182,6 +1400,9 @@ struct WatchGameScreen: View {
     }
 
     private func leave() {
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        ManicDebugBridge.shared.attach(nil)
+#endif
         let gameID = gameID
         session.stopAndSave {
             self.library.notePlayed(gameID)
@@ -1491,6 +1712,9 @@ private struct WatchGameSettings: View {
         }
         .navigationTitle(String(localized: "WatchMenu"))
         .tint(nil)
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+        .manicDebugPage(3) { debugSettings() }
+#endif
     }
 
     /// One list row: system buttons on the sides, tick marks in the middle.
@@ -1575,8 +1799,13 @@ private struct WatchStateList: View {
     @ObservedObject private var library = WatchLibrary.shared
 
     var body: some View {
+        let items = library.states(for: gameID)
         List {
-            ForEach(library.states(for: gameID)) { item in
+            if items.isEmpty {
+                Text(String(localized: "WatchNoState"))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(items) { item in
                 Button {
                     if let data = library.stateData(item.id, gameId: gameID) {
                         session.loadState(data)
@@ -1604,7 +1833,6 @@ private struct WatchStateList: View {
                 }
             }
             .onDelete { offsets in
-                let items = library.states(for: gameID)
                 for index in offsets {
                     library.deleteState(items[index].id, gameId: gameID)
                 }
@@ -1682,3 +1910,81 @@ private struct WatchDial: View {
         .tint(.white)
     }
 }
+
+#if MANIC_DEBUG_BRIDGE && (!SIDE_LOAD || MANIC_CHECKLIST) && !targetEnvironment(simulator)
+private extension WatchGameScreen {
+    func debugGamePage() -> ManicDebugUI.Screen {
+        let page = ManicDebugUI.Screen(showGuide ? "guide" : "game")
+        page.ready = session.debugReady && !showSettings && !quitting
+        if showGuide {
+            page.controls.append(.init("guide.done", "OK", "button") { _ in
+                library.markGuideSeen()
+                showGuide = false
+                session.setPaused(false)
+                return true
+            })
+        } else {
+            page.image = { session.screenshotJPEG() }
+            page.controls.append(.init("game.menu", String(localized: "WatchMenu"), "button") { _ in
+                showSettings = true
+                return true
+            })
+        }
+        return page
+    }
+}
+
+private extension WatchGameSettings {
+    func debugSettings() -> ManicDebugUI.Screen {
+        let page = ManicDebugUI.Screen("gameSettings")
+        page.key = { key in
+            guard key == "b" else { return false }
+            finish()
+            return true
+        }
+        guard let game = library.game(gameID) else { page.ready = false; return page }
+        page.controls.append(.init("game.saveState", String(localized: "WatchSaveState"), "button") { _ in
+            saveState()
+            return true
+        })
+        page.controls.append(.init("game.quickLoad", String(localized: "WatchQuickLoad"), "button") { _ in
+            quickLoad()
+            return true
+        })
+        page.controls.append(.init("game.quit", String(localized: "WatchQuit"), "button") { _ in
+            quit()
+            return true
+        })
+        page.controls.append(.init("game.audio", String(localized: "WatchVolume"), "switch",
+                                   value: String(game.volume > 0), actions: ["toggle"]) { _ in
+            let on = game.volume <= 0
+            library.update(gameID) { $0.volume = on ? 1 : 0 }
+            session.setMuted(!on)
+            finish()
+            return true
+        })
+        page.controls.append(.init("game.volume", "Volume", "slider",
+                                   value: String(library.outputLevel), actions: ["slider"]) { step in
+            guard let level = Int(step.value ?? ""), (0...5).contains(level) else { return false }
+            library.setOutputLevel(level)
+            session.setOutputLevel(library.outputLevel)
+            return true
+        })
+        page.controls.append(.init("game.speed", "Speed", "slider",
+                                   value: String(game.fastForward), actions: ["slider"]) { step in
+            guard let rate = Int(step.value ?? ""), (1...3).contains(rate) else { return false }
+            setFastForward(rate)
+            return true
+        })
+        if session.diskSides.count > 1 {
+            page.controls.append(.init("game.disk", String(localized: "WatchDiskSide"), "button",
+                                       value: session.diskSide) { _ in
+                session.cycleDiskSide()
+                finish()
+                return true
+            })
+        }
+        return page
+    }
+}
+#endif
