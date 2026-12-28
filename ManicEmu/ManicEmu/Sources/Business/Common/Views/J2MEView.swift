@@ -253,17 +253,20 @@ struct J2MEManifest {
         }
         
         var manifest = J2MEManifest(raw: dict)
-        if let iconPath = manifest.iconPath {
+        // A missing or corrupt icon must not discard the title used for the archive lookup.
+        for iconPath in [manifest.iconPath, manifest.midletIcon].compactMap({ $0 }) {
             let cleanPath = iconPath.hasPrefix("/") ? String(iconPath.dropFirst()) : iconPath
-            guard let entry = archive[cleanPath] else { return nil }
+            guard let entry = archive[cleanPath], entry.uncompressedSize <= 2 * 1024 * 1024 else { continue }
             var data = Data()
             do {
                 _ = try archive.extract(entry) { chunk in
                     data.append(chunk)
                 }
+                guard OnlineCoverManager.isValidArtwork(data) else { continue }
                 manifest.imageData = data
+                break
             } catch {
-                Log.debug("解析j2me图片失败")
+                Log.debug("[J2ME] Failed to extract MIDlet icon")
             }
         }
         return manifest

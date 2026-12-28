@@ -113,6 +113,8 @@ extension FilesImporter {
     //Prevent crashes during concurrent database inserts when the same content is imported simultaneously.
     static var processingHashes = Set<String>()
     private static let stateLock = NSLock()
+    // EKA2L1 shares one install result buffer across SIS packages and N-Gage cards.
+    private static let symbianInstallQueue = DispatchQueue(label: "FilesImporter.symbianInstall", qos: .userInitiated)
     
     private static func tryBeginProcessing(_ hash: String) -> Bool {
         stateLock.lock()
@@ -580,7 +582,9 @@ extension FilesImporter {
                 return
             }
             if isSymbianImportURL(url) {
-                importSymbianGame(url: url, completion: completion)
+                symbianInstallQueue.async {
+                    importSymbianGame(url: url, completion: completion)
+                }
                 return
             }
 #if !SIMULATOR
@@ -2001,7 +2005,8 @@ extension FilesImporter {
         game.importDate = Date()
         game.gameType = .symbian
         
-        if let icon = installed.icon, let iconData = icon.jpegData(compressionQuality: 0.7) {
+        let installedIcon = installed.icon?.jpegData(compressionQuality: 0.7)
+        if let iconData = installedIcon {
             game.gameCover = CreamAsset.create(objectID: game.id, propName: "gameCover", data: iconData)
         }
         
@@ -2032,7 +2037,10 @@ extension FilesImporter {
                 game.updateSymbianGame(device: device,
                                        changeSkin: SymbianOS.getOS(by: device).rawValue > SymbianOS.S60v3.rawValue)
             }
-            OnlineCoverManager.shared.addCoverMatch(OnlineCoverManager.CoverMatch(game: game))
+            // Only this import may replace the original application icon with verified artwork.
+            var match = OnlineCoverManager.CoverMatch(game: game)
+            if game.gameCover != nil { match.installedIcon = installedIcon }
+            OnlineCoverManager.shared.addCoverMatch(match)
             completion?(game.id, game.displayName, nil)
         } catch {
             Log.debug("Failed to insert Symbian game into database:\(error)")

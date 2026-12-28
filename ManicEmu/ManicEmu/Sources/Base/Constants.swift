@@ -94,7 +94,6 @@ extension _R {
                 case .jaguar: return 0.724
                 case .lynx: return 1.118
                 case .xbox360: return 0.7062
-                case .j2me: return 0.75
                 case .dos, .win95, .win98: return 0.8
                 case .chm: return 0.7908
                 case .xbox: return 0.714
@@ -108,6 +107,7 @@ extension _R {
                 case .flash: return 1.375
                 case .wiiu: return 0.714
                 case .psv: return 0.7818
+                case .symbian: return 1.25
                 default: return 1.0
                 }
             case .style2:

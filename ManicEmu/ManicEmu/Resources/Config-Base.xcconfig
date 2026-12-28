@@ -11,7 +11,7 @@
 // https://help.apple.com/xcode/#/dev745c5c974
 
 APP_BUNDLE_IDENTIFIER = com.aoshuang.manicemu
-APP_BUILD_VERSION = 3
+APP_BUILD_VERSION = 5
 APP_VERSION = 2.1.1
 
 CURRENT_PROJECT_VERSION = $(APP_BUILD_VERSION)

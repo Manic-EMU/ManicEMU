@@ -9,7 +9,8 @@
 
 
 import Foundation
-import SwiftSoup
+import ImageIO
+import zlib
 import IceCream
 import SQLite
 import Kingfisher
@@ -129,6 +130,19 @@ fileprivate enum BoxartPlatform: Int, CaseIterable {
         }
     }
     
+    /// Some ROM sets use the same extension for both generations of a handheld.
+    static func alternate(for gameType: GameType) -> BoxartPlatform? {
+        switch gameType {
+        case .ws: return .wonderSwanColor
+        case .wsc: return .wonderSwan
+        case .gb: return .gameBoyColor
+        case .gbc: return .gameBoy
+        case .ngp: return .neoGeoPocketColor
+        case .ngpc: return .neoGeoPocket
+        default: return nil
+        }
+    }
+
     private var record: (folder: String, repo: String) {
         switch self {
         case .nintendo3DS: return ("Nintendo - Nintendo 3DS", "Nintendo_-_Nintendo_3DS")
@@ -190,6 +204,8 @@ fileprivate struct OnlineCoverFile {
 fileprivate enum OnlineCoverProvider {
     case jsDelivr
     case libretro
+    case githubRaw
+    case indexedRevision
     
     func url(for file: OnlineCoverFile) -> URL? {
         switch self {
@@ -202,13 +218,23 @@ fileprivate enum OnlineCoverProvider {
                 .appendingPathComponent(file.folder)
                 .appendingPathComponent("Named_Boxarts")
             return OnlineCoverDownload.appendingRelativePath(file.fileName, to: directory)
+        case .githubRaw, .indexedRevision:
+            let revision: String
+            if self == .indexedRevision {
+                guard let indexed = BoxartIndex.revision(repo: file.repo) else { return nil }
+                revision = indexed
+            } else {
+                revision = "master"
+            }
+            let root = "https://raw.githubusercontent.com/libretro-thumbnails/\(file.repo)/\(revision)/Named_Boxarts"
+            return URL(string: root).map { OnlineCoverDownload.appendingRelativePath(file.fileName, to: $0) }
         }
     }
 }
 
 fileprivate enum OnlineCoverDownload {
     /// First entry is stored on the game and requested first. Move one to the front to switch hosts.
-    static var providers: [OnlineCoverProvider] = [.jsDelivr, .libretro]
+    static var providers: [OnlineCoverProvider] = [.jsDelivr, .libretro, .githubRaw, .indexedRevision]
     
     static func primaryURL(repo: String, folder: String, fileName: String) -> URL? {
         let file = OnlineCoverFile(repo: repo, folder: folder, fileName: fileName)
@@ -237,6 +263,11 @@ fileprivate enum OnlineCoverDownload {
             return OnlineCoverFile(repo: platform.repo, folder: platform.folder, fileName: fileName)
         case "thumbnails.libretro.com":
             guard let platform = BoxartPlatform(folder: parent) else { return nil }
+            return OnlineCoverFile(repo: platform.repo, folder: platform.folder, fileName: fileName)
+        case "raw.githubusercontent.com":
+            guard namedIndex == 3, parts[0] == "libretro-thumbnails",
+                  let platform = BoxartPlatform(repo: parts[1]),
+                  parts[2] == "master" || parts[2] == BoxartIndex.revision(repo: platform.repo) else { return nil }
             return OnlineCoverFile(repo: platform.repo, folder: platform.folder, fileName: fileName)
         default:
             return nil
@@ -464,6 +495,15 @@ fileprivate enum BoxartIndex {
     private static var connection: Connection?
     private static var openedPath: String?
     private static var didLogFailure = false
+    private static var revisions = [String: String]()
+
+    /// A title can disappear from master after its filename ships in the app.
+    static func revision(repo: String) -> String? {
+        queue.sync {
+            guard (try? open()) != nil else { return nil }
+            return revisions[repo]
+        }
+    }
     
     private final class Catalogue {
         let entries: [CoverNameMatch.Entry]
@@ -520,6 +560,16 @@ fileprivate enum BoxartIndex {
         }
         let db = try Connection(path, readonly: true)
         cache.removeAllObjects()
+        revisions.removeAll()
+        // Older resource bundles only have the filename table.
+        if let rows = try? db.prepare("SELECT platform, revision FROM boxart_revision") {
+            for row in rows {
+                guard let id = row[0] as? Int64, let platform = BoxartPlatform(rawValue: Int(id)),
+                      let revision = row[1] as? String, revision.utf8.count == 40,
+                      revision.allSatisfy({ $0.isASCII && $0.isHexDigit }) else { continue }
+                revisions[platform.repo] = revision
+            }
+        }
         connection = db
         openedPath = path
         return db
@@ -676,13 +726,36 @@ enum CoverNameMatch {
     struct Ranking {
         var matches: [Candidate] = []
         var ambiguous = false
+
+        func allowsAlternate(for original: String) -> Bool {
+            guard !ambiguous else { return false }
+            guard let best = matches.first else { return true }
+            // A partial title from a different market is weak evidence, e.g. NHL Blades of Steel (USA).
+            guard best.score < 90 else { return false }
+            let regions = Name(original).region
+            let markets = Entry(best.fileName).name.region
+            return !regions.isEmpty && !markets.isEmpty && !markets.contains("world") && regions.isDisjoint(with: markets)
+        }
+    }
+
+    /// A language patch, revision or disc capacity can contain digits unrelated to the sequel.
+    /// Only consume a recognized suffix, keeping any bracketed release tags for region ranking.
+    static func releaseTitle(_ query: String) -> String {
+        let suffix = #"""
+        (?ix)(?:[._\s-]+(?:
+            (?:jp|jpn|ja|en|eng|kr|ko)2(?:cn|zh|chs|cht|tw)
+            | ch[st] | v\d+(?:\.\d+)+
+            | dvd[59](?:[._\s-]+(?-i:[A-Z]{2,6}))?
+        ))+(?=\s*(?:[\[({【]|$))
+        """#
+        return query.replacingOccurrences(of: suffix, with: "", options: .regularExpression)
     }
 
     static func rank(query: String, entries: [Entry], automatic: Bool, original: Name? = nil,
                      gameType: GameType? = nil) -> Ranking {
-        // Only strip unbracketed release metadata from the ROM, never the catalogue.
-        let cleaned = query.replacingOccurrences(of: #"(?i)[ ._-]+v\d+(?:\.\d+)+(?=\s*[\[(]|$)"#,
-                                                  with: "", options: .regularExpression)
+        let cleaned = releaseTitle(query)
+        // Arcade revisions such as "Arm Champs II v2.6" may be part of the indexed title.
+        let originalLiteral = cleaned == query ? nil : Name(query).literal
         let full = Name(cleaned)
         let withoutSerial = cleaned.replacingOccurrences(
             of: #"(?i)^\s*(?:\d{4,5}\s*[-_]\s*|(?:SL[EU]S|SC[EU]S|SLPS|SLPM|ULUS|ULES)[-_ ]?\d{5}[ ._-]+)"#,
@@ -691,8 +764,15 @@ enum CoverNameMatch {
         let title = short ?? full
         guard !full.literal.isEmpty else { return Ranking() }
 
+        // ROM sets sometimes label the unnumbered original "1". Require an exact
+        // numbered sequel in this catalogue, and prefer an explicit "1" if present.
+        let sequelKey = title.series + "2"
+        let firstInSeries = title.numbers == ["1"] && title.words.last == "1" && !title.series.isEmpty &&
+            entries.contains {
+                $0.name.key == sequelKey && $0.name.numbers == ["2"] && $0.name.special.isEmpty
+            }
         var result = Ranking()
-        var conflictingNumber = false
+        var conflictingTitle = false
         var seriesTitle: String?
         var multipleTitles = false
         var hasRetailMatch = false
@@ -714,8 +794,10 @@ enum CoverNameMatch {
                 seriesTitle = file.key
             }
             let score: Double
-            if full.literal == file.literal {
+            if originalLiteral == file.literal {
                 score = 100
+            } else if full.literal == file.literal {
+                score = originalLiteral == nil ? 100 : 99
             } else if !full.key.isEmpty, full.key == file.key, full.numbers == file.numbers {
                 score = 98
             } else if short != nil, !title.key.isEmpty, title.key == file.key, title.numbers == file.numbers {
@@ -724,7 +806,15 @@ enum CoverNameMatch {
                 continue
             } else if file.key == editionKey, title.numbers == file.numbers {
                 score = 95
+            } else if firstInSeries, file.key == title.series, file.numbers.isEmpty, file.special == title.special {
+                score = 95
             } else if title.numbers == file.numbers {
+                // A numbered series at the end of a longer title can identify a spin-off.
+                if automatic, !title.numbers.isEmpty, file.words.count > title.words.count,
+                   file.words.suffix(title.words.count).elementsEqual(title.words) {
+                    conflictingTitle = true
+                    continue
+                }
                 if title.key.utf8.count >= 6, title.words.count >= 2, !file.words.contains("plus"),
                    file.words.starts(with: title.words) || file.words.suffix(title.words.count).elementsEqual(title.words) {
                     score = 84
@@ -738,7 +828,7 @@ enum CoverNameMatch {
             } else {
                 // A remote first result cannot disambiguate a missing series number either.
                 if !title.series.isEmpty, title.series == file.series {
-                    conflictingNumber = true
+                    conflictingTitle = true
                 }
                 if automatic || !title.words.allSatisfy(file.words.contains) { continue }
                 score = 72
@@ -756,7 +846,7 @@ enum CoverNameMatch {
             let rank = file.releaseRank(for: original ?? full) + (file.words == title.words ? 1 : 0)
             result.matches.append(Candidate(fileName: entry.fileName, score: score, releaseRank: rank))
         }
-        if bestScore == 0 { result.ambiguous = conflictingNumber || multipleTitles }
+        if bestScore == 0 { result.ambiguous = conflictingTitle || multipleTitles }
         if automatic, multipleTitles, !hasRetailMatch, (original ?? full).special.isEmpty {
             result.ambiguous = true
         }
@@ -771,6 +861,24 @@ enum CoverNameMatch {
             return lhs.fileName < rhs.fileName
         }
         return result
+    }
+
+    /// A different console needs an exact title. Keep subtitles, revisions and edition tags distinct.
+    static func alternateMatches(query: String, original: String, entries: [Entry], requireRegion: Bool) -> [Candidate] {
+        let title = Name(query)
+        let source = original == query ? title : Name(original)
+        guard !title.series.isEmpty, title.numbers == source.numbers else { return [] }
+        let metadata: Set<String> = ["en", "ja", "fr", "de", "es", "it", "sgbenhanced", "gbcompatible"]
+        let exact = entries.filter { entry in
+            let file = entry.name
+            guard file.literal == title.literal, file.words == title.words,
+                  file.special == source.special,
+                  file.tags.symmetricDifference(source.tags).isSubset(of: metadata) else { return false }
+            return source.region.isEmpty || !file.region.isDisjoint(with: source.region) ||
+                (!requireRegion && file.region.contains("world"))
+        }
+        guard !exact.isEmpty else { return [] }
+        return rank(query: query, entries: exact, automatic: true, original: source).matches
     }
 
     /// One insertion, deletion, substitution or adjacent transposition in one long word.
@@ -812,7 +920,315 @@ extension GameType {
     }
 }
 
+/// Fetch archive metadata per title. The full index stays on the cover-match Worker.
+private enum ArchiveCover {
+    private static let session = URLSession(configuration: .ephemeral)
+    private static let maxBytes = 2 * 1024 * 1024
+
+    private struct Member: Decodable {
+        let start: Int64
+        let length: Int64
+        let size: Int64
+        let method: Int64
+        let checksum: Int64
+
+        var isValid: Bool {
+            length > 0 && length <= maxBytes && size > 0 && size <= maxBytes &&
+                start >= 0 && start <= 1_935_367_322 - length &&
+                (method == 8 || (method == 0 && size == length)) && UInt32(exactly: checksum) != nil
+        }
+
+        var range: String { "\(start)-\(start + length - 1)" }
+
+        func unpack(_ bytes: Data) throws -> Data {
+            guard bytes.count == length else { throw URLError(.badServerResponse) }
+            var result = bytes
+            if method == 8 {
+                // ZIP members use raw DEFLATE, without a zlib wrapper.
+                var stream = z_stream()
+                guard inflateInit2_(&stream, -MAX_WBITS, ZLIB_VERSION, Int32(MemoryLayout<z_stream>.size)) == Z_OK
+                else { throw URLError(.cannotDecodeContentData) }
+                defer { inflateEnd(&stream) }
+                result = Data(count: Int(size))
+                let status = bytes.withUnsafeBytes { input in
+                    result.withUnsafeMutableBytes { output in
+                        stream.next_in = UnsafeMutablePointer(mutating: input.bindMemory(to: Bytef.self).baseAddress)
+                        stream.avail_in = uInt(input.count)
+                        stream.next_out = output.bindMemory(to: Bytef.self).baseAddress
+                        stream.avail_out = uInt(output.count)
+                        return inflate(&stream, Z_FINISH)
+                    }
+                }
+                guard status == Z_STREAM_END, stream.total_out == size, stream.total_in == length
+                else { throw URLError(.cannotDecodeContentData) }
+            }
+            let crc = result.withUnsafeBytes { crc32(0, $0.bindMemory(to: Bytef.self).baseAddress, uInt($0.count)) }
+            guard result.count == size, crc == checksum else { throw URLError(.cannotDecodeContentData) }
+            return result
+        }
+    }
+
+    private struct Artwork {
+        let url: URL
+        let member: Member?
+
+        // The N-Gage Tech Wars scan is 5.8 MiB. Keep the existing limits for other sources.
+        var byteLimit: Int {
+            url.host == "images.launchbox-app.com" ? 6 * 1024 * 1024 : maxBytes
+        }
+
+        func fetch() async throws -> Data {
+            var request = URLRequest(url: url, timeoutInterval: 10)
+            if let member {
+                request.setValue("bytes=" + member.range, forHTTPHeaderField: "Range")
+                request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+            }
+            let (bytes, response) = try await session.bytes(for: request)
+            defer { bytes.task.cancel() }
+            guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            if let member {
+                // Never accept a full archive or offsets from a different release.
+                guard http.statusCode == 206, http.expectedContentLength == member.length,
+                      http.value(forHTTPHeaderField: "Content-Range") == "bytes \(member.range)/1935367322"
+                else { throw URLError(.badServerResponse) }
+            } else {
+                guard http.statusCode == 200, http.mimeType?.hasPrefix("image/") == true,
+                      http.expectedContentLength <= byteLimit else { throw URLError(.badServerResponse) }
+            }
+            let limit = member.map { Int($0.length) } ?? byteLimit
+            var data = Data()
+            for try await byte in bytes {
+                guard data.count < limit else { throw URLError(.dataLengthExceedsMaximum) }
+                data.append(byte)
+            }
+            return try member?.unpack(data) ?? data
+        }
+    }
+
+    private struct Entry {
+        let id: String
+        let images: [Artwork]
+
+        func cachedImage() async throws -> URL {
+            let fm = FileManager.default
+            let directory = try fm.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                .appendingPathComponent("ArchiveCovers", isDirectory: true)
+            let file = directory.appendingPathComponent(id + ".image")
+            if let data = try? Data(contentsOf: file, options: .mappedIfSafe),
+               data.count <= (images.first?.byteLimit ?? maxBytes), OnlineCoverManager.isValidArtwork(data) { return file }
+            for image in images {
+                do {
+                    let data = try await image.fetch()
+                    guard OnlineCoverManager.isValidArtwork(data) else { continue }
+                    try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+                    try data.write(to: file, options: .atomic)
+                    #if DEBUG
+                    Log.debug("[ArchiveCover] fetched \(id) \(data.count) bytes from \(image.url.host ?? "")")
+                    #endif
+                    return file
+                } catch {
+                    #if DEBUG
+                    Log.debug("[ArchiveCover] \(id) image unavailable: \(error)")
+                    #endif
+                    if (error as? URLError)?.code == .notConnectedToInternet { throw error }
+                }
+            }
+            throw URLError(.resourceUnavailable)
+        }
+    }
+
+    private static func key(_ title: String) -> String {
+        let folded = title.lowercased().replacingOccurrences(of: "+", with: "plus")
+            .decomposedStringWithCompatibilityMapping
+        return String(folded.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) &&
+            !CharacterSet.nonBaseCharacters.contains($0) }.map(Character.init))
+    }
+
+    static func cleanTitle(_ name: String) -> String {
+        // Keep subtitles and edition numbers. Only remove recognized dump and handset tags.
+        name.replacingOccurrences(
+            of: #"(?i)\s*[\[(](?:!+|\d{2,4}\s*[x×]\s*\d{2,4}|(?:nokia|samsung|sony ericsson|motorola)\s+[^\])]+|(?:[\w-]+\.)+(?:net|com|org)|usa|europe|japan|world|en|zh)[\])]"#,
+            with: "", options: .regularExpression).trimmed
+    }
+
+    // The Worker returns identifiers and ZIP metadata only. Keep all image hosts fixed here.
+    private struct ArchiveResponse: Decodable {
+        struct Match: Decodable {
+            let id: UUID
+            let members: [Member]?
+            let filename: String?
+        }
+        let matches: [Match]
+    }
+
+    /// Merge concurrent automatic and manual lookups and stay below ten requests per five seconds.
+    private actor LookupQueue {
+        static let shared = LookupQueue()
+        private var active = [URL: Task<[Entry], Error>]()
+        private var cache = [URL: (expires: Date, entries: [Entry])]()
+        private var nextStart = Date.distantPast
+
+        func lookup(_ url: URL, platform: String) async throws -> [Entry] {
+            if let hit = cache[url], hit.expires > Date() { return hit.entries }
+            if let pending = active[url] { return try await pending.value }
+            let task = Task { try await self.fetch(url, platform: platform) }
+            active[url] = task
+            defer { active[url] = nil }
+            let entries = try await task.value
+            if cache.count >= 512, let oldest = cache.min(by: { $0.value.expires < $1.value.expires }) {
+                cache[oldest.key] = nil
+            }
+            cache[url] = (Date().addingTimeInterval(entries.isEmpty ? 3600 : 86400), entries)
+            return entries
+        }
+
+        private func fetch(_ url: URL, platform: String) async throws -> [Entry] {
+            while nextStart > Date() {
+                let wait = min(60, max(0, nextStart.timeIntervalSinceNow))
+                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            }
+            nextStart = Date().addingTimeInterval(0.55)
+            var request = URLRequest(url: url, timeoutInterval: 12)
+            request.addValue(R.Cipher.CoverTranslate, forHTTPHeaderField: "X-Cover-Token")
+            request.addValue("application/json", forHTTPHeaderField: "Accept")
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            #if DEBUG
+            Log.debug("[ArchiveCover] v3 \(platform) status=\(http.statusCode)")
+            #endif
+            if http.statusCode == 429 {
+                let delay = Double(http.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 5
+                nextStart = Date().addingTimeInterval(min(60, max(5, delay)) + 0.25)
+            }
+            // Only an explicit empty result is a miss. Retry if an older Worker rejects v3.
+            guard http.statusCode == 200, data.count <= 16 * 1024 else { throw URLError(.badServerResponse) }
+            let responseBody = try JSONDecoder().decode(ArchiveResponse.self, from: data)
+            guard responseBody.matches.count <= 6 else { throw URLError(.badServerResponse) }
+            return try responseBody.matches.map { match in
+                let id = match.id.uuidString.lowercased()
+                if platform == "flash" {
+                    let path = "\(id.prefix(2))/\(id.dropFirst(2).prefix(2))/\(id).png?type=jpg"
+                    let images = try ["Logos", "Screenshots"].map { folder -> Artwork in
+                        guard let url = URL(string: "https://infinity.unstable.life/images/\(folder)/\(path)") else {
+                            throw URLError(.badURL)
+                        }
+                        return Artwork(url: url, member: nil)
+                    }
+                    return Entry(id: id, images: images)
+                }
+                if platform == "symbian" || platform == "ngage" {
+                    // Never accept a URL or an arbitrary path from the metadata endpoint.
+                    guard let file = match.filename,
+                          [id + ".jpg", id + ".png", "r2_" + id + ".jpg", "r2_" + id + ".png"].contains(file),
+                          let url = URL(string: "https://images.launchbox-app.com/" + file) else {
+                        throw URLError(.badServerResponse)
+                    }
+                    return Entry(id: id, images: [Artwork(url: url, member: nil)])
+                }
+                guard let url = URL(string: "https://bluemaxima.org/kahvibreak/Kahvibreak%201.6.zip"),
+                      let members = match.members, (1...2).contains(members.count),
+                      members.allSatisfy(\.isValid) else { throw URLError(.badServerResponse) }
+                return Entry(id: id, images: members.map { Artwork(url: url, member: $0) })
+            }
+        }
+    }
+
+    private static func entries(_ name: String, platform: String, uid: String? = nil) async throws -> [Entry] {
+        let cleaned = cleanTitle(name)
+        let exact = key(name)
+        let stripped = key(cleaned)
+        var tokens = [exact]
+        if stripped != exact { tokens.append(stripped) }
+        if cleaned.isEnglishLanguage(), cleaned.contains(" "), !cleaned.lowercased().hasPrefix("the ") {
+            tokens.append("the" + stripped)
+        }
+        // Send all title variants in priority order in one authenticated request.
+        tokens = tokens.filter { !$0.isEmpty && $0.unicodeScalars.count <= 200 }
+        // Native Symbian apps need only their launch UID, not their potentially localized caption.
+        if uid != nil || platform == "symbian" || platform == "ngage" {
+            tokens = platform == "symbian" && uid != nil ? [] : Array(tokens.prefix(1))
+        }
+        guard !tokens.isEmpty || uid != nil else { return [] }
+        var components = URLComponents(url: R.URLs.CoverMatch, resolvingAgainstBaseURL: false)
+        var items = [
+            URLQueryItem(name: "platform", value: platform),
+            URLQueryItem(name: "v", value: "3")
+        ] + tokens.map { URLQueryItem(name: "name", value: $0) }
+        if let uid { items.append(URLQueryItem(name: "uid", value: uid)) }
+        components?.queryItems = items
+        guard let url = components?.url else { throw URLError(.badURL) }
+        return try await LookupQueue.shared.lookup(url, platform: platform)
+    }
+
+    static func search(_ match: OnlineCoverManager.CoverMatch, automatic: Bool, persist: Bool,
+                       completion: @escaping ([URL], Bool) -> Void) {
+        Task {
+            do {
+                let original = match.gameName
+                let platform: String
+                var uid: String?
+                switch match.gameType {
+                case .flash: platform = "flash"
+                case .j2me: platform = "j2me"
+                case .symbian:
+                    platform = match.fileExtension.lowercased() == "nge" ? "ngage" : "symbian"
+                    if automatic {
+                        // Only the EKA2L1 application UID identifies a launchable game.
+                        let value = match.gameID.lowercased()
+                        guard value.count == 10, value.hasPrefix("0x"),
+                              let number = UInt32(value.dropFirst(2), radix: 16), number != 0 else {
+                            completion([], false)
+                            return
+                        }
+                        uid = String(value.dropFirst(2))
+                    }
+                default:
+                    completion([], false)
+                    return
+                }
+                var hits = try await entries(original, platform: platform, uid: uid)
+                if match.gameType != .symbian, hits.isEmpty, !original.isEnglishLanguage() {
+                    let translated = await withCheckedContinuation { continuation in
+                        OnlineCoverManager.translateGameName(original, gameType: match.gameType,
+                                                             gameID: persist ? match.gameID : nil) {
+                            continuation.resume(returning: $0)
+                        }
+                    }
+                    if translated != original,
+                       CoverNameMatch.Name(original).numbers == CoverNameMatch.Name(translated).numbers {
+                        hits = try await entries(translated, platform: platform)
+                    }
+                }
+                #if DEBUG
+                Log.debug("[ArchiveCover] \(original) candidates=\(hits.count)")
+                #endif
+                guard !automatic || hits.count == 1 else {
+                    completion([], false)
+                    return
+                }
+                var urls = [URL]()
+                for hit in hits {
+                    if let url = try? await hit.cachedImage() { urls.append(url) }
+                }
+                completion(urls, !hits.isEmpty && urls.isEmpty)
+            } catch {
+                Log.error("[ArchiveCover] lookup unavailable: \(error)")
+                completion([], true)
+            }
+        }
+    }
+}
+
 class OnlineCoverManager {
+    static func isValidArtwork(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = properties[kCGImagePropertyPixelWidth] as? Int,
+              let h = properties[kCGImagePropertyPixelHeight] as? Int,
+              (8...4096).contains(w), (8...4096).contains(h), w * h <= 8_000_000 else { return false }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil) != nil
+    }
+
     struct CoverMatch {
         var gameType: GameType
         var gameID: String
@@ -820,6 +1236,7 @@ class OnlineCoverManager {
         var fileExtension: String
         var isNaomi: Bool = false
         var isAtomiswave: Bool = false
+        var installedIcon: Data?
         let isHomeMenu: Bool
         
         init(game: Game) {
@@ -864,14 +1281,37 @@ class OnlineCoverManager {
                     return
                 }
                 let match = self.coverMatch
+                // Cache URLs are temporary. Store the verified artwork with the game for offline use.
+                let localImage: Data?
+                if let file = urls.first, file.isFileURL {
+                    guard match.gameType == .flash || match.gameType == .j2me || match.gameType == .symbian,
+                          let data = try? Data(contentsOf: file) else {
+                        semaphore.signal()
+                        return
+                    }
+                    localImage = data
+                } else {
+                    localImage = nil
+                }
                 Game.change { realm in
                     // A queued lookup must not replace a newer manual cover or a different platform.
                     guard let game = realm.object(ofType: Game.self, forPrimaryKey: match.gameID),
-                          !game.isDeleted, game.gameCover == nil, game.onlineCoverUrl == nil,
+                          !game.isDeleted, game.onlineCoverUrl == nil,
                           game.effectiveGameType == match.gameType,
                           game.displayName == match.gameName || game.name == match.gameName else { return }
+                    if let icon = match.installedIcon {
+                        guard game.gameCover?.storedData() == icon else { return }
+                    } else if game.gameCover != nil {
+                        return
+                    }
                     game.hasCoverMatch = true
-                    if let onlineCoverUrl = urls.first {
+                    if let localImage {
+                        let old = game.gameCover
+                        guard let asset = CreamAsset.create(objectID: game.id, propName: "gameCover", data: localImage) else { return }
+                        game.gameCover = asset
+                        // Both assets have the same file path. Only retire the old Realm object.
+                        if let old { realm.delete(old) }
+                    } else if let onlineCoverUrl = urls.first {
                         game.onlineCoverUrl = onlineCoverUrl.absoluteString
                     } else if game.gameType == .psv {
                         game.gameCover = game.icon
@@ -879,26 +1319,28 @@ class OnlineCoverManager {
                 }
                 semaphore.signal()
             }
-            semaphore.wait() // 保证同步等待当前请求完成
+            semaphore.wait()
         }
         
         static func searchCovers(coverMatch: CoverMatch, fetchOne: Bool = false, persistentedTranslation: Bool = true, isCallBackMain: Bool = false, completion: (([URL], Bool)->Void)? = nil) {
             switch coverMatch.gameType {
-            case .flash:
-                if storeCoverFromSWF(gameID: coverMatch.gameID) {
-                    completion?([], false)
-                    return
+            case .flash, .j2me, .symbian:
+                if fetchOne && coverMatch.gameType != .symbian {
+                    let hasCover = Database.realm.object(ofType: Game.self, forPrimaryKey: coverMatch.gameID)?.gameCover != nil
+                    if hasCover || (coverMatch.gameType == .flash && storeCoverFromSWF(gameID: coverMatch.gameID)) {
+                        #if DEBUG
+                        Log.debug("[ArchiveCover] embedded \(coverMatch.gameName)")
+                        #endif
+                        deliver(urls: [], retry: false, onMain: isCallBackMain, completion: completion)
+                        return
+                    }
                 }
-                searchCoversFromMoby(coverMatch: coverMatch,
-                                     persistentedTranslation: persistentedTranslation,
-                                     isCallBackMain: isCallBackMain,
-                                     completion: completion)
+                ArchiveCover.search(coverMatch, automatic: fetchOne, persist: persistentedTranslation) { urls, retry in
+                    deliver(urls: urls, retry: retry, onMain: isCallBackMain, completion: completion)
+                }
                 return
-            case .ns, .j2me, .symbian:
-                searchCoversFromMoby(coverMatch: coverMatch,
-                                     persistentedTranslation: persistentedTranslation,
-                                     isCallBackMain: isCallBackMain,
-                                     completion: completion)
+            case .ns:
+                deliver(urls: [], retry: false, onMain: isCallBackMain, completion: completion)
                 return
             case .psv:
                 OnlineCoverManager.translateGameName(coverMatch.gameName, gameType: coverMatch.gameType,
@@ -924,19 +1366,33 @@ class OnlineCoverManager {
             let local = CoverNameMatch.rank(query: original, entries: entries, automatic: fetchOne,
                                             gameType: coverMatch.gameType)
 
+            func selectCatalogue(_ name: String, _ ranking: CoverNameMatch.Ranking) -> (BoxartPlatform, [CoverNameMatch.Candidate]) {
+                let primary = (platform, ranking.matches)
+                guard let alternate = BoxartPlatform.alternate(for: coverMatch.gameType),
+                      !entries.isEmpty, !local.ambiguous, ranking.allowsAlternate(for: original) else { return primary }
+                let other = BoxartIndex.entries(platform: alternate.rawValue)
+                for query in name == original ? [original] : [original, name] {
+                    let matches = CoverNameMatch.alternateMatches(query: query, original: original, entries: other,
+                                                                  requireRegion: !ranking.matches.isEmpty)
+                    if !matches.isEmpty { return (alternate, matches) }
+                }
+                return primary
+            }
+
             func finish(_ name: String, _ ranking: CoverNameMatch.Ranking) {
+                let (catalogue, candidates) = selectCatalogue(name, ranking)
                 var urls = [URL]()
                 var mottoScore = coverMatch.gameType == .gba ? name.mottoQuestforAdventureMatchScore : nil
                 let mottoURLs = MottoQuestforAdventure.boxarts + MottoQuestforAdventure.banners + MottoQuestforAdventure.gameplays
-                for candidate in ranking.matches {
+                for candidate in candidates {
                     if let score = mottoScore, score >= candidate.score {
                         urls += mottoURLs
                         mottoScore = nil
                     }
                     if fetchOne, !urls.isEmpty { break }
-                    if let url = OnlineCoverDownload.primaryURL(repo: platform.repo, folder: platform.folder, fileName: candidate.fileName) {
+                    if let url = OnlineCoverDownload.primaryURL(repo: catalogue.repo, folder: catalogue.folder, fileName: candidate.fileName) {
                         #if DEBUG
-                        Log.debug("[OnlineCover] \(original) -> \(candidate.fileName) \(candidate.score)")
+                        Log.debug("[OnlineCover] \(original) -> \(candidate.fileName) \(candidate.score) [\(platform.repo) -> \(catalogue.repo)]")
                         #endif
                         urls.append(url)
                     }
@@ -951,7 +1407,7 @@ class OnlineCoverManager {
                     deliver(urls: fetchOne ? Array(urls.prefix(1)) : urls, retry: false, onMain: isCallBackMain, completion: completion)
                     return
                 }
-                AnotherCoverKit.lookup(gameType: coverMatch.gameType, name: name,
+                AnotherCoverKit.lookup(gameType: coverMatch.gameType, name: CoverNameMatch.releaseTitle(name),
                                        original: original, automatic: fetchOne) { lookup in
                     let result = coverResult(from: lookup)
                     deliver(urls: result.urls, retry: result.retry, onMain: isCallBackMain, completion: completion)
@@ -1002,7 +1458,7 @@ class OnlineCoverManager {
             }
         }
 
-        /// Use an embedded SWF bitmap when Libretro/Moby have no Flash box art.
+        /// Prefer a bitmap from the SWF before looking up a remote image.
         static func storeCoverFromSWF(gameID: String) -> Bool {
             let realm = Database.realm
             guard let game = realm.object(ofType: Game.self, forPrimaryKey: gameID),
@@ -1012,6 +1468,8 @@ class OnlineCoverManager {
                   let coverData = FLASHCover.extractJPEGData(from: game.romUrl) else { return false }
             do {
                 try realm.write {
+                    guard !game.isInvalidated, !game.isDeleted, game.effectiveGameType == .flash,
+                          game.gameCover == nil, game.onlineCoverUrl == nil else { return }
                     game.gameCover = CreamAsset.create(objectID: game.id, propName: "gameCover", data: coverData)
                 }
                 return true
@@ -1021,54 +1479,6 @@ class OnlineCoverManager {
             }
         }
         
-        static func searchCoversFromMoby(coverMatch: CoverMatch, persistentedTranslation: Bool = true, isCallBackMain: Bool = false, completion: (([URL], Bool)->Void)? = nil) {
-            OnlineCoverManager.translateGameName(coverMatch.gameName, gameType: coverMatch.gameType,
-                                                 gameID: persistentedTranslation ? coverMatch.gameID : nil) { translatedName in
-                MobyGamesKit.getGameInfoUrl(gameType: coverMatch.gameType, name: translatedName) { url in
-                    func callback(urls: [URL], needMatchNextTime: Bool) {
-                        if isCallBackMain {
-                            DispatchQueue.main.async {
-                                completion?(urls, needMatchNextTime)
-                            }
-                        } else {
-                            completion?(urls, needMatchNextTime)
-                        }
-                    }
-                    
-                    if url == R.URLs.MobyGames {
-                        callback(urls: [], needMatchNextTime: false)
-                    } else {
-                        //获取到结果
-                        URLSession.shared.dataTask(with: url) { data, response, error in
-                            if let data = data,
-                                let html = String(data: data, encoding: .utf8),
-                                let document = try? SwiftSoup.parse(html) {
-                                let links = try? document.select("img.img-box").filter({ element in
-                                    if element.hasAttr("src"), let alt = try? element.attr("alt"), alt == "box cover" {
-                                        return true
-                                    }
-                                    return false
-                                }).compactMap({
-                                    if let src = try? $0.attr("src") {
-                                        return URL(string: src.removingPercentEncoding)
-                                    }
-                                    return nil
-                                })
-                                if let links {
-                                    callback(urls: links, needMatchNextTime: false)
-                                } else {
-                                    callback(urls: [], needMatchNextTime: false)
-                                }
-                                
-                            } else {
-                                callback(urls: [], needMatchNextTime: true)
-                            }
-                        }.resume()
-                        
-                    }
-                }
-            }
-        }
     }
 
     static func translateGameName(_ name: String, gameType: GameType, gameID: String? = nil,
@@ -1088,7 +1498,12 @@ class OnlineCoverManager {
             return
         }
 
-        var payload = ["name": name]
+        let query = gameType == .flash || gameType == .j2me ? ArchiveCover.cleanTitle(name) : name
+        guard !query.isEmpty, !query.isEnglishLanguage() else {
+            completion(query)
+            return
+        }
+        var payload = ["name": query]
         if !platform.isEmpty { payload["platform"] = platform }
         var request = URLRequest(url: R.URLs.CoverTranslate)
         request.timeoutInterval = 10
